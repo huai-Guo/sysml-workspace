@@ -1,0 +1,79 @@
+{
+  "generated_at_utc": "2026-11-27T02:39:11.714758+00:00",
+  "validator": {
+    "name": "omg-sysml-v2-pilot",
+    "version": "0.63.1",
+    "tag": "2026-09.1",
+    "commit": "d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896"
+  },
+  "split_seed": 42,
+  "files": {
+    "pool0_syntax_cards": {
+      "path": "research/data/processed/pool0_syntax_cards.jsonl",
+      "count": 18,
+      "sha256": "5fb0e4057234df81b1e7c7dd57a3bc96158e2ca6847ee04ab71f4fa028798a23"
+    },
+    "split1_dev_diag": {
+      "path": "research/data/processed/split1_dev_diag.jsonl",
+      "count": 75,
+      "sha256": "dd802fc200b6665e026059058145f08b95e847d6213e98c58ef7c66a9ad1454d"
+    },
+    "split1_dev_val": {
+      "path": "research/data/processed/split1_dev_val.jsonl",
+      "count": 19,
+      "sha256": "94bd4d305d7c5758a3aa3376b7d4a8257cd1653216cffcf39108c9aaacc0d1b9"
+    },
+    "split2a_blind_sysmbench": {
+      "path": "research/data/processed/split2a_blind_sysmbench.jsonl",
+      "count": 118,
+      "sha256": "409de94038846152fea32870d5fa4e865177da6401f2d4eca69ab0dd068795ac"
+    },
+    "split2b_blind_revise": {
+      "path": "research/data/processed/split2b_blind_revise.jsonl",
+      "count": 30,
+      "sha256": "7aec1bd46acaaa380b6ad8c0cf3088b8167d4a04dc0235c261d8717172c10e82"
+    }
+  },
+  "cross_split_leakage_audit": {
+    "exact_norm_hash_overlaps": 0,
+    "max_jaccard": {
+      "split1_vs_split2a_valid": 0.4651,
+      "split1_vs_split2b_base": 0.4545,
+      "split1_vs_split2b_target": 0.3919,
+      "pool0_vs_split1": 0.3125,
+      "pool0_vs_split2a": 0.3333,
+      "pool0_vs_split2b_target": 0.2698
+    }
+  },
+  "distributions": {
+    "split1_dev_diag_difficulty": {
+      "complex": 32,
+      "medium": 36,
+      "simple": 7
+    },
+    "split1_dev_val_difficulty": {
+      "complex": 8,
+      "medium": 9,
+      "simple": 2
+    },
+    "split2a_difficulty": {
+      "simple": 13,
+      "medium": 59,
+      "complex": 46
+    },
+    "split2b_revise_categories": {
+      "add_nested_part": 8,
+      "add_state_transition": 7,
+      "add_conjugated_port_connection": 8,
+      "add_requirement_trace": 7
+    },
+    "split1_prompt_words": {
+      "min": 108,
+      "max": 145
+    },
+    "split2b_prompt_words": {
+      "min": 65,
+      "max": 96
+    }
+  }
+}
