@@ -1,15 +1,15 @@
 {
   "name": "Systems-Modeling/SysML-v2-Pilot-Implementation",
   "repository": "https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation.git",
-  "tag": "2026-08",
-  "commit": "692170b71867353b8f90341e61556f49a5beb0e5",
-  "libraryCommit": "692170b71867353b8f90341e61556f49a5beb0e5",
-  "pilotVersion": "0.62.0",
+  "tag": "2026-09.1",
+  "commit": "d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896",
+  "libraryCommit": "d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896",
+  "pilotVersion": "0.63.1",
   "javaVersion": 21,
   "distribution": {
-    "asset": "jupyter-sysml-kernel-0.62.0.zip",
-    "url": "https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-08/jupyter-sysml-kernel-0.62.0.zip",
-    "sha256": "5a015ed3f2b3d2dae14e9c3fb9602d9e1fef5f9ce33cf396c422329405cc3cb2"
+    "asset": "jupyter-sysml-kernel-0.63.1.zip",
+    "url": "https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-09.1/jupyter-sysml-kernel-0.63.1.zip",
+    "sha256": "2ab938037b8d3a02a3518019b6e81b356a994f4a5214727bfedcfd64bad25415"
   },
   "runtimeJarPattern": "sysml/jupyter-sysml-kernel-*-all.jar",
   "libraryPath": "sysml/sysml.library",

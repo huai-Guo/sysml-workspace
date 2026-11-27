@@ -13,12 +13,12 @@ scripts are not part of the current support guarantee.
 Pinned upstream:
 
 - repository: Systems-Modeling/SysML-v2-Pilot-Implementation
-- tag: 2026-08
-- commit: 692170b71867353b8f90341e61556f49a5beb0e5
-- Pilot version: 0.62.0
+- tag: 2026-09.1
+- commit: d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896
+- Pilot version: 0.63.1
 - Java: 21
-- official release asset: jupyter-sysml-kernel-0.62.0.zip
-- release SHA256: 5a015ed3f2b3d2dae14e9c3fb9602d9e1fef5f9ce33cf396c422329405cc3cb2
+- official release asset: jupyter-sysml-kernel-0.63.1.zip
+- release SHA256: 2ab938037b8d3a02a3518019b6e81b356a994f4a5214727bfedcfd64bad25415
 
 The release ZIP is used only as the official prebuilt binary carrier. The runtime does not launch Jupyter.
 
@@ -52,7 +52,7 @@ The Pilot project already publishes a self-contained shaded JAR plus the officia
 
 We therefore:
 
-1. download the official 2026-08 release asset;
+1. download the official 2026-09.1 release asset;
 2. verify its published SHA256;
 3. compile only our tiny adapter against the shaded JAR;
 4. invoke SysMLInteractive directly.

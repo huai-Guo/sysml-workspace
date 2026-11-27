@@ -1,19 +1,25 @@
 {
+  "validator": {
+    "name": "omg-sysml-v2-pilot",
+    "version": "0.63.1",
+    "tag": "2026-09.1",
+    "commit": "d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896"
+  },
   "sysmbench_total": 151,
-  "sysmbench_pilot062_valid": 117,
-  "sysmbench_pilot062_invalid": 34,
+  "sysmbench_pilot_valid": 118,
+  "sysmbench_pilot_invalid": 33,
   "sysmbench_valid_difficulty": {
     "simple": 13,
     "medium": 59,
-    "complex": 45
+    "complex": 46
   },
   "sysmbench_valid_grammar_tags": {
     "part_def": 80,
-    "part_usage": 65,
-    "attribute": 75,
+    "part_usage": 66,
+    "attribute": 76,
     "port": 18,
     "connection": 19,
-    "flow": 22,
+    "flow": 23,
     "action": 38,
     "conjugated_port": 3,
     "state_machine": 11,
@@ -64,7 +70,7 @@
       "dropped_too_short_or_long": 1,
       "admitted_standalone": 74,
       "admitted_with_dep_bundle": 8,
-      "failed_pilot_062": 1
+      "failed_pilot": 1
     },
     "SRC-04_training": {
       "raw_files": 100,
@@ -73,7 +79,7 @@
       "dropped_too_short_or_long": 0,
       "admitted_standalone": 2,
       "admitted_with_dep_bundle": 0,
-      "failed_pilot_062": 0
+      "failed_pilot": 0
     },
     "SRC-04_validation": {
       "raw_files": 56,
@@ -82,7 +88,7 @@
       "dropped_too_short_or_long": 0,
       "admitted_standalone": 2,
       "admitted_with_dep_bundle": 0,
-      "failed_pilot_062": 2
+      "failed_pilot": 2
     },
     "SRC-05_models": {
       "raw_files": 36,
@@ -91,7 +97,7 @@
       "dropped_too_short_or_long": 0,
       "admitted_standalone": 8,
       "admitted_with_dep_bundle": 0,
-      "failed_pilot_062": 28
+      "failed_pilot": 28
     }
   },
   "split1_difficulty": {

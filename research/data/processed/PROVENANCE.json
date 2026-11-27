@@ -1,9 +1,10 @@
 {
-  "generated_at_utc": "2026-11-26T03:44:19.851427+00:00",
+  "generated_at_utc": "2026-11-27T02:20:52.870102+00:00",
   "validator": {
     "name": "omg-sysml-v2-pilot",
-    "version": "0.62.0",
-    "tag": "2026-08"
+    "version": "0.63.1",
+    "tag": "2026-09.1",
+    "commit": "d81b2ad5016f2e2d3d4364b3d06d01d8bb12a896"
   },
   "sources": {
     "SRC-01": {

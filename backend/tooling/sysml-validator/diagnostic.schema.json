@@ -10,8 +10,8 @@
       "required": ["name", "version", "tag"],
       "properties": {
         "name": { "const": "omg-sysml-v2-pilot" },
-        "version": { "const": "0.62.0" },
-        "tag": { "const": "2026-08" }
+        "version": { "const": "0.63.1" },
+        "tag": { "const": "2026-09.1" }
       },
       "additionalProperties": false
     },

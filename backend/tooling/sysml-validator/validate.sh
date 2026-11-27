@@ -8,7 +8,7 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BUNDLE_DIR="$REPO_ROOT/.tools/sysml-pilot-0.62.0/sysml"
+BUNDLE_DIR="$REPO_ROOT/.tools/sysml-pilot-0.63.1/sysml"
 CLASSES_DIR="$SCRIPT_DIR/build/classes"
 LIBRARY_DIR="$BUNDLE_DIR/sysml.library"
 

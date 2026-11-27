@@ -4,11 +4,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 TOOLS_DIR="$REPO_ROOT/.tools"
-BUNDLE_DIR="$TOOLS_DIR/sysml-pilot-0.62.0"
-ZIP_PATH="$TOOLS_DIR/jupyter-sysml-kernel-0.62.0.zip"
+BUNDLE_DIR="$TOOLS_DIR/sysml-pilot-0.63.1"
+ZIP_PATH="$TOOLS_DIR/jupyter-sysml-kernel-0.63.1.zip"
 
-ASSET_URL="https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-08/jupyter-sysml-kernel-0.62.0.zip"
-EXPECTED_SHA256="5a015ed3f2b3d2dae14e9c3fb9602d9e1fef5f9ce33cf396c422329405cc3cb2"
+ASSET_URL="https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-09.1/jupyter-sysml-kernel-0.63.1.zip"
+EXPECTED_SHA256="2ab938037b8d3a02a3518019b6e81b356a994f4a5214727bfedcfd64bad25415"
 
 for command_name in java javac curl unzip sha256sum; do
   command -v "$command_name" >/dev/null 2>&1 || {
@@ -31,7 +31,7 @@ fi
 
 if [[ ! -d "$BUNDLE_DIR" ]]; then
   if [[ ! -f "$ZIP_PATH" ]]; then
-    echo "Downloading official SysML v2 Pilot 0.62.0 bundle..."
+    echo "Downloading official SysML v2 Pilot 0.63.1 bundle..."
     curl --fail --location --retry 3 --output "$ZIP_PATH" "$ASSET_URL"
   fi
 
@@ -68,7 +68,7 @@ javac -cp "$ALL_JAR" \
   "$SCRIPT_DIR/src/main/java/io/github/huaiguo/sysmlvalidator/ValidatorMain.java"
 
 echo "Validator bootstrap complete."
-echo "Official release: 2026-08 / 0.62.0"
+echo "Official release: 2026-09.1 / 0.63.1"
 echo "Bundle SHA256: $EXPECTED_SHA256"
 echo "Runtime JAR: $ALL_JAR"
 echo "SysML library: $LIBRARY_DIR"

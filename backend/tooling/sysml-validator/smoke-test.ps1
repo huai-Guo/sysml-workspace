@@ -61,7 +61,7 @@ function Invoke-ValidatorCase {
             }
         }
 
-        if ($Result.validator.name -ne "omg-sysml-v2-pilot" -or $Result.validator.version -ne "0.62.0" -or $Result.validator.tag -ne "2026-08") {
+        if ($Result.validator.name -ne "omg-sysml-v2-pilot" -or $Result.validator.version -ne "0.63.1" -or $Result.validator.tag -ne "2026-09.1") {
             throw "\${Name}: unexpected validator metadata."
         }
 

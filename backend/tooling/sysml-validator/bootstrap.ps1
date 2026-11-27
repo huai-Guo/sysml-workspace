@@ -6,11 +6,11 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $ToolsDir = Join-Path $RepoRoot ".tools"
-$BundleDir = Join-Path $ToolsDir "sysml-pilot-0.62.0"
-$ZipPath = Join-Path $ToolsDir "jupyter-sysml-kernel-0.62.0.zip"
+$BundleDir = Join-Path $ToolsDir "sysml-pilot-0.63.1"
+$ZipPath = Join-Path $ToolsDir "jupyter-sysml-kernel-0.63.1.zip"
 
-$AssetUrl = "https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-08/jupyter-sysml-kernel-0.62.0.zip"
-$ExpectedSha256 = "5a015ed3f2b3d2dae14e9c3fb9602d9e1fef5f9ce33cf396c422329405cc3cb2"
+$AssetUrl = "https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/releases/download/2026-09.1/jupyter-sysml-kernel-0.63.1.zip"
+$ExpectedSha256 = "2ab938037b8d3a02a3518019b6e81b356a994f4a5214727bfedcfd64bad25415"
 
 foreach ($command in @("java", "javac")) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
@@ -36,7 +36,7 @@ if ($Force) {
 
 if (-not (Test-Path $BundleDir)) {
     if (-not (Test-Path $ZipPath)) {
-        Write-Host "Downloading official SysML v2 Pilot 0.62.0 bundle..."
+        Write-Host "Downloading official SysML v2 Pilot 0.63.1 bundle..."
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest -Uri $AssetUrl -OutFile $ZipPath
     }
@@ -81,7 +81,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host ""
 Write-Host "Validator bootstrap complete."
-Write-Host "Official release: 2026-08 / 0.62.0"
+Write-Host "Official release: 2026-09.1 / 0.63.1"
 Write-Host "Bundle SHA256: $ExpectedSha256"
 Write-Host "Runtime JAR: $($AllJar.FullName)"
 Write-Host "SysML library: $LibraryDir"

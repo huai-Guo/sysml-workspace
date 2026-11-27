@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$BundleDir = Join-Path $RepoRoot ".tools\sysml-pilot-0.62.0\sysml"
+$BundleDir = Join-Path $RepoRoot ".tools\sysml-pilot-0.63.1\sysml"
 $ClassesDir = Join-Path $PSScriptRoot "build\classes"
 $LibraryDir = Join-Path $BundleDir "sysml.library"
 

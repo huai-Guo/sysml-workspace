@@ -56,8 +56,8 @@ import org.omg.sysml.interactive.SysMLInteractive;
 public final class ValidatorMain {
 
     private static final String VALIDATOR_NAME = "omg-sysml-v2-pilot";
-    private static final String VALIDATOR_VERSION = "0.62.0";
-    private static final String VALIDATOR_TAG = "2026-08";
+    private static final String VALIDATOR_VERSION = "0.63.1";
+    private static final String VALIDATOR_TAG = "2026-09.1";
     private static final Gson COMPACT_GSON = new GsonBuilder()
             .serializeNulls()
             .disableHtmlEscaping()
