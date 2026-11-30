@@ -1,0 +1,241 @@
+"""
+Offline unit tests for the Phase 2 evaluation scaffold (0 external API calls).
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+
+import httpx
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "backend" / "src"))
+sys.path.insert(0, str(REPO_ROOT))
+
+from research.eval.llm_client import AsyncEvalLLMClient
+from research.eval.prompts import (
+    BASE_SYSTEM_PROMPT,
+    REPAIR_SYSTEM_PROMPT,
+    build_cot_messages,
+    build_few_shot_messages,
+    build_repair_messages,
+    build_zero_shot_messages,
+    extract_sysml_source,
+)
+from research.eval.run_baselines import guard_blind_split
+from research.eval.topo_metrics import (
+    compute_repair_stability_metrics,
+    compute_topology_metrics,
+)
+from sysml_workspace.parser import PilotSubprocessValidator
+
+TOOLING_DIR = REPO_ROOT / "backend" / "tooling" / "sysml-validator"
+
+
+def test_prompts_are_unbiased_and_few_shot_uses_pool0() -> None:
+    assert "smallest model" not in BASE_SYSTEM_PROMPT.lower()
+    assert "smallest" not in REPAIR_SYSTEM_PROMPT.lower()
+
+    zs = build_zero_shot_messages("Model a battery pack.")
+    assert len(zs) == 2 and zs[0]["role"] == "system"
+
+    fs = build_few_shot_messages("Model a battery pack.")
+    assert "SystemA" in fs[1]["content"]
+    assert "pool0_card" not in fs[1]["content"]
+
+    cot = build_cot_messages("Model a battery pack.")
+    assert "Structure & Quantities" in cot[1]["content"]
+
+    rep = build_repair_messages(
+        requirement_prompt="Model a battery pack.",
+        current_source="package P { part x : Missing; }",
+        diagnostics=[{"kind": "semantic", "severity": "error", "line": 1, "column": 22, "message": "Missing"}],
+    )
+    assert "do not delete" in rep[0]["content"].lower()
+    assert "line=1 column=22" in rep[1]["content"]
+
+
+def test_extract_sysml_source_strictly_content_only() -> None:
+    assert extract_sysml_source(None) == ("", False)
+    assert extract_sysml_source("   ") == ("", False)
+    assert extract_sysml_source("Here is an explanation without code.") == ("", False)
+
+    fenced = "Sure!\n```sysml\npackage Demo {\n  part def Wheel;\n}\n```\nHope this helps."
+    code, ok = extract_sysml_source(fenced)
+    assert ok is True
+    assert code.startswith("package Demo {") and code.endswith("}")
+
+    unfenced = "Below is the model:\npackage Demo {\n  part def Axle;\n}\nNote: done."
+    code2, ok2 = extract_sysml_source(unfenced)
+    assert ok2 is True
+    assert code2 == "package Demo {\n  part def Axle;\n}"
+
+
+def test_llm_client_mock_transport_preserves_thinking_and_parses_reasoning() -> None:
+    captured_payloads: list[dict] = []
+    captured_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured_urls.append(str(request.url))
+        body = json.loads(request.content.decode("utf-8"))
+        captured_payloads.append(body)
+        return httpx.Response(
+            200,
+            json={
+                "id": "resp-1",
+                "model": "zhipu/glm-5.4-2026",
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "length",
+                        "message": {
+                            "role": "assistant",
+                            "reasoning_content": "part def DraftOnlyDoNotExtract;",
+                            "content": "```sysml\npackage FinalPkg {\n  part def RealPart;\n}\n```",
+                        },
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 100,
+                    "completion_tokens": 250,
+                    "total_tokens": 350,
+                    "completion_tokens_details": {"reasoning_tokens": 200},
+                },
+            },
+        )
+
+    async def _run() -> None:
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-test-key",
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            res = await client.chat(
+                model="zhipu/glm-5.4",
+                messages=build_zero_shot_messages("Test"),
+                temperature=0.0,
+                max_tokens=16384,
+                seed=42,
+            )
+            assert captured_urls[0] == "https://mock.local/v1/chat/completions"
+            assert "thinking" not in captured_payloads[0]
+            assert captured_payloads[0]["max_tokens"] == 16384
+            assert captured_payloads[0]["temperature"] == 0.0
+            assert captured_payloads[0]["seed"] == 42
+
+            assert res.error is None
+            assert res.has_reasoning is True
+            assert res.reasoning_tokens == 200
+            assert res.output_tokens == 50
+            assert res.truncated is True
+            assert res.response_model == "zhipu/glm-5.4-2026"
+
+            code, ok = extract_sysml_source(res.content)
+            assert ok is True
+            assert "RealPart" in code
+            assert "DraftOnlyDoNotExtract" not in code
+        finally:
+            await client.aclose()
+
+    asyncio.run(_run())
+
+
+def test_topology_metrics_and_cross_block_regression_with_pilot() -> None:
+    ref_src = """package PowerSys {
+    item def Energy;
+    port def PowerPort { out item e : Energy; }
+    part def Source { port outP : PowerPort; }
+    part def Sink { port inP : ~PowerPort; }
+    part system {
+        part src : Source;
+        part snk : Sink;
+        flow of Energy from src.outP.e to snk.inP.e;
+    }
+}
+"""
+    shrunk_src = """package PowerSys {
+    part def Source;
+    part system {
+        part src : Source;
+    }
+}
+"""
+    r1_src = """package Demo {
+    part def GoodBlock {
+        part sub;
+    }
+    part def BrokenBlock {
+        part x : MissingType;
+    }
+}
+"""
+    r2_src = """package Demo {
+    part def GoodBlock {
+        part sub : NewMissingType;
+    }
+    part def BrokenBlock {
+        part x;
+    }
+}
+"""
+
+    async def _run() -> None:
+        v = PilotSubprocessValidator(tooling_dir=TOOLING_DIR, use_daemon=True, timeout_seconds=30)
+        await v.warmup()
+        try:
+            ref_res = await v.validate(ref_src)
+            shrunk_res = await v.validate(shrunk_src)
+            assert ref_res.valid and ref_res.semantic_model is not None
+            assert shrunk_res.valid and shrunk_res.semantic_model is not None
+
+            perfect = compute_topology_metrics(ref_res.semantic_model, ref_res.semantic_model)
+            assert perfect["kind_f1"] == 1.0
+            assert perfect["entity_f1"] == 1.0
+            assert perfect["relation_f1"] == 1.0
+
+            degraded = compute_topology_metrics(shrunk_res.semantic_model, ref_res.semantic_model)
+            assert degraded["entity_recall"] < 0.6
+            assert degraded["kind_f1"] < 0.7
+
+            invalid_m = compute_topology_metrics(None, ref_res.semantic_model)
+            assert invalid_m["kind_f1"] == 0.0 and invalid_m["dangling_rate"] is None
+
+            res1 = await v.validate(r1_src)
+            res2 = await v.validate(r2_src)
+            stab = compute_repair_stability_metrics(
+                [
+                    {
+                        "round": 1,
+                        "source": r1_src,
+                        "valid": res1.valid,
+                        "diagnostics": [asdict(d) for d in res1.diagnostics],
+                        "semantic_model": res1.semantic_model,
+                        "partial_model": res1.partial_model,
+                    },
+                    {
+                        "round": 2,
+                        "source": r2_src,
+                        "valid": res2.valid,
+                        "diagnostics": [asdict(d) for d in res2.diagnostics],
+                        "semantic_model": res2.semantic_model,
+                        "partial_model": res2.partial_model,
+                    },
+                ]
+            )
+            assert stab["cross_block_regression"] is True
+            assert stab["regressed_block_events"] >= 1
+        finally:
+            await v.aclose()
+
+    asyncio.run(_run())
+
+
+def test_blind_split_guard() -> None:
+    with pytest.raises(RuntimeError, match="blind Split 2"):
+        guard_blind_split(Path("research/data/processed/split2a_blind_sysmbench.jsonl"), allow_blind=False)
+    guard_blind_split(Path("research/data/processed/split1_dev_diag.jsonl"), allow_blind=False)
