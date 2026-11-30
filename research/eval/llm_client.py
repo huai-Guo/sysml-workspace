@@ -5,6 +5,7 @@ Unified async OpenAI-compatible client for evaluating thinking-enabled models
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import os
@@ -101,6 +102,35 @@ def _extract_reasoning_tokens(usage: dict[str, Any]) -> int | None:
     return None
 
 
+class SlidingWindowTPMLimiter:
+    """Async 60-second sliding-window token-per-minute rate limiter."""
+
+    def __init__(self, max_tokens_per_min: int) -> None:
+        self._limit = max_tokens_per_min
+        self._lock = asyncio.Lock()
+        self._events: deque[list[Any]] = deque()
+
+    async def acquire(self, estimated_tokens: int) -> list[Any]:
+        est = max(0, estimated_tokens)
+        while True:
+            wait_s = 0.0
+            async with self._lock:
+                now = time.monotonic()
+                while self._events and now - self._events[0][0] >= 60.0:
+                    self._events.popleft()
+                used = sum(e[1] for e in self._events)
+                if used + est <= self._limit or not self._events:
+                    entry = [now, est]
+                    self._events.append(entry)
+                    return entry
+                wait_s = max(0.05, 60.0 - (now - self._events[0][0]) + 0.05)
+            await asyncio.sleep(wait_s)
+
+    async def settle(self, entry: list[Any], actual_tokens: int) -> None:
+        async with self._lock:
+            entry[1] = max(0, actual_tokens)
+
+
 class AsyncEvalLLMClient:
     """Async Chat Completions client preserving default thinking-enabled behavior."""
 
@@ -109,8 +139,9 @@ class AsyncEvalLLMClient:
         *,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout_seconds: float = 180.0,
+        timeout_seconds: float = 600.0,
         max_retries: int = 3,
+        tpm_limit: int | None = 500_000,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         if not base_url or not api_key:
@@ -118,6 +149,7 @@ class AsyncEvalLLMClient:
             base_url = base_url or cfg_url
             api_key = api_key or cfg_key
         self._max_retries = max_retries
+        self._tpm_limiter = SlidingWindowTPMLimiter(tpm_limit) if (tpm_limit and tpm_limit > 0) else None
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/") + "/",
             timeout=httpx.Timeout(timeout_seconds),
@@ -134,7 +166,7 @@ class AsyncEvalLLMClient:
         model: str,
         messages: list[dict[str, str]],
         temperature: float = 0.0,
-        max_tokens: int = 16384,
+        max_tokens: int = 32768,
         seed: int | None = 42,
     ) -> LLMCallResult:
         payload: dict[str, Any] = {
@@ -157,7 +189,11 @@ class AsyncEvalLLMClient:
         for attempt in range(self._max_retries + 1):
             started = time.perf_counter()
             ts = datetime.now(timezone.utc).isoformat()
+            resv: list[Any] | None = None
+            settled_tokens = 0
             try:
+                if self._tpm_limiter is not None:
+                    resv = await self._tpm_limiter.acquire(min(max_tokens, 6000))
                 resp = await self._client.post("chat/completions", json=payload)
                 latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
 
@@ -223,6 +259,7 @@ class AsyncEvalLLMClient:
                 prompt_tokens = _as_int(usage_dict.get("prompt_tokens"))
                 completion_tokens = _as_int(usage_dict.get("completion_tokens"))
                 total_tokens = _as_int(usage_dict.get("total_tokens"))
+                settled_tokens = total_tokens or ((prompt_tokens or 0) + (completion_tokens or 0))
                 reasoning_tokens = _extract_reasoning_tokens(usage_dict)
                 if (
                     completion_tokens is not None
@@ -302,6 +339,9 @@ class AsyncEvalLLMClient:
                     request_params=req_params,
                     error=f"{type(exc).__name__}: {exc}",
                 )
+            finally:
+                if self._tpm_limiter is not None and resv is not None:
+                    await self._tpm_limiter.settle(resv, settled_tokens)
 
         return LLMCallResult(
             requested_model=model,

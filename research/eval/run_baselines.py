@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "backend" / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from sysml_workspace.parser import PilotSubprocessValidator
+from sysml_workspace.parser import PilotSubprocessValidator, SysMLValidatorError
 from research.eval.llm_client import AsyncEvalLLMClient, EVAL_MODELS, LLMCallResult
 from research.eval.prompts import (
     build_cot_messages,
@@ -113,8 +113,29 @@ async def _validate_locked(
             "partial_model": None,
             "duration_ms": 0.0,
         }
-    async with lock:
-        res = await validator.validate(source)
+    try:
+        async with lock:
+            res = await validator.validate(source)
+    except SysMLValidatorError as exc:
+        return {
+            "valid": False,
+            "diagnostics": [
+                {
+                    "severity": "error",
+                    "kind": "internal",
+                    "message": f"Pilot validator internal failure: {exc}",
+                    "line": 1,
+                    "column": 1,
+                    "offset": 0,
+                    "length": 0,
+                    "code": None,
+                    "source": "sysml-agent-validator",
+                }
+            ],
+            "semantic_model": None,
+            "partial_model": None,
+            "duration_ms": 0.0,
+        }
     return {
         "valid": bool(res.valid and res.semantic_model is not None),
         "diagnostics": [_diag_to_dict(d) for d in res.diagnostics],
@@ -137,10 +158,20 @@ def _load_checkpoint(path: Path) -> dict[str, dict[str, Any]]:
     return records
 
 
+def _compact_record_for_disk(rec: dict[str, Any]) -> dict[str, Any]:
+    out = dict(rec)
+    compact_rounds: list[dict[str, Any]] = []
+    for rd in rec.get("rounds") or []:
+        rd_copy = {k: v for k, v in rd.items() if k not in ("semantic_model", "partial_model")}
+        compact_rounds.append(rd_copy)
+    out["rounds"] = compact_rounds
+    return out
+
+
 def _write_checkpoint(path: Path, records: dict[str, dict[str, Any]], ordered_ids: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        json.dumps(records[sid], ensure_ascii=False)
+        json.dumps(_compact_record_for_disk(records[sid]), ensure_ascii=False)
         for sid in ordered_ids
         if sid in records
     ]
@@ -269,6 +300,10 @@ async def _eval_vanilla_gcr(
 
     rounds: list[dict[str, Any]] = list(r1_base["rounds"])
     current = rounds[0]
+    if "semantic_model" not in current:
+        val_r1 = await _validate_locked(validator, val_lock, str(current.get("source") or ""))
+        current["semantic_model"] = val_r1["semantic_model"]
+        current["partial_model"] = val_r1["partial_model"]
     prompt_text = sample["input"]["requirement_prompt"]
     api_error: str | None = None
 
@@ -497,80 +532,104 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
     models = [m.strip() for m in args.models.split(",") if m.strip()]
     baselines = [b.strip() for b in args.baselines.split(",") if b.strip()]
 
-    validator = PilotSubprocessValidator(tooling_dir=TOOLING_DIR, use_daemon=True, timeout_seconds=45)
-    await validator.warmup()
-    val_lock = asyncio.Lock()
-    client = AsyncEvalLLMClient(timeout_seconds=180.0, max_retries=3)
-
     all_runs: dict[str, dict[str, list[dict[str, Any]]]] = {}
-    try:
-        # Pre-validate references once for semantic_model gold graphs
-        ref_models: dict[str, dict[str, Any]] = {}
-        for s in samples:
-            r_out = await _validate_locked(validator, val_lock, s["reference"]["sysml_source"])
-            if not r_out["valid"] or r_out["semantic_model"] is None:
-                raise RuntimeError(f"Reference sample failed Pilot: {s['sample_id']}")
-            ref_models[s["sample_id"]] = r_out["semantic_model"]
-
-        sem = asyncio.Semaphore(max(1, args.concurrency))
-
+    if args.summarize_only:
         for model in models:
             all_runs[model] = {}
             slug = model_slug(model)
             for baseline in baselines:
                 ckpt_path = out_dir / slug / f"{baseline}.jsonl"
                 records = _load_checkpoint(ckpt_path)
-                zs_ckpt = _load_checkpoint(out_dir / slug / "zero_shot.jsonl") if baseline == "vanilla_gcr" else {}
-
-                pending = [s for s in samples if s["sample_id"] not in records]
-                print(
-                    f"[eval] model={model} baseline={baseline} total={len(samples)} cached={len(records)} pending={len(pending)}",
-                    flush=True,
-                )
-
-                ckpt_lock = asyncio.Lock()
-
-                async def _run_one(sample: dict[str, Any]) -> None:
-                    sid = sample["sample_id"]
-                    async with sem:
-                        if baseline == "vanilla_gcr":
-                            rec = await _eval_vanilla_gcr(
-                                sample=sample,
-                                ref_model=ref_models[sid],
-                                model=model,
-                                zero_shot_rec=zs_ckpt.get(sid),
-                                client=client,
-                                validator=validator,
-                                val_lock=val_lock,
-                                temperature=args.temperature,
-                                max_tokens=args.max_tokens,
-                                seed=args.seed,
-                                max_repair_rounds=args.max_repair_rounds,
-                            )
-                        else:
-                            rec = await _eval_single_turn(
-                                sample=sample,
-                                ref_model=ref_models[sid],
-                                model=model,
-                                baseline=baseline,
-                                client=client,
-                                validator=validator,
-                                val_lock=val_lock,
-                                temperature=args.temperature,
-                                max_tokens=args.max_tokens,
-                                seed=args.seed,
-                            )
-                    async with ckpt_lock:
-                        records[sid] = rec
-                        _write_checkpoint(ckpt_path, records, ordered_ids)
-
-                if pending:
-                    await asyncio.gather(*(_run_one(s) for s in pending))
-
                 all_runs[model][baseline] = [records[sid] for sid in ordered_ids if sid in records]
-    finally:
-        await client.aclose()
-        await validator.aclose()
+    else:
+        validator = PilotSubprocessValidator(tooling_dir=TOOLING_DIR, use_daemon=True, timeout_seconds=45)
+        await validator.warmup()
+        val_lock = asyncio.Lock()
+        client = AsyncEvalLLMClient(
+            timeout_seconds=args.timeout,
+            max_retries=3,
+            tpm_limit=args.tpm_limit,
+        )
+
+        try:
+            # Pre-validate references once for semantic_model gold graphs
+            ref_models: dict[str, dict[str, Any]] = {}
+            for s in samples:
+                r_out = await _validate_locked(validator, val_lock, s["reference"]["sysml_source"])
+                if not r_out["valid"] or r_out["semantic_model"] is None:
+                    raise RuntimeError(f"Reference sample failed Pilot: {s['sample_id']}")
+                ref_models[s["sample_id"]] = r_out["semantic_model"]
+
+            sem = asyncio.Semaphore(max(1, args.concurrency))
+
+            for model in models:
+                all_runs[model] = {}
+                slug = model_slug(model)
+                for baseline in baselines:
+                    ckpt_path = out_dir / slug / f"{baseline}.jsonl"
+                    records = _load_checkpoint(ckpt_path)
+                    zs_ckpt = _load_checkpoint(out_dir / slug / "zero_shot.jsonl") if baseline == "vanilla_gcr" else {}
+
+                    pending = [s for s in samples if s["sample_id"] not in records]
+                    print(
+                        f"[eval] model={model} baseline={baseline} total={len(samples)} cached={len(records)} pending={len(pending)}",
+                        flush=True,
+                    )
+
+                    ckpt_lock = asyncio.Lock()
+
+                    async def _run_one(sample: dict[str, Any]) -> None:
+                        sid = sample["sample_id"]
+                        async with sem:
+                            if baseline == "vanilla_gcr":
+                                rec = await _eval_vanilla_gcr(
+                                    sample=sample,
+                                    ref_model=ref_models[sid],
+                                    model=model,
+                                    zero_shot_rec=zs_ckpt.get(sid),
+                                    client=client,
+                                    validator=validator,
+                                    val_lock=val_lock,
+                                    temperature=args.temperature,
+                                    max_tokens=args.max_tokens,
+                                    seed=args.seed,
+                                    max_repair_rounds=args.max_repair_rounds,
+                                )
+                            else:
+                                rec = await _eval_single_turn(
+                                    sample=sample,
+                                    ref_model=ref_models[sid],
+                                    model=model,
+                                    baseline=baseline,
+                                    client=client,
+                                    validator=validator,
+                                    val_lock=val_lock,
+                                    temperature=args.temperature,
+                                    max_tokens=args.max_tokens,
+                                    seed=args.seed,
+                                )
+                        async with ckpt_lock:
+                            records[sid] = rec
+                            _write_checkpoint(ckpt_path, records, ordered_ids)
+                            done_n = len(records)
+                            if done_n % 10 == 0 or done_n == len(samples):
+                                valid_n = sum(1 for r in records.values() if r.get("valid"))
+                                err_n = sum(1 for r in records.values() if r.get("api_error") is not None)
+                                print(
+                                    f"[progress] model={model} baseline={baseline} done={done_n}/{len(samples)} valid={valid_n}/{done_n} api_err={err_n}",
+                                    flush=True,
+                                )
+
+                    if pending:
+                        await asyncio.gather(*(_run_one(s) for s in pending))
+
+                    all_runs[model][baseline] = [records[sid] for sid in ordered_ids if sid in records]
+        finally:
+            await client.aclose()
+            await validator.aclose()
+
+    if args.no_summary:
+        return {"skipped_summary": True, "models": models, "baselines": baselines}
 
     run_config = {
         "split": str(split_path.relative_to(REPO_ROOT)).replace("\\", "/") if split_path.is_relative_to(REPO_ROOT) else str(split_path),
@@ -579,6 +638,8 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
         "baselines": baselines,
         "temperature": args.temperature,
         "max_tokens": args.max_tokens,
+        "timeout_seconds": args.timeout,
+        "tpm_limit": args.tpm_limit,
         "seed": args.seed,
         "max_repair_rounds": args.max_repair_rounds,
         "thinking_mode": "default_enabled",
@@ -603,12 +664,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--models", default=",".join(EVAL_MODELS))
     p.add_argument("--baselines", default=",".join(ALL_BASELINES))
     p.add_argument("--sample-ids", default="")
-    p.add_argument("--max-tokens", type=int, default=16384)
+    p.add_argument("--max-tokens", type=int, default=32768)
+    p.add_argument("--timeout", type=float, default=600.0)
+    p.add_argument("--tpm-limit", type=int, default=500000)
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--max-repair-rounds", type=int, default=3)
-    p.add_argument("--concurrency", type=int, default=4)
+    p.add_argument("--concurrency", type=int, default=8)
     p.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
+    p.add_argument("--no-summary", action="store_true")
+    p.add_argument("--summarize-only", action="store_true")
     p.add_argument("--allow-blind", action="store_true")
     return p.parse_args(argv)
 

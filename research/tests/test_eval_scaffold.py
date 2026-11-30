@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "backend" / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from research.eval.llm_client import AsyncEvalLLMClient
+from research.eval.llm_client import AsyncEvalLLMClient, SlidingWindowTPMLimiter
 from research.eval.prompts import (
     BASE_SYSTEM_PROMPT,
     REPAIR_SYSTEM_PROMPT,
@@ -239,3 +239,15 @@ def test_blind_split_guard() -> None:
     with pytest.raises(RuntimeError, match="blind Split 2"):
         guard_blind_split(Path("research/data/processed/split2a_blind_sysmbench.jsonl"), allow_blind=False)
     guard_blind_split(Path("research/data/processed/split1_dev_diag.jsonl"), allow_blind=False)
+
+
+def test_sliding_window_tpm_limiter() -> None:
+    async def _run() -> None:
+        limiter = SlidingWindowTPMLimiter(max_tokens_per_min=1000)
+        e1 = await limiter.acquire(600)
+        await limiter.settle(e1, 400)
+        e2 = await limiter.acquire(500)
+        await limiter.settle(e2, 500)
+        assert sum(e[1] for e in limiter._events) == 900
+
+    asyncio.run(_run())
