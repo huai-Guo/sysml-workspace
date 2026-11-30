@@ -11,9 +11,15 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT))
+
+from research.eval.llm_client import EVAL_MODELS
+from research.eval.run_baselines import model_slug as to_model_slug
+
 DEFAULT_SPLIT = REPO_ROOT / "research" / "data" / "processed" / "split1_dev_diag.jsonl"
 DEFAULT_OUT_DIR = REPO_ROOT / "research" / "results" / "phase2_split1_diag"
 
@@ -35,7 +41,11 @@ def percentile(sorted_vals: list[float], pct: float) -> float | None:
     return round(sorted_vals[idx], 2)
 
 
-def analyze_directory(split_path: Path, results_dir: Path) -> tuple[dict[str, Any], str]:
+def analyze_directory(
+    split_path: Path,
+    results_dir: Path,
+    model_slugs: set[str] | None = None,
+) -> tuple[dict[str, Any], str]:
     split_rows = {
         r["sample_id"]: r
         for r in (
@@ -62,6 +72,8 @@ def analyze_directory(split_path: Path, results_dir: Path) -> tuple[dict[str, An
 
     for model_dir in sorted(p for p in results_dir.iterdir() if p.is_dir()):
         model_slug = model_dir.name
+        if model_slugs is not None and model_slug not in model_slugs:
+            continue
         for jsonl_path in sorted(model_dir.glob("*.jsonl")):
             baseline = jsonl_path.stem
             rows = [
@@ -258,11 +270,14 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Analyze Phase 2 baseline errors and repair dynamics.")
     p.add_argument("--split", default=str(DEFAULT_SPLIT))
     p.add_argument("--results-dir", default=str(DEFAULT_OUT_DIR))
+    p.add_argument("--models", default=",".join(EVAL_MODELS))
     args = p.parse_args()
 
     split_path = Path(args.split).resolve()
     results_dir = Path(args.results_dir).resolve()
-    out_json, out_md = analyze_directory(split_path, results_dir)
+    raw_models = [m.strip() for m in args.models.split(",") if m.strip()]
+    slugs = {to_model_slug(m) for m in raw_models} if raw_models else None
+    out_json, out_md = analyze_directory(split_path, results_dir, model_slugs=slugs)
     (results_dir / "ERROR_ANALYSIS.json").write_text(
         json.dumps(out_json, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",

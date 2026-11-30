@@ -26,7 +26,7 @@ from research.eval.prompts import (
     build_zero_shot_messages,
     extract_sysml_source,
 )
-from research.eval.run_baselines import guard_blind_split
+from research.eval.run_baselines import guard_blind_split, summarize_records
 from research.eval.topo_metrics import (
     compute_repair_stability_metrics,
     compute_topology_metrics,
@@ -251,3 +251,42 @@ def test_sliding_window_tpm_limiter() -> None:
         assert sum(e[1] for e in limiter._events) == 900
 
     asyncio.run(_run())
+
+
+def test_summarize_records_truncation_and_all_round_models() -> None:
+    recs = [
+        {
+            "sample_id": "s1",
+            "valid": True,
+            "extraction_success": True,
+            "truncated": True,
+            "final_round": 2,
+            "response_model": "snap-b",
+            "topology": {"kind_f1": 0.8, "entity_precision": 0.8, "entity_recall": 0.8, "entity_f1": 0.8, "relation_kind_f1": 0.7, "relation_f1": 0.7},
+            "stability": {"cross_block_regression": False, "element_loss": False, "delete_to_pass": False},
+            "rounds": [
+                {"round": 1, "valid": False, "diagnostics": [{"severity": "error"}], "llm": {"truncated": True, "response_model": "snap-a"}},
+                {"round": 2, "valid": True, "diagnostics": [], "llm": {"truncated": False, "response_model": "snap-b"}},
+            ],
+        },
+        {
+            "sample_id": "s2",
+            "valid": False,
+            "extraction_success": True,
+            "truncated": True,
+            "final_round": 2,
+            "response_model": "snap-a",
+            "topology": {"kind_f1": 0.0, "entity_precision": 0.0, "entity_recall": 0.0, "entity_f1": 0.0, "relation_kind_f1": 0.0, "relation_f1": 0.0},
+            "stability": {"cross_block_regression": False, "element_loss": False, "delete_to_pass": False},
+            "rounds": [
+                {"round": 1, "valid": False, "diagnostics": [{"severity": "error"}], "llm": {"truncated": False, "response_model": "snap-a"}},
+                {"round": 2, "valid": False, "diagnostics": [{"severity": "error"}], "llm": {"truncated": True, "response_model": "snap-a"}},
+            ],
+        },
+    ]
+    s = summarize_records(recs, max_repair_rounds=3)
+    assert s["first_round_truncated_rate"] == 0.5
+    assert s["any_round_truncated_rate"] == 1.0
+    assert s["final_round_truncated_rate"] == 0.5
+    assert s["response_model_counts"] == {"snap-a": 3, "snap-b": 1}
+    assert s["observed_response_models"] == ["snap-a", "snap-b"]

@@ -1,46 +1,46 @@
 {
-  "total_error_diagnostics": 23498,
+  "total_error_diagnostics": 21406,
   "unique_normalized_patterns": 92,
   "top_25_diagnostic_patterns": [
     {
       "kind": "syntax",
       "normalized_message": "no viable alternative at input '<ID>'",
-      "total_occurrences": 5095,
+      "total_occurrences": 3947,
       "by_model": {
-        "deepseek-v4-flash": 2867,
+        "dashscope__deepseek-v4.1-flash": 1719,
         "qwen4-max": 976,
         "zhipu__glm-5.4": 1252
       },
       "by_baseline": {
-        "cot": 1149,
-        "few_shot": 909,
-        "vanilla_gcr": 2133,
-        "zero_shot": 904
+        "cot": 930,
+        "few_shot": 586,
+        "vanilla_gcr": 1604,
+        "zero_shot": 827
       },
       "by_subset": {
-        "engineering_system": 3457,
-        "grammar_stress_test": 1638
+        "engineering_system": 2808,
+        "grammar_stress_test": 1139
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 2,
           "raw_message": "no viable alternative at input '::'"
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 3,
           "raw_message": "no viable alternative at input '::'"
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 4,
@@ -51,91 +51,91 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Type '<ID>'.",
-      "total_occurrences": 3482,
+      "total_occurrences": 3274,
       "by_model": {
-        "deepseek-v4-flash": 1767,
+        "dashscope__deepseek-v4.1-flash": 1559,
         "qwen4-max": 1014,
         "zhipu__glm-5.4": 701
       },
       "by_baseline": {
-        "cot": 784,
-        "few_shot": 379,
-        "vanilla_gcr": 1618,
-        "zero_shot": 701
+        "cot": 882,
+        "few_shot": 295,
+        "vanilla_gcr": 1328,
+        "zero_shot": 769
       },
       "by_subset": {
-        "engineering_system": 3116,
-        "grammar_stress_test": 366
+        "engineering_system": 2973,
+        "grammar_stress_test": 301
       },
       "examples": [
         {
           "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 9,
-          "raw_message": "Couldn't resolve reference to Type 'Density'."
+          "line": 55,
+          "raw_message": "Couldn't resolve reference to Type 'VelocityValue'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 10,
-          "raw_message": "Couldn't resolve reference to Type 'SpecificGasConstant'."
+          "line": 21,
+          "raw_message": "Couldn't resolve reference to Type 'String'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 11,
-          "raw_message": "Couldn't resolve reference to Type 'ThermodynamicTemperature'."
+          "line": 22,
+          "raw_message": "Couldn't resolve reference to Type 'String'."
         }
       ]
     },
     {
       "kind": "semantic",
       "normalized_message": "An attribute must be typed by attribute definitions.",
-      "total_occurrences": 2670,
+      "total_occurrences": 2869,
       "by_model": {
-        "deepseek-v4-flash": 1247,
+        "dashscope__deepseek-v4.1-flash": 1446,
         "qwen4-max": 939,
         "zhipu__glm-5.4": 484
       },
       "by_baseline": {
-        "cot": 650,
-        "few_shot": 263,
-        "vanilla_gcr": 1276,
-        "zero_shot": 481
+        "cot": 857,
+        "few_shot": 276,
+        "vanilla_gcr": 1142,
+        "zero_shot": 594
       },
       "by_subset": {
-        "engineering_system": 2502,
-        "grammar_stress_test": 168
+        "engineering_system": 2731,
+        "grammar_stress_test": 138
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 56,
+          "line": 21,
           "raw_message": "An attribute must be typed by attribute definitions."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 57,
+          "line": 22,
           "raw_message": "An attribute must be typed by attribute definitions."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 58,
+          "line": 26,
           "raw_message": "An attribute must be typed by attribute definitions."
         }
       ]
@@ -143,226 +143,226 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Feature '<ID>'.",
-      "total_occurrences": 2429,
+      "total_occurrences": 2286,
       "by_model": {
-        "deepseek-v4-flash": 541,
+        "dashscope__deepseek-v4.1-flash": 398,
         "qwen4-max": 1465,
         "zhipu__glm-5.4": 423
       },
       "by_baseline": {
-        "cot": 259,
-        "few_shot": 279,
-        "vanilla_gcr": 1206,
-        "zero_shot": 685
+        "cot": 335,
+        "few_shot": 276,
+        "vanilla_gcr": 947,
+        "zero_shot": 728
       },
       "by_subset": {
-        "engineering_system": 2212,
-        "grammar_stress_test": 217
+        "engineering_system": 2096,
+        "grammar_stress_test": 190
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 81,
-          "raw_message": "Couldn't resolve reference to Feature 'density'."
+          "line": 77,
+          "raw_message": "Couldn't resolve reference to Feature 'commandOut'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 82,
-          "raw_message": "Couldn't resolve reference to Feature 'specificGasConstant'."
+          "line": 77,
+          "raw_message": "Couldn't resolve reference to Feature 'commandIn'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 83,
-          "raw_message": "Couldn't resolve reference to Feature 'temperature'."
+          "line": 78,
+          "raw_message": "Couldn't resolve reference to Feature 'lightOut'."
         }
       ]
     },
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Element '<ID>'.",
-      "total_occurrences": 1396,
+      "total_occurrences": 1761,
       "by_model": {
-        "deepseek-v4-flash": 444,
+        "dashscope__deepseek-v4.1-flash": 809,
         "qwen4-max": 624,
         "zhipu__glm-5.4": 328
       },
       "by_baseline": {
-        "cot": 283,
-        "few_shot": 216,
-        "vanilla_gcr": 565,
-        "zero_shot": 332
+        "cot": 391,
+        "few_shot": 222,
+        "vanilla_gcr": 722,
+        "zero_shot": 426
       },
       "by_subset": {
-        "engineering_system": 1313,
-        "grammar_stress_test": 83
+        "engineering_system": 1684,
+        "grammar_stress_test": 77
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 81,
-          "raw_message": "Couldn't resolve reference to Element 'kg'."
+          "line": 120,
+          "raw_message": "Couldn't resolve reference to Element 'host'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 81,
-          "raw_message": "Couldn't resolve reference to Element 'm'."
+          "line": 14,
+          "raw_message": "Couldn't resolve reference to Element 'mm'."
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 82,
-          "raw_message": "Couldn't resolve reference to Element 'J'."
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
-      "normalized_message": "A usage must be typed by definitions.",
-      "total_occurrences": 1053,
-      "by_model": {
-        "deepseek-v4-flash": 584,
-        "qwen4-max": 252,
-        "zhipu__glm-5.4": 217
-      },
-      "by_baseline": {
-        "cot": 261,
-        "few_shot": 171,
-        "vanilla_gcr": 441,
-        "zero_shot": 180
-      },
-      "by_subset": {
-        "engineering_system": 821,
-        "grammar_stress_test": 232
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 9,
-          "raw_message": "A usage must be typed by definitions."
-        },
-        {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 10,
-          "raw_message": "A usage must be typed by definitions."
-        },
-        {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 11,
-          "raw_message": "A usage must be typed by definitions."
+          "line": 15,
+          "raw_message": "Couldn't resolve reference to Element 'mm'."
         }
       ]
     },
     {
       "kind": "semantic",
       "normalized_message": "Cannot override a binding feature value",
-      "total_occurrences": 891,
+      "total_occurrences": 1055,
       "by_model": {
-        "deepseek-v4-flash": 34,
+        "dashscope__deepseek-v4.1-flash": 198,
         "qwen4-max": 767,
         "zhipu__glm-5.4": 90
       },
       "by_baseline": {
-        "cot": 101,
-        "vanilla_gcr": 390,
-        "few_shot": 220,
-        "zero_shot": 180
+        "cot": 126,
+        "few_shot": 233,
+        "vanilla_gcr": 446,
+        "zero_shot": 250
       },
       "by_subset": {
-        "engineering_system": 882,
-        "grammar_stress_test": 9
+        "engineering_system": 1045,
+        "grammar_stress_test": 10
       },
       "examples": [
         {
-          "sample_id": "dev_src05_091",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 128,
+          "line": 69,
           "raw_message": "Cannot override a binding feature value"
         },
         {
-          "sample_id": "dev_src05_091",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 133,
+          "line": 70,
           "raw_message": "Cannot override a binding feature value"
         },
         {
-          "sample_id": "dev_src05_091",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 138,
+          "line": 71,
           "raw_message": "Cannot override a binding feature value"
         }
       ]
     },
     {
       "kind": "semantic",
-      "normalized_message": "Must have at least two related elements",
-      "total_occurrences": 871,
+      "normalized_message": "A usage must be typed by definitions.",
+      "total_occurrences": 775,
       "by_model": {
-        "deepseek-v4-flash": 319,
+        "dashscope__deepseek-v4.1-flash": 306,
+        "qwen4-max": 252,
+        "zhipu__glm-5.4": 217
+      },
+      "by_baseline": {
+        "cot": 237,
+        "few_shot": 48,
+        "vanilla_gcr": 333,
+        "zero_shot": 157
+      },
+      "by_subset": {
+        "engineering_system": 590,
+        "grammar_stress_test": 185
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_001",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 55,
+          "raw_message": "A usage must be typed by definitions."
+        },
+        {
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 52,
+          "raw_message": "A usage must be typed by definitions."
+        },
+        {
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 56,
+          "raw_message": "A usage must be typed by definitions."
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "Must have at least two related elements",
+      "total_occurrences": 722,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 170,
         "qwen4-max": 313,
         "zhipu__glm-5.4": 239
       },
       "by_baseline": {
-        "cot": 182,
-        "few_shot": 132,
-        "vanilla_gcr": 396,
-        "zero_shot": 161
+        "cot": 168,
+        "few_shot": 103,
+        "vanilla_gcr": 307,
+        "zero_shot": 144
       },
       "by_subset": {
-        "engineering_system": 656,
-        "grammar_stress_test": 215
+        "engineering_system": 549,
+        "grammar_stress_test": 173
       },
       "examples": [
         {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_007",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 116,
-          "raw_message": "Must have at least two related elements"
-        },
-        {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 123,
+          "line": 11,
           "raw_message": "Must have at least two related elements"
         },
         {
           "sample_id": "dev_src04_007",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 17,
+          "raw_message": "Must have at least two related elements"
+        },
+        {
+          "sample_id": "dev_src04_007",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 23,
@@ -373,45 +373,45 @@
     {
       "kind": "semantic",
       "normalized_message": "An occurrence, item or part must be typed by occurrence definitions.",
-      "total_occurrences": 724,
+      "total_occurrences": 630,
       "by_model": {
-        "deepseek-v4-flash": 352,
+        "dashscope__deepseek-v4.1-flash": 258,
         "qwen4-max": 209,
         "zhipu__glm-5.4": 163
       },
       "by_baseline": {
-        "cot": 85,
-        "few_shot": 114,
-        "vanilla_gcr": 326,
-        "zero_shot": 199
+        "cot": 110,
+        "few_shot": 121,
+        "vanilla_gcr": 239,
+        "zero_shot": 160
       },
       "by_subset": {
-        "engineering_system": 670,
-        "grammar_stress_test": 54
+        "engineering_system": 580,
+        "grammar_stress_test": 50
       },
       "examples": [
         {
-          "sample_id": "dev_src04_011",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 15,
+          "line": 73,
           "raw_message": "An occurrence, item or part must be typed by occurrence definitions."
         },
         {
-          "sample_id": "dev_src04_011",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 16,
+          "line": 74,
           "raw_message": "An occurrence, item or part must be typed by occurrence definitions."
         },
         {
-          "sample_id": "dev_src04_011",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 21,
+          "line": 75,
           "raw_message": "An occurrence, item or part must be typed by occurrence definitions."
         }
       ]
@@ -419,45 +419,45 @@
     {
       "kind": "syntax",
       "normalized_message": "mismatched input '<ID>' expecting '<ID>'",
-      "total_occurrences": 659,
+      "total_occurrences": 562,
       "by_model": {
-        "deepseek-v4-flash": 338,
+        "dashscope__deepseek-v4.1-flash": 241,
         "qwen4-max": 145,
         "zhipu__glm-5.4": 176
       },
       "by_baseline": {
-        "cot": 161,
-        "few_shot": 76,
-        "vanilla_gcr": 298,
-        "zero_shot": 124
+        "cot": 139,
+        "few_shot": 53,
+        "vanilla_gcr": 255,
+        "zero_shot": 115
       },
       "by_subset": {
-        "engineering_system": 432,
-        "grammar_stress_test": 227
+        "engineering_system": 374,
+        "grammar_stress_test": 188
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 2,
           "raw_message": "mismatched input 'import' expecting '}'"
         },
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 74,
-          "raw_message": "mismatched input ';' expecting '}'"
-        },
-        {
           "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
           "line": 2,
+          "raw_message": "mismatched input 'import' expecting '}'"
+        },
+        {
+          "sample_id": "dev_src04_004",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 8,
           "raw_message": "mismatched input 'import' expecting '}'"
         }
       ]
@@ -465,45 +465,45 @@
     {
       "kind": "semantic",
       "normalized_message": "Cannot identify flow end (use dot notation)",
-      "total_occurrences": 381,
+      "total_occurrences": 329,
       "by_model": {
-        "deepseek-v4-flash": 84,
+        "dashscope__deepseek-v4.1-flash": 32,
         "qwen4-max": 197,
         "zhipu__glm-5.4": 100
       },
       "by_baseline": {
-        "cot": 113,
-        "few_shot": 50,
-        "vanilla_gcr": 148,
-        "zero_shot": 70
+        "cot": 97,
+        "few_shot": 41,
+        "vanilla_gcr": 126,
+        "zero_shot": 65
       },
       "by_subset": {
-        "engineering_system": 316,
-        "grammar_stress_test": 65
+        "grammar_stress_test": 53,
+        "engineering_system": 276
       },
       "examples": [
         {
-          "sample_id": "dev_src04_013",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_047",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 28,
+          "line": 81,
           "raw_message": "Cannot identify flow end (use dot notation)"
         },
         {
-          "sample_id": "dev_src04_013",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_047",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 28,
+          "line": 81,
           "raw_message": "Cannot identify flow end (use dot notation)"
         },
         {
-          "sample_id": "dev_src04_013",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 34,
+          "line": 102,
           "raw_message": "Cannot identify flow end (use dot notation)"
         }
       ]
@@ -511,45 +511,45 @@
     {
       "kind": "syntax",
       "normalized_message": "missing EOF at '<ID>'",
-      "total_occurrences": 318,
+      "total_occurrences": 252,
       "by_model": {
-        "deepseek-v4-flash": 178,
+        "dashscope__deepseek-v4.1-flash": 112,
         "qwen4-max": 70,
         "zhipu__glm-5.4": 70
       },
       "by_baseline": {
-        "cot": 79,
-        "few_shot": 35,
-        "vanilla_gcr": 150,
-        "zero_shot": 54
+        "cot": 63,
+        "few_shot": 25,
+        "vanilla_gcr": 114,
+        "zero_shot": 50
       },
       "by_subset": {
-        "engineering_system": 190,
-        "grammar_stress_test": 128
+        "engineering_system": 157,
+        "grammar_stress_test": 95
       },
       "examples": [
         {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 85,
-          "raw_message": "missing EOF at '}'"
+          "line": 208,
+          "raw_message": "missing EOF at 'transition'"
         },
         {
           "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 209,
+          "line": 109,
           "raw_message": "missing EOF at '}'"
         },
         {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 82,
+          "line": 128,
           "raw_message": "missing EOF at '}'"
         }
       ]
@@ -557,45 +557,45 @@
     {
       "kind": "semantic",
       "normalized_message": "Must be an accessible feature (use dot notation for nesting)",
-      "total_occurrences": 307,
+      "total_occurrences": 236,
       "by_model": {
-        "deepseek-v4-flash": 115,
+        "dashscope__deepseek-v4.1-flash": 44,
         "qwen4-max": 160,
         "zhipu__glm-5.4": 32
       },
       "by_baseline": {
-        "cot": 37,
-        "few_shot": 38,
-        "vanilla_gcr": 128,
-        "zero_shot": 104
+        "cot": 35,
+        "few_shot": 32,
+        "vanilla_gcr": 93,
+        "zero_shot": 76
       },
       "by_subset": {
-        "engineering_system": 239,
-        "grammar_stress_test": 68
+        "engineering_system": 189,
+        "grammar_stress_test": 47
       },
       "examples": [
         {
-          "sample_id": "dev_src04_008",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_007",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 22,
+          "line": 38,
           "raw_message": "Must be an accessible feature (use dot notation for nesting)"
         },
         {
-          "sample_id": "dev_src04_008",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_007",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 23,
+          "line": 38,
           "raw_message": "Must be an accessible feature (use dot notation for nesting)"
         },
         {
-          "sample_id": "dev_src04_008",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_007",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 28,
+          "line": 45,
           "raw_message": "Must be an accessible feature (use dot notation for nesting)"
         }
       ]
@@ -603,183 +603,183 @@
     {
       "kind": "syntax",
       "normalized_message": "missing '<ID>' at '<ID>'",
-      "total_occurrences": 201,
+      "total_occurrences": 180,
       "by_model": {
-        "deepseek-v4-flash": 98,
+        "dashscope__deepseek-v4.1-flash": 77,
         "qwen4-max": 75,
         "zhipu__glm-5.4": 28
       },
       "by_baseline": {
         "cot": 33,
-        "few_shot": 57,
-        "vanilla_gcr": 73,
-        "zero_shot": 38
+        "few_shot": 22,
+        "vanilla_gcr": 76,
+        "zero_shot": 49
       },
       "by_subset": {
-        "engineering_system": 138,
-        "grammar_stress_test": 63
+        "engineering_system": 130,
+        "grammar_stress_test": 50
       },
       "examples": [
         {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 208,
-          "raw_message": "missing '}' at 'sending'"
+          "line": 207,
+          "raw_message": "missing '}' at 'start'"
         },
         {
-          "sample_id": "dev_src04_017",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_018",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 134,
-          "raw_message": "missing '}' at 'mm'"
+          "line": 55,
+          "raw_message": "missing '}' at 'boltCount'"
         },
         {
-          "sample_id": "dev_src04_024",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_065",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 23,
-          "raw_message": "missing '}' at 'presidentOfCountry'"
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
-      "normalized_message": "Couldn't resolve reference to Classifier '<ID>'.",
-      "total_occurrences": 196,
-      "by_model": {
-        "deepseek-v4-flash": 60,
-        "qwen4-max": 70,
-        "zhipu__glm-5.4": 66
-      },
-      "by_baseline": {
-        "cot": 10,
-        "vanilla_gcr": 129,
-        "zero_shot": 55,
-        "few_shot": 2
-      },
-      "by_subset": {
-        "engineering_system": 189,
-        "grammar_stress_test": 7
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_001",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 80,
-          "raw_message": "Couldn't resolve reference to Classifier 'MovingGasParcel'."
-        },
-        {
-          "sample_id": "dev_src04_030",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 31,
-          "raw_message": "Couldn't resolve reference to Classifier 'SemanticMetadata'."
-        },
-        {
-          "sample_id": "dev_src04_035",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 31,
-          "raw_message": "Couldn't resolve reference to Classifier 'Requirement'."
+          "line": 13,
+          "raw_message": "missing '>' at 'i'"
         }
       ]
     },
     {
       "kind": "syntax",
       "normalized_message": "Empty extracted SysML source.",
-      "total_occurrences": 181,
+      "total_occurrences": 175,
       "by_model": {
-        "deepseek-v4-flash": 13,
+        "dashscope__deepseek-v4.1-flash": 7,
         "qwen4-max": 22,
         "zhipu__glm-5.4": 146
       },
       "by_baseline": {
-        "cot": 33,
-        "few_shot": 14,
-        "vanilla_gcr": 111,
-        "zero_shot": 23
+        "vanilla_gcr": 110,
+        "cot": 31,
+        "few_shot": 13,
+        "zero_shot": 21
       },
       "by_subset": {
-        "engineering_system": 129,
-        "grammar_stress_test": 52
+        "engineering_system": 124,
+        "grammar_stress_test": 51
       },
       "examples": [
         {
-          "sample_id": "dev_src04_003",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
+          "sample_id": "dev_src04_026",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "vanilla_gcr",
+          "round": 2,
           "line": 1,
           "raw_message": "Empty extracted SysML source."
         },
         {
-          "sample_id": "dev_src04_018",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
+          "sample_id": "dev_src04_026",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "vanilla_gcr",
+          "round": 4,
           "line": 1,
           "raw_message": "Empty extracted SysML source."
         },
         {
-          "sample_id": "dev_src04_055",
-          "model": "deepseek-v4-flash",
-          "baseline": "few_shot",
-          "round": 1,
+          "sample_id": "dev_src04_050",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "vanilla_gcr",
+          "round": 3,
           "line": 1,
           "raw_message": "Empty extracted SysML source."
         }
       ]
     },
     {
+      "kind": "semantic",
+      "normalized_message": "Couldn't resolve reference to Classifier '<ID>'.",
+      "total_occurrences": 174,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 38,
+        "qwen4-max": 70,
+        "zhipu__glm-5.4": 66
+      },
+      "by_baseline": {
+        "cot": 9,
+        "few_shot": 5,
+        "vanilla_gcr": 104,
+        "zero_shot": 56
+      },
+      "by_subset": {
+        "engineering_system": 172,
+        "grammar_stress_test": 2
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 121,
+          "raw_message": "Couldn't resolve reference to Classifier 'TorqueGeneration'."
+        },
+        {
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 126,
+          "raw_message": "Couldn't resolve reference to Classifier 'TorqueAmplification'."
+        },
+        {
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 131,
+          "raw_message": "Couldn't resolve reference to Classifier 'TorqueGeneration'."
+        }
+      ]
+    },
+    {
       "kind": "syntax",
       "normalized_message": "extraneous input '<ID>' expecting EOF",
-      "total_occurrences": 180,
+      "total_occurrences": 161,
       "by_model": {
-        "deepseek-v4-flash": 93,
+        "dashscope__deepseek-v4.1-flash": 74,
         "qwen4-max": 38,
         "zhipu__glm-5.4": 49
       },
       "by_baseline": {
-        "cot": 41,
-        "few_shot": 17,
-        "vanilla_gcr": 84,
-        "zero_shot": 38
+        "cot": 42,
+        "few_shot": 14,
+        "vanilla_gcr": 70,
+        "zero_shot": 35
       },
       "by_subset": {
-        "engineering_system": 109,
-        "grammar_stress_test": 71
+        "engineering_system": 91,
+        "grammar_stress_test": 70
       },
       "examples": [
         {
-          "sample_id": "dev_src04_006",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_005",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 19,
+          "line": 139,
+          "raw_message": "extraneous input '}' expecting EOF"
+        },
+        {
+          "sample_id": "dev_src04_006",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 51,
           "raw_message": "extraneous input '}' expecting EOF"
         },
         {
           "sample_id": "dev_src04_007",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 50,
-          "raw_message": "extraneous input '}' expecting EOF"
-        },
-        {
-          "sample_id": "dev_src04_008",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 44,
+          "line": 48,
           "raw_message": "extraneous input '}' expecting EOF"
         }
       ]
@@ -787,273 +787,92 @@
     {
       "kind": "semantic",
       "normalized_message": "Must invoke a behavior or a behavioral feature",
-      "total_occurrences": 150,
+      "total_occurrences": 133,
       "by_model": {
-        "deepseek-v4-flash": 47,
+        "dashscope__deepseek-v4.1-flash": 30,
         "qwen4-max": 81,
         "zhipu__glm-5.4": 22
       },
       "by_baseline": {
-        "cot": 52,
-        "few_shot": 24,
-        "vanilla_gcr": 43,
-        "zero_shot": 31
-      },
-      "by_subset": {
-        "engineering_system": 122,
-        "grammar_stress_test": 28
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_017",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 73,
-          "raw_message": "Must invoke a behavior or a behavioral feature"
-        },
-        {
-          "sample_id": "dev_src05_091",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 74,
-          "raw_message": "Must invoke a behavior or a behavioral feature"
-        },
-        {
-          "sample_id": "dev_src05_091",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 74,
-          "raw_message": "Must invoke a behavior or a behavioral feature"
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
-      "normalized_message": "A port must be typed by port definitions.",
-      "total_occurrences": 145,
-      "by_model": {
-        "deepseek-v4-flash": 69,
-        "qwen4-max": 44,
-        "zhipu__glm-5.4": 32
-      },
-      "by_baseline": {
-        "cot": 22,
+        "cot": 47,
         "few_shot": 19,
-        "vanilla_gcr": 80,
-        "zero_shot": 24
+        "vanilla_gcr": 42,
+        "zero_shot": 25
       },
       "by_subset": {
-        "engineering_system": 133,
-        "grammar_stress_test": 12
+        "engineering_system": 113,
+        "grammar_stress_test": 20
       },
       "examples": [
         {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_006",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 164,
-          "raw_message": "A port must be typed by port definitions."
+          "line": 35,
+          "raw_message": "Must invoke a behavior or a behavioral feature"
         },
         {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_006",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 175,
-          "raw_message": "A port must be typed by port definitions."
+          "line": 44,
+          "raw_message": "Must invoke a behavior or a behavioral feature"
         },
         {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_018",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 190,
-          "raw_message": "A port must be typed by port definitions."
+          "line": 67,
+          "raw_message": "Must invoke a behavior or a behavioral feature"
         }
       ]
     },
     {
       "kind": "semantic",
       "normalized_message": "A flow usage must be typed by flow definitions.",
-      "total_occurrences": 138,
+      "total_occurrences": 131,
       "by_model": {
-        "deepseek-v4-flash": 109,
+        "dashscope__deepseek-v4.1-flash": 102,
         "qwen4-max": 8,
         "zhipu__glm-5.4": 21
       },
       "by_baseline": {
-        "cot": 41,
-        "few_shot": 29,
-        "vanilla_gcr": 43,
-        "zero_shot": 25
+        "cot": 26,
+        "few_shot": 38,
+        "vanilla_gcr": 50,
+        "zero_shot": 17
       },
       "by_subset": {
-        "engineering_system": 124,
-        "grammar_stress_test": 14
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 119,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        },
-        {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 120,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        },
-        {
-          "sample_id": "dev_src04_004",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 128,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
-      "normalized_message": "An action must be typed by action definitions.",
-      "total_occurrences": 118,
-      "by_model": {
-        "deepseek-v4-flash": 38,
-        "qwen4-max": 56,
-        "zhipu__glm-5.4": 24
-      },
-      "by_baseline": {
-        "cot": 19,
-        "few_shot": 5,
-        "vanilla_gcr": 66,
-        "zero_shot": 28
-      },
-      "by_subset": {
-        "grammar_stress_test": 14,
-        "engineering_system": 104
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_043",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 17,
-          "raw_message": "An action must be typed by action definitions."
-        },
-        {
-          "sample_id": "dev_src04_039",
-          "model": "deepseek-v4-flash",
-          "baseline": "few_shot",
-          "round": 1,
-          "line": 18,
-          "raw_message": "An action must be typed by action definitions."
-        },
-        {
-          "sample_id": "dev_src04_079",
-          "model": "deepseek-v4-flash",
-          "baseline": "few_shot",
-          "round": 1,
-          "line": 163,
-          "raw_message": "An action must be typed by action definitions."
-        }
-      ]
-    },
-    {
-      "kind": "syntax",
-      "normalized_message": "extraneous input '<ID>' expecting '<ID>'",
-      "total_occurrences": 117,
-      "by_model": {
-        "deepseek-v4-flash": 72,
-        "qwen4-max": 10,
-        "zhipu__glm-5.4": 35
-      },
-      "by_baseline": {
-        "cot": 22,
-        "few_shot": 15,
-        "vanilla_gcr": 56,
-        "zero_shot": 24
-      },
-      "by_subset": {
-        "engineering_system": 112,
-        "grammar_stress_test": 5
+        "engineering_system": 122,
+        "grammar_stress_test": 9
       },
       "examples": [
         {
           "sample_id": "dev_src04_026",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 73,
-          "raw_message": "extraneous input ';' expecting '}'"
+          "line": 32,
+          "raw_message": "A flow usage must be typed by flow definitions."
         },
         {
           "sample_id": "dev_src04_026",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 76,
-          "raw_message": "extraneous input ';' expecting '}'"
+          "line": 33,
+          "raw_message": "A flow usage must be typed by flow definitions."
         },
         {
           "sample_id": "dev_src04_026",
-          "model": "deepseek-v4-flash",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 79,
-          "raw_message": "extraneous input ';' expecting '}'"
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
-      "normalized_message": "Must redefine an owning-type feature",
-      "total_occurrences": 112,
-      "by_model": {
-        "deepseek-v4-flash": 96,
-        "qwen4-max": 16
-      },
-      "by_baseline": {
-        "cot": 6,
-        "vanilla_gcr": 80,
-        "zero_shot": 26
-      },
-      "by_subset": {
-        "engineering_system": 112
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 51,
-          "raw_message": "Must redefine an owning-type feature"
-        },
-        {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 52,
-          "raw_message": "Must redefine an owning-type feature"
-        },
-        {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 59,
-          "raw_message": "Must redefine an owning-type feature"
+          "line": 34,
+          "raw_message": "A flow usage must be typed by flow definitions."
         }
       ]
     },
@@ -1103,522 +922,254 @@
       ]
     },
     {
-      "kind": "semantic",
-      "normalized_message": "A metadata usage must be typed by one metadata definition.",
-      "total_occurrences": 103,
+      "kind": "syntax",
+      "normalized_message": "extraneous input '<ID>' expecting '<ID>'",
+      "total_occurrences": 110,
       "by_model": {
-        "deepseek-v4-flash": 53,
-        "qwen4-max": 17,
-        "zhipu__glm-5.4": 33
+        "dashscope__deepseek-v4.1-flash": 65,
+        "qwen4-max": 10,
+        "zhipu__glm-5.4": 35
       },
       "by_baseline": {
-        "cot": 6,
-        "few_shot": 19,
-        "vanilla_gcr": 60,
-        "zero_shot": 18
+        "cot": 35,
+        "few_shot": 8,
+        "vanilla_gcr": 45,
+        "zero_shot": 22
       },
       "by_subset": {
-        "engineering_system": 101,
+        "engineering_system": 103,
+        "grammar_stress_test": 7
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_001",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 131,
+          "raw_message": "extraneous input ';' expecting '}'"
+        },
+        {
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 103,
+          "raw_message": "extraneous input ';' expecting '}'"
+        },
+        {
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 108,
+          "raw_message": "extraneous input ';' expecting '}'"
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "Must have a Natural value",
+      "total_occurrences": 107,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 93,
+        "qwen4-max": 2,
+        "zhipu__glm-5.4": 12
+      },
+      "by_baseline": {
+        "cot": 15,
+        "vanilla_gcr": 52,
+        "zero_shot": 39,
+        "few_shot": 1
+      },
+      "by_subset": {
+        "engineering_system": 86,
+        "grammar_stress_test": 21
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 126,
+          "raw_message": "Must have a Natural value"
+        },
+        {
+          "sample_id": "dev_src04_015",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 127,
+          "raw_message": "Must have a Natural value"
+        },
+        {
+          "sample_id": "dev_src04_017",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 284,
+          "raw_message": "Must have a Natural value"
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "An action must be typed by action definitions.",
+      "total_occurrences": 89,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 9,
+        "qwen4-max": 56,
+        "zhipu__glm-5.4": 24
+      },
+      "by_baseline": {
+        "cot": 22,
+        "few_shot": 4,
+        "vanilla_gcr": 39,
+        "zero_shot": 24
+      },
+      "by_subset": {
+        "engineering_system": 80,
+        "grammar_stress_test": 9
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 83,
+          "raw_message": "An action must be typed by action definitions."
+        },
+        {
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 145,
+          "raw_message": "An action must be typed by action definitions."
+        },
+        {
+          "sample_id": "dev_src04_079",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 146,
+          "raw_message": "An action must be typed by action definitions."
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "A port must be typed by port definitions.",
+      "total_occurrences": 85,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 9,
+        "qwen4-max": 44,
+        "zhipu__glm-5.4": 32
+      },
+      "by_baseline": {
+        "cot": 15,
+        "vanilla_gcr": 49,
+        "zero_shot": 21
+      },
+      "by_subset": {
+        "engineering_system": 83,
         "grammar_stress_test": 2
       },
       "examples": [
         {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
+          "sample_id": "dev_src04_003",
+          "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 50,
+          "line": 118,
+          "raw_message": "A port must be typed by port definitions."
+        },
+        {
+          "sample_id": "dev_src04_018",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 81,
+          "raw_message": "A port must be typed by port definitions."
+        },
+        {
+          "sample_id": "dev_src04_038",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 37,
+          "raw_message": "A port must be typed by port definitions."
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "A metadata usage must be typed by one metadata definition.",
+      "total_occurrences": 81,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 31,
+        "qwen4-max": 17,
+        "zhipu__glm-5.4": 33
+      },
+      "by_baseline": {
+        "cot": 3,
+        "few_shot": 20,
+        "vanilla_gcr": 37,
+        "zero_shot": 21
+      },
+      "by_subset": {
+        "engineering_system": 81
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_029",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 30,
           "raw_message": "A metadata usage must be typed by one metadata definition."
         },
         {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
+          "sample_id": "dev_src04_004",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "few_shot",
           "round": 1,
-          "line": 58,
+          "line": 219,
           "raw_message": "A metadata usage must be typed by one metadata definition."
         },
         {
-          "sample_id": "dev_src04_005",
-          "model": "deepseek-v4-flash",
-          "baseline": "cot",
+          "sample_id": "dev_src04_004",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "few_shot",
           "round": 1,
-          "line": 66,
+          "line": 253,
           "raw_message": "A metadata usage must be typed by one metadata definition."
         }
       ]
     }
   ],
   "conformance_illusion": {
-    "low_recall_or_low_rel_valid_count": 76,
+    "low_recall_or_low_rel_valid_count": 92,
     "grammar_tags_in_low_recall_cases": {
-      "part_def": 54,
-      "attribute": 40,
-      "part_usage": 37,
-      "port": 25,
-      "flow": 20,
-      "action": 20,
-      "connection": 17,
-      "conjugated_port": 16,
-      "requirement": 5,
-      "constraint": 5,
-      "state_machine": 3,
-      "general_structure": 2
+      "part_def": 67,
+      "attribute": 51,
+      "part_usage": 46,
+      "action": 32,
+      "port": 31,
+      "flow": 19,
+      "connection": 18,
+      "conjugated_port": 17,
+      "constraint": 8,
+      "requirement": 7,
+      "state_machine": 4,
+      "general_structure": 1
     },
     "sample_cases": [
       {
-        "sample_id": "dev_src04_017",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.543,
-        "entity_recall": 0.3338,
-        "entity_f1": 0.4134,
-        "relation_f1": 0.1519,
-        "ref_entities": 719,
-        "pred_entities": 442,
-        "ref_ast_summary": {
-          "definitions": 3,
-          "usages": 104,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 23
-        }
-      },
-      {
-        "sample_id": "dev_src04_045",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.6,
-        "entity_recall": 0.4286,
-        "entity_f1": 0.5,
-        "relation_f1": 0.3637,
-        "ref_entities": 21,
-        "pred_entities": 15,
-        "ref_ast_summary": {
-          "definitions": 2,
-          "usages": 0,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src04_080",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.4182,
-        "entity_recall": 0.46,
-        "entity_f1": 0.4381,
-        "relation_f1": 0.2243,
-        "ref_entities": 50,
-        "pred_entities": 55,
-        "ref_ast_summary": {
-          "definitions": 10,
-          "usages": 13,
-          "ports": 8,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 1,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 2
-        }
-      },
-      {
-        "sample_id": "dev_src04_082",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.5965,
-        "entity_recall": 0.5965,
-        "entity_f1": 0.5965,
-        "relation_f1": 0.3162,
-        "ref_entities": 228,
-        "pred_entities": 228,
-        "ref_ast_summary": {
-          "definitions": 10,
-          "usages": 61,
-          "ports": 20,
-          "conjugated_ports": 2,
-          "connections": 5,
-          "flows": 2,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 4
-        }
-      },
-      {
-        "sample_id": "dev_src04_084",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.5417,
-        "entity_recall": 0.8125,
-        "entity_f1": 0.65,
-        "relation_f1": 0.359,
-        "ref_entities": 16,
-        "pred_entities": 24,
-        "ref_ast_summary": {
-          "definitions": 2,
-          "usages": 8,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 4,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src05_091",
-        "model": "deepseek-v4-flash",
-        "baseline": "few_shot",
-        "entity_precision": 0.4679,
-        "entity_recall": 0.8361,
-        "entity_f1": 0.6,
-        "relation_f1": 0.2976,
-        "ref_entities": 61,
-        "pred_entities": 109,
-        "ref_ast_summary": {
-          "definitions": 9,
-          "usages": 13,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 15
-        }
-      },
-      {
-        "sample_id": "dev_src04_006",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.9412,
-        "entity_recall": 0.5926,
-        "entity_f1": 0.7273,
-        "relation_f1": 0.5319,
-        "ref_entities": 54,
-        "pred_entities": 34,
-        "ref_ast_summary": {
-          "definitions": 5,
-          "usages": 12,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src04_011",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.4364,
-        "entity_recall": 0.6,
-        "entity_f1": 0.5053,
-        "relation_f1": 0.2549,
-        "ref_entities": 40,
-        "pred_entities": 55,
-        "ref_ast_summary": {
-          "definitions": 0,
-          "usages": 19,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 5,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
         "sample_id": "dev_src04_012",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.6667,
-        "entity_recall": 0.7692,
-        "entity_f1": 0.7143,
-        "relation_f1": 0.3077,
-        "ref_entities": 13,
-        "pred_entities": 15,
-        "ref_ast_summary": {
-          "definitions": 1,
-          "usages": 0,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src04_015",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.4092,
-        "entity_recall": 0.5783,
-        "entity_f1": 0.4793,
-        "relation_f1": 0.2423,
-        "ref_entities": 230,
-        "pred_entities": 325,
-        "ref_ast_summary": {
-          "definitions": 2,
-          "usages": 36,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 7
-        }
-      },
-      {
-        "sample_id": "dev_src04_068",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.3269,
-        "entity_recall": 0.8095,
-        "entity_f1": 0.4657,
-        "relation_f1": 0.3334,
-        "ref_entities": 42,
-        "pred_entities": 104,
-        "ref_ast_summary": {
-          "definitions": 4,
-          "usages": 19,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 1,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src04_081",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.4788,
-        "entity_recall": 0.4608,
-        "entity_f1": 0.4696,
-        "relation_f1": 0.0746,
-        "ref_entities": 319,
-        "pred_entities": 307,
-        "ref_ast_summary": {
-          "definitions": 15,
-          "usages": 81,
-          "ports": 20,
-          "conjugated_ports": 2,
-          "connections": 5,
-          "flows": 2,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 10
-        }
-      },
-      {
-        "sample_id": "dev_src04_084",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.4054,
-        "entity_recall": 0.9375,
-        "entity_f1": 0.566,
-        "relation_f1": 0.3461,
-        "ref_entities": 16,
-        "pred_entities": 37,
-        "ref_ast_summary": {
-          "definitions": 2,
-          "usages": 8,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 4,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src05_088",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.3851,
-        "entity_recall": 0.6907,
-        "entity_f1": 0.4945,
-        "relation_f1": 0.3425,
-        "ref_entities": 97,
-        "pred_entities": 174,
-        "ref_ast_summary": {
-          "definitions": 10,
-          "usages": 30,
-          "ports": 9,
-          "conjugated_ports": 3,
-          "connections": 0,
-          "flows": 5,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 4
-        }
-      },
-      {
-        "sample_id": "dev_src05_090",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.4444,
-        "entity_recall": 0.88,
-        "entity_f1": 0.5906,
-        "relation_f1": 0.3401,
-        "ref_entities": 50,
-        "pred_entities": 99,
-        "ref_ast_summary": {
-          "definitions": 10,
-          "usages": 14,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src05_091",
-        "model": "deepseek-v4-flash",
-        "baseline": "vanilla_gcr",
-        "entity_precision": 0.6173,
-        "entity_recall": 0.8197,
-        "entity_f1": 0.7042,
-        "relation_f1": 0.3572,
-        "ref_entities": 61,
-        "pred_entities": 81,
-        "ref_ast_summary": {
-          "definitions": 9,
-          "usages": 13,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 15
-        }
-      },
-      {
-        "sample_id": "dev_src04_011",
-        "model": "deepseek-v4-flash",
-        "baseline": "zero_shot",
-        "entity_precision": 0.4364,
-        "entity_recall": 0.6,
-        "entity_f1": 0.5053,
-        "relation_f1": 0.2549,
-        "ref_entities": 40,
-        "pred_entities": 55,
-        "ref_ast_summary": {
-          "definitions": 0,
-          "usages": 19,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 5,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 0
-        }
-      },
-      {
-        "sample_id": "dev_src04_015",
-        "model": "deepseek-v4-flash",
-        "baseline": "zero_shot",
-        "entity_precision": 0.4092,
-        "entity_recall": 0.5783,
-        "entity_f1": 0.4793,
-        "relation_f1": 0.2423,
-        "ref_entities": 230,
-        "pred_entities": 325,
-        "ref_ast_summary": {
-          "definitions": 2,
-          "usages": 36,
-          "ports": 0,
-          "conjugated_ports": 0,
-          "connections": 0,
-          "flows": 0,
-          "states": 0,
-          "transitions": 0,
-          "actions": 0,
-          "requirements": 0,
-          "constraints": 0,
-          "attributes": 7
-        }
-      },
-      {
-        "sample_id": "dev_src04_012",
-        "model": "qwen4-max",
+        "model": "dashscope__deepseek-v4.1-flash",
         "baseline": "cot",
         "entity_precision": 0.6154,
         "entity_recall": 0.6154,
@@ -1642,18 +1193,18 @@
         }
       },
       {
-        "sample_id": "dev_src04_016",
-        "model": "qwen4-max",
+        "sample_id": "dev_src05_087",
+        "model": "dashscope__deepseek-v4.1-flash",
         "baseline": "cot",
-        "entity_precision": 0.2153,
-        "entity_recall": 0.6889,
-        "entity_f1": 0.3281,
-        "relation_f1": 0.2766,
-        "ref_entities": 45,
-        "pred_entities": 144,
+        "entity_precision": 0.5238,
+        "entity_recall": 0.4955,
+        "entity_f1": 0.5093,
+        "relation_f1": 0.3831,
+        "ref_entities": 111,
+        "pred_entities": 105,
         "ref_ast_summary": {
-          "definitions": 1,
-          "usages": 11,
+          "definitions": 12,
+          "usages": 36,
           "ports": 0,
           "conjugated_ports": 0,
           "connections": 0,
@@ -1663,19 +1214,294 @@
           "actions": 0,
           "requirements": 0,
           "constraints": 0,
-          "attributes": 2
+          "attributes": 8
         }
       },
       {
         "sample_id": "dev_src04_005",
-        "model": "qwen4-max",
+        "model": "dashscope__deepseek-v4.1-flash",
         "baseline": "few_shot",
-        "entity_precision": 0.4356,
-        "entity_recall": 0.5752,
-        "entity_f1": 0.4958,
-        "relation_f1": 0.1079,
+        "entity_precision": 0.6095,
+        "entity_recall": 0.4183,
+        "entity_f1": 0.4961,
+        "relation_f1": 0.1882,
         "ref_entities": 153,
-        "pred_entities": 202,
+        "pred_entities": 105,
+        "ref_ast_summary": {
+          "definitions": 17,
+          "usages": 28,
+          "ports": 8,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 1,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 7
+        }
+      },
+      {
+        "sample_id": "dev_src04_017",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.3411,
+        "entity_recall": 0.1836,
+        "entity_f1": 0.2387,
+        "relation_f1": 0.0199,
+        "ref_entities": 719,
+        "pred_entities": 387,
+        "ref_ast_summary": {
+          "definitions": 3,
+          "usages": 104,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 23
+        }
+      },
+      {
+        "sample_id": "dev_src04_078",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.2305,
+        "entity_recall": 0.4891,
+        "entity_f1": 0.3133,
+        "relation_f1": 0.1181,
+        "ref_entities": 229,
+        "pred_entities": 486,
+        "ref_ast_summary": {
+          "definitions": 11,
+          "usages": 46,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 9,
+          "attributes": 46
+        }
+      },
+      {
+        "sample_id": "dev_src04_079",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.4377,
+        "entity_recall": 0.6402,
+        "entity_f1": 0.5199,
+        "relation_f1": 0.3353,
+        "ref_entities": 214,
+        "pred_entities": 313,
+        "ref_ast_summary": {
+          "definitions": 12,
+          "usages": 54,
+          "ports": 5,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 12,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 6
+        }
+      },
+      {
+        "sample_id": "dev_src04_080",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.3163,
+        "entity_recall": 0.62,
+        "entity_f1": 0.4189,
+        "relation_f1": 0.1961,
+        "ref_entities": 50,
+        "pred_entities": 98,
+        "ref_ast_summary": {
+          "definitions": 10,
+          "usages": 13,
+          "ports": 8,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 1,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 2
+        }
+      },
+      {
+        "sample_id": "dev_src04_083",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.2708,
+        "entity_recall": 0.4483,
+        "entity_f1": 0.3376,
+        "relation_f1": 0.1609,
+        "ref_entities": 29,
+        "pred_entities": 48,
+        "ref_ast_summary": {
+          "definitions": 1,
+          "usages": 19,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 6,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 0
+        }
+      },
+      {
+        "sample_id": "dev_src04_084",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.4483,
+        "entity_recall": 0.8125,
+        "entity_f1": 0.5778,
+        "relation_f1": 0.3182,
+        "ref_entities": 16,
+        "pred_entities": 29,
+        "ref_ast_summary": {
+          "definitions": 2,
+          "usages": 8,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 4,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 0
+        }
+      },
+      {
+        "sample_id": "dev_src05_092",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.5898,
+        "entity_recall": 0.7532,
+        "entity_f1": 0.6616,
+        "relation_f1": 0.3291,
+        "ref_entities": 231,
+        "pred_entities": 295,
+        "ref_ast_summary": {
+          "definitions": 12,
+          "usages": 100,
+          "ports": 11,
+          "conjugated_ports": 5,
+          "connections": 24,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 4,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 27
+        }
+      },
+      {
+        "sample_id": "dev_src05_094",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "entity_precision": 0.6607,
+        "entity_recall": 0.6852,
+        "entity_f1": 0.6727,
+        "relation_f1": 0.3582,
+        "ref_entities": 54,
+        "pred_entities": 56,
+        "ref_ast_summary": {
+          "definitions": 4,
+          "usages": 36,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 5,
+          "transitions": 6,
+          "actions": 3,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 0
+        }
+      },
+      {
+        "sample_id": "dev_src04_001",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.4523,
+        "entity_recall": 0.5561,
+        "entity_f1": 0.4989,
+        "relation_f1": 0.2727,
+        "ref_entities": 196,
+        "pred_entities": 241,
+        "ref_ast_summary": {
+          "definitions": 11,
+          "usages": 60,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 4,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 5,
+          "requirements": 0,
+          "constraints": 1,
+          "attributes": 13
+        }
+      },
+      {
+        "sample_id": "dev_src04_003",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.3655,
+        "entity_recall": 0.6344,
+        "entity_f1": 0.4638,
+        "relation_f1": 0.0764,
+        "ref_entities": 227,
+        "pred_entities": 394,
+        "ref_ast_summary": {
+          "definitions": 21,
+          "usages": 63,
+          "ports": 12,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 2,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 9
+        }
+      },
+      {
+        "sample_id": "dev_src04_005",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.479,
+        "entity_recall": 0.5229,
+        "entity_f1": 0.5,
+        "relation_f1": 0.1451,
+        "ref_entities": 153,
+        "pred_entities": 167,
         "ref_ast_summary": {
           "definitions": 17,
           "usages": 28,
@@ -1693,14 +1519,14 @@
       },
       {
         "sample_id": "dev_src04_011",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.2333,
-        "entity_recall": 0.7,
-        "entity_f1": 0.35,
-        "relation_f1": 0.1796,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.2927,
+        "entity_recall": 0.6,
+        "entity_f1": 0.3935,
+        "relation_f1": 0.2032,
         "ref_entities": 40,
-        "pred_entities": 120,
+        "pred_entities": 82,
         "ref_ast_summary": {
           "definitions": 0,
           "usages": 19,
@@ -1718,8 +1544,8 @@
       },
       {
         "sample_id": "dev_src04_012",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
         "entity_precision": 0.6154,
         "entity_recall": 0.6154,
         "entity_f1": 0.6154,
@@ -1742,15 +1568,115 @@
         }
       },
       {
+        "sample_id": "dev_src04_015",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.4099,
+        "entity_recall": 0.5739,
+        "entity_f1": 0.4782,
+        "relation_f1": 0.2546,
+        "ref_entities": 230,
+        "pred_entities": 322,
+        "ref_ast_summary": {
+          "definitions": 2,
+          "usages": 36,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 7
+        }
+      },
+      {
+        "sample_id": "dev_src04_017",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.6525,
+        "entity_recall": 0.5118,
+        "entity_f1": 0.5736,
+        "relation_f1": 0.217,
+        "ref_entities": 719,
+        "pred_entities": 564,
+        "ref_ast_summary": {
+          "definitions": 3,
+          "usages": 104,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 23
+        }
+      },
+      {
+        "sample_id": "dev_src04_018",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.2753,
+        "entity_recall": 0.6776,
+        "entity_f1": 0.3915,
+        "relation_f1": 0.2362,
+        "ref_entities": 397,
+        "pred_entities": 977,
+        "ref_ast_summary": {
+          "definitions": 4,
+          "usages": 54,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 32
+        }
+      },
+      {
+        "sample_id": "dev_src04_035",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.1228,
+        "entity_recall": 0.6774,
+        "entity_f1": 0.2079,
+        "relation_f1": 0.18,
+        "ref_entities": 31,
+        "pred_entities": 171,
+        "ref_ast_summary": {
+          "definitions": 0,
+          "usages": 18,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 14,
+          "constraints": 4,
+          "attributes": 0
+        }
+      },
+      {
         "sample_id": "dev_src04_067",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.3151,
-        "entity_recall": 0.8214,
-        "entity_f1": 0.4555,
-        "relation_f1": 0.3232,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.2892,
+        "entity_recall": 0.8571,
+        "entity_f1": 0.4325,
+        "relation_f1": 0.3853,
         "ref_entities": 28,
-        "pred_entities": 73,
+        "pred_entities": 83,
         "ref_ast_summary": {
           "definitions": 1,
           "usages": 9,
@@ -1767,43 +1693,43 @@
         }
       },
       {
-        "sample_id": "dev_src04_072",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.329,
-        "entity_recall": 0.8085,
-        "entity_f1": 0.4677,
-        "relation_f1": 0.3453,
-        "ref_entities": 94,
-        "pred_entities": 231,
+        "sample_id": "dev_src04_070",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.4833,
+        "entity_recall": 0.8286,
+        "entity_f1": 0.6105,
+        "relation_f1": 0.3673,
+        "ref_entities": 35,
+        "pred_entities": 60,
         "ref_ast_summary": {
-          "definitions": 7,
-          "usages": 27,
+          "definitions": 4,
+          "usages": 13,
           "ports": 0,
           "conjugated_ports": 0,
           "connections": 0,
-          "flows": 1,
+          "flows": 0,
           "states": 0,
           "transitions": 0,
-          "actions": 2,
-          "requirements": 0,
+          "actions": 0,
+          "requirements": 6,
           "constraints": 0,
-          "attributes": 12
+          "attributes": 0
         }
       },
       {
-        "sample_id": "dev_src04_078",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.3538,
-        "entity_recall": 0.6026,
-        "entity_f1": 0.4458,
-        "relation_f1": 0.2163,
-        "ref_entities": 229,
-        "pred_entities": 390,
+        "sample_id": "dev_src04_074",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.3789,
+        "entity_recall": 0.48,
+        "entity_f1": 0.4235,
+        "relation_f1": 0.3809,
+        "ref_entities": 75,
+        "pred_entities": 95,
         "ref_ast_summary": {
-          "definitions": 11,
-          "usages": 46,
+          "definitions": 2,
+          "usages": 18,
           "ports": 0,
           "conjugated_ports": 0,
           "connections": 0,
@@ -1812,45 +1738,45 @@
           "transitions": 0,
           "actions": 0,
           "requirements": 0,
-          "constraints": 9,
-          "attributes": 46
+          "constraints": 0,
+          "attributes": 4
         }
       },
       {
-        "sample_id": "dev_src04_080",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.2662,
-        "entity_recall": 0.74,
-        "entity_f1": 0.3915,
-        "relation_f1": 0.2667,
-        "ref_entities": 50,
-        "pred_entities": 139,
+        "sample_id": "dev_src04_079",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.3166,
+        "entity_recall": 0.7056,
+        "entity_f1": 0.4371,
+        "relation_f1": 0.2424,
+        "ref_entities": 214,
+        "pred_entities": 477,
         "ref_ast_summary": {
-          "definitions": 10,
-          "usages": 13,
-          "ports": 8,
+          "definitions": 12,
+          "usages": 54,
+          "ports": 5,
           "conjugated_ports": 0,
           "connections": 0,
-          "flows": 1,
+          "flows": 0,
           "states": 0,
           "transitions": 0,
-          "actions": 0,
+          "actions": 12,
           "requirements": 0,
           "constraints": 0,
-          "attributes": 2
+          "attributes": 6
         }
       },
       {
         "sample_id": "dev_src04_082",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.5417,
-        "entity_recall": 0.6842,
-        "entity_f1": 0.6047,
-        "relation_f1": 0.3088,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.4804,
+        "entity_recall": 0.6447,
+        "entity_f1": 0.5506,
+        "relation_f1": 0.2355,
         "ref_entities": 228,
-        "pred_entities": 288,
+        "pred_entities": 306,
         "ref_ast_summary": {
           "definitions": 10,
           "usages": 61,
@@ -1867,15 +1793,40 @@
         }
       },
       {
+        "sample_id": "dev_src04_083",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.381,
+        "entity_recall": 0.5517,
+        "entity_f1": 0.4507,
+        "relation_f1": 0.2716,
+        "ref_entities": 29,
+        "pred_entities": 42,
+        "ref_ast_summary": {
+          "definitions": 1,
+          "usages": 19,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 6,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 0
+        }
+      },
+      {
         "sample_id": "dev_src04_084",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.2683,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.3929,
         "entity_recall": 0.6875,
-        "entity_f1": 0.386,
-        "relation_f1": 0.2069,
+        "entity_f1": 0.5,
+        "relation_f1": 0.2326,
         "ref_entities": 16,
-        "pred_entities": 41,
+        "pred_entities": 28,
         "ref_ast_summary": {
           "definitions": 2,
           "usages": 8,
@@ -1893,14 +1844,14 @@
       },
       {
         "sample_id": "dev_src05_088",
-        "model": "qwen4-max",
-        "baseline": "few_shot",
-        "entity_precision": 0.5612,
-        "entity_recall": 0.567,
-        "entity_f1": 0.5641,
-        "relation_f1": 0.421,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.3886,
+        "entity_recall": 0.701,
+        "entity_f1": 0.5,
+        "relation_f1": 0.3413,
         "ref_entities": 97,
-        "pred_entities": 98,
+        "pred_entities": 175,
         "ref_ast_summary": {
           "definitions": 10,
           "usages": 30,
@@ -1915,184 +1866,178 @@
           "constraints": 0,
           "attributes": 4
         }
+      },
+      {
+        "sample_id": "dev_src05_090",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.5775,
+        "entity_recall": 0.82,
+        "entity_f1": 0.6777,
+        "relation_f1": 0.2521,
+        "ref_entities": 50,
+        "pred_entities": 71,
+        "ref_ast_summary": {
+          "definitions": 10,
+          "usages": 14,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 0
+        }
+      },
+      {
+        "sample_id": "dev_src05_091",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "entity_precision": 0.5833,
+        "entity_recall": 0.8033,
+        "entity_f1": 0.6758,
+        "relation_f1": 0.3217,
+        "ref_entities": 61,
+        "pred_entities": 84,
+        "ref_ast_summary": {
+          "definitions": 9,
+          "usages": 13,
+          "ports": 0,
+          "conjugated_ports": 0,
+          "connections": 0,
+          "flows": 0,
+          "states": 0,
+          "transitions": 0,
+          "actions": 0,
+          "requirements": 0,
+          "constraints": 0,
+          "attributes": 15
+        }
       }
     ]
   },
   "gcr_dynamics": {
     "transition_counts": {
-      "r1_fail__final_fail": 97,
-      "r1_fail__final_pass": 101,
-      "r1_pass__final_pass": 27
+      "r1_fail__final_pass": 116,
+      "r1_fail__final_fail": 76,
+      "r1_pass__final_pass": 33
     },
-    "cross_block_regression_count": 38,
+    "cross_block_regression_count": 30,
     "cross_block_regressions": [
       {
-        "sample_id": "dev_src04_001",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 12,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_007",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_016",
-        "model": "deepseek-v4-flash",
+        "sample_id": "dev_src04_003",
+        "model": "dashscope__deepseek-v4.1-flash",
         "regressed_block_events": 2,
+        "final_valid": true,
+        "rounds": 3
+      },
+      {
+        "sample_id": "dev_src04_004",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 2,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_013",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_018",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 10,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_026",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_029",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_034",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 1,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 13,
         "final_valid": true,
-        "rounds": 3
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_036",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_037",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
+        "final_valid": false,
+        "rounds": 4
       },
       {
         "sample_id": "dev_src04_038",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 6,
-        "final_valid": true,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_039",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_042",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_043",
-        "model": "deepseek-v4-flash",
+        "model": "dashscope__deepseek-v4.1-flash",
         "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_065",
-        "model": "deepseek-v4-flash",
+        "sample_id": "dev_src04_039",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 2,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_061",
+        "model": "dashscope__deepseek-v4.1-flash",
         "regressed_block_events": 1,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_066",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_070",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 4,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_072",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 2,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_074",
-        "model": "deepseek-v4-flash",
+        "model": "dashscope__deepseek-v4.1-flash",
         "regressed_block_events": 1,
         "final_valid": false,
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_078",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
-        "final_valid": false,
-        "rounds": 4
+        "sample_id": "dev_src04_072",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
+        "final_valid": true,
+        "rounds": 3
       },
       {
-        "sample_id": "dev_src04_079",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 11,
+        "sample_id": "dev_src04_078",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 3,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_080",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_081",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
-        "final_valid": true,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_086",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 36,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src05_087",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 3,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 9,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src05_089",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 2,
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src05_092",
-        "model": "deepseek-v4-flash",
-        "regressed_block_events": 2,
-        "final_valid": false,
-        "rounds": 4
+        "model": "dashscope__deepseek-v4.1-flash",
+        "regressed_block_events": 1,
+        "final_valid": true,
+        "rounds": 3
       },
       {
         "sample_id": "dev_src04_007",
@@ -2193,71 +2138,31 @@
         "rounds": 4
       }
     ],
-    "delete_to_pass_count": 33,
+    "delete_to_pass_count": 28,
     "delete_to_pass_cases": [
       {
-        "sample_id": "dev_src04_006",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 36,
-        "final_entity_count": 34,
-        "entity_delta": -2,
-        "entity_recall": 0.5926
-      },
-      {
-        "sample_id": "dev_src04_019",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 7,
-        "final_entity_count": 6,
-        "entity_delta": -1,
-        "entity_recall": 0.8571
-      },
-      {
-        "sample_id": "dev_src04_034",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 77,
-        "final_entity_count": 68,
-        "entity_delta": -9,
-        "entity_recall": 0.66
-      },
-      {
-        "sample_id": "dev_src04_057",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 21,
-        "final_entity_count": 20,
-        "entity_delta": -1,
-        "entity_recall": 0.95
-      },
-      {
-        "sample_id": "dev_src04_059",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 39,
-        "final_entity_count": 33,
+        "sample_id": "dev_src04_001",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "round1_entity_count": 247,
+        "final_entity_count": 241,
         "entity_delta": -6,
-        "entity_recall": 0.9375
+        "entity_recall": 0.5561
       },
       {
-        "sample_id": "dev_src04_060",
-        "model": "deepseek-v4-flash",
+        "sample_id": "dev_src04_016",
+        "model": "dashscope__deepseek-v4.1-flash",
         "round1_entity_count": 51,
-        "final_entity_count": 50,
-        "entity_delta": -1,
-        "entity_recall": 0.9767
-      },
-      {
-        "sample_id": "dev_src04_081",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 314,
-        "final_entity_count": 307,
-        "entity_delta": -7,
-        "entity_recall": 0.4608
-      },
-      {
-        "sample_id": "dev_src05_091",
-        "model": "deepseek-v4-flash",
-        "round1_entity_count": 84,
-        "final_entity_count": 81,
+        "final_entity_count": 48,
         "entity_delta": -3,
-        "entity_recall": 0.8197
+        "entity_recall": 0.7333
+      },
+      {
+        "sample_id": "dev_src05_092",
+        "model": "dashscope__deepseek-v4.1-flash",
+        "round1_entity_count": 444,
+        "final_entity_count": 439,
+        "entity_delta": -5,
+        "entity_recall": 0.697
       },
       {
         "sample_id": "dev_src04_005",
@@ -2462,49 +2367,49 @@
     ]
   },
   "overhead_and_truncation": {
-    "deepseek-v4-flash::cot": {
+    "dashscope__deepseek-v4.1-flash::cot": {
       "n": 75,
-      "truncated_count": 2,
-      "extraction_fail_count": 2,
-      "reasoning_tokens_p50": 25279.0,
-      "reasoning_tokens_p90": 39692.0,
-      "reasoning_tokens_max": 54061.0,
-      "latency_ms_p50": 257778.64,
-      "latency_ms_p90": 408826.65,
-      "latency_ms_max": 558504.57
-    },
-    "deepseek-v4-flash::few_shot": {
-      "n": 75,
-      "truncated_count": 1,
-      "extraction_fail_count": 1,
-      "reasoning_tokens_p50": 24118.0,
-      "reasoning_tokens_p90": 38003.0,
-      "reasoning_tokens_max": 48897.0,
-      "latency_ms_p50": 274540.88,
-      "latency_ms_p90": 406679.71,
-      "latency_ms_max": 560490.14
-    },
-    "deepseek-v4-flash::vanilla_gcr": {
-      "n": 75,
-      "truncated_count": 8,
+      "truncated_count": 0,
       "extraction_fail_count": 0,
-      "reasoning_tokens_p50": 90520.0,
-      "reasoning_tokens_p90": 145219.0,
-      "reasoning_tokens_max": 171087.0,
-      "latency_ms_p50": 913958.77,
-      "latency_ms_p90": 1587576.12,
-      "latency_ms_max": 1745356.46
+      "reasoning_tokens_p50": 13852.0,
+      "reasoning_tokens_p90": 21504.0,
+      "reasoning_tokens_max": 24676.0,
+      "latency_ms_p50": 81928.07,
+      "latency_ms_p90": 128862.63,
+      "latency_ms_max": 165325.86
     },
-    "deepseek-v4-flash::zero_shot": {
+    "dashscope__deepseek-v4.1-flash::few_shot": {
       "n": 75,
-      "truncated_count": 2,
+      "truncated_count": 0,
+      "extraction_fail_count": 0,
+      "reasoning_tokens_p50": 10334.0,
+      "reasoning_tokens_p90": 17387.0,
+      "reasoning_tokens_max": 23078.0,
+      "latency_ms_p50": 66292.51,
+      "latency_ms_p90": 108186.2,
+      "latency_ms_max": 146892.18
+    },
+    "dashscope__deepseek-v4.1-flash::vanilla_gcr": {
+      "n": 75,
+      "truncated_count": 6,
       "extraction_fail_count": 2,
-      "reasoning_tokens_p50": 18458.0,
-      "reasoning_tokens_p90": 34059.0,
-      "reasoning_tokens_max": 42840.0,
-      "latency_ms_p50": 190254.81,
-      "latency_ms_p90": 365658.88,
-      "latency_ms_max": 484741.73
+      "reasoning_tokens_p50": 29901.0,
+      "reasoning_tokens_p90": 81485.0,
+      "reasoning_tokens_max": 102999.0,
+      "latency_ms_p50": 181629.11,
+      "latency_ms_p90": 491558.53,
+      "latency_ms_max": 653630.78
+    },
+    "dashscope__deepseek-v4.1-flash::zero_shot": {
+      "n": 75,
+      "truncated_count": 0,
+      "extraction_fail_count": 0,
+      "reasoning_tokens_p50": 10745.0,
+      "reasoning_tokens_p90": 17177.0,
+      "reasoning_tokens_max": 20529.0,
+      "latency_ms_p50": 59041.3,
+      "latency_ms_p90": 88477.48,
+      "latency_ms_max": 127478.59
     },
     "qwen4-max::cot": {
       "n": 75,

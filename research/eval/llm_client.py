@@ -1,6 +1,6 @@
 """
 Unified async OpenAI-compatible client for evaluating thinking-enabled models
-(deepseek-v4-flash, qwen4-max, zhipu/glm-5.4) with identical hyperparameter specs.
+(dashscope/deepseek-v4.1-flash, qwen4-max, zhipu/glm-5.4) with identical hyperparameter specs.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENV_PATH = REPO_ROOT / "backend" / ".env"
 
 EVAL_MODELS: tuple[str, ...] = (
-    "deepseek-v4-flash",
+    "dashscope/deepseek-v4.1-flash",
     "qwen4-max",
     "zhipu/glm-5.4",
 )

@@ -380,7 +380,29 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
     valid_recs = [r for r in records if r.get("valid")]
     ext_ok = [r for r in records if r.get("extraction_success")]
     trunc_recs = [r for r in records if r.get("truncated")]
+    first_trunc_recs = [
+        r
+        for r in records
+        if r.get("rounds") and bool(((r["rounds"][0]).get("llm") or {}).get("truncated"))
+    ]
+    final_trunc_recs = [
+        r
+        for r in records
+        if r.get("rounds") and bool(((r["rounds"][-1]).get("llm") or {}).get("truncated"))
+    ]
     err_recs = [r for r in records if r.get("api_error") is not None]
+
+    response_model_counts: dict[str, int] = defaultdict(int)
+    for r in records:
+        rounds = r.get("rounds") or []
+        found_in_rounds = False
+        for rd in rounds:
+            rm = (rd.get("llm") or {}).get("response_model")
+            if rm:
+                response_model_counts[str(rm)] += 1
+                found_in_rounds = True
+        if not found_in_rounds and r.get("response_model"):
+            response_model_counts[str(r["response_model"])] += 1
 
     csr = {}
     for k in range(1, max_repair_rounds + 2):
@@ -413,6 +435,9 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
         "api_error_count": len(err_recs),
         "extraction_success_rate": round(len(ext_ok) / n, 4),
         "truncated_rate": round(len(trunc_recs) / n, 4),
+        "first_round_truncated_rate": round(len(first_trunc_recs) / n, 4),
+        "any_round_truncated_rate": round(len(trunc_recs) / n, 4),
+        "final_round_truncated_rate": round(len(final_trunc_recs) / n, 4),
         **csr,
         "avg_rounds": _mean([float(r.get("final_round") or 0) for r in records]),
         "avg_final_errors": _mean([float(x) for x in diag_counts]),
@@ -444,7 +469,8 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
         "avg_output_tokens": _mean([float(r.get("total_output_tokens") or 0) for r in records]),
         "avg_total_tokens": _mean([float(r.get("total_tokens") or 0) for r in records]),
         "avg_latency_ms": _mean([float(r.get("total_latency_ms") or 0.0) for r in records]),
-        "observed_response_models": sorted({str(r.get("response_model")) for r in records if r.get("response_model")}),
+        "response_model_counts": dict(sorted(response_model_counts.items())),
+        "observed_response_models": sorted(response_model_counts.keys()),
     }
 
 
@@ -463,8 +489,15 @@ def build_summary_report(
         "",
         f"- Config: `{json.dumps(run_config)}`",
         "",
-        "| Model | Baseline | N | Ext% | Trunc% | CSR@1 | CSR@4 | Regress% | Del2Pass% | Kind-F1 | Ent-P | Ent-R | Ent-F1 | Rel-F1 | Val-Ent-F1 | ReasonTok | OutTok | Latency(ms) |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Model | Baseline | N | Ext% | 1stTrunc% | AnyTrunc% | FinalTrunc% | CSR@1 | CSR@4 | Regress% | Del2Pass% | Kind-F1 | Ent-P | Ent-R | Ent-F1 | Rel-F1 | Val-N | Val-Ent-F1 | ReasonTok | OutTok | Latency(ms) |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    snapshot_lines = [
+        "",
+        "## Observed Response Models (All Rounds)",
+        "",
+        "| Model | Baseline | Observed Snapshots (All-Round Call Counts) |",
+        "| :--- | :--- | :--- |",
     ]
 
     for model, baselines_map in all_runs.items():
@@ -493,15 +526,20 @@ def build_summary_report(
 
             md_lines.append(
                 f"| `{model}` | `{baseline}` | {s['n']} | {_pct(s.get('extraction_success_rate'))} | "
-                f"{_pct(s.get('truncated_rate'))} | {_pct(s.get('csr_at_1'))} | "
+                f"{_pct(s.get('first_round_truncated_rate'))} | {_pct(s.get('any_round_truncated_rate'))} | "
+                f"{_pct(s.get('final_round_truncated_rate'))} | {_pct(s.get('csr_at_1'))} | "
                 f"{_pct(s.get(f'csr_at_{max_repair_rounds + 1}'))} | {_pct(s.get('cross_block_regression_rate'))} | "
                 f"{_pct(s.get('delete_to_pass_rate'))} | {_f(s.get('strict_kind_f1'))} | "
                 f"{_f(s.get('strict_entity_precision'))} | {_f(s.get('strict_entity_recall'))} | "
                 f"{_f(s.get('strict_entity_f1'))} | {_f(s.get('strict_relation_f1'))} | "
-                f"{_f(s.get('valid_only_entity_f1'))} | {_i(s.get('avg_reasoning_tokens'))} | "
+                f"{s.get('valid_only_n', 0)} | {_f(s.get('valid_only_entity_f1'))} | {_i(s.get('avg_reasoning_tokens'))} | "
                 f"{_i(s.get('avg_output_tokens'))} | {_i(s.get('avg_latency_ms'))} |"
             )
+            snapshot_lines.append(
+                f"| `{model}` | `{baseline}` | `{json.dumps(s.get('response_model_counts', {}))}` |"
+            )
 
+    md_lines.extend(snapshot_lines)
     report_json = {
         "config": run_config,
         "overall": overall,
