@@ -5,7 +5,7 @@ This is an independent human rating; no second LLM should fill it. Preserve all 
 Read the requirement, exact reference, all generated rounds and neutral compiler probes.
 Write one primary code and a semicolon-separated all-code set with primary first.
 Order competing roots by C1.1 > C1.2 > C2.1 > C2.2 > C2.3 > C3.1 > C3.2 > C3.3 > C3.4 > C4.1 > C4.2 > C4.3.
-For semantic/repair cases, use S1.1-S1.5 then S2 then S3; multiple axes may co-occur.
+For semantic/repair cases, use S0.1 when all written obligations are covered; otherwise S1.1-S1.5, then S2 and S3. Multiple axes may co-occur.
 Do not label unresolved downstream errors as independent roots without source/counterfactual evidence.
 Low topology F1 alone does not prove omission: use S1.5 when a concrete missing requirement is unconfirmed.
 S2/S3 are metric/source-screen labels. Explain whether genuine semantic degradation is established.
@@ -15,6 +15,14 @@ The coordinator joins ratings with a private key outside this packet and compute
 This packet is 24 compilation cases plus 6 semantic/repair cases: 20% of the 150 sampled cases, excluding the extra GCR census.
 
 ## Frozen codebook (no Coder 1 case assignments)
+
+### S0.1 — Written obligations covered despite topology screen
+
+Definition: A compiled low-topology case covers the stated source-level obligations; no missing requirement was found in Coder 1 review.
+Include: Clause-by-clause source anchors support all written obligations and local Pilot reproduces compilation success.
+Exclude: This does not prove formal behavioral equivalence; unresolved coverage uses S1.5 and a concrete gap uses S1.1-S1.4.
+Signals: Compilation succeeds; exact source anchors cover required constructs despite low entity/relationship scores.
+Generic example: Renamed helper actions retain both ordered termination steps and their processor reference.
 
 ### C1.1 — Empty or budget-truncated output
 

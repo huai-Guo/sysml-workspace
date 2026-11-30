@@ -1,41 +1,61 @@
-# RQ1 Phase 2B 本次执行交接
+# RQ1 Phase 2B 持续执行结果
 
-**当前状态：工具链与第一轮编码草案已落盘，尚未满足原计划的全部科研验收条件。**
+2026-11-30，分支 research/thesis-agent。本次交付为本地提交，未推送、未合并。
+沿用已有 github-huai SSH remote。没有调用外部 LLM API、读取 Split 2 或填写第二标注者答案。
 
-使用 `github-huai`，SSH 已确认 `huai-Guo`；本地分支 `research/thesis-agent`。
-没有推送或合并。未调用外部 LLM API，未读取 Split 2 数据，未生成第二标注者答案。
+## Coder 1 结果
 
-已完成的可核验结果：
+- 120 条显性失败：108 条非空、未截断样本全部在固定局部干预后通过 Pilot 0.63.1。
+- 另有 9 条空输出、3 条有记录的预算截断输出，首要根因为 C1.1；没有生成缺失的后续源码。
+- ann_095 的已有截断前缀经语法闭合及局部修正后可编译。编译反事实总通过数为 109，完整原始输出修复数仍为 108。
+- 111 条非空样本都有干预证据。每一步保留操作、替换次数、前后源码哈希及完整诊断，失败的中间尝试也保留。
+- 30 条低拓扑分数样本全部完成书面需求逐项核对并复验编译：9 条确认遗漏（S1.1=2、S1.3=4、S1.4=3），21 条需求已有源码证据（S0.1）。
+- GCR 审计为 66 条独立轨迹：38 个跨块退化标记与 33 个删减通过标记重叠 5 条。静默池与 GCR 重叠 7 条，总计 209 条独立标注。
 
-- 675 条独立单轮轨迹，其中 566 条失败，12,895 条错误。
-- 全部 1,126 个失败轮次，共 23,498 条错误。
-- 独立池 42 次定向补库探针：减少 199 条错误，3 条直接通过。
-- 全轮次 99 次探针：减少 615 条错误，8 条直接通过；2 次出现新错误。
-- 聚类压缩比为 1.9324 / 1.9483，仅代表诊断压缩，不能直接解释为真实因果放大倍数。
-- 抽取 120 条显性失败、30 条低拓扑分数样本；另审计 66 条 GCR 轨迹。
-  GCR 的 38 个跨块退化标记和 33 个删减通过标记有 5 例重叠。
-  30 条静默样本与 GCR 有 7 例重叠，因此共 209 条独立标注。
-- 82 条显性样本已执行局部反事实干预，其中 30 条修改后编译通过。
-- 43 项测试通过；4 项旧测试因会读取盲测集而跳过；ruff 检查通过。
+## 固定探针结果与边界
 
-尚待完成：
+675 条独立单轮轨迹中 566 条失败，共 12,895 条错误；全部 1,126 个失败轮次共 23,498 条错误。
+独立池 42 次定向补库探针净减少 199 条错误、3 条直接通过；全轮次 99 次探针减少 615 条错误、8 条直接通过，2 次引入新错误。
+诊断聚类压缩比 1.9324 / 1.9483 仅为压缩代理，不等于已证明的因果放大倍数。
 
-- 90 条显性样本的根因集合尚未穷尽验证；其中含 9 条空输出样本，不能补造不存在的源码。
-- 30 条低分样本中，24 条尚未证实存在具体需求遗漏，归为 S1.5 待语义等价性裁定。
-- CODEBOOK_v1/v2 是按批次回溯导出的快照，不能冒充事先逐批封存的证据。
-- 每 10 条的类别覆盖数据已导出，60/90/120 条时为 11/12/12 类；这不足以宣称理论饱和。
-- 当前 CODEBOOK_FINAL 是冻结的首轮判定框架，最终论文分类和 Phase 3 靶点仍需上述裁定。
+编译通过不证明全局最小编辑、语义等价或根因集合唯一/穷尽。
+root_set_exhaustively_verified 与 repair_minimality_proven 均未冒充为真。
+保留的 minimal_fix_verified 字段表示非截断源码的局部编译干预成功。
+S0.1 表示书面需求已有源码覆盖证据，不代表形式化行为等价。
+S2/S3 是审计后的筛查信号，不直接等于语义损害发生率。
 
-方法修正：本地官方库成员核验确认 `SI::ms`、`SI::deg`、`NumericalFunctions::prod`、
-`NumericalFunctions::sqrt` 不可解析，已排除；`min` 在单位/函数之间歧义时不猜测。
-裸 `import` 无效与真正缺少库导入分别编码，未把语法恢复噪声当成独立根因。
+三批类别覆盖在 60/90/120 条时为 11/12/12，第三批未新增类别。
+v1/v2 为回溯快照，不能补造事先封存的时间顺序，因此不宣称完成了前瞻性理论饱和检验。
 
-只向人类第二标注者提供 `blind_annotation_packet/` 三个文件。
-不要向其提供同级的 `BLIND_KEY_PRIVATE.json`、Coder 1 标注或汇总表。
-盲标包的 30 条是 150 条抽样案例的 20%，不把额外 GCR 全量审计也算入分母。
-若后续修改类别边界，应先冻结新的编码本并重新导出包，再开始正式盲标。
+## 验证与复现
 
-第二标注者真实完成后，从仓库根目录运行：
+隔离插件下 pytest 为 46 passed, 4 skipped；ruff 检查通过。
+4 条旧数据完整性测试会读取盲测集，按禁止触碰 Split 2 的约束跳过，未记为通过。
+隔离插件拒绝盲测文件读取和外部 Python 网络连接。
+日志位于忽略目录 research/data/interim/rq1_coding_batches/pytest_continued.log。
+
+```powershell
+$env:PYTHONPATH = 'backend/src'
+$rq1Python = '.\backend\.venv\Scripts\python.exe'
+& $rq1Python research/analysis/audit_library_symbol_map.py
+& $rq1Python research/analysis/causal_triage.py
+& $rq1Python research/analysis/sample_open_coding_pool.py
+& $rq1Python research/analysis/verify_coder1_repairs.py
+& $rq1Python research/analysis/adjudicate_silent_semantics.py
+& $rq1Python research/analysis/audit_gcr_degradation.py
+& $rq1Python research/analysis/coder1_decisions.py
+& $rq1Python research/analysis/export_rq1_reports_and_blind_packet.py
+& $rq1Python -m pytest -p research.analysis.rq1_pytest_guard backend/tests research/tests -v
+& $rq1Python -m ruff check research/analysis research/tests/test_rq1_analysis.py
+```
+
+## 人类第二标注者
+
+只提供 blind_annotation_packet/ 中的三个文件。30 条为 24 条显性失败 + 6 条语义/退化案例；所有评分栏保持空白。
+不要提供同级 BLIND_KEY_PRIVATE.json、Coder 1 标注、修复证据或汇总。
+盲标包已更新 S0.1 边界，应使用当前版本开始正式盲标。
+
+人类真实完成后运行：
 
 ```powershell
 .\backend\.venv\Scripts\python.exe research/analysis/compute_kappa.py `
@@ -45,20 +65,4 @@
   --output research/results/rq1_open_coding/AGREEMENT_REPORT.json
 ```
 
-可复跑顺序（均为本地操作）：
-
-```powershell
-$env:PYTHONPATH = 'backend/src'
-$rq1Python = '.\backend\.venv\Scripts\python.exe'
-& $rq1Python research/analysis/audit_library_symbol_map.py
-& $rq1Python research/analysis/causal_triage.py
-& $rq1Python research/analysis/sample_open_coding_pool.py
-& $rq1Python research/analysis/verify_coder1_repairs.py
-& $rq1Python research/analysis/audit_gcr_degradation.py
-& $rq1Python research/analysis/coder1_decisions.py
-& $rq1Python research/analysis/export_rq1_reports_and_blind_packet.py
-& $rq1Python -m pytest -p research.analysis.rq1_pytest_guard backend/tests research/tests -v
-```
-
-具体证据见 CAUSAL_TRIAGE_REPORT、LIBRARY_SYMBOL_MAP_AUDIT、CODER1_REPAIR_EVIDENCE、
-GCR_SOURCE_AUDIT、RQ1_TAXONOMY_SUMMARY 与 verification.md。
+人类独立评分和仲裁仍待执行，当前不报告经验 κ。不得让另一个 LLM 代填。

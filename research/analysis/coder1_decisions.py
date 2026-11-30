@@ -173,6 +173,18 @@ SILENT = """
 
 CODE_ROWS = [
     (
+        "S0.1",
+        2,
+        "Screen adjudication",
+        "Written obligations covered despite topology screen",
+        "A compiled low-topology case covers the stated source-level obligations; no missing requirement was found in Coder 1 review.",
+        "Clause-by-clause source anchors support all written obligations and local Pilot reproduces compilation success.",
+        "This does not prove formal behavioral equivalence; unresolved coverage uses S1.5 and a concrete gap uses S1.1-S1.4.",
+        "Compilation succeeds; exact source anchors cover required constructs despite low entity/relationship scores.",
+        "Renamed helper actions retain both ordered termination steps and their processor reference.",
+        "Metric calibration and source-level requirement coverage review",
+    ),
+    (
         "C1.1",
         1,
         "Output completeness",
@@ -419,7 +431,7 @@ def make_codebook(version, codes, notes):
     return {
         "version": version,
         "coder": "Codex agent, Coder 1 only",
-        "status": "frozen first-pass coding framework; adjudication pending",
+        "status": "frozen Coder 1 source adjudication; independent human review pending; exhaustive causal claims withheld",
         "primary_priority": [
             "C1.1",
             "C1.2",
@@ -433,6 +445,7 @@ def make_codebook(version, codes, notes):
             "C4.1",
             "C4.2",
             "C4.3",
+            "S0.1",
             "S1.1",
             "S1.2",
             "S1.3",
@@ -458,6 +471,75 @@ def main():
     rows = load_jsonl(INTERIM / "all_samples.jsonl")
     decisions = parse_decisions(EXPLICIT)
     decisions.update(parse_decisions(SILENT))
+    # Explicit human-readable Coder 1 adjudications, not a union of edit labels.
+    # Several edit labels describe unsuccessful/introduced intermediate defects;
+    # those must not be promoted to independent roots of the original output.
+    updated = {
+        3: "C1.2,C2.1,C3.2,C3.3",
+        6: "C1.2,C2.2,C2.3,C3.2,C3.3",
+        7: "C1.2,C3.2",
+        10: "C1.2,C2.1,C3.2,C4.3",
+        13: "C1.2,C2.1,C3.1,C4.3",
+        16: "C1.2,C3.3,C4.3",
+        17: "C1.2,C2.2,C3.3",
+        19: "C1.2,C3.2,C4.2",
+        20: "C1.2,C2.2,C3.1",
+        21: "C1.2,C4.1",
+        26: "C1.2,C3.1",
+        30: "C1.2,C2.3,C3.1,C3.2,C4.3",
+        31: "C1.2,C2.2,C3.1,C4.1,C4.2",
+        32: "C1.2,C3.3",
+        34: "C1.2,C2.2,C3.1,C3.2",
+        35: "C1.2",
+        36: "C1.2,C4.3",
+        37: "C1.2,C3.2,C4.2,C4.3",
+        40: "C1.2,C3.3,C4.2",
+        42: "C1.2,C4.1,C4.2",
+        43: "C1.2,C2.3",
+        47: "C1.2,C3.3,C4.2",
+        49: "C1.2,C2.2,C2.3,C3.1,C3.2,C3.3,C4.2,C4.3",
+        51: "C1.2,C2.1,C2.3,C3.1,C4.1,C4.2",
+        55: "C1.2,C2.3,C3.3",
+        57: "C1.2,C2.1,C2.2,C4.3",
+        58: "C1.2,C4.3",
+        61: "C1.2,C4.2",
+        63: "C1.2,C2.3,C3.1",
+        65: "C1.2,C2.2,C3.1,C3.3,C4.3",
+        71: "C1.2,C2.1",
+        73: "C2.2,C4.1,C4.2",
+        76: "C1.2,C2.3,C3.1",
+        81: "C1.2,C2.2,C2.3,C3.2",
+        87: "C1.2,C2.2,C2.3,C3.1",
+        88: "C1.2,C2.2,C3.3,C4.1,C4.2",
+        89: "C1.2,C3.1",
+        90: "C1.2,C2.2,C3.3",
+        91: "C1.2,C2.1,C2.2,C3.1,C3.2",
+        94: "C1.1,C1.2,C3.3",
+        95: "C1.1,C1.2,C2.2,C3.2",
+        104: "C1.2,C4.3",
+        105: "C1.2,C3.1,C4.3",
+        106: "C1.2,C2.1,C2.2,C3.4",
+        111: "C1.2,C4.1",
+        112: "C1.2,C2.1,C3.1,C4.1,C4.3",
+        113: "C1.2,C2.1",
+        114: "C1.2,C3.1,C4.2",
+        116: "C1.2,C2.2,C3.2",
+        117: "C2.1,C2.3,C4.3",
+    }
+    for number, codes in updated.items():
+        aid = f"ann_{number:03d}"
+        decisions[aid] = (
+            codes.split(","),
+            "Continued Coder 1 review supersedes the first-pass candidate set. Exact case-specific interventions and diagnostic changes are retained in CODER1_REPAIR_EVIDENCE.json; intermediate edit codes are not automatically treated as original roots.",
+        )
+    semantic = {
+        r["annotation_id"]: r
+        for r in json.loads(
+            (OUT / "SILENT_SEMANTIC_ADJUDICATIONS.json").read_text(encoding="utf-8")
+        )
+    }
+    for aid, review in semantic.items():
+        decisions[aid] = (list(review["codes"]), review["finding"])
     repairs = {
         r["annotation_id"]: r
         for r in json.loads(
@@ -488,12 +570,17 @@ def main():
         labels = sorted(set(labels), key=lambda c: order[c])
         t = row["triage"][0] if row["triage"] else None
         repair = repairs.get(aid)
-        fully_compiled = bool(repair and repair["final_valid"])
+        compiler_pass = bool(repair and repair["final_valid"])
+        truncated = bool(row["rounds"][0].get("llm", {}).get("truncated"))
+        fully_compiled = compiler_pass and not truncated
         actual_steps = bool(repair and repair["steps"])
+        review = semantic.get(aid)
         if repair:
             note += (
                 " Full scoped counterfactual compiles."
                 if fully_compiled
+                else " Only the observed truncated prefix was probed; no missing continuation or full-output repair is claimed."
+                if truncated
                 else " Residual independent-root set is not exhaustively verified."
                 if actual_steps
                 else " No successful case-level counterfactual repair is claimed."
@@ -520,13 +607,23 @@ def main():
             distinct_cluster_count=t["distinct_cluster_count"] if t else 0,
             minimal_fix_verified=fully_compiled,
             counterfactual_replayed=actual_steps,
-            root_set_exhaustively_verified=fully_compiled,
+            # A passing expanded counterfactual does not prove a unique minimal
+            # cause set, semantic preservation or absence of masked causes.
+            root_set_exhaustively_verified=False,
+            compilation_counterfactual_verified=compiler_pass,
+            original_output_truncated=truncated,
+            repair_minimality_proven=False,
+            semantic_adjudication_status=review["status"] if review else None,
             evidence_status="complete_local_repair"
             if fully_compiled
             else "observed_empty_output"
             if repair and not row["rounds"][0]["source"]
+            else "observed_truncated_output_prefix_only"
+            if truncated
             else "candidate_root_set_pending_adjudication"
             if row["pool"] == "explicit_failure"
+            else review["status"]
+            if review
             else "source_screen_coder1_review_pending_semantic_adjudication",
             evidence_note=note,
             source_sha256=t["source_sha256"] if t else None,
@@ -540,6 +637,9 @@ def main():
         "S1.5 prevents conflating a topology metric screen with established requirement omission.",
         "S2/S3 retain saved screening definitions; source disappearance/regression does not alone prove semantic harm.",
         "S1.2 remains a prespecified unused category if no confirmed omission is found.",
+        "S0.1 records source-covered screen negatives. Thirty low-topology cases have clause-level Coder 1 reviews; no independent rating or formal equivalence is implied.",
+        "A passing scoped compiler counterfactual does not establish uniqueness/minimality of the all-root set. Exhaustive causal verification remains unclaimed even when compilation succeeds.",
+        "The legacy minimal_fix_verified field denotes a successful scoped compiler intervention on a nontruncated source; global edit minimality is not proven (repair_minimality_proven=false). Truncated prefix passes are reported separately.",
     ]
     v1codes = {c for a in annotations[:60] for c in a["all_root_causes"]}
     v2codes = {c for a in annotations[:90] for c in a["all_root_causes"]}
@@ -550,7 +650,7 @@ def main():
     md = [
         "# RQ1 Coder 1 codebook",
         "",
-        "Frozen first-pass framework; semantic and causal adjudication remain pending.",
+        "Frozen Coder 1 source adjudication. Independent human ratings are pending; exhaustive causal claims are withheld.",
         "",
     ]
     md += [f"- {n}" for n in notes]

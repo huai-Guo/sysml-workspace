@@ -1,6 +1,6 @@
 # RQ1 Coder 1 codebook
 
-Frozen first-pass framework; semantic and causal adjudication remain pending.
+Frozen Coder 1 source adjudication. Independent human ratings are pending; exhaustive causal claims are withheld.
 
 - Sensitizing C/S skeleton came from the handoff; discovered boundaries are not de novo grounded theory.
 - V1/V2 are retrospective batch-restricted snapshots, not prospectively sealed independent experiments; later diagnostics were visible before freezing.
@@ -9,6 +9,20 @@ Frozen first-pass framework; semantic and causal adjudication remain pending.
 - S1.5 prevents conflating a topology metric screen with established requirement omission.
 - S2/S3 retain saved screening definitions; source disappearance/regression does not alone prove semantic harm.
 - S1.2 remains a prespecified unused category if no confirmed omission is found.
+- S0.1 records source-covered screen negatives. Thirty low-topology cases have clause-level Coder 1 reviews; no independent rating or formal equivalence is implied.
+- A passing scoped compiler counterfactual does not establish uniqueness/minimality of the all-root set. Exhaustive causal verification remains unclaimed even when compilation succeeds.
+- The legacy minimal_fix_verified field denotes a successful scoped compiler intervention on a nontruncated source; global edit minimality is not proven (repair_minimality_proven=false). Truncated prefix passes are reported separately.
+
+## S0.1 — Written obligations covered despite topology screen
+
+**axis**: 2
+**parent_category**: Screen adjudication
+**definition**: A compiled low-topology case covers the stated source-level obligations; no missing requirement was found in Coder 1 review.
+**inclusion_criteria**: Clause-by-clause source anchors support all written obligations and local Pilot reproduces compilation success.
+**exclusion_criteria**: This does not prove formal behavioral equivalence; unresolved coverage uses S1.5 and a concrete gap uses S1.1-S1.4.
+**typical_pilot_signals**: Compilation succeeds; exact source anchors cover required constructs despite low entity/relationship scores.
+**positive_example**: Renamed helper actions retain both ordered termination steps and their processor reference.
+**phase3_target_mechanism**: Metric calibration and source-level requirement coverage review
 
 ## C1.1 — Empty or budget-truncated output
 

@@ -187,7 +187,7 @@ def blind_packet(annotations, samples, book):
         "Read the requirement, exact reference, all generated rounds and neutral compiler probes.",
         "Write one primary code and a semicolon-separated all-code set with primary first.",
         "Order competing roots by C1.1 > C1.2 > C2.1 > C2.2 > C2.3 > C3.1 > C3.2 > C3.3 > C3.4 > C4.1 > C4.2 > C4.3.",
-        "For semantic/repair cases, use S1.1-S1.5 then S2 then S3; multiple axes may co-occur.",
+        "For semantic/repair cases, use S0.1 when all written obligations are covered; otherwise S1.1-S1.5, then S2 and S3. Multiple axes may co-occur.",
         "Do not label unresolved downstream errors as independent roots without source/counterfactual evidence.",
         "Low topology F1 alone does not prove omission: use S1.5 when a concrete missing requirement is unconfirmed.",
         "S2/S3 are metric/source-screen labels. Explain whether genuine semantic degradation is established.",
@@ -290,8 +290,12 @@ def main():
         for a in audits
         if a["screen"]["cross_block_regression"] and not a["replayed_regression_events"]
     ]
+    semantic_reviews = json.loads(
+        (OUT / "SILENT_SEMANTIC_ADJUDICATIONS.json").read_text(encoding="utf-8")
+    )
+    semantic_counts = Counter(r["status"] for r in semantic_reviews)
     summary = {
-        "status": "first_pass_complete_causal_and_semantic_adjudication_incomplete",
+        "status": "coder1_source_review_complete_exhaustive_causal_claim_withheld",
         "annotation_units": {
             "explicit": 120,
             "silent": 30,
@@ -306,6 +310,14 @@ def main():
         "raw_comparison_caution": "Raw errors are CASE LOADS grouped by primary label, not diagnostic-level causal attributions; labels are first-rater candidate sets, not proven exhaustive roots.",
         "matrices": matrices,
         "axis2_silent": frequency(silent),
+        "silent_semantic_adjudication": {
+            "reviewed": len(semantic_reviews),
+            "confirmed_requirement_gaps": semantic_counts["confirmed_requirement_gap"],
+            "source_covered_screen_negatives": semantic_counts[
+                "source_requirement_coverage_confirmed"
+            ],
+            "scope": "Coder 1 clause-level written-obligation review with local compilation; not formal equivalence or an independent second rating.",
+        },
         "axis2_gcr": {
             "denominator": len(gcr),
             "saved_cross_block_regression": sum(
@@ -331,6 +343,18 @@ def main():
             "full_local_repair_passes": sum(
                 a["minimal_fix_verified"] for a in explicit
             ),
+            "all_compiler_counterfactual_passes": sum(
+                a["compilation_counterfactual_verified"] for a in explicit
+            ),
+            "truncated_prefix_compiler_passes": sum(
+                a["compilation_counterfactual_verified"]
+                and a["original_output_truncated"]
+                for a in explicit
+            ),
+            "truncated_nonempty_outputs": sum(
+                a["evidence_status"] == "observed_truncated_output_prefix_only"
+                for a in explicit
+            ),
             "counterfactual_replayed_cases": sum(
                 a["counterfactual_replayed"] for a in explicit
             ),
@@ -351,7 +375,7 @@ def main():
     md = [
         "# RQ1 first-rater empirical summary",
         "",
-        "**Status: first coding pass exported; exhaustive causal and semantic adjudication remains incomplete.**",
+        "**Status: Coder 1 source review exported; compiler counterfactuals and semantic screen adjudication are recorded separately. Exhaustive causal claims are withheld.**",
         "",
         f"120 explicit + 30 low-topology cases + {len(degradation)} GCR-screen trajectories; {summary['annotation_units']['all_unique']} unique annotations after overlap removal.",
         "",
@@ -384,6 +408,7 @@ def main():
         "## Semantic/repair screens",
         "",
         f"Silent-case labels: {json.dumps(summary['axis2_silent']['all_label_mentions'])}.",
+        f"All {len(semantic_reviews)} low-topology cases received clause-level Coder 1 review: {semantic_counts['confirmed_requirement_gap']} confirmed requirement gaps; {semantic_counts['source_requirement_coverage_confirmed']} source-covered screen negatives (S0.1).",
         "S1.5 cases have no established omission; low F1 alone is not semantic failure evidence.",
         f"GCR: 38/225 regression screens; 33/225 deletion screens; 5 overlap; {s3_reproduced}/38 regression screens reproduced in the current scope replay.",
         "Saved flags and replay discrepancies remain visible in GCR_SOURCE_AUDIT.json.",
@@ -404,8 +429,9 @@ def main():
         "## Validation and pending work",
         "",
         f"{summary['verification']['full_local_repair_passes']}/120 scoped counterfactuals compile; {summary['verification']['counterfactual_replayed_cases']} cases have replayed interventions.",
+        f"The {summary['verification']['all_compiler_counterfactual_passes']} compiler passes include {summary['verification']['truncated_prefix_compiler_passes']} truncated-prefix pass, which is excluded from full local repairs. There are {summary['verification']['empty_output_cases']} empty and {summary['verification']['truncated_nonempty_outputs']} nonempty truncated outputs; no missing continuation was generated.",
         "The three codebook snapshots are retrospective batch-restricted exports, not prospectively sealed coding rounds.",
-        "Complete causal adjudication, validate uncertain semantic equivalence, and then independently annotate the blind packet.",
+        "Source coverage is not formal behavioral equivalence. Compiler success alone does not prove a unique minimal causal set. Have an independent human annotate the blind packet before claiming inter-rater agreement.",
         "Give Coder 2 only blind_annotation_packet/. Keep BLIND_KEY_PRIVATE.json and all Coder 1 outputs private.",
         "No kappa is reported until real independent annotations are returned.",
     ]

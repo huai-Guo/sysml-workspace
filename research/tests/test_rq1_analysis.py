@@ -248,7 +248,11 @@ def test_codebook_and_annotations_are_complete_and_honest_about_unverified_roots
         assert a["all_root_causes"] == sorted(
             set(a["all_root_causes"]), key=lambda c: order[c]
         )
-        assert a["minimal_fix_verified"] == a["root_set_exhaustively_verified"]
+        assert not a["root_set_exhaustively_verified"]
+        assert not a["repair_minimality_proven"]
+        if a["minimal_fix_verified"]:
+            assert a["compilation_counterfactual_verified"]
+            assert not a["original_output_truncated"]
     assert sum(a["pool"] == "explicit_failure" for a in annotations) == 120
     assert sum(a["pool"] == "silent_omission" for a in annotations) == 30
     assert any(not a["minimal_fix_verified"] for a in annotations[:120])
@@ -458,9 +462,91 @@ def test_repair_claims_match_actual_compiler_evidence():
     for row in evidence:
         assert (
             row["final_valid"]
-            == annotations[row["annotation_id"]]["minimal_fix_verified"]
+            == annotations[row["annotation_id"]]["compilation_counterfactual_verified"]
         )
         if row["final_valid"]:
             assert not any(d["severity"] == "error" for d in row["final_diagnostics"])
         for before, after in pairwise(row["steps"]):
             assert before["after_sha256"] == after["before_sha256"]
+
+
+def test_all_case_interventions_replay_exact_source_hashes():
+    import re
+
+    import rq1_followup_edits
+    from rq1_common import sha
+
+    samples = {r["annotation_id"]: r for r in load_jsonl(INTERIM / "all_samples.jsonl")}
+    evidence = json.loads(
+        (OUT / "CODER1_REPAIR_EVIDENCE.json").read_text(encoding="utf-8")
+    )
+    for row in evidence:
+        original = samples[row["annotation_id"]]["rounds"][0]
+        source = original["source"] or ""
+        assert sha(source) == row["initial_source_sha256"]
+        assert not row["source_continuation_generated"]
+        assert row["original_output_truncated"] == bool(
+            original.get("llm", {}).get("truncated")
+        )
+        for step in row["steps"]:
+            assert sha(source) == step["before_sha256"]
+            pattern, replacement = step["pattern"], step["replacement"]
+            if pattern == "$transform":
+                source, changes = getattr(rq1_followup_edits, replacement)(source)
+            elif pattern is None:
+                source, changes = inject(source, replacement), len(replacement)
+            else:
+                source, changes = re.subn(pattern, replacement, source)
+            assert changes == step["substitutions"]
+            assert sha(source) == step["after_sha256"]
+        if source:
+            assert sha(source) == row["final_source_sha256"]
+
+
+def test_silent_adjudications_retain_source_obligations_and_screen_negatives():
+    from causal_triage import masked
+    from rq1_common import sha
+
+    reviews = json.loads(
+        (OUT / "SILENT_SEMANTIC_ADJUDICATIONS.json").read_text(encoding="utf-8")
+    )
+    samples = {r["annotation_id"]: r for r in load_jsonl(INTERIM / "all_samples.jsonl")}
+    annotations = {
+        r["annotation_id"]: r for r in load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
+    }
+    assert len(reviews) == len({r["annotation_id"] for r in reviews}) == 30
+    assert Counter(r["status"] for r in reviews) == {
+        "confirmed_requirement_gap": 9,
+        "source_requirement_coverage_confirmed": 21,
+    }
+    for review in reviews:
+        source = samples[review["annotation_id"]]["rounds"][-1]["source"]
+        annotation = annotations[review["annotation_id"]]
+        assert sha(source) == review["source_sha256"]
+        assert (
+            review["final_valid_replayed"] and review["validator_version"] == "0.63.1"
+        )
+        assert set(review["codes"]) <= set(annotation["all_root_causes"])
+        assert annotation["semantic_adjudication_status"] == review["status"]
+        if review["codes"] == ["S0.1"]:
+            assert not any(c.startswith("S1.") for c in annotation["all_root_causes"])
+        for clause in review["clauses"]:
+            for hit in clause["source_evidence"]:
+                assert hit["lines"] == [
+                    i + 1
+                    for i, line in enumerate(source.splitlines())
+                    if hit["anchor"] in line
+                ]
+        for pattern in review["absent_code_patterns"]:
+            assert pattern not in masked(source)
+
+
+def test_constraint_normalization_preserves_parameters_and_comparisons():
+    from rq1_followup_edits import normalize_boolean_bodies
+
+    source = "constraint def C { in x : ScalarValues::Real; x == 1; x >= 0; }"
+    patched, count = normalize_boolean_bodies(source)
+    assert count == 1 and "in x : ScalarValues::Real;" in patched
+    assert "x == 1" in patched and "x >= 0" in patched and " and " in patched
+    assert "in x ==" not in patched
+    assert normalize_boolean_bodies("constraint C { unknownCall(); }")[1] == 0

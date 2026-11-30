@@ -1,7 +1,7 @@
 {
   "version": "FINAL",
   "coder": "Codex agent, Coder 1 only",
-  "status": "frozen first-pass coding framework; adjudication pending",
+  "status": "frozen Coder 1 source adjudication; independent human review pending; exhaustive causal claims withheld",
   "primary_priority": [
     "C1.1",
     "C1.2",
@@ -15,6 +15,7 @@
     "C4.1",
     "C4.2",
     "C4.3",
+    "S0.1",
     "S1.1",
     "S1.2",
     "S1.3",
@@ -30,9 +31,24 @@
     "All-root sets are conservative first-rater decisions; incomplete causal verification is explicit per annotation.",
     "S1.5 prevents conflating a topology metric screen with established requirement omission.",
     "S2/S3 retain saved screening definitions; source disappearance/regression does not alone prove semantic harm.",
-    "S1.2 remains a prespecified unused category if no confirmed omission is found."
+    "S1.2 remains a prespecified unused category if no confirmed omission is found.",
+    "S0.1 records source-covered screen negatives. Thirty low-topology cases have clause-level Coder 1 reviews; no independent rating or formal equivalence is implied.",
+    "A passing scoped compiler counterfactual does not establish uniqueness/minimality of the all-root set. Exhaustive causal verification remains unclaimed even when compilation succeeds.",
+    "The legacy minimal_fix_verified field denotes a successful scoped compiler intervention on a nontruncated source; global edit minimality is not proven (repair_minimality_proven=false). Truncated prefix passes are reported separately."
   ],
   "codes": [
+    {
+      "code": "S0.1",
+      "axis": 2,
+      "parent_category": "Screen adjudication",
+      "name": "Written obligations covered despite topology screen",
+      "definition": "A compiled low-topology case covers the stated source-level obligations; no missing requirement was found in Coder 1 review.",
+      "inclusion_criteria": "Clause-by-clause source anchors support all written obligations and local Pilot reproduces compilation success.",
+      "exclusion_criteria": "This does not prove formal behavioral equivalence; unresolved coverage uses S1.5 and a concrete gap uses S1.1-S1.4.",
+      "typical_pilot_signals": "Compilation succeeds; exact source anchors cover required constructs despite low entity/relationship scores.",
+      "positive_example": "Renamed helper actions retain both ordered termination steps and their processor reference.",
+      "phase3_target_mechanism": "Metric calibration and source-level requirement coverage review"
+    },
     {
       "code": "C1.1",
       "axis": 1,

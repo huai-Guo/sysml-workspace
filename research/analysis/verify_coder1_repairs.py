@@ -13,8 +13,10 @@ import re
 from collections import Counter
 from dataclasses import asdict
 
+import rq1_followup_edits
 from causal_triage import ROOT, PilotSubprocessValidator, errors, inject, masked
 from rq1_common import INTERIM, OUT, dump_json, load_jsonl, sha
+from rq1_followup_edits import FOLLOWUP, TRANSFORMS
 
 # Operations chosen after reading Batch 1 source and diagnostic contexts.
 EDITS = {
@@ -180,6 +182,10 @@ async def main():
                 "annotation_id": row["annotation_id"],
                 "steps": [],
                 "initial_source_sha256": sha(source),
+                "original_output_truncated": bool(
+                    row["rounds"][0].get("llm", {}).get("truncated")
+                ),
+                "source_continuation_generated": False,
             }
             if not source:
                 item.update(
@@ -209,8 +215,18 @@ async def main():
                 (f"manual_edit_{i + 1}", p, repl)
                 for i, (p, repl) in enumerate(EDITS.get(number, []))
             )
+            ops.extend(
+                (f"adjudication_{code}:{reason}", pattern, replacement)
+                for code, pattern, replacement, reason in FOLLOWUP.get(number, [])
+            )
+            ops.extend(
+                (f"adjudication_{code}:{transform}", "$transform", transform)
+                for code, transform in TRANSFORMS.get(number, [])
+            )
             for name, pattern, replacement in ops:
-                if pattern is None:
+                if pattern == "$transform":
+                    patched, changes = getattr(rq1_followup_edits, replacement)(source)
+                elif pattern is None:
                     patched = inject(source, replacement)
                     changes = len(replacement)
                 else:
@@ -238,7 +254,9 @@ async def main():
                 final_valid=before["valid"],
                 final_source_sha256=sha(source),
                 final_diagnostics=before["diagnostics"],
-                verification_status="counterfactual_replayed"
+                verification_status="truncated_prefix_counterfactual_only"
+                if item["original_output_truncated"]
+                else "counterfactual_replayed"
                 if item["steps"]
                 else "source_inspected_no_counterfactual_edit",
             )
@@ -251,7 +269,8 @@ async def main():
         await v.aclose()
     dump_json(OUT / "CODER1_REPAIR_EVIDENCE.json", evidence)
     print(
-        f"Fully compiled after scoped interventions: {sum(e.get('final_valid', False) for e in evidence)}/120"
+        f"Compiler counterfactual passes (including truncated prefixes): {sum(e.get('final_valid', False) for e in evidence)}/120; "
+        f"complete original outputs repaired: {sum(e.get('final_valid', False) and not e['original_output_truncated'] for e in evidence)}"
     )
 
 
