@@ -1,0 +1,2242 @@
+{
+  "meta": {
+    "scope": "split1_dev_diag (N=75 distinct requirements, 3 pinned single-snapshot models x 4 baselines = 900 trajectory records)",
+    "analysis_nature": "post_hoc_multi_angle_exploratory_empirical_analysis",
+    "external_llm_api_calls": 0,
+    "blind_split_accessed": false
+  },
+  "angle_a_construct_and_scale": {
+    "by_grammar_tag": [
+      {
+        "tag": "general_structure",
+        "n_requirements": 2,
+        "pooled_csr": {
+          "zero_shot": 0.0,
+          "few_shot": 0.1667,
+          "cot": 0.0,
+          "vanilla_gcr": 0.1667
+        },
+        "delta_few_vs_zero_pooled": 0.1667,
+        "delta_gcr_vs_zero_pooled": 0.1667,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0,
+            "cot": 0.0,
+            "vanilla_gcr": 0.0
+          },
+          "qwen4-max": {
+            "zero_shot": 0.0,
+            "few_shot": 0.5,
+            "cot": 0.0,
+            "vanilla_gcr": 0.5
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0,
+            "cot": 0.0,
+            "vanilla_gcr": 0.0
+          }
+        }
+      },
+      {
+        "tag": "state_machine",
+        "n_requirements": 9,
+        "pooled_csr": {
+          "zero_shot": 0.0,
+          "few_shot": 0.1481,
+          "cot": 0.0,
+          "vanilla_gcr": 0.2963
+        },
+        "delta_few_vs_zero_pooled": 0.1481,
+        "delta_gcr_vs_zero_pooled": 0.2963,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0,
+            "few_shot": 0.3333,
+            "cot": 0.0,
+            "vanilla_gcr": 0.1111
+          },
+          "qwen4-max": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1111,
+            "cot": 0.0,
+            "vanilla_gcr": 0.6667
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0,
+            "cot": 0.0,
+            "vanilla_gcr": 0.1111
+          }
+        }
+      },
+      {
+        "tag": "constraint",
+        "n_requirements": 8,
+        "pooled_csr": {
+          "zero_shot": 0.0417,
+          "few_shot": 0.125,
+          "cot": 0.0417,
+          "vanilla_gcr": 0.4583
+        },
+        "delta_few_vs_zero_pooled": 0.0833,
+        "delta_gcr_vs_zero_pooled": 0.4166,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0,
+            "few_shot": 0.25,
+            "cot": 0.0,
+            "vanilla_gcr": 0.375
+          },
+          "qwen4-max": {
+            "zero_shot": 0.125,
+            "few_shot": 0.125,
+            "cot": 0.125,
+            "vanilla_gcr": 0.625
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0,
+            "cot": 0.0,
+            "vanilla_gcr": 0.375
+          }
+        }
+      },
+      {
+        "tag": "action",
+        "n_requirements": 23,
+        "pooled_csr": {
+          "zero_shot": 0.058,
+          "few_shot": 0.2464,
+          "cot": 0.058,
+          "vanilla_gcr": 0.4928
+        },
+        "delta_few_vs_zero_pooled": 0.1884,
+        "delta_gcr_vs_zero_pooled": 0.4348,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0435,
+            "few_shot": 0.4783,
+            "cot": 0.0,
+            "vanilla_gcr": 0.4783
+          },
+          "qwen4-max": {
+            "zero_shot": 0.1304,
+            "few_shot": 0.2174,
+            "cot": 0.1304,
+            "vanilla_gcr": 0.6957
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0435,
+            "cot": 0.0435,
+            "vanilla_gcr": 0.3043
+          }
+        }
+      },
+      {
+        "tag": "connection",
+        "n_requirements": 20,
+        "pooled_csr": {
+          "zero_shot": 0.0667,
+          "few_shot": 0.15,
+          "cot": 0.05,
+          "vanilla_gcr": 0.5
+        },
+        "delta_few_vs_zero_pooled": 0.0833,
+        "delta_gcr_vs_zero_pooled": 0.4333,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.1,
+            "few_shot": 0.2,
+            "cot": 0.05,
+            "vanilla_gcr": 0.45
+          },
+          "qwen4-max": {
+            "zero_shot": 0.1,
+            "few_shot": 0.15,
+            "cot": 0.1,
+            "vanilla_gcr": 0.75
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1,
+            "cot": 0.0,
+            "vanilla_gcr": 0.3
+          }
+        }
+      },
+      {
+        "tag": "conjugated_port",
+        "n_requirements": 12,
+        "pooled_csr": {
+          "zero_shot": 0.0833,
+          "few_shot": 0.2222,
+          "cot": 0.1111,
+          "vanilla_gcr": 0.5
+        },
+        "delta_few_vs_zero_pooled": 0.1389,
+        "delta_gcr_vs_zero_pooled": 0.4167,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0833,
+            "few_shot": 0.25,
+            "cot": 0.1667,
+            "vanilla_gcr": 0.4167
+          },
+          "qwen4-max": {
+            "zero_shot": 0.1667,
+            "few_shot": 0.25,
+            "cot": 0.1667,
+            "vanilla_gcr": 0.8333
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1667,
+            "cot": 0.0,
+            "vanilla_gcr": 0.25
+          }
+        }
+      },
+      {
+        "tag": "flow",
+        "n_requirements": 14,
+        "pooled_csr": {
+          "zero_shot": 0.0714,
+          "few_shot": 0.2619,
+          "cot": 0.0714,
+          "vanilla_gcr": 0.5238
+        },
+        "delta_few_vs_zero_pooled": 0.1905,
+        "delta_gcr_vs_zero_pooled": 0.4524,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1429,
+            "cot": 0.0714,
+            "vanilla_gcr": 0.3571
+          },
+          "qwen4-max": {
+            "zero_shot": 0.2143,
+            "few_shot": 0.5,
+            "cot": 0.1429,
+            "vanilla_gcr": 0.8571
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1429,
+            "cot": 0.0,
+            "vanilla_gcr": 0.3571
+          }
+        }
+      },
+      {
+        "tag": "requirement",
+        "n_requirements": 10,
+        "pooled_csr": {
+          "zero_shot": 0.1,
+          "few_shot": 0.1333,
+          "cot": 0.0667,
+          "vanilla_gcr": 0.5667
+        },
+        "delta_few_vs_zero_pooled": 0.0333,
+        "delta_gcr_vs_zero_pooled": 0.4667,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.1,
+            "few_shot": 0.2,
+            "cot": 0.0,
+            "vanilla_gcr": 0.5
+          },
+          "qwen4-max": {
+            "zero_shot": 0.2,
+            "few_shot": 0.2,
+            "cot": 0.2,
+            "vanilla_gcr": 0.8
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.0,
+            "cot": 0.0,
+            "vanilla_gcr": 0.4
+          }
+        }
+      },
+      {
+        "tag": "port",
+        "n_requirements": 18,
+        "pooled_csr": {
+          "zero_shot": 0.1296,
+          "few_shot": 0.3333,
+          "cot": 0.1481,
+          "vanilla_gcr": 0.6111
+        },
+        "delta_few_vs_zero_pooled": 0.2037,
+        "delta_gcr_vs_zero_pooled": 0.4815,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.1111,
+            "few_shot": 0.3889,
+            "cot": 0.1667,
+            "vanilla_gcr": 0.5556
+          },
+          "qwen4-max": {
+            "zero_shot": 0.2222,
+            "few_shot": 0.3333,
+            "cot": 0.2222,
+            "vanilla_gcr": 0.8333
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0556,
+            "few_shot": 0.2778,
+            "cot": 0.0556,
+            "vanilla_gcr": 0.4444
+          }
+        }
+      },
+      {
+        "tag": "attribute",
+        "n_requirements": 38,
+        "pooled_csr": {
+          "zero_shot": 0.0614,
+          "few_shot": 0.2632,
+          "cot": 0.0702,
+          "vanilla_gcr": 0.614
+        },
+        "delta_few_vs_zero_pooled": 0.2018,
+        "delta_gcr_vs_zero_pooled": 0.5526,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.0526,
+            "few_shot": 0.3947,
+            "cot": 0.0789,
+            "vanilla_gcr": 0.6316
+          },
+          "qwen4-max": {
+            "zero_shot": 0.1316,
+            "few_shot": 0.2895,
+            "cot": 0.1053,
+            "vanilla_gcr": 0.7368
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0,
+            "few_shot": 0.1053,
+            "cot": 0.0263,
+            "vanilla_gcr": 0.4737
+          }
+        }
+      },
+      {
+        "tag": "part_usage",
+        "n_requirements": 51,
+        "pooled_csr": {
+          "zero_shot": 0.1569,
+          "few_shot": 0.3137,
+          "cot": 0.1569,
+          "vanilla_gcr": 0.6601
+        },
+        "delta_few_vs_zero_pooled": 0.1568,
+        "delta_gcr_vs_zero_pooled": 0.5032,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.1765,
+            "few_shot": 0.3922,
+            "cot": 0.1373,
+            "vanilla_gcr": 0.7059
+          },
+          "qwen4-max": {
+            "zero_shot": 0.2157,
+            "few_shot": 0.3529,
+            "cot": 0.2353,
+            "vanilla_gcr": 0.8235
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.0784,
+            "few_shot": 0.1961,
+            "cot": 0.098,
+            "vanilla_gcr": 0.451
+          }
+        }
+      },
+      {
+        "tag": "part_def",
+        "n_requirements": 48,
+        "pooled_csr": {
+          "zero_shot": 0.1736,
+          "few_shot": 0.3542,
+          "cot": 0.1736,
+          "vanilla_gcr": 0.7153
+        },
+        "delta_few_vs_zero_pooled": 0.1806,
+        "delta_gcr_vs_zero_pooled": 0.5417,
+        "per_model_csr": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot": 0.2083,
+            "few_shot": 0.375,
+            "cot": 0.1667,
+            "vanilla_gcr": 0.7708
+          },
+          "qwen4-max": {
+            "zero_shot": 0.2083,
+            "few_shot": 0.4167,
+            "cot": 0.2292,
+            "vanilla_gcr": 0.8333
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot": 0.1042,
+            "few_shot": 0.2708,
+            "cot": 0.125,
+            "vanilla_gcr": 0.5417
+          }
+        }
+      }
+    ],
+    "by_entity_count_bucket": [
+      {
+        "bucket": "small (<40 entities)",
+        "n_requirements": 20,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.3667,
+            "any_trunc_rate": 0.0667,
+            "final_trunc_rate": 0.0667,
+            "mean_reason_tokens": 9163.5
+          },
+          "few_shot": {
+            "csr": 0.4833,
+            "any_trunc_rate": 0.0333,
+            "final_trunc_rate": 0.0333,
+            "mean_reason_tokens": 8447.4
+          },
+          "cot": {
+            "csr": 0.3833,
+            "any_trunc_rate": 0.0833,
+            "final_trunc_rate": 0.0833,
+            "mean_reason_tokens": 11701.5
+          },
+          "vanilla_gcr": {
+            "csr": 0.8667,
+            "any_trunc_rate": 0.15,
+            "final_trunc_rate": 0.0667,
+            "mean_reason_tokens": 28129.9
+          }
+        }
+      },
+      {
+        "bucket": "medium (40-99 entities)",
+        "n_requirements": 32,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.1042,
+            "any_trunc_rate": 0.0729,
+            "final_trunc_rate": 0.0729,
+            "mean_reason_tokens": 12827.3
+          },
+          "few_shot": {
+            "csr": 0.3438,
+            "any_trunc_rate": 0.0417,
+            "final_trunc_rate": 0.0417,
+            "mean_reason_tokens": 10433.3
+          },
+          "cot": {
+            "csr": 0.1042,
+            "any_trunc_rate": 0.125,
+            "final_trunc_rate": 0.125,
+            "mean_reason_tokens": 16435.7
+          },
+          "vanilla_gcr": {
+            "csr": 0.625,
+            "any_trunc_rate": 0.2083,
+            "final_trunc_rate": 0.0833,
+            "mean_reason_tokens": 47745.2
+          }
+        }
+      },
+      {
+        "bucket": "large (100-199 entities)",
+        "n_requirements": 11,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.1515,
+            "final_trunc_rate": 0.1515,
+            "mean_reason_tokens": 16199.5
+          },
+          "few_shot": {
+            "csr": 0.1515,
+            "any_trunc_rate": 0.1212,
+            "final_trunc_rate": 0.1212,
+            "mean_reason_tokens": 15163.4
+          },
+          "cot": {
+            "csr": 0.0606,
+            "any_trunc_rate": 0.303,
+            "final_trunc_rate": 0.303,
+            "mean_reason_tokens": 19483.1
+          },
+          "vanilla_gcr": {
+            "csr": 0.5758,
+            "any_trunc_rate": 0.2424,
+            "final_trunc_rate": 0.1515,
+            "mean_reason_tokens": 61374.1
+          }
+        }
+      },
+      {
+        "bucket": "xlarge (>=200 entities)",
+        "n_requirements": 12,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.0278,
+            "any_trunc_rate": 0.3611,
+            "final_trunc_rate": 0.3611,
+            "mean_reason_tokens": 22013.4
+          },
+          "few_shot": {
+            "csr": 0.1667,
+            "any_trunc_rate": 0.1389,
+            "final_trunc_rate": 0.1389,
+            "mean_reason_tokens": 19097.8
+          },
+          "cot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.5,
+            "final_trunc_rate": 0.5,
+            "mean_reason_tokens": 25971.5
+          },
+          "vanilla_gcr": {
+            "csr": 0.5,
+            "any_trunc_rate": 0.5278,
+            "final_trunc_rate": 0.1944,
+            "mean_reason_tokens": 74716.3
+          }
+        }
+      }
+    ],
+    "by_loc_bucket": [
+      {
+        "bucket": "short (<40 loc)",
+        "n_requirements": 41,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.2195,
+            "any_trunc_rate": 0.0488,
+            "final_trunc_rate": 0.0488,
+            "mean_reason_tokens": 10372.3
+          },
+          "few_shot": {
+            "csr": 0.374,
+            "any_trunc_rate": 0.0244,
+            "final_trunc_rate": 0.0244,
+            "mean_reason_tokens": 9241.0
+          },
+          "cot": {
+            "csr": 0.2358,
+            "any_trunc_rate": 0.0813,
+            "final_trunc_rate": 0.0813,
+            "mean_reason_tokens": 13259.1
+          },
+          "vanilla_gcr": {
+            "csr": 0.7317,
+            "any_trunc_rate": 0.1463,
+            "final_trunc_rate": 0.0488,
+            "mean_reason_tokens": 38788.4
+          }
+        }
+      },
+      {
+        "bucket": "mid (40-79 loc)",
+        "n_requirements": 21,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.0952,
+            "any_trunc_rate": 0.1429,
+            "final_trunc_rate": 0.1429,
+            "mean_reason_tokens": 15872.0
+          },
+          "few_shot": {
+            "csr": 0.3333,
+            "any_trunc_rate": 0.0952,
+            "final_trunc_rate": 0.0952,
+            "mean_reason_tokens": 13873.5
+          },
+          "cot": {
+            "csr": 0.0952,
+            "any_trunc_rate": 0.2857,
+            "final_trunc_rate": 0.2857,
+            "mean_reason_tokens": 20185.6
+          },
+          "vanilla_gcr": {
+            "csr": 0.619,
+            "any_trunc_rate": 0.2857,
+            "final_trunc_rate": 0.1587,
+            "mean_reason_tokens": 53530.7
+          }
+        }
+      },
+      {
+        "bucket": "long (80-149 loc)",
+        "n_requirements": 8,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.2917,
+            "final_trunc_rate": 0.2917,
+            "mean_reason_tokens": 20118.7
+          },
+          "few_shot": {
+            "csr": 0.2083,
+            "any_trunc_rate": 0.1667,
+            "final_trunc_rate": 0.1667,
+            "mean_reason_tokens": 16003.6
+          },
+          "cot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.375,
+            "final_trunc_rate": 0.375,
+            "mean_reason_tokens": 23241.1
+          },
+          "vanilla_gcr": {
+            "csr": 0.625,
+            "any_trunc_rate": 0.4167,
+            "final_trunc_rate": 0.1667,
+            "mean_reason_tokens": 65129.5
+          }
+        }
+      },
+      {
+        "bucket": "xlong (>=150 loc)",
+        "n_requirements": 5,
+        "by_baseline": {
+          "zero_shot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.4667,
+            "final_trunc_rate": 0.4667,
+            "mean_reason_tokens": 23314.5
+          },
+          "few_shot": {
+            "csr": 0.0667,
+            "any_trunc_rate": 0.1333,
+            "final_trunc_rate": 0.1333,
+            "mean_reason_tokens": 20106.3
+          },
+          "cot": {
+            "csr": 0.0,
+            "any_trunc_rate": 0.5333,
+            "final_trunc_rate": 0.5333,
+            "mean_reason_tokens": 26499.7
+          },
+          "vanilla_gcr": {
+            "csr": 0.3333,
+            "any_trunc_rate": 0.6667,
+            "final_trunc_rate": 0.2667,
+            "mean_reason_tokens": 85329.8
+          }
+        }
+      }
+    ],
+    "solve_count_histogram_of_12": {
+      "0": 7,
+      "1": 13,
+      "2": 7,
+      "3": 11,
+      "4": 12,
+      "5": 8,
+      "6": 3,
+      "7": 5,
+      "8": 2,
+      "9": 2,
+      "10": 2,
+      "11": 1,
+      "12": 2
+    },
+    "gcr_solve_count_histogram_of_3": {
+      "0": 8,
+      "1": 16,
+      "2": 20,
+      "3": 31
+    },
+    "universally_unsolved_0_of_12": [
+      {
+        "sample_id": "dev_src04_004",
+        "domain": "Arrowhead Framework Example",
+        "difficulty": "complex",
+        "loc": 264,
+        "entity_count": 584,
+        "relation_count": 609,
+        "grammar_tags": [
+          "part_def",
+          "part_usage",
+          "port",
+          "conjugated_port",
+          "connection",
+          "state_machine",
+          "action",
+          "attribute"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "Couldn't resolve reference to Feature '<ID>'.",
+          "Couldn't resolve reference to Type '<ID>'.",
+          "no viable alternative at input '<ID>'"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_008",
+        "domain": "Association Examples",
+        "difficulty": "complex",
+        "loc": 29,
+        "entity_count": 86,
+        "relation_count": 89,
+        "grammar_tags": [
+          "connection"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "no viable alternative at input '<ID>'",
+          "Must be an accessible feature (use dot notation for nesting)",
+          "Cross subsetting must chain through an opposite end feature"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_030",
+        "domain": "Metadata Examples",
+        "difficulty": "medium",
+        "loc": 29,
+        "entity_count": 55,
+        "relation_count": 54,
+        "grammar_tags": [
+          "requirement",
+          "constraint"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "no viable alternative at input '<ID>'",
+          "Couldn't resolve reference to Element '<ID>'.",
+          "Couldn't resolve reference to Type '<ID>'."
+        ]
+      },
+      {
+        "sample_id": "dev_src04_041",
+        "domain": "Simple Tests",
+        "difficulty": "medium",
+        "loc": 30,
+        "entity_count": 59,
+        "relation_count": 64,
+        "grammar_tags": [
+          "part_def",
+          "part_usage"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "no viable alternative at input '<ID>'",
+          "Must have at least two related elements",
+          "mismatched input '<ID>' expecting '<ID>'"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_061",
+        "domain": "Simple Tests",
+        "difficulty": "complex",
+        "loc": 46,
+        "entity_count": 84,
+        "relation_count": 84,
+        "grammar_tags": [
+          "part_def",
+          "part_usage",
+          "port",
+          "conjugated_port",
+          "flow",
+          "state_machine",
+          "action",
+          "attribute"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "no viable alternative at input '<ID>'",
+          "Owned usages of a port definition (other than ports) must be referential.",
+          "Couldn't resolve reference to Type '<ID>'."
+        ]
+      },
+      {
+        "sample_id": "dev_src04_065",
+        "domain": "Simple Tests",
+        "difficulty": "complex",
+        "loc": 29,
+        "entity_count": 86,
+        "relation_count": 87,
+        "grammar_tags": [
+          "action",
+          "attribute"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "no viable alternative at input '<ID>'",
+          "mismatched input '<ID>' expecting '<ID>'",
+          "Initialized feature must be variable"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_086",
+        "domain": "15-Properties-Values-Expressions",
+        "difficulty": "medium",
+        "loc": 44,
+        "entity_count": 6,
+        "relation_count": 5,
+        "grammar_tags": [
+          "general_structure"
+        ],
+        "pass_count_of_12": 0,
+        "gcr_pass_count_of_3": 0,
+        "top_single_round_errors": [
+          "Cannot override a binding feature value",
+          "Couldn't resolve reference to Type '<ID>'.",
+          "An attribute must be typed by attribute definitions."
+        ]
+      }
+    ],
+    "hard_0_of_12_vs_easy_ge9_of_12": {
+      "hard_0_of_12": {
+        "n": 7,
+        "median_loc": 30.0,
+        "median_entity_count": 84.0,
+        "top_tags": {
+          "part_def": 3,
+          "part_usage": 3,
+          "action": 3,
+          "attribute": 3,
+          "port": 2,
+          "conjugated_port": 2
+        }
+      },
+      "easy_ge9_of_12": {
+        "n": 7,
+        "median_loc": 13.0,
+        "median_entity_count": 14.0,
+        "top_tags": {
+          "part_def": 6,
+          "part_usage": 5,
+          "attribute": 1,
+          "port": 1
+        }
+      }
+    }
+  },
+  "angle_b_reasoning_and_truncation": {
+    "valid_vs_invalid_tokens": [
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "zero_shot",
+        "valid_n": 12,
+        "invalid_n": 63,
+        "valid_reason_median": 7161.0,
+        "invalid_reason_median": 11466.0,
+        "valid_reason_mean": 7026.9,
+        "invalid_reason_mean": 11292.5,
+        "valid_out_median": 148.0,
+        "invalid_out_median": 343.0
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "valid_n": 31,
+        "invalid_n": 44,
+        "valid_reason_median": 7602.0,
+        "invalid_reason_median": 11815.0,
+        "valid_reason_mean": 8279.4,
+        "invalid_reason_mean": 11861.4,
+        "valid_out_median": 211.0,
+        "invalid_out_median": 377.0
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "cot",
+        "valid_n": 11,
+        "invalid_n": 64,
+        "valid_reason_median": 5797.0,
+        "invalid_reason_median": 16115.0,
+        "valid_reason_mean": 6785.7,
+        "invalid_reason_mean": 15514.2,
+        "valid_out_median": 138.0,
+        "invalid_out_median": 398.0
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "valid_n": 50,
+        "invalid_n": 25,
+        "valid_reason_median": 18496.0,
+        "invalid_reason_median": 70594.0,
+        "valid_reason_mean": 25381.7,
+        "invalid_reason_mean": 66571.0,
+        "valid_out_median": 544.0,
+        "invalid_out_median": 1273.0
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "zero_shot",
+        "valid_n": 16,
+        "invalid_n": 59,
+        "valid_reason_median": 2516.0,
+        "invalid_reason_median": 10681.0,
+        "valid_reason_mean": 5325.6,
+        "invalid_reason_mean": 12327.4,
+        "valid_out_median": 297.0,
+        "invalid_out_median": 757.0
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "few_shot",
+        "valid_n": 28,
+        "invalid_n": 47,
+        "valid_reason_median": 2675.0,
+        "invalid_reason_median": 10197.0,
+        "valid_reason_mean": 3615.0,
+        "invalid_reason_mean": 10534.0,
+        "valid_out_median": 538.0,
+        "invalid_out_median": 581.0
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "cot",
+        "valid_n": 17,
+        "invalid_n": 58,
+        "valid_reason_median": 2158.0,
+        "invalid_reason_median": 19028.0,
+        "valid_reason_mean": 3733.5,
+        "invalid_reason_mean": 19055.9,
+        "valid_out_median": 480.0,
+        "invalid_out_median": 1419.0
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "vanilla_gcr",
+        "valid_n": 60,
+        "invalid_n": 15,
+        "valid_reason_median": 14323.0,
+        "invalid_reason_median": 84018.0,
+        "valid_reason_mean": 23612.5,
+        "invalid_reason_mean": 74287.9,
+        "valid_out_median": 1268.0,
+        "invalid_out_median": 2398.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "zero_shot",
+        "valid_n": 5,
+        "invalid_n": 70,
+        "valid_reason_median": 3362.0,
+        "invalid_reason_median": 21754.0,
+        "valid_reason_mean": 5705.4,
+        "invalid_reason_mean": 21021.3,
+        "valid_out_median": 233.0,
+        "invalid_out_median": 356.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "few_shot",
+        "valid_n": 14,
+        "invalid_n": 61,
+        "valid_reason_median": 1737.0,
+        "invalid_reason_median": 19364.0,
+        "valid_reason_mean": 6205.6,
+        "invalid_reason_mean": 20239.2,
+        "valid_out_median": 147.0,
+        "invalid_out_median": 305.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "cot",
+        "valid_n": 7,
+        "invalid_n": 68,
+        "valid_reason_median": 5183.0,
+        "invalid_reason_median": 26992.0,
+        "valid_reason_mean": 10521.3,
+        "invalid_reason_mean": 22763.6,
+        "valid_out_median": 268.0,
+        "invalid_out_median": 343.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "vanilla_gcr",
+        "valid_n": 39,
+        "invalid_n": 36,
+        "valid_reason_median": 38889.0,
+        "invalid_reason_median": 114445.0,
+        "valid_reason_mean": 41914.8,
+        "invalid_reason_mean": 107982.4,
+        "valid_out_median": 938.0,
+        "invalid_out_median": 1072.0
+      }
+    ],
+    "paired_reasoning_token_shifts": [
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "pair": "few_shot - zero_shot",
+        "delta_reason_tokens_mean": -229.2,
+        "ci95_low": -997.7,
+        "ci95_high": 557.9
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "pair": "cot - zero_shot",
+        "delta_reason_tokens_mean": 3624.0,
+        "ci95_low": 2542.3,
+        "ci95_high": 4701.5
+      },
+      {
+        "model": "qwen4-max",
+        "pair": "few_shot - zero_shot",
+        "delta_reason_tokens_mean": -2882.8,
+        "ci95_low": -3901.4,
+        "ci95_high": -1865.4
+      },
+      {
+        "model": "qwen4-max",
+        "pair": "cot - zero_shot",
+        "delta_reason_tokens_mean": 4749.1,
+        "ci95_low": 2920.0,
+        "ci95_high": 6573.5
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "pair": "few_shot - zero_shot",
+        "delta_reason_tokens_mean": -2380.6,
+        "ci95_low": -4535.6,
+        "ci95_high": -217.3
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "pair": "cot - zero_shot",
+        "delta_reason_tokens_mean": 1620.8,
+        "ci95_low": -631.0,
+        "ci95_high": 3981.3
+      }
+    ],
+    "truncation_anatomy": {
+      "note": "Deduped unique truncated API calls excludes vanilla_gcr Round-1 zero_shot reuse overlap.",
+      "unique_truncated_calls_by_model": {
+        "dashscope/deepseek-v4.1-flash": {
+          "count": 7,
+          "ext_fail_count": 7,
+          "near_zero_output_le50_count": 7,
+          "median_reasoning_tokens": 32768.0,
+          "median_output_tokens": 0.0,
+          "median_reasoning_share": 1.0,
+          "mean_reasoning_share": 1.0
+        },
+        "qwen4-max": {
+          "count": 46,
+          "ext_fail_count": 22,
+          "near_zero_output_le50_count": 22,
+          "median_reasoning_tokens": 31647.0,
+          "median_output_tokens": 958.0,
+          "median_reasoning_share": 0.9708,
+          "mean_reasoning_share": 0.9123
+        },
+        "zhipu/glm-5.4": {
+          "count": 136,
+          "ext_fail_count": 125,
+          "near_zero_output_le50_count": 126,
+          "median_reasoning_tokens": 32767.0,
+          "median_output_tokens": 1.0,
+          "median_reasoning_share": 1.0,
+          "mean_reasoning_share": 0.9984
+        }
+      },
+      "all_trajectory_round_truncations_by_model": {
+        "dashscope/deepseek-v4.1-flash": {
+          "count": 7,
+          "ext_fail_count": 7,
+          "near_zero_output_le50_count": 7,
+          "median_reasoning_tokens": 32768.0,
+          "median_output_tokens": 0.0,
+          "median_reasoning_share": 1.0,
+          "mean_reasoning_share": 1.0
+        },
+        "qwen4-max": {
+          "count": 53,
+          "ext_fail_count": 22,
+          "near_zero_output_le50_count": 22,
+          "median_reasoning_tokens": 31349.0,
+          "median_output_tokens": 1419.0,
+          "median_reasoning_share": 0.9567,
+          "mean_reasoning_share": 0.8989
+        },
+        "zhipu/glm-5.4": {
+          "count": 158,
+          "ext_fail_count": 146,
+          "near_zero_output_le50_count": 147,
+          "median_reasoning_tokens": 32767.0,
+          "median_output_tokens": 1.0,
+          "median_reasoning_share": 1.0,
+          "mean_reasoning_share": 0.9985
+        }
+      }
+    },
+    "vanilla_gcr_compute_allocation": {
+      "dashscope/deepseek-v4.1-flash": {
+        "r1_pass": {
+          "n": 12,
+          "llm_calls": 12,
+          "calls_share": 0.0577,
+          "total_tokens": 90880,
+          "token_share": 0.0272,
+          "reasoning_tokens": 84323,
+          "reasoning_token_share": 0.0287,
+          "latency_share": 0.0256
+        },
+        "repaired_to_pass": {
+          "n": 38,
+          "llm_calls": 96,
+          "calls_share": 0.4615,
+          "total_tokens": 1375378,
+          "token_share": 0.4122,
+          "reasoning_tokens": 1184761,
+          "reasoning_token_share": 0.4039,
+          "latency_share": 0.399
+        },
+        "final_fail": {
+          "n": 25,
+          "llm_calls": 100,
+          "calls_share": 0.4808,
+          "total_tokens": 1870243,
+          "token_share": 0.5605,
+          "reasoning_tokens": 1664274,
+          "reasoning_token_share": 0.5674,
+          "latency_share": 0.5754
+        }
+      },
+      "qwen4-max": {
+        "r1_pass": {
+          "n": 16,
+          "llm_calls": 16,
+          "calls_share": 0.086,
+          "total_tokens": 97508,
+          "token_share": 0.0309,
+          "reasoning_tokens": 85210,
+          "reasoning_token_share": 0.0337,
+          "latency_share": 0.0355
+        },
+        "repaired_to_pass": {
+          "n": 44,
+          "llm_calls": 110,
+          "calls_share": 0.5914,
+          "total_tokens": 1648407,
+          "token_share": 0.5222,
+          "reasoning_tokens": 1331540,
+          "reasoning_token_share": 0.5261,
+          "latency_share": 0.5259
+        },
+        "final_fail": {
+          "n": 15,
+          "llm_calls": 60,
+          "calls_share": 0.3226,
+          "total_tokens": 1410594,
+          "token_share": 0.4469,
+          "reasoning_tokens": 1114318,
+          "reasoning_token_share": 0.4403,
+          "latency_share": 0.4386
+        }
+      },
+      "zhipu/glm-5.4": {
+        "r1_pass": {
+          "n": 5,
+          "llm_calls": 5,
+          "calls_share": 0.0203,
+          "total_tokens": 31230,
+          "token_share": 0.0053,
+          "reasoning_tokens": 28527,
+          "reasoning_token_share": 0.0052,
+          "latency_share": 0.0052
+        },
+        "repaired_to_pass": {
+          "n": 34,
+          "llm_calls": 97,
+          "calls_share": 0.3943,
+          "total_tokens": 1772386,
+          "token_share": 0.3024,
+          "reasoning_tokens": 1606149,
+          "reasoning_token_share": 0.2909,
+          "latency_share": 0.3033
+        },
+        "final_fail": {
+          "n": 36,
+          "llm_calls": 144,
+          "calls_share": 0.5854,
+          "total_tokens": 4057922,
+          "token_share": 0.6923,
+          "reasoning_tokens": 3887366,
+          "reasoning_token_share": 0.704,
+          "latency_share": 0.6914
+        }
+      }
+    }
+  },
+  "angle_c_repair_stickiness_and_edit_scope": {
+    "total_failed_round_transitions": 415,
+    "top20_pattern_stickiness": [
+      {
+        "kind": "syntax",
+        "normalized_message": "Empty extracted SysML source.",
+        "present_at_t": 89,
+        "resolved_at_t_plus_1": 41,
+        "persisted_at_t_plus_1": 48,
+        "resolved_rate": 0.4607,
+        "persistence_rate": 0.5393,
+        "newly_introduced_at_t_plus_1": 41
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "no viable alternative at input '<ID>'",
+        "present_at_t": 214,
+        "resolved_at_t_plus_1": 124,
+        "persisted_at_t_plus_1": 90,
+        "resolved_rate": 0.5794,
+        "persistence_rate": 0.4206,
+        "newly_introduced_at_t_plus_1": 48
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "missing EOF at '<ID>'",
+        "present_at_t": 96,
+        "resolved_at_t_plus_1": 57,
+        "persisted_at_t_plus_1": 39,
+        "resolved_rate": 0.5938,
+        "persistence_rate": 0.4062,
+        "newly_introduced_at_t_plus_1": 25
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "missing '<ID>' at '<ID>'",
+        "present_at_t": 39,
+        "resolved_at_t_plus_1": 28,
+        "persisted_at_t_plus_1": 11,
+        "resolved_rate": 0.7179,
+        "persistence_rate": 0.2821,
+        "newly_introduced_at_t_plus_1": 10
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "mismatched input '<ID>' expecting '<ID>'",
+        "present_at_t": 129,
+        "resolved_at_t_plus_1": 94,
+        "persisted_at_t_plus_1": 35,
+        "resolved_rate": 0.7287,
+        "persistence_rate": 0.2713,
+        "newly_introduced_at_t_plus_1": 44
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Must have at least two related elements",
+        "present_at_t": 85,
+        "resolved_at_t_plus_1": 62,
+        "persisted_at_t_plus_1": 23,
+        "resolved_rate": 0.7294,
+        "persistence_rate": 0.2706,
+        "newly_introduced_at_t_plus_1": 33
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Cannot identify flow end (use dot notation)",
+        "present_at_t": 31,
+        "resolved_at_t_plus_1": 23,
+        "persisted_at_t_plus_1": 8,
+        "resolved_rate": 0.7419,
+        "persistence_rate": 0.2581,
+        "newly_introduced_at_t_plus_1": 12
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Type '<ID>'.",
+        "present_at_t": 137,
+        "resolved_at_t_plus_1": 103,
+        "persisted_at_t_plus_1": 34,
+        "resolved_rate": 0.7518,
+        "persistence_rate": 0.2482,
+        "newly_introduced_at_t_plus_1": 31
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Element '<ID>'.",
+        "present_at_t": 67,
+        "resolved_at_t_plus_1": 52,
+        "persisted_at_t_plus_1": 15,
+        "resolved_rate": 0.7761,
+        "persistence_rate": 0.2239,
+        "newly_introduced_at_t_plus_1": 17
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "An attribute must be typed by attribute definitions.",
+        "present_at_t": 100,
+        "resolved_at_t_plus_1": 80,
+        "persisted_at_t_plus_1": 20,
+        "resolved_rate": 0.8,
+        "persistence_rate": 0.2,
+        "newly_introduced_at_t_plus_1": 22
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Classifier '<ID>'.",
+        "present_at_t": 21,
+        "resolved_at_t_plus_1": 17,
+        "persisted_at_t_plus_1": 4,
+        "resolved_rate": 0.8095,
+        "persistence_rate": 0.1905,
+        "newly_introduced_at_t_plus_1": 8
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "A usage must be typed by definitions.",
+        "present_at_t": 56,
+        "resolved_at_t_plus_1": 46,
+        "persisted_at_t_plus_1": 10,
+        "resolved_rate": 0.8214,
+        "persistence_rate": 0.1786,
+        "newly_introduced_at_t_plus_1": 17
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "An action must be typed by action definitions.",
+        "present_at_t": 13,
+        "resolved_at_t_plus_1": 11,
+        "persisted_at_t_plus_1": 2,
+        "resolved_rate": 0.8462,
+        "persistence_rate": 0.1538,
+        "newly_introduced_at_t_plus_1": 7
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Must be an accessible feature (use dot notation for nesting)",
+        "present_at_t": 16,
+        "resolved_at_t_plus_1": 14,
+        "persisted_at_t_plus_1": 2,
+        "resolved_rate": 0.875,
+        "persistence_rate": 0.125,
+        "newly_introduced_at_t_plus_1": 5
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "An occurrence, item or part must be typed by occurrence definitions.",
+        "present_at_t": 44,
+        "resolved_at_t_plus_1": 39,
+        "persisted_at_t_plus_1": 5,
+        "resolved_rate": 0.8864,
+        "persistence_rate": 0.1136,
+        "newly_introduced_at_t_plus_1": 12
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "extraneous input '<ID>' expecting EOF",
+        "present_at_t": 62,
+        "resolved_at_t_plus_1": 55,
+        "persisted_at_t_plus_1": 7,
+        "resolved_rate": 0.8871,
+        "persistence_rate": 0.1129,
+        "newly_introduced_at_t_plus_1": 28
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Feature '<ID>'.",
+        "present_at_t": 80,
+        "resolved_at_t_plus_1": 71,
+        "persisted_at_t_plus_1": 9,
+        "resolved_rate": 0.8875,
+        "persistence_rate": 0.1125,
+        "newly_introduced_at_t_plus_1": 35
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "A flow usage must be typed by flow definitions.",
+        "present_at_t": 12,
+        "resolved_at_t_plus_1": 11,
+        "persisted_at_t_plus_1": 1,
+        "resolved_rate": 0.9167,
+        "persistence_rate": 0.0833,
+        "newly_introduced_at_t_plus_1": 9
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "extraneous input '<ID>' expecting '<ID>'",
+        "present_at_t": 15,
+        "resolved_at_t_plus_1": 14,
+        "persisted_at_t_plus_1": 1,
+        "resolved_rate": 0.9333,
+        "persistence_rate": 0.0667,
+        "newly_introduced_at_t_plus_1": 7
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Cannot override a binding feature value",
+        "present_at_t": 21,
+        "resolved_at_t_plus_1": 21,
+        "persisted_at_t_plus_1": 0,
+        "resolved_rate": 1.0,
+        "persistence_rate": 0.0,
+        "newly_introduced_at_t_plus_1": 10
+      }
+    ],
+    "edit_aggressiveness_by_outcome": {
+      "clean_no_reg_no_del": {
+        "transitions_n": 217,
+        "line_change_ratio_mean": 0.1192,
+        "line_change_ratio_median": 0.08,
+        "block_change_ratio_mean": 0.2242,
+        "block_change_ratio_median": 0.12
+      },
+      "with_rpa_reg_event": {
+        "transitions_n": 37,
+        "line_change_ratio_mean": 0.168,
+        "line_change_ratio_median": 0.12,
+        "block_change_ratio_mean": 0.3196,
+        "block_change_ratio_median": 0.2
+      },
+      "with_rpa_reg_changed_block": {
+        "transitions_n": 29,
+        "line_change_ratio_mean": 0.2079,
+        "line_change_ratio_median": 0.21,
+        "block_change_ratio_mean": 0.3955,
+        "block_change_ratio_median": 0.29
+      },
+      "in_rpa_del_trajectory": {
+        "transitions_n": 35,
+        "line_change_ratio_mean": 0.0944,
+        "line_change_ratio_median": 0.06,
+        "block_change_ratio_mean": 0.2465,
+        "block_change_ratio_median": 0.14
+      }
+    }
+  },
+  "angle_d_pool0_mechanism": {
+    "static_few_shot_card_ids": [
+      "pool0_card_06",
+      "pool0_card_13",
+      "pool0_card_16"
+    ],
+    "static_covered_tags": [
+      "attribute",
+      "conjugated_port",
+      "connection",
+      "constraint",
+      "part_def",
+      "part_usage",
+      "port",
+      "requirement",
+      "state_machine"
+    ],
+    "uncovered_eval_tags": [
+      "action",
+      "flow",
+      "general_structure"
+    ],
+    "unused_pool0_cards_count": 15,
+    "csr_gain_by_static_card_coverage": {
+      "tags_fully_covered_by_3_cards": {
+        "n_requirements": 43,
+        "pooled_zero_shot_csr": 0.2171,
+        "pooled_few_shot_csr": 0.3643,
+        "pooled_delta_csr": 0.1473,
+        "per_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot_csr": 0.2558,
+            "few_shot_csr": 0.4419,
+            "delta_csr": 0.186,
+            "ci95": [
+              0.0465,
+              0.3256
+            ]
+          },
+          "qwen4-max": {
+            "zero_shot_csr": 0.2791,
+            "few_shot_csr": 0.3953,
+            "delta_csr": 0.1163,
+            "ci95": [
+              -0.0233,
+              0.2558
+            ]
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot_csr": 0.1163,
+            "few_shot_csr": 0.2558,
+            "delta_csr": 0.1395,
+            "ci95": [
+              0.0233,
+              0.2791
+            ]
+          }
+        }
+      },
+      "contains_uncovered_tag_action_flow_etc": {
+        "n_requirements": 32,
+        "pooled_zero_shot_csr": 0.0521,
+        "pooled_few_shot_csr": 0.2708,
+        "pooled_delta_csr": 0.2188,
+        "per_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "zero_shot_csr": 0.0312,
+            "few_shot_csr": 0.375,
+            "delta_csr": 0.3438,
+            "ci95": [
+              0.1875,
+              0.5
+            ]
+          },
+          "qwen4-max": {
+            "zero_shot_csr": 0.125,
+            "few_shot_csr": 0.3438,
+            "delta_csr": 0.2188,
+            "ci95": [
+              0.0312,
+              0.4062
+            ]
+          },
+          "zhipu/glm-5.4": {
+            "zero_shot_csr": 0.0,
+            "few_shot_csr": 0.0938,
+            "delta_csr": 0.0938,
+            "ci95": [
+              0.0,
+              0.1875
+            ]
+          }
+        }
+      }
+    },
+    "failed_few_shot_trajectories_total": 152,
+    "failed_few_shot_with_uncovered_tags": 70,
+    "largest_diagnostic_pattern_shifts_few_vs_zero": [
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Type '<ID>'.",
+        "zero_shot_failed_cases": 86,
+        "few_shot_failed_cases": 28,
+        "delta_cases": -58
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "An attribute must be typed by attribute definitions.",
+        "zero_shot_failed_cases": 64,
+        "few_shot_failed_cases": 24,
+        "delta_cases": -40
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "no viable alternative at input '<ID>'",
+        "zero_shot_failed_cases": 117,
+        "few_shot_failed_cases": 82,
+        "delta_cases": -35
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "mismatched input '<ID>' expecting '<ID>'",
+        "zero_shot_failed_cases": 67,
+        "few_shot_failed_cases": 35,
+        "delta_cases": -32
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "missing EOF at '<ID>'",
+        "zero_shot_failed_cases": 50,
+        "few_shot_failed_cases": 25,
+        "delta_cases": -25
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "extraneous input '<ID>' expecting EOF",
+        "zero_shot_failed_cases": 35,
+        "few_shot_failed_cases": 14,
+        "delta_cases": -21
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "A usage must be typed by definitions.",
+        "zero_shot_failed_cases": 36,
+        "few_shot_failed_cases": 17,
+        "delta_cases": -19
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "missing '<ID>' at '<ID>'",
+        "zero_shot_failed_cases": 28,
+        "few_shot_failed_cases": 11,
+        "delta_cases": -17
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "An occurrence, item or part must be typed by occurrence definitions.",
+        "zero_shot_failed_cases": 29,
+        "few_shot_failed_cases": 18,
+        "delta_cases": -11
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Must have at least two related elements",
+        "zero_shot_failed_cases": 44,
+        "few_shot_failed_cases": 34,
+        "delta_cases": -10
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Element '<ID>'.",
+        "zero_shot_failed_cases": 38,
+        "few_shot_failed_cases": 28,
+        "delta_cases": -10
+      },
+      {
+        "kind": "syntax",
+        "normalized_message": "Empty extracted SysML source.",
+        "zero_shot_failed_cases": 21,
+        "few_shot_failed_cases": 13,
+        "delta_cases": -8
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Classifier '<ID>'.",
+        "zero_shot_failed_cases": 12,
+        "few_shot_failed_cases": 4,
+        "delta_cases": -8
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Couldn't resolve reference to Feature '<ID>'.",
+        "zero_shot_failed_cases": 46,
+        "few_shot_failed_cases": 40,
+        "delta_cases": -6
+      },
+      {
+        "kind": "semantic",
+        "normalized_message": "Cannot identify flow end (use dot notation)",
+        "zero_shot_failed_cases": 17,
+        "few_shot_failed_cases": 13,
+        "delta_cases": -4
+      }
+    ]
+  },
+  "angle_e_cross_model_profiles": {
+    "venn_overlap_by_baseline": {
+      "zero_shot": {
+        "counts": {
+          "none_pass": 54,
+          "all_3_pass": 4,
+          "only_qwen": 8,
+          "only_deepseek": 5,
+          "ds_and_qw_only": 3,
+          "qw_and_gl_only": 1
+        },
+        "oracle_3model_union_pass": 21,
+        "oracle_3model_union_csr": 0.28
+      },
+      "few_shot": {
+        "counts": {
+          "none_pass": 30,
+          "ds_and_qw_only": 7,
+          "only_qwen": 10,
+          "only_deepseek": 14,
+          "all_3_pass": 8,
+          "ds_and_gl_only": 2,
+          "qw_and_gl_only": 3,
+          "only_glm": 1
+        },
+        "oracle_3model_union_pass": 45,
+        "oracle_3model_union_csr": 0.6
+      },
+      "cot": {
+        "counts": {
+          "none_pass": 52,
+          "ds_and_qw_only": 2,
+          "only_qwen": 9,
+          "all_3_pass": 4,
+          "only_deepseek": 5,
+          "only_glm": 1,
+          "qw_and_gl_only": 2
+        },
+        "oracle_3model_union_pass": 23,
+        "oracle_3model_union_csr": 0.3067
+      },
+      "vanilla_gcr": {
+        "counts": {
+          "only_deepseek": 4,
+          "none_pass": 8,
+          "all_3_pass": 31,
+          "only_qwen": 11,
+          "ds_and_gl_only": 2,
+          "ds_and_qw_only": 13,
+          "only_glm": 1,
+          "qw_and_gl_only": 5
+        },
+        "oracle_3model_union_pass": 67,
+        "oracle_3model_union_csr": 0.8933
+      }
+    },
+    "three_model_failure_signature_matrix": {
+      "dashscope/deepseek-v4.1-flash": {
+        "csr1_zero_shot": 0.16,
+        "csr1_few_shot": 0.4133,
+        "csr4_vanilla_gcr": 0.6667,
+        "explicit_c11_share_in_sample": 0.0,
+        "explicit_c12_share_in_sample": 0.7838,
+        "gcr_rpa_reg_rate": 0.2133,
+        "gcr_rpa_del_rate": 0.04,
+        "rpa_del_clear_statement_drops": 0,
+        "rpa_reg_block_events_summary": {
+          "changed_with_syntax": 19,
+          "changed_no_syntax": 1,
+          "unchanged_with_syntax": 22,
+          "unchanged_no_syntax": 1
+        }
+      },
+      "qwen4-max": {
+        "csr1_zero_shot": 0.2133,
+        "csr1_few_shot": 0.3733,
+        "csr4_vanilla_gcr": 0.8,
+        "explicit_c11_share_in_sample": 0.1316,
+        "explicit_c12_share_in_sample": 0.7105,
+        "gcr_rpa_reg_rate": 0.0533,
+        "gcr_rpa_del_rate": 0.2267,
+        "rpa_del_clear_statement_drops": 7,
+        "rpa_reg_block_events_summary": {
+          "changed_with_syntax": 1,
+          "changed_no_syntax": 2,
+          "unchanged_with_syntax": 2,
+          "unchanged_no_syntax": 0
+        }
+      },
+      "zhipu/glm-5.4": {
+        "csr1_zero_shot": 0.0667,
+        "csr1_few_shot": 0.1867,
+        "csr4_vanilla_gcr": 0.52,
+        "explicit_c11_share_in_sample": 0.2889,
+        "explicit_c12_share_in_sample": 0.6222,
+        "gcr_rpa_reg_rate": 0.1333,
+        "gcr_rpa_del_rate": 0.1067,
+        "rpa_del_clear_statement_drops": 2,
+        "rpa_reg_block_events_summary": {
+          "changed_with_syntax": 40,
+          "changed_no_syntax": 2,
+          "unchanged_with_syntax": 9,
+          "unchanged_no_syntax": 0
+        }
+      }
+    }
+  },
+  "angle_f_quality_and_deletions": {
+    "valid_model_structural_integrity": [
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "zero_shot",
+        "valid_n": 12,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.1667,
+        "unconnected_port_nonzero_frac": 0.1667
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "valid_n": 31,
+        "dangling_mean": 0.0323,
+        "dangling_nonzero_frac": 0.0323,
+        "unconnected_port_mean": 0.2258,
+        "unconnected_port_nonzero_frac": 0.2258
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "cot",
+        "valid_n": 11,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.1515,
+        "unconnected_port_nonzero_frac": 0.1818
+      },
+      {
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "valid_n": 50,
+        "dangling_mean": 0.03,
+        "dangling_nonzero_frac": 0.04,
+        "unconnected_port_mean": 0.1733,
+        "unconnected_port_nonzero_frac": 0.18
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "zero_shot",
+        "valid_n": 16,
+        "dangling_mean": 0.0312,
+        "dangling_nonzero_frac": 0.125,
+        "unconnected_port_mean": 0.1042,
+        "unconnected_port_nonzero_frac": 0.125
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "few_shot",
+        "valid_n": 28,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.1288,
+        "unconnected_port_nonzero_frac": 0.1429
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "cot",
+        "valid_n": 17,
+        "dangling_mean": 0.0784,
+        "dangling_nonzero_frac": 0.1765,
+        "unconnected_port_mean": 0.1765,
+        "unconnected_port_nonzero_frac": 0.1765
+      },
+      {
+        "model": "qwen4-max",
+        "baseline": "vanilla_gcr",
+        "valid_n": 60,
+        "dangling_mean": 0.0432,
+        "dangling_nonzero_frac": 0.1,
+        "unconnected_port_mean": 0.2131,
+        "unconnected_port_nonzero_frac": 0.25
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "zero_shot",
+        "valid_n": 5,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.0,
+        "unconnected_port_nonzero_frac": 0.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "few_shot",
+        "valid_n": 14,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.1806,
+        "unconnected_port_nonzero_frac": 0.2143
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "cot",
+        "valid_n": 7,
+        "dangling_mean": 0.0,
+        "dangling_nonzero_frac": 0.0,
+        "unconnected_port_mean": 0.0,
+        "unconnected_port_nonzero_frac": 0.0
+      },
+      {
+        "model": "zhipu/glm-5.4",
+        "baseline": "vanilla_gcr",
+        "valid_n": 39,
+        "dangling_mean": 0.0506,
+        "dangling_nonzero_frac": 0.1026,
+        "unconnected_port_mean": 0.1795,
+        "unconnected_port_nonzero_frac": 0.1795
+      }
+    ],
+    "rpa_del_clear_statement_drops_table": [
+      {
+        "sample_id": "dev_src04_005",
+        "model": "qwen4-max",
+        "ast_entity_delta": -219,
+        "r1_statements": 201,
+        "final_statements": 79,
+        "modeling_statement_delta": -122,
+        "dropped_families": {
+          "structure_def": -12,
+          "structure_usage": -42,
+          "port": -7,
+          "connection_interface": -6,
+          "flow": -14,
+          "behavior_def_usage": -6,
+          "transition_succession": -4,
+          "constraint_requirement": -31
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 102,
+        "top_r1_error_patterns_removed": [
+          "Couldn't resolve reference to Type '<ID>'.",
+          "no viable alternative at input '<ID>'",
+          "A usage must be typed by definitions."
+        ]
+      },
+      {
+        "sample_id": "dev_src04_016",
+        "model": "qwen4-max",
+        "ast_entity_delta": -3,
+        "r1_statements": 13,
+        "final_statements": 12,
+        "modeling_statement_delta": -1,
+        "dropped_families": {
+          "structure_usage": -1
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 1,
+        "top_r1_error_patterns_removed": [
+          "Cannot override a binding feature value"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_017",
+        "model": "qwen4-max",
+        "ast_entity_delta": -2355,
+        "r1_statements": 532,
+        "final_statements": 249,
+        "modeling_statement_delta": -283,
+        "dropped_families": {
+          "structure_def": -7,
+          "structure_usage": -104,
+          "port": -1,
+          "connection_interface": -1,
+          "flow": -32,
+          "behavior_def_usage": -36,
+          "transition_succession": -39,
+          "constraint_requirement": -63
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 552,
+        "top_r1_error_patterns_removed": [
+          "Couldn't resolve reference to Feature '<ID>'.",
+          "Couldn't resolve reference to Element '<ID>'.",
+          "Cannot override a binding feature value"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_079",
+        "model": "qwen4-max",
+        "ast_entity_delta": -632,
+        "r1_statements": 288,
+        "final_statements": 123,
+        "modeling_statement_delta": -165,
+        "dropped_families": {
+          "structure_def": -13,
+          "structure_usage": -83,
+          "connection_interface": -41,
+          "behavior_def_usage": -10,
+          "transition_succession": -9,
+          "constraint_requirement": -9
+        },
+        "silent_audit_status": "confirmed_requirement_gap",
+        "r1_error_count": 76,
+        "top_r1_error_patterns_removed": [
+          "Must be an accessible feature (use dot notation for nesting)",
+          "A variant must be an owned member of a variation.",
+          "Couldn't resolve reference to Feature '<ID>'."
+        ]
+      },
+      {
+        "sample_id": "dev_src04_081",
+        "model": "qwen4-max",
+        "ast_entity_delta": -468,
+        "r1_statements": 368,
+        "final_statements": 62,
+        "modeling_statement_delta": -306,
+        "dropped_families": {
+          "structure_def": -14,
+          "structure_usage": -183,
+          "port": -4,
+          "connection_interface": -20,
+          "flow": -16,
+          "behavior_def_usage": -28,
+          "transition_succession": -8,
+          "constraint_requirement": -33
+        },
+        "silent_audit_status": "source_requirement_coverage_confirmed",
+        "r1_error_count": 96,
+        "top_r1_error_patterns_removed": [
+          "no viable alternative at input '<ID>'",
+          "Couldn't resolve reference to Feature '<ID>'.",
+          "Must have at least two related elements"
+        ]
+      },
+      {
+        "sample_id": "dev_src05_087",
+        "model": "qwen4-max",
+        "ast_entity_delta": -9,
+        "r1_statements": 65,
+        "final_statements": 62,
+        "modeling_statement_delta": -3,
+        "dropped_families": {
+          "structure_usage": -3
+        },
+        "silent_audit_status": "source_requirement_coverage_confirmed",
+        "r1_error_count": 3,
+        "top_r1_error_patterns_removed": [
+          "Cannot override a binding feature value"
+        ]
+      },
+      {
+        "sample_id": "dev_src05_090",
+        "model": "qwen4-max",
+        "ast_entity_delta": -2,
+        "r1_statements": 81,
+        "final_statements": 79,
+        "modeling_statement_delta": -2,
+        "dropped_families": {
+          "constraint_requirement": -2
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 2,
+        "top_r1_error_patterns_removed": [
+          "Cannot override a binding feature value"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_007",
+        "model": "zhipu/glm-5.4",
+        "ast_entity_delta": -8,
+        "r1_statements": 29,
+        "final_statements": 25,
+        "modeling_statement_delta": -4,
+        "dropped_families": {
+          "structure_usage": -4
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 7,
+        "top_r1_error_patterns_removed": [
+          "An attribute must be typed by attribute definitions.",
+          "Must have at least two related elements"
+        ]
+      },
+      {
+        "sample_id": "dev_src04_015",
+        "model": "zhipu/glm-5.4",
+        "ast_entity_delta": -256,
+        "r1_statements": 75,
+        "final_statements": 59,
+        "modeling_statement_delta": -16,
+        "dropped_families": {
+          "structure_def": -1,
+          "structure_usage": -11,
+          "behavior_def_usage": -2,
+          "constraint_requirement": -2
+        },
+        "silent_audit_status": null,
+        "r1_error_count": 162,
+        "top_r1_error_patterns_removed": [
+          "An attribute must be typed by attribute definitions.",
+          "Couldn't resolve reference to Type '<ID>'.",
+          "Couldn't resolve reference to Feature '<ID>'."
+        ]
+      }
+    ],
+    "confirmed_s1_omissions_table": [
+      {
+        "annotation_id": "ann_125",
+        "sample_id": "dev_src04_083",
+        "model": "qwen4-max",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.2"
+        ],
+        "entity_recall": 0.5862,
+        "relation_f1": 0.1894,
+        "gap_obligations": [
+          {
+            "code": "S1.2",
+            "written_obligation": "Distinct first-branch internal termination step before shared stop is absent"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_127",
+        "sample_id": "dev_src04_017",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.1836,
+        "relation_f1": 0.0199,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "CSG union/difference/intersection are only string tags, without an operational shape relation"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_128",
+        "sample_id": "dev_src04_079",
+        "model": "qwen4-max",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.7523,
+        "relation_f1": 0.2162,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "Behavior-presence booleans are not coupled to actual optional action occurrences"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_129",
+        "sample_id": "dev_src04_018",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.6776,
+        "relation_f1": 0.2362,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "Frame placements are not attached to the corresponding wheel/lug-bolt occurrences"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_132",
+        "sample_id": "dev_src04_083",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "labels": [
+          "S1.2",
+          "S1.3"
+        ],
+        "entity_recall": 0.4483,
+        "relation_f1": 0.1609,
+        "gap_obligations": [
+          {
+            "code": "S1.2",
+            "written_obligation": "First branch goes directly to stop and omits a distinct internal termination step"
+          },
+          {
+            "code": "S1.3",
+            "written_obligation": "Stop implementation contains only documentation and no termination operation"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_139",
+        "sample_id": "dev_src05_094",
+        "model": "zhipu/glm-5.4",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.2"
+        ],
+        "entity_recall": 0.5,
+        "relation_f1": 0.1793,
+        "gap_obligations": [
+          {
+            "code": "S1.2",
+            "written_obligation": "Required branching is replaced by one linear sequence; paused/resume branch is not attached to its stated source"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_140",
+        "sample_id": "dev_src04_070",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.8286,
+        "relation_f1": 0.3673,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "Explicit verification-to-requirement relation is absent despite typed objective and satisfy"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_142",
+        "sample_id": "dev_src05_092",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.1",
+          "S1.4"
+        ],
+        "entity_recall": 0.697,
+        "relation_f1": 0.2585,
+        "gap_obligations": [
+          {
+            "code": "S1.4",
+            "written_obligation": "Rod alternatives replace required bolt subcomponents; no bolt definition/usage remains"
+          },
+          {
+            "code": "S1.1",
+            "written_obligation": "Named force-port classes lack the requested directional feature modifiers"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_144",
+        "sample_id": "dev_src04_079",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "few_shot",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.6402,
+        "relation_f1": 0.3353,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "Choice enums are disconnected from optional component occurrences and actual port/cylinder diameter fields"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ann_149",
+        "sample_id": "dev_src04_079",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "baseline": "vanilla_gcr",
+        "labels": [
+          "S1.3"
+        ],
+        "entity_recall": 0.7056,
+        "relation_f1": 0.2424,
+        "gap_obligations": [
+          {
+            "code": "S1.3",
+            "written_obligation": "Port diameter is bound to nominal scalar but not actual cylinder diameter occurrences"
+          }
+        ]
+      }
+    ]
+  },
+  "decision_implications": [
+    {
+      "finding_id": "I1",
+      "title": "静态 Pool 0（3 张卡片）未覆盖 action/flow 等高频构造，动态/按需卡片检索存在明确设计动机",
+      "evidence": "3 张固定卡片未覆盖的标签（含 action=23、flow=14）在 few_shot 下总体增益为 +21.9%，而全覆盖子集为 +14.7%；且 70/152 条 few_shot 失败轨迹含未覆盖标签。",
+      "next_step_decision": "下一阶段设计支持按需求构造提示与报错信号从 18 张 Pool 0 卡片动态选卡（保持题目实例无关），而非死锁静态 3 卡。"
+    },
+    {
+      "finding_id": "I2",
+      "title": "截断主要由过度思考（reasoning runaway）驱动，且 vanilla_gcr 大量算力消耗在最终仍失败轨迹上",
+      "evidence": "GLM 共有 136 次唯一截断调用，Qwen 46 次，DeepSeek 7 次；截断调用中 reasoning_tokens 占据完成预算绝大部分。DeepSeek/GLM 的 vanilla_gcr 总 Token 分别有 56.0% 和 69.2% 消耗在最终仍未通过的轨迹上。",
+      "next_step_decision": "保持所有模型默认开启思考模式以确保公平比较，同时在 Agent 修复阶段压缩冗余上下文（只喂紧凑根因与局部块），并设置明确的截断恢复/紧凑重生成路径。"
+    },
+    {
+      "finding_id": "I3",
+      "title": "诊断黏滞度量化揭示“大模型靠朴素重试很难自行修通”的顽固错误类型",
+      "evidence": "在 vanilla_gcr 相邻失败轮次转移中，排名第一高黏滞模板 `Empty extracted SysML source.` 持续率达 53.9%（出现 89 次、跨轮新增 41 次）。",
+      "next_step_decision": "对高黏滞语义/文法模式，单靠原样报错重试收益低，必须在修复提示中附带精确 Pilot `0.63.1` 合法语法/库对照规则。"
+    },
+    {
+      "finding_id": "I4",
+      "title": "三模型失效画像显著异质，后续设计不得只针对单一模型特性过拟合",
+      "evidence": "Venn 分析显示：vanilla_gcr 单模型最高 CSR@4 为 Qwen 80.0%，但 3 模型联合并集可达 89.3%；Qwen 突出表现为明确删语句（7/9 例）与较高截断，DeepSeek 突出表现为跨块回归（21.3%），GLM 突出表现为推理预算耗尽截断（46.7% 任一轮截断）。",
+      "next_step_decision": "Phase 3 核心协议需同时涵盖三模型瓶颈：截断紧凑恢复（护 GLM/Qwen）+ 局部块防回归（护 DeepSeek）+ 扩展声明防删减守卫（护 Qwen/GLM）。"
+    },
+    {
+      "finding_id": "I5",
+      "title": "明确识别出 0/12 全军覆没与 >=200 实体超大模型的规模悬崖",
+      "evidence": "全集 75 条中有 7 条在 12 组基线配置下全军覆没（0/12 通过）；这些硬核样本与 >=9/12 易解样本在代码行数（中位数 30.0 vs 13.0）和实体规模上存在清晰分化。",
+      "next_step_decision": "Phase 3 验收应重点跟踪这批高复杂度/超大模型的突破率与删减风险，防止只在简单题刷分。"
+    }
+  ]
+}
