@@ -1,0 +1,174 @@
+{
+  "hash_representation": "raw file bytes (SHA256)",
+  "inputs": {
+    "research\\data\\processed\\split1_dev_diag.jsonl": "dd802fc200b6665e026059058145f08b95e847d6213e98c58ef7c66a9ad1454d",
+    "research\\results\\phase2_split1_diag\\dashscope__deepseek-v4.1-flash\\zero_shot.jsonl": "d03da33ff36552b3664f7e53f5a3ea94a18992c4c351d2e026dc046d44ba5bd0",
+    "research\\results\\phase2_split1_diag\\dashscope__deepseek-v4.1-flash\\few_shot.jsonl": "92d8499ed3cb0e5dec3fa790844d0fe2d81168ceedeb44b9efe591e7365f35ce",
+    "research\\results\\phase2_split1_diag\\dashscope__deepseek-v4.1-flash\\cot.jsonl": "2585459ee45a78dc428e1551caabfdb4c33e3a9f5f2c3ee4ca8e8d861da34c51",
+    "research\\results\\phase2_split1_diag\\dashscope__deepseek-v4.1-flash\\vanilla_gcr.jsonl": "9199881c38cc3b233500e20f218270a8b27db9cd2a5aee0a55468e5a4378bbbf",
+    "research\\results\\phase2_split1_diag\\qwen4-max\\zero_shot.jsonl": "fa7759b1801ec93704ed49852d32c4726b349ed0cbe17cac65acbbe944899d75",
+    "research\\results\\phase2_split1_diag\\qwen4-max\\few_shot.jsonl": "a10f3c99c42bc3b97f0d7ee93441a8fc9880d0d93b1ca6dcce7130a8da67bb5f",
+    "research\\results\\phase2_split1_diag\\qwen4-max\\cot.jsonl": "fe6f53aa24fdc33fbebeb3a302e920ab7767f3d04550035b81f3508281b21614",
+    "research\\results\\phase2_split1_diag\\qwen4-max\\vanilla_gcr.jsonl": "b585c40feaf869bad87fa3e5ac6825bc02f00e7d33d460e1449f10e044cc3e8d",
+    "research\\results\\phase2_split1_diag\\zhipu__glm-5.4\\zero_shot.jsonl": "74a0c0c01ec1ad32f9c09639b021f1ce10ecbda27c89b581103aebdcb55143b3",
+    "research\\results\\phase2_split1_diag\\zhipu__glm-5.4\\few_shot.jsonl": "bcf68fcdb61e223cfbb6903778601f74ee1ab539bc74548264c69b1d44e636e6",
+    "research\\results\\phase2_split1_diag\\zhipu__glm-5.4\\cot.jsonl": "24e2349761d1fc1ceb954b828a6e95988cd417e10e9d6720b6d0ef586b0eaf2f",
+    "research\\results\\phase2_split1_diag\\zhipu__glm-5.4\\vanilla_gcr.jsonl": "077441f8d51b203b758d2e5ccb4512a6a21c53b0bc8e6c798548a48d9c1a0214"
+  },
+  "artifacts": {
+    "research\\results\\rq1_open_coding\\BATCH_1_EVIDENCE.json": {
+      "bytes": 3400530,
+      "sha256": "9899bec0f09fa99d752088503d55154e1d61b057b865b4bfc1f77b307309d0d5"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_1_INPUT_HASH_CLARIFICATION.json": {
+      "bytes": 614,
+      "sha256": "901436a9ffa2858982269c38ea31d606191e05bc25f8362e3e0a09d7abb02bd1"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_1_OPEN.json": {
+      "bytes": 193,
+      "sha256": "8ffb3db1bb1a64b60bbe989e36cda8fcb04607feafb3031b51477870ce6ace4b"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_1_PLANS.json": {
+      "bytes": 38570,
+      "sha256": "3ea832472738a2006ddcefdd82b9c000b5bf3bc02006c573af3f4a5b79676f3f"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_1_SEAL.json": {
+      "bytes": 469,
+      "sha256": "43d6c147a24b892b865705896504cc05fdd63c4dfccedc22365950f2e9734415"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_2_EVIDENCE.json": {
+      "bytes": 1617466,
+      "sha256": "42f5f65b3ee7423b7866cfbbfb2ba09364706c66db9637c3920d1511acd7164b"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_2_OPEN.json": {
+      "bytes": 249,
+      "sha256": "14cc387954b7eeed5aa4b0e8378c7a0a3b2fe899ae4b88066d777b7b062375ea"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_2_PLANS.json": {
+      "bytes": 17393,
+      "sha256": "51a091a35a5d7cba305a03bc1e13f9796c17676493f52e37544f2fae1e9a8a75"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_2_SEAL.json": {
+      "bytes": 469,
+      "sha256": "44bb6e5456cab69aec35b5c357ca86f12e4215dab502b1706a8e25cfb591e389"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_3_EVIDENCE.json": {
+      "bytes": 2039395,
+      "sha256": "fecc5cf8c28e579b36c82354dd12f78301356ba0ff5ad8a5d724d0bb313b03b0"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_3_OPEN.json": {
+      "bytes": 249,
+      "sha256": "2dee5faa44507bf1c37c6d1559342bc1c9a99958ae8e3298e7f6fe97ea65c3f5"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_3_PLANS.json": {
+      "bytes": 17736,
+      "sha256": "bc4fa0c20bc8ac91660f7fc45560c8249c93e952fb8858e2915425dd09515af3"
+    },
+    "research\\results\\rq1_open_coding\\BATCH_3_SEAL.json": {
+      "bytes": 472,
+      "sha256": "6cb244a4a6c1a09c6a47e84724e0ff1277fce55f73d60fc6ebafc67e6192da17"
+    },
+    "research\\results\\rq1_open_coding\\blind_annotation_packet\\BLIND_SAMPLES.md": {
+      "bytes": 535483,
+      "sha256": "4c35c6e8fc92ff16be4fdfa6356c54ffd6ef5503e5acc72da6a8d9e2aca7d6ca"
+    },
+    "research\\results\\rq1_open_coding\\blind_annotation_packet\\CODER2_INSTRUCTIONS.md": {
+      "bytes": 12008,
+      "sha256": "127bf3e0fc0890c465a26b146574fdb43b3b1b8caeb61e8c38887a8dc15509a1"
+    },
+    "research\\results\\rq1_open_coding\\blind_annotation_packet\\CODER2_TEMPLATE.csv": {
+      "bytes": 1607,
+      "sha256": "a7ae089c8c26a3754effeb3fd69060285316ddedb9bae2c2c2f18219064d78cd"
+    },
+    "research\\results\\rq1_open_coding\\BLIND_KEY_PRIVATE.json": {
+      "bytes": 783,
+      "sha256": "57a2c4878ea25b833a62224d46585b17649da81d6b67682add3485070579d407"
+    },
+    "research\\results\\rq1_open_coding\\CAUSAL_TRIAGE_REPORT.json": {
+      "bytes": 4454,
+      "sha256": "6e886e8a5aa09ac5b56edd8c699e482f1d3a63c3feb11aec9b8935f37f3e9dc0"
+    },
+    "research\\results\\rq1_open_coding\\CAUSAL_TRIAGE_REPORT.md": {
+      "bytes": 2460,
+      "sha256": "33a57a879ecac9ea77c6c5b228f2be07d8786da60663d2b962bd5a2911912244"
+    },
+    "research\\results\\rq1_open_coding\\CODEBOOK_FINAL.json": {
+      "bytes": 13924,
+      "sha256": "239c003f1e94392f7ae9549311044c6cc31d557a5c660a70e175dcc3762f7233"
+    },
+    "research\\results\\rq1_open_coding\\CODEBOOK_FINAL.md": {
+      "bytes": 2869,
+      "sha256": "7428a952cca87f211d205624f013fec87d01922f5856087f863513b3aa251e3c"
+    },
+    "research\\results\\rq1_open_coding\\CODEBOOK_v1.json": {
+      "bytes": 14069,
+      "sha256": "bb9bdb595d8f6293ccb92b4214900e0ed0f51503c08d2febf4e412dbe0f4dd53"
+    },
+    "research\\results\\rq1_open_coding\\CODEBOOK_v2.json": {
+      "bytes": 13923,
+      "sha256": "74ec1b340f216471fa66c9440bf39936cb41ca7161d089c8ce795fda9fbd0ad3"
+    },
+    "research\\results\\rq1_open_coding\\CODER1_ANNOTATIONS.jsonl": {
+      "bytes": 155383,
+      "sha256": "85174f945dfcdbdcc1bb4a673fb9575e23c6b3122aee132de4e28aeefbce2edc"
+    },
+    "research\\results\\rq1_open_coding\\CODER1_REPAIR_EVIDENCE.json": {
+      "bytes": 7657657,
+      "sha256": "1c12ece207462f0b2f7e91df012518bd29a0cbf10617532c4ac146bd9f6934ce"
+    },
+    "research\\results\\rq1_open_coding\\EXPORT.log": {
+      "bytes": 1329,
+      "sha256": "3214d4907037b91b6e33c27f09dd3984f5686168f210d3134f6ab9cd4ac5358f"
+    },
+    "research\\results\\rq1_open_coding\\GCR_CENSUS.json": {
+      "bytes": 126271,
+      "sha256": "a9e7fa3d1783d0a9d23e7e80396018158833287ecd7707e730d89c5570f72739"
+    },
+    "research\\results\\rq1_open_coding\\GCR_REPLAY.log": {
+      "bytes": 11583,
+      "sha256": "470e3671ee6f955ffde291b51beeefb920ee8ed666cee6a2b447152e1b57452c"
+    },
+    "research\\results\\rq1_open_coding\\GCR_SOURCE_AUDIT.json": {
+      "bytes": 3485395,
+      "sha256": "a5533ac9df8bb6fc94dc3931d404aa18ad6d1643186f20e0ff39329e51b276d9"
+    },
+    "research\\results\\rq1_open_coding\\LIBRARY_SYMBOL_MAP_AUDIT.json": {
+      "bytes": 8764,
+      "sha256": "bc9c0095ef5ed5f4b548ef67b18a33c131479374a5c991d4abb695b9d496088d"
+    },
+    "research\\results\\rq1_open_coding\\POSTSEAL_SYMBOL_REVIEW.json": {
+      "bytes": 61503,
+      "sha256": "120934767a20dd36fc2920ebaab77ee969936dea28f9efcccd63b1a605e70d5b"
+    },
+    "research\\results\\rq1_open_coding\\PYTEST.log": {
+      "bytes": 874,
+      "sha256": "e682e86c1a2202f7405365f3feba70414d6ba90cd022ae76d9409af8154447e9"
+    },
+    "research\\results\\rq1_open_coding\\RQ1_TAXONOMY_SUMMARY.json": {
+      "bytes": 17609,
+      "sha256": "ba3df2face68cb1504aa4686adadb8140029dc3b383721052a03075797211a2c"
+    },
+    "research\\results\\rq1_open_coding\\RQ1_TAXONOMY_SUMMARY.md": {
+      "bytes": 6357,
+      "sha256": "fe700488a243452b5bb1e456e6fa395e18b78a3ad6631abc60cd52cdf2ba1c05"
+    },
+    "research\\results\\rq1_open_coding\\RUFF.log": {
+      "bytes": 20,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "research\\results\\rq1_open_coding\\SAMPLING_MANIFEST.json": {
+      "bytes": 70871,
+      "sha256": "88c2b4483006313b3ded548cea201175b6b2ff6b3e1b2fa354051c89542d0baa"
+    },
+    "research\\results\\rq1_open_coding\\SILENT_SEMANTIC_ADJUDICATIONS.json": {
+      "bytes": 381912,
+      "sha256": "79c6cd6ed59b50466c0cc864a09e9527f12dd119ecd84dc95f7183d14e2c3b02"
+    },
+    "research\\results\\rq1_open_coding\\VERIFICATION.json": {
+      "bytes": 1073,
+      "sha256": "ebeedda2dc786171a045f554602b0e9fd9d0ee954fdefa8f5e97213e3f885fea"
+    }
+  },
+  "reproduction_prerequisite": "Allowed cleaned baseline JSONL inputs and local Pilot runtime remain local/ignored; retain them for whole-pool replay. Sampled intervention source is also embedded in tracked CODER1_REPAIR_EVIDENCE.json.",
+  "sealed_hash_preservation": ".gitattributes disables newline conversion for this result directory."
+}

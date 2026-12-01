@@ -1,0 +1,8 @@
+{
+  "recorded_utc": "2026-12-01T01:36:52.766765+00:00",
+  "original_open_record_unchanged": true,
+  "original_digest_representation": "UTF-8 decoded text with universal newlines; recorded before byte-hash helper was introduced",
+  "original_normalized_text_sha256": "e2b2ee557816f173e9737897fdfd4262b530152b1267fd0e7067c5228b21bd03",
+  "current_file_bytes_sha256": "f743bed2551e60fadf34b2add5c4b1da5b523a20259688851e786a5772640728",
+  "meaning": "The sealed original OPEN record hashes normalized text. Codebook/EVIDENCE/PLANS/OPEN seal hashes are actual file-byte hashes. No sampled JSON records were changed."
+}

@@ -1,0 +1,6 @@
+{
+  "batch": 3,
+  "opened_utc": "2026-12-01T01:23:19.302013+00:00",
+  "input_sha256": "d1efc77037fc0f11e3761fbe887f9d821fc384e2073ff7b7ec062fd207373f09",
+  "previous_seal_sha256": "44bb6e5456cab69aec35b5c357ca86f12e4215dab502b1706a8e25cfb591e389"
+}

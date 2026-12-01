@@ -6,8 +6,9 @@ import csv
 import json
 import random
 from collections import Counter
+from itertools import combinations
 
-from rq1_common import INTERIM, OUT, dump_json, load_inputs, load_jsonl, sha
+from rq1_common import INTERIM, OUT, dump_json, file_sha, load_inputs, load_jsonl
 from sample_open_coding_pool import stratified_sample
 
 
@@ -187,7 +188,8 @@ def blind_packet(annotations, samples, book):
         "Read the requirement, exact reference, all generated rounds and neutral compiler probes.",
         "Write one primary code and a semicolon-separated all-code set with primary first.",
         "Order competing roots by C1.1 > C1.2 > C2.1 > C2.2 > C2.3 > C3.1 > C3.2 > C3.3 > C3.4 > C4.1 > C4.2 > C4.3.",
-        "For semantic/repair cases, use S0.1 when all written obligations are covered; otherwise S1.1-S1.5, then S2 and S3. Multiple axes may co-occur.",
+        "Use three observation groups: C1-C4 compilation, S1.1-S1.4 requirement omissions, and separate RPA-Del/RPA-Reg process screens (internal S2/S3).",
+        "S0.1 (source-covered) and S1.5 (pending) are independent audit statuses, not defect categories. S1.3 includes missing constraints, objectives, temporal coupling and traceability.",
         "Do not label unresolved downstream errors as independent roots without source/counterfactual evidence.",
         "Low topology F1 alone does not prove omission: use S1.5 when a concrete missing requirement is unconfirmed.",
         "S2/S3 are metric/source-screen labels. Explain whether genuine semantic degradation is established.",
@@ -220,7 +222,7 @@ def blind_packet(annotations, samples, book):
         "denominator": 150,
         "identity_map": "BLIND_KEY_PRIVATE.json (do not provide to Coder 2)",
         "packet_sha256": {
-            p.name: sha(p.read_text(encoding="utf-8"))
+            p.name: file_sha(p)
             for p in sorted(packet.iterdir())
             if p.is_file()
         },
@@ -309,7 +311,16 @@ def main():
         "raw_vs_label_comparison": comparison,
         "raw_comparison_caution": "Raw errors are CASE LOADS grouped by primary label, not diagnostic-level causal attributions; labels are first-rater candidate sets, not proven exhaustive roots.",
         "matrices": matrices,
-        "axis2_silent": frequency(silent),
+        "axis2_silent": {
+            "n": len(silent),
+            "primary": dict(sorted(Counter(a["requirement_codes"][0] for a in silent if a.get("requirement_codes")).items())),
+            "all_label_mentions": dict(sorted(Counter(c for a in silent for c in a.get("requirement_codes", [])).items())),
+        },
+        "requirement_omission_counts": dict(sorted(Counter(c for a in silent for c in a.get("requirement_codes", [])).items())),
+        "independent_audit_status_counts": {"S0.1": sum(a.get("audit_status") == "S0.1" for a in silent), "S1.5": 0},
+        "postseal_symbol_review": {"artifact": "POSTSEAL_SYMBOL_REVIEW.json", "corrected_cases": 3, "sealed_files_rewritten": False, "codebook_definition_changes": []},
+        "explicit_code_cooccurrence": {"|".join(pair): count for pair, count in sorted(Counter(pair for a in explicit for pair in combinations(sorted(a["all_root_causes"]), 2)).items())},
+        "prospective_seals": [json.loads((OUT / f"BATCH_{n}_SEAL.json").read_text(encoding="utf-8")) for n in (1, 2, 3)],
         "silent_semantic_adjudication": {
             "reviewed": len(semantic_reviews),
             "confirmed_requirement_gaps": semantic_counts["confirmed_requirement_gap"],
@@ -337,11 +348,14 @@ def main():
             / len(gcr),
             "regression_screens_reproduced_by_local_scope_replay": s3_reproduced,
             "unmatched_saved_regression_ids": s3_unmatched,
+            "regression_block_events": sum(len(t["regressions"]) for a in audits for t in a["transitions"]),
+            "regression_events_with_changed_block_source": sum(e["block_source_changed"] for a in audits for t in a["transitions"] for e in t["regressions"]),
+            "regression_events_with_prior_syntax_blockage": sum(e["parser_recovery_may_expose_errors"] for a in audits for t in a["transitions"] for e in t["regressions"]),
             "caution": "GCR screens are not adjudicated semantic-harm prevalence; partial-model counts and parser recovery may confound them.",
         },
         "verification": {
             "full_local_repair_passes": sum(
-                a["minimal_fix_verified"] for a in explicit
+                a["full_local_repair_verified"] for a in explicit
             ),
             "all_compiler_counterfactual_passes": sum(
                 a["compilation_counterfactual_verified"] for a in explicit
@@ -364,6 +378,7 @@ def main():
             "unverified_exhaustive_root_sets": sum(
                 not a["root_set_exhaustively_verified"] for a in explicit
             ),
+            "unresolved_complete_source_interventions": sum(a["evidence_status"] == "local_interventions_unresolved" for a in explicit),
         },
         "saturation_every_10": saturation_table,
         "batch_checkpoints": batch_checkpoints,
@@ -410,7 +425,7 @@ def main():
         f"Silent-case labels: {json.dumps(summary['axis2_silent']['all_label_mentions'])}.",
         f"All {len(semantic_reviews)} low-topology cases received clause-level Coder 1 review: {semantic_counts['confirmed_requirement_gap']} confirmed requirement gaps; {semantic_counts['source_requirement_coverage_confirmed']} source-covered screen negatives (S0.1).",
         "S1.5 cases have no established omission; low F1 alone is not semantic failure evidence.",
-        f"GCR: 38/225 regression screens; 33/225 deletion screens; 5 overlap; {s3_reproduced}/38 regression screens reproduced in the current scope replay.",
+        f"GCR: {summary['axis2_gcr']['saved_cross_block_regression']}/{len(gcr)} regression screens; {summary['axis2_gcr']['saved_delete_to_pass']}/{len(gcr)} deletion screens; {summary['axis2_gcr']['overlap']} overlap; {s3_reproduced}/{summary['axis2_gcr']['saved_cross_block_regression']} regression screens reproduced in the current scope replay.",
         "Saved flags and replay discrepancies remain visible in GCR_SOURCE_AUDIT.json.",
         "",
         "## Label coverage (not a theoretical saturation claim)",
@@ -430,7 +445,9 @@ def main():
         "",
         f"{summary['verification']['full_local_repair_passes']}/120 scoped counterfactuals compile; {summary['verification']['counterfactual_replayed_cases']} cases have replayed interventions.",
         f"The {summary['verification']['all_compiler_counterfactual_passes']} compiler passes include {summary['verification']['truncated_prefix_compiler_passes']} truncated-prefix pass, which is excluded from full local repairs. There are {summary['verification']['empty_output_cases']} empty and {summary['verification']['truncated_nonempty_outputs']} nonempty truncated outputs; no missing continuation was generated.",
-        "The three codebook snapshots are retrospective batch-restricted exports, not prospectively sealed coding rounds.",
+        "The codebooks were prospectively sealed after 60 and 90 coded cases before opening the next batch; the final snapshot follows case 120. See BATCH_n_OPEN/SEAL.json for timestamps and byte hashes.",
+        "A separate post-seal library-membership audit corrects three candidate assignments from C2.3 to C2.1 (size/forAll). Original sealed reviews remain intact; final tables use the corrected labels. No codebook definitions or observed category-coverage sets changed.",
+        f"{summary['verification']['unresolved_complete_source_interventions']} nontruncated source interventions remain unresolved; these are not counted as complete repairs. Every failed intermediate attempt is retained.",
         "Source coverage is not formal behavioral equivalence. Compiler success alone does not prove a unique minimal causal set. Have an independent human annotate the blind packet before claiming inter-rater agreement.",
         "Give Coder 2 only blind_annotation_packet/. Keep BLIND_KEY_PRIVATE.json and all Coder 1 outputs private.",
         "No kappa is reported until real independent annotations are returned.",

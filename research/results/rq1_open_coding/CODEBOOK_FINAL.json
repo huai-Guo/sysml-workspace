@@ -1,0 +1,251 @@
+{
+  "version": 3,
+  "sealed_utc": "2026-12-01T01:25:45.782276+00:00",
+  "prospective": true,
+  "coded_cases": 120,
+  "primary_priority": [
+    "C1.1",
+    "C1.2",
+    "C2.1",
+    "C2.2",
+    "C2.3",
+    "C3.1",
+    "C3.2",
+    "C3.3",
+    "C3.4",
+    "C4.1",
+    "C4.2",
+    "C4.3"
+  ],
+  "observed_codes": [
+    "C1.1",
+    "C1.2",
+    "C2.1",
+    "C2.2",
+    "C2.3",
+    "C3.1",
+    "C3.2",
+    "C3.3",
+    "C3.4",
+    "C4.1",
+    "C4.2",
+    "C4.3"
+  ],
+  "new_observed_codes": [],
+  "new_categories": [],
+  "definition_revisions": [],
+  "coder1_identity": "Codex agent source reviewer; not an independent human rating",
+  "codes": [
+    {
+      "code": "C1.1",
+      "name": "输出截断或空输出",
+      "definition": "Empty extraction or explicit output-budget truncation; never invent continuation.",
+      "inclusion_criteria": "Empty extraction or explicit output-budget truncation; never invent continuation.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Empty extraction or explicit output-budget truncation; never invent continuation."
+    },
+    {
+      "code": "C1.2",
+      "name": "具体语法与关键字错误",
+      "definition": "Concrete syntax, missing import visibility, keyword or malformed expression blocking parse.",
+      "inclusion_criteria": "Concrete syntax, missing import visibility, keyword or malformed expression blocking parse.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Concrete syntax, missing import visibility, keyword or malformed expression blocking parse."
+    },
+    {
+      "code": "C2.1",
+      "name": "缺失标准库导入",
+      "definition": "A symbol empirically present in pinned 0.63.1 resolves after a valid targeted import.",
+      "inclusion_criteria": "A symbol empirically present in pinned 0.63.1 resolves after a valid targeted import.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A symbol empirically present in pinned 0.63.1 resolves after a valid targeted import."
+    },
+    {
+      "code": "C2.2",
+      "name": "作用域与访问路径错误",
+      "definition": "An existing model element is inaccessible due to namespace, visibility or general feature path.",
+      "inclusion_criteria": "An existing model element is inaccessible due to namespace, visibility or general feature path.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "An existing model element is inaccessible due to namespace, visibility or general feature path."
+    },
+    {
+      "code": "C2.3",
+      "name": "符号名称或库版本不匹配",
+      "definition": "Unavailable pinned library symbol, misspelling or incompatible dialect name; not missing import.",
+      "inclusion_criteria": "Unavailable pinned library symbol, misspelling or incompatible dialect name; not missing import.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Unavailable pinned library symbol, misspelling or incompatible dialect name; not missing import."
+    },
+    {
+      "code": "C3.1",
+      "name": "元类或定义/使用错配",
+      "definition": "Incompatible metaclass in type position or usage substituted for definition, including missing new.",
+      "inclusion_criteria": "Incompatible metaclass in type position or usage substituted for definition, including missing new.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Incompatible metaclass in type position or usage substituted for definition, including missing new."
+    },
+    {
+      "code": "C3.2",
+      "name": "固定绑定值与可覆盖默认值冲突",
+      "definition": "A fixed parent binding is overridden without an overridable default.",
+      "inclusion_criteria": "A fixed parent binding is overridden without an overridable default.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A fixed parent binding is overridden without an overridable default."
+    },
+    {
+      "code": "C3.3",
+      "name": "特化、重定义或成员约束冲突",
+      "definition": "Specialization/redefinition direction, constantness or member constraints violated.",
+      "inclusion_criteria": "Specialization/redefinition direction, constantness or member constraints violated.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Specialization/redefinition direction, constantness or member constraints violated."
+    },
+    {
+      "code": "C3.4",
+      "name": "个体定义基数约束",
+      "definition": "An individual usage lacks exactly one individual definition; retained separately from C3.1.",
+      "inclusion_criteria": "An individual usage lacks exactly one individual definition; retained separately from C3.1.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "An individual usage lacks exactly one individual definition; retained separately from C3.1."
+    },
+    {
+      "code": "C4.1",
+      "name": "连接或接口端点元数与共轭错误",
+      "definition": "Connector/interface end arity or conjugation contract violated.",
+      "inclusion_criteria": "Connector/interface end arity or conjugation contract violated.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Connector/interface end arity or conjugation contract violated."
+    },
+    {
+      "code": "C4.2",
+      "name": "流端点特征路径未具体化",
+      "definition": "Flow endpoints must designate concrete transferred features; separate from general scope paths.",
+      "inclusion_criteria": "Flow endpoints must designate concrete transferred features; separate from general scope paths.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Flow endpoints must designate concrete transferred features; separate from general scope paths."
+    },
+    {
+      "code": "C4.3",
+      "name": "行为、分析与需求契约违规",
+      "definition": "Behavior/case/requirement statement operands or subject roles violate a contract.",
+      "inclusion_criteria": "Behavior/case/requirement statement operands or subject roles violate a contract.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Behavior/case/requirement statement operands or subject roles violate a contract."
+    },
+    {
+      "code": "S1.1",
+      "name": "接口或数据流遗漏",
+      "definition": "A written interface or data-flow obligation is missing or weakened.",
+      "inclusion_criteria": "A written interface or data-flow obligation is missing or weakened.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A written interface or data-flow obligation is missing or weakened."
+    },
+    {
+      "code": "S1.2",
+      "name": "行为顺序或状态迁移遗漏",
+      "definition": "A written sequencing or state-transition obligation is missing; empirical only if observed.",
+      "inclusion_criteria": "A written sequencing or state-transition obligation is missing; empirical only if observed.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A written sequencing or state-transition obligation is missing; empirical only if observed."
+    },
+    {
+      "code": "S1.3",
+      "name": "约束、目标或追溯遗漏",
+      "definition": "A written constraint, objective, temporal coupling or traceability obligation is missing.",
+      "inclusion_criteria": "A written constraint, objective, temporal coupling or traceability obligation is missing.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A written constraint, objective, temporal coupling or traceability obligation is missing."
+    },
+    {
+      "code": "S1.4",
+      "name": "结构主体或共享引用缺失",
+      "definition": "A required structure or shared identity reference is absent.",
+      "inclusion_criteria": "A required structure or shared identity reference is absent.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "A required structure or shared identity reference is absent."
+    },
+    {
+      "code": "S0.1",
+      "name": "书面需求已有源码覆盖",
+      "definition": "Written obligations have auditable source anchors; not formal equivalence.",
+      "inclusion_criteria": "Written obligations have auditable source anchors; not formal equivalence.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Written obligations have auditable source anchors; not formal equivalence."
+    },
+    {
+      "code": "S1.5",
+      "name": "待裁定筛查状态",
+      "definition": "Pending review only; low topology scores alone cannot establish omission.",
+      "inclusion_criteria": "Pending review only; low topology scores alone cannot establish omission.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Pending review only; low topology scores alone cannot establish omission."
+    },
+    {
+      "code": "S2",
+      "name": "RPA-Del 删减通过筛查信号",
+      "definition": "Invalid first round, valid last round, fewer final compiler entities; screening only.",
+      "inclusion_criteria": "Invalid first round, valid last round, fewer final compiler entities; screening only.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Invalid first round, valid last round, fewer final compiler entities; screening only."
+    },
+    {
+      "code": "S3",
+      "name": "RPA-Reg 跨块诊断回归信号",
+      "definition": "Previously zero-error named nonpackage block gains errors; parser recovery may confound.",
+      "inclusion_criteria": "Previously zero-error named nonpackage block gains errors; parser recovery may confound.",
+      "exclusion_criteria": "Respect the four frozen boundary rules and independent surviving evidence after syntax repair.",
+      "typical_pilot_signals": "Diagnostics are evidence leads, not standalone root labels.",
+      "positive_example": "Previously zero-error named nonpackage block gains errors; parser recovery may confound."
+    }
+  ],
+  "framework": {
+    "compilation": [
+      "C1.1",
+      "C1.2",
+      "C2.1",
+      "C2.2",
+      "C2.3",
+      "C3.1",
+      "C3.2",
+      "C3.3",
+      "C3.4",
+      "C4.1",
+      "C4.2",
+      "C4.3"
+    ],
+    "requirement_omissions": [
+      "S1.1",
+      "S1.2",
+      "S1.3",
+      "S1.4"
+    ],
+    "repair_process": [
+      "RPA-Del",
+      "RPA-Reg"
+    ],
+    "audit_status": [
+      "S0.1",
+      "S1.5"
+    ]
+  },
+  "limitations": "Candidate label coverage only; exhaustive roots, minimality and semantic equivalence unproven."
+}

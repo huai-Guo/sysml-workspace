@@ -14,7 +14,7 @@ import pytest
 def audit(event, args):
     if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
         path = os.fsdecode(args[0]).lower()
-        if "split2a_blind_sysmbench" in path or "split2b_blind_revise" in path:
+        if any(name in path for name in ("split2a_blind_sysmbench", "split2b_blind_revise", "split1_dev_val")):
             raise PermissionError("RQ1 isolation: blind input access forbidden")
     if event == "socket.connect":
         address = args[1]

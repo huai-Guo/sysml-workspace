@@ -1,0 +1,558 @@
+{
+  "ann_091": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 3
+      }
+    ]
+  },
+  "ann_092": {
+    "codes": [
+      "C3.3",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Metaclass/path errors introduced by intermediate substitutions are not original labels; unsuccessful intermediate probes remain visible.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "end :>> selectedProduct : Product[0..1];",
+        "new": "end [0..1] item selectedProduct : Product[1];",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "end [0..1] item selectedProduct",
+        "new": "end cart : ShoppingCart[1];\n        end [0..1] part selectedProduct",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "connect shoppingCart to products {\n            end :>> cart : ShoppingCart[1..1];\n            end :>> selectedProduct : Product[1..1];",
+        "new": "connect [1] shoppingCart to [1] products {",
+        "count": 1
+      }
+    ]
+  },
+  "ann_093": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "tractionPower =\n",
+        "new": "tractionPower ==\n",
+        "count": 1
+      }
+    ]
+  },
+  "ann_094": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "derive chassisMassRequirement from vehicleMassRequirement;",
+        "new": "connection chassisDerivation connect vehicleMassRequirement to chassisMassRequirement;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "derive engineMassRequirement from vehicleMassRequirement;",
+        "new": "connection engineDerivation connect vehicleMassRequirement to engineMassRequirement;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_095": {
+    "codes": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C3.3",
+      "C4.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "verify maximizePerformance by engineTradeStudyVerification;",
+        "new": "verification engineTradeStudyVerificationCheck { objective { verify maximizePerformance; } }",
+        "count": 1
+      }
+    ]
+  },
+  "ann_096": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "comment locale \"en-US\" about CommentTest",
+        "new": "comment about CommentTest locale \"en-US\"",
+        "count": 1
+      }
+    ]
+  },
+  "ann_097": {
+    "codes": [
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "connection a : A {",
+        "new": "connection a : A connect p.p1 to p.p2 {",
+        "count": 1
+      }
+    ]
+  },
+  "ann_098": {
+    "codes": [
+      "C2.3",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "attribute selected : Engine;",
+        "new": "part selected : Engine;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_099": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "attribute connection :",
+        "new": "attribute networkConnection :",
+        "count": 1
+      }
+    ]
+  },
+  "ann_100": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented.",
+    "operations": []
+  },
+  "ann_101": {
+    "codes": [
+      "C1.2",
+      "C4.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "actor def User",
+        "new": "part def User",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "actor user :",
+        "new": "part user :",
+        "count": 3
+      }
+    ]
+  },
+  "ann_102": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "verdict def PassVerdict",
+        "new": "attribute def PassVerdict",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "verificationCase",
+        "new": "verification",
+        "count": 3
+      }
+    ]
+  },
+  "ann_103": {
+    "codes": [
+      "C2.2",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "x::p1",
+        "new": "x.p1",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "y::p2",
+        "new": "y.p2",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "interface def I2 {\n        port p1 : P1;\n        port p2 : P2;",
+        "new": "interface def I2 {\n        end port p1 : P1;\n        end port p2 : P2;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_104": {
+    "codes": [
+      "C1.2",
+      "C2.3",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "derived = (req1_1, req1_2);",
+        "new": "'derived' = (req1_1, req1_2);",
+        "count": 1
+      },
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_105": {
+    "codes": [
+      "C1.2",
+      "C2.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "then terminate;",
+        "new": "then terminateStep;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "Time::Duration",
+        "new": "ISQ::DurationValue",
+        "count": 3
+      },
+      {
+        "kind": "literal",
+        "old": "then terminateStep;",
+        "new": "then terminate self;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_106": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 4
+      }
+    ]
+  },
+  "ann_107": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 5
+      },
+      {
+        "kind": "regex",
+        "pattern": "\\bassociation def\\b",
+        "replacement": "connection def",
+        "count": 2
+      }
+    ]
+  },
+  "ann_108": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 2
+      }
+    ]
+  },
+  "ann_109": {
+    "codes": [
+      "C1.2",
+      "C2.3",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "totalMass <= massThreshold;",
+        "new": "totalMass <= massThreshold",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "payloadMass <= 500 [kg];",
+        "new": "payloadMass <= 500 [kg]",
+        "count": 1
+      }
+    ]
+  },
+  "ann_110": {
+    "codes": [
+      "C2.1",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "package ",
+        "new": "private import ScalarValues::*;\npackage ",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "= A(y = a, x = \"\")",
+        "new": "= new A(y = a, x = \"\")",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "= A(\"test2\")",
+        "new": "= new A(\"test2\")",
+        "count": 1
+      }
+    ]
+  },
+  "ann_111": {
+    "codes": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C3.3",
+      "C4.2",
+      "C4.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "first preAdoption;\n        then adopted;",
+        "new": "first preAdoption then adopted;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_112": {
+    "codes": [
+      "C1.2",
+      "C2.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "bind mc3.partMasses = (eng.m, trans.m);",
+        "new": "mc3.partMasses = (eng.m, trans.m);",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "mc3.partMasses = (eng.m, trans.m);",
+        "new": "attribute masses3 : MassValue[*] = (eng.m, trans.m);\n        bind mc3.partMasses = masses3;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "bind mc.partMasses = (eng.m, trans.m);",
+        "new": "attribute masses : MassValue[*] = (eng.m, trans.m);\n        bind mc.partMasses = masses;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "package ",
+        "new": "private import NumericalFunctions::*;\npackage ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_113": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 2
+      }
+    ]
+  },
+  "ann_114": {
+    "codes": [
+      "C2.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Metaclass/path errors introduced by intermediate substitutions are not original labels; unsuccessful intermediate probes remain visible.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "chs.w.lb->size()",
+        "new": "size(chs.w.lb)",
+        "count": 2
+      }
+    ]
+  },
+  "ann_115": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented.",
+    "operations": []
+  },
+  "ann_116": {
+    "codes": [
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "flow powerFlow : PowerSupply",
+        "new": "flow powerFlow of PowerSupply",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "flow commandFlow : HighSlotCommand",
+        "new": "flow commandFlow of HighSlotCommand",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "flow commandFlow : MediumSlotCommand",
+        "new": "flow commandFlow of MediumSlotCommand",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "flow commandFlow : LowSlotCommand",
+        "new": "flow commandFlow of LowSlotCommand",
+        "count": 1
+      }
+    ]
+  },
+  "ann_117": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented.",
+    "operations": []
+  },
+  "ann_118": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "@DesignLevelMetadata @ServiceMetadata",
+        "new": "#DesignLevelMetadata #ServiceMetadata",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "@DesignLevelMetadata @SystemMetadata",
+        "new": "#DesignLevelMetadata #SystemMetadata",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "@DetailedLevelMetadata @ServiceMetadata",
+        "new": "#DetailedLevelMetadata #ServiceMetadata",
+        "count": 2
+      }
+    ]
+  },
+  "ann_119": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "connect commandSource to user.commandOut\n",
+        "new": "connect commandSource to user.commandOut;\n",
+        "count": 1
+      },
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 3
+      },
+      {
+        "kind": "regex",
+        "pattern": "\\bverification case\\b",
+        "replacement": "verification",
+        "count": 2
+      }
+    ]
+  },
+  "ann_120": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented.",
+    "operations": []
+  }
+}

@@ -10,7 +10,7 @@ import sys
 from dataclasses import asdict
 from itertools import pairwise
 
-from rq1_common import INTERIM, OUT, ROOT, dump_json, load_jsonl, sha
+from rq1_common import INTERIM, OUT, ROOT, dump_json, load_inputs, load_jsonl, sha
 
 sys.path.insert(0, str(ROOT / "backend/src"))
 sys.path.insert(0, str(ROOT / "research/eval"))
@@ -24,8 +24,14 @@ def audit(row):
     transitions = []
     for before, after in pairwise(rounds):
         prev, nxt = _block_error_status(before), _block_error_status(after)
+        before_spans = {b.qualified_name: b.slice_text(before["source"] or "") for b in scan_sysml_blocks(before["source"] or "")}
+        after_spans = {b.qualified_name: b.slice_text(after["source"] or "") for b in scan_sysml_blocks(after["source"] or "")}
         regressions = [
-            {"block": q, "before_errors": 0, "after_errors": nxt[q]}
+            {"block": q, "before_errors": 0, "after_errors": nxt[q],
+             "before_block_source_sha256": sha(before_spans[q]) if q in before_spans else None,
+             "after_block_source_sha256": sha(after_spans[q]) if q in after_spans else None,
+             "block_source_changed": before_spans.get(q) != after_spans.get(q),
+             "parser_recovery_may_expose_errors": any(d.get("kind") == "syntax" for d in before["diagnostics"])}
             for q, n in sorted(prev.items())
             if n == 0 and nxt.get(q, 0) > 0
         ]
@@ -41,6 +47,14 @@ def audit(row):
                 "from_round": before["round"],
                 "to_round": after["round"],
                 "regressions": regressions,
+                "before_block_errors": prev,
+                "after_block_errors": nxt,
+                "before_source_sha256": sha(before["source"] or ""),
+                "after_source_sha256": sha(after["source"] or ""),
+                "before_diagnostics": before["diagnostics"],
+                "after_diagnostics": after["diagnostics"],
+                "before_syntax_blocked": any(d.get("kind") == "syntax" for d in before["diagnostics"]),
+                "after_syntax_blocked": any(d.get("kind") == "syntax" for d in after["diagnostics"]),
                 "disappeared_declarations": [
                     list(x) for x in sorted(before_blocks - after_blocks)
                 ],
@@ -51,6 +65,9 @@ def audit(row):
         )
     return {
         "annotation_id": row["annotation_id"],
+        "sample_id": row["sample_id"],
+        "model": row["model"],
+        "baseline": row["baseline"],
         "screen": row["stability"],
         "transitions": transitions,
         "replayed_regression_events": sum(len(t["regressions"]) for t in transitions),
@@ -59,6 +76,14 @@ def audit(row):
 
 
 async def main():
+    all_rows, _, _ = load_inputs()
+    gcr = [r for r in all_rows if r["baseline"] == "vanilla_gcr"]
+    assert len(gcr) == 225
+    dump_json(OUT / "GCR_CENSUS.json", [
+        {"sample_id": r["sample_id"], "model": r["model"], "screen": r["stability"],
+         "round_sha256": [sha(rd["source"] or "") for rd in r["rounds"]]}
+        for r in gcr
+    ])
     rows = load_jsonl(INTERIM / "all_gcr_degradation.jsonl")
     cache_path = INTERIM / "pilot_cache.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -88,6 +113,8 @@ async def main():
                 rd.update(
                     partial_model=payload["partial_model"],
                     semantic_model=payload["semantic_model"],
+                    diagnostics=payload["diagnostics"],
+                    valid=payload["valid"],
                 )
             audits.append(audit(row))
             if number % 10 == 0:

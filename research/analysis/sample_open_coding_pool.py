@@ -82,6 +82,8 @@ def select_pools(rows):
 
 
 def main():
+    if (OUT / "BATCH_1_OPEN.json").exists():
+        raise RuntimeError("Prospective session already opened; sampled inputs must not be overwritten")
     rows, refs, _ = load_inputs()
     details = json.loads((INTERIM / "triage_details.json").read_text(encoding="utf-8"))
     triage = {d["round_key"]: d for d in details}

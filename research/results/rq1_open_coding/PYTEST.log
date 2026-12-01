@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: C:\Users\gjy\Documents\ChatGPT\sysml\sysml-workspace\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.16.0
+collected 49 items
+
+backend\tests\test_commands.py ....                                      [  8%]
+backend\tests\test_partial_ast_and_daemon.py ..                          [ 12%]
+backend\tests\test_view_ir.py ....                                       [ 20%]
+backend\test_dataset_integrity.py ssss                                   [ 28%]
+backend\test_eval_scaffold.py .......                                    [ 42%]
+backend\test_rq1_analysis.py ............................                [100%]
+
+======================= 45 passed, 4 skipped in 13.40s ========================

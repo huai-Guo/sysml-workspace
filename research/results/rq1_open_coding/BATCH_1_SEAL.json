@@ -1,0 +1,10 @@
+{
+  "batch": 1,
+  "sealed_utc": "2026-12-01T01:21:10.855537+00:00",
+  "sealed_files": {
+    "CODEBOOK_v1.json": "bb9bdb595d8f6293ccb92b4214900e0ed0f51503c08d2febf4e412dbe0f4dd53",
+    "BATCH_1_EVIDENCE.json": "9899bec0f09fa99d752088503d55154e1d61b057b865b4bfc1f77b307309d0d5",
+    "BATCH_1_PLANS.json": "3ea832472738a2006ddcefdd82b9c000b5bf3bc02006c573af3f4a5b79676f3f",
+    "BATCH_1_OPEN.json": "8ffb3db1bb1a64b60bbe989e36cda8fcb04607feafb3031b51477870ce6ace4b"
+  }
+}

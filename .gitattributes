@@ -1,0 +1,2 @@
+# Preserve sealed evidence byte hashes on Windows and on fresh checkouts.
+research/results/rq1_open_coding/** -text whitespace=cr-at-eol

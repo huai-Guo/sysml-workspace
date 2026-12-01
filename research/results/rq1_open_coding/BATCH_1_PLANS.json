@@ -1,0 +1,1036 @@
+{
+  "ann_001": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "interaction def",
+        "new": "occurrence def",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "participant ",
+        "new": "part ",
+        "count": 3
+      },
+      {
+        "kind": "literal",
+        "old": "event def",
+        "new": "occurrence def",
+        "count": 2
+      }
+    ]
+  },
+  "ann_002": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_003": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_004": {
+    "codes": [
+      "C4.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "flow from input to getDerivative.input;",
+        "new": "bind input = getDerivative.input;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_005": {
+    "codes": [
+      "C1.2",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 3
+      }
+    ]
+  },
+  "ann_006": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_007": {
+    "codes": [
+      "C2.2",
+      "C3.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "crosses Product::enclosingCart",
+        "new": "crosses selectedProduct.enclosingCart",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "crosses ShoppingCart::selectedProducts",
+        "new": "crosses cart.selectedProducts",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "end redefines selectedProduct : Product[0..1] crosses cart.selectedProducts;",
+        "new": "end cart : ShoppingCart[1];\n        end [0..1] selectedProduct : Product[1];",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "end [0..1] selectedProduct",
+        "new": "end [0..1] part selectedProduct",
+        "count": 1
+      }
+    ]
+  },
+  "ann_008": {
+    "codes": [
+      "C2.1",
+      "C3.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "package ",
+        "new": "private import NumericalFunctions::*;\npackage ",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "maxMass : MassValue =",
+        "new": "maxMass : MassValue default =",
+        "count": 1
+      }
+    ]
+  },
+  "ann_009": {
+    "codes": [
+      "C2.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. An overbroad trial substitution also altered an identifier; this introduced syntax error was explicitly reversed in a later recorded step and is not an original C1.2 cause. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "Length",
+        "new": "ISQ::LengthValue",
+        "count": 58
+      },
+      {
+        "kind": "literal",
+        "old": "Angle",
+        "new": "ISQ::PlaneAngleValue",
+        "count": 41
+      },
+      {
+        "kind": "literal",
+        "old": "SI::deg",
+        "new": "SI::degree",
+        "count": 33
+      },
+      {
+        "kind": "literal",
+        "old": "requiredTotalISQ::PlaneAngleValue",
+        "new": "requiredTotalAngle",
+        "count": 3
+      }
+    ]
+  },
+  "ann_010": {
+    "codes": [
+      "C1.2",
+      "C2.3",
+      "C4.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "attribute :>> explanationText",
+        "new": " :>> explanationText",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "ref explanation : Element[1..*];",
+        "new": "ref explanation[1..*];",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "= (engine4cyl, engine6cyl)",
+        "new": "= (new engine4cyl(), new engine6cyl())",
+        "count": 1
+      }
+    ]
+  },
+  "ann_011": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "*/;",
+        "new": "*/",
+        "count": 7
+      }
+    ]
+  },
+  "ann_012": {
+    "codes": [
+      "C3.1",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "ISQ::mass",
+        "new": "ISQ::MassValue",
+        "count": 5
+      }
+    ]
+  },
+  "ann_013": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "stakeholder def",
+        "new": "part def",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "stakeholder ",
+        "new": "part ",
+        "count": 2
+      }
+    ]
+  },
+  "ann_014": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_015": {
+    "codes": [
+      "C3.4"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "individual action a;",
+        "new": "individual action a : IA2;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_016": {
+    "codes": [
+      "C1.2",
+      "C2.3",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "Logical_to_Physical l to p",
+        "new": "Logical_to_Physical allocate l to p",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "allocated end l;",
+        "new": "end allocated = l;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "allocating end p;",
+        "new": "end allocating = p;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "allocation allocation3 :> allocate",
+        "new": "allocation allocation3 allocate",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "private import Allocation::*;",
+        "new": "private import Allocations::*;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "allocation allocation2 : Logical_to_Physical {\n        end allocated = l;\n        end allocating = p;\n    }",
+        "new": "allocation allocation2 : Logical_to_Physical allocate (allocated ::> l, allocating ::> p);",
+        "count": 1
+      }
+    ]
+  },
+  "ann_017": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 2
+      }
+    ]
+  },
+  "ann_018": {
+    "codes": [
+      "C1.2",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "60.0;",
+        "new": "small = 60.0;",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "70.0;",
+        "new": "large = 70.0;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "small = 60.0;",
+        "new": "= 60.0;",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "large = 70.0;",
+        "new": "= 70.0;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "80.0;",
+        "new": "= 80.0;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "= = 60.0",
+        "new": "= 60.0",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "red   : val = 0;",
+        "new": "enum red { :>> val = 0; }",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "blue  : val = 1;",
+        "new": "enum blue { :>> val = 1; }",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "green : val = 2;",
+        "new": "enum green { :>> val = 2; }",
+        "count": 1
+      }
+    ]
+  },
+  "ann_019": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 5
+      }
+    ]
+  },
+  "ann_020": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Original and import-visibility intervention both terminate Pilot with exit code 2. Bare imports are source-visible C1.2 candidate evidence only; compiler-crash mechanism is unadjudicated and no repair success is claimed. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 5
+      }
+    ]
+  },
+  "ann_021": {
+    "codes": [
+      "C2.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "bind presidentOfUS = john;",
+        "new": "ref part presidentOfUS = john;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_022": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "allocate logical = l to physical = p",
+        "new": "allocate (logical = l, physical = p)",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "logical = l, physical = p",
+        "new": "logical ::> l, physical ::> p",
+        "count": 1
+      }
+    ]
+  },
+  "ann_023": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\bverification case\\b",
+        "replacement": "verification",
+        "count": 4
+      }
+    ]
+  },
+  "ann_024": {
+    "codes": [
+      "C1.2",
+      "C3.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "stakeholder ",
+        "new": "part ",
+        "count": 3
+      }
+    ]
+  },
+  "ann_025": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "require requirement",
+        "new": "requirement",
+        "count": 4
+      }
+    ]
+  },
+  "ann_026": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\bassociation def\\b",
+        "replacement": "connection def",
+        "count": 2
+      }
+    ]
+  },
+  "ann_027": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "in items ",
+        "new": "in item ",
+        "count": 6
+      },
+      {
+        "kind": "literal",
+        "old": "out items ",
+        "new": "out item ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_028": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_029": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 6
+      }
+    ]
+  },
+  "ann_030": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "connects primaryCause, secondaryCause, firstEffect, secondEffect",
+        "new": "connect (primaryCause, secondaryCause, firstEffect, secondEffect)",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "connects trigger, causalItem, affectedPart, operation",
+        "new": "connect (trigger, causalItem, affectedPart, operation)",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "attribute :>>",
+        "new": " :>>",
+        "count": 2
+      }
+    ]
+  },
+  "ann_031": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 5
+      }
+    ]
+  },
+  "ann_032": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\bassociation def\\b",
+        "replacement": "connection def",
+        "count": 2
+      },
+      {
+        "kind": "literal",
+        "old": "ref end ",
+        "new": "end ",
+        "count": 3
+      }
+    ]
+  },
+  "ann_033": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "ref item state :",
+        "new": "ref item cartState :",
+        "count": 1
+      },
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 5
+      }
+    ]
+  },
+  "ann_034": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "connect (cause1, cause2) to (effect1, effect2)",
+        "new": "connect (cause1, cause2, effect1, effect2)",
+        "count": 2
+      }
+    ]
+  },
+  "ann_035": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "transition ready_to_running\n            doc /* A vehicle start signal starts the stopwatch. */",
+        "new": "transition ready_to_running",
+        "count": 1
+      }
+    ]
+  },
+  "ann_036": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "module DecisionTest",
+        "new": "package DecisionTest",
+        "count": 1
+      }
+    ]
+  },
+  "ann_037": {
+    "codes": [
+      "C2.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "chs.w.lb->size()",
+        "new": "size(chs.w.lb)",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "constraint lugBoltTotal {\n            size(chs.w.lb) == 24\n        }",
+        "new": "ref lugBoltTotal[24] = chs.w.lb;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_038": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_039": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_040": {
+    "codes": [
+      "C1.2",
+      "C3.3",
+      "C4.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "item flow from",
+        "new": "flow from",
+        "count": 3
+      },
+      {
+        "kind": "regex",
+        "pattern": "\\bsuccession (?!first\\b)([\\w.]+) then ",
+        "replacement": "first \\1 then ",
+        "count": 2
+      }
+    ]
+  },
+  "ann_041": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": " -> chassisMassRequirement",
+        "new": " to chassisMassRequirement",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": " -> engineMassRequirement",
+        "new": " to engineMassRequirement",
+        "count": 1
+      }
+    ]
+  },
+  "ann_042": {
+    "codes": [
+      "C1.2",
+      "C2.3",
+      "C4.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "//[^\\n]*",
+        "replacement": "",
+        "count": 58
+      }
+    ]
+  },
+  "ann_043": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "elseif ",
+        "new": "else if ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_044": {
+    "codes": [
+      "C3.3"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "variant part bolt",
+        "new": "part bolt",
+        "count": 2
+      }
+    ]
+  },
+  "ann_045": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_046": {
+    "codes": [
+      "C1.2",
+      "C4.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "Logical_to_Physical(l, p)",
+        "new": "Logical_to_Physical allocate l to p",
+        "count": 1
+      },
+      {
+        "kind": "regex",
+        "pattern": "^(\\s*)import\\s+",
+        "replacement": "\\1private import ",
+        "count": 1
+      }
+    ]
+  },
+  "ann_047": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\bcomposite part\\b",
+        "replacement": "part",
+        "count": 1
+      }
+    ]
+  },
+  "ann_048": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_049": {
+    "codes": [
+      "C2.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "bind target = processor;",
+        "new": "in target = processor;",
+        "count": 1
+      }
+    ]
+  },
+  "ann_050": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "doc ContainerDoc1 about AnnotationDocumentationModel {",
+        "new": "doc ContainerDoc1",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "doc ContainerDoc2 about AnnotationDocumentationModel {",
+        "new": "doc ContainerDoc2",
+        "count": 1
+      },
+      {
+        "kind": "regex",
+        "pattern": "(doc ContainerDoc[12]\\s*/\\*.*?\\*/)\\s*\\}",
+        "replacement": "\\1",
+        "count": 2
+      },
+      {
+        "kind": "regex",
+        "pattern": "(comment[^\\n{]*?)\\s*\\{\\s*(/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/)\\s*\\}",
+        "replacement": "\\1 \\2",
+        "count": 4
+      }
+    ]
+  },
+  "ann_051": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\bsuccession (?!first\\b)([\\w.]+) then ",
+        "replacement": "first \\1 then ",
+        "count": 7
+      }
+    ]
+  },
+  "ann_052": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_053": {
+    "codes": [
+      "C1.2",
+      "C3.1",
+      "C3.2",
+      "C3.3",
+      "C4.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "\\balias (\\w+) = ",
+        "replacement": "alias \\1 for ",
+        "count": 5
+      }
+    ]
+  },
+  "ann_054": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "regex",
+        "pattern": "(comment[^\\n{]*?)\\s*\\{\\s*(/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/)\\s*\\}",
+        "replacement": "\\1 \\2",
+        "count": 5
+      }
+    ]
+  },
+  "ann_055": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_056": {
+    "codes": [
+      "C1.2",
+      "C2.1"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "rep inOCL of x_constraint : OCL = \"self.x > 0.0\";",
+        "new": "rep inOCL language \"OCL\" /* self.x > 0.0 */",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "package TextualRepresentationExample {",
+        "new": "package TextualRepresentationExample {\n    private import ScalarValues::*;",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "constraint x_constraint;\n        rep inOCL language \"OCL\" /* self.x > 0.0 */",
+        "new": "assert constraint x_constraint { rep inOCL language \"OCL\" /* self.x > 0.0 */ }",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "rep inALF of setX : Alf =\n            \"\"\"\n            c.x = newX;\n            output \"Set new x\";\n            \"\"\";",
+        "new": "language \"alf\" /* c.x = newX; output \"Set new x\"; */",
+        "count": 1
+      }
+    ]
+  },
+  "ann_057": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "::*::*",
+        "new": "::**",
+        "count": 1
+      }
+    ]
+  },
+  "ann_058": {
+    "codes": [
+      "C1.2"
+    ],
+    "note": "Source and diagnostic window reviewed. Local probe addresses the recorded blocking construct; residual errors and unsuccessful attempts retained. Downstream errors under syntax blockage are not additional original roots. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": [
+      {
+        "kind": "literal",
+        "old": "rep inOCL language",
+        "new": "language",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "            x > 0.0\n\n            language \"OCL\"",
+        "new": "            rep inOCL language \"OCL\"",
+        "count": 1
+      },
+      {
+        "kind": "literal",
+        "old": "rep inAlf language",
+        "new": "language",
+        "count": 1
+      }
+    ]
+  },
+  "ann_059": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  },
+  "ann_060": {
+    "codes": [
+      "C1.1"
+    ],
+    "note": "Explicit output-budget/empty-extraction evidence; no continuation or repair invented. Labels are Coder 1 candidate assignments; failed probes do not establish a complete repair or exhaustive root set.",
+    "operations": []
+  }
+}

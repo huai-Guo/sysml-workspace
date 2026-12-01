@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import rq1_isolation  # noqa: F401 -- install offline/held-out audit hook
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "research/results/rq1_open_coding"
 INTERIM = ROOT / "research/data/interim/rq1_coding_batches"
@@ -16,8 +18,20 @@ BASELINES = (*SINGLE, "vanilla_gcr")
 
 def load_jsonl(path):
     path = Path(path)
-    if "split2" in str(path).lower():
-        raise ValueError("RQ1 forbids Split 2 input")
+    if path.name in ("batch_2.jsonl", "batch_3.jsonl"):
+        from code_rq1_batch import verify_seal
+
+        verify_seal(int(path.stem[-1]) - 1)
+    if path.name in (
+        "all_samples.jsonl",
+        "all_gcr_degradation.jsonl",
+        "silent_omission_batch.jsonl",
+    ):
+        from code_rq1_batch import verify_seal
+
+        verify_seal(3)
+    if "split2" in str(path).lower() or "split1_dev_val" in str(path).lower():
+        raise ValueError("RQ1 forbids held-out input")
     return [
         json.loads(line)
         for line in path.read_text(encoding="utf-8").splitlines()
@@ -30,7 +44,9 @@ def dump_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     temporary.replace(path)
 
@@ -46,6 +62,10 @@ def dump_jsonl(path, rows):
 
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def key(row):
@@ -95,6 +115,16 @@ def load_inputs():
                 assert row["sample_id"] in refs
                 assert row["baseline"] == baseline
                 assert row["model"].replace("/", "__") == model
+                assert row.get("api_error") is None
+                expected = {
+                    "dashscope__deepseek-v4.1-flash": "deepseek-v4.1-flash-1017",
+                    "qwen4-max": "qwen4-max",
+                    "zhipu__glm-5.4": "glm-5.4",
+                }[model]
+                assert all(
+                    (rd.get("llm") or {}).get("response_model") == expected
+                    for rd in row["rounds"]
+                )
             hashes[str(path.relative_to(ROOT))] = hashlib.sha256(
                 path.read_bytes()
             ).hexdigest()
