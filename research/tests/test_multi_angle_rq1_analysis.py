@@ -41,6 +41,10 @@ def test_multi_angle_compute_allocation_and_stickiness_bounds() -> None:
         assert 0.0 <= item["resolved_rate"] <= 1.0
         assert 0.0 <= item["persistence_rate"] <= 1.0
 
+    for stats in ang_c["edit_aggressiveness_by_outcome"].values():
+        assert 0.0 <= stats["line_seq_dissimilarity_mean"] <= 1.0
+        assert 0.0 <= stats["modified_line_fraction_mean"] <= 1.0
+
 
 def test_multi_angle_pool0_and_angle_f_alignment() -> None:
     data = json.loads(MULTI_JSON_OUT.read_text(encoding="utf-8"))
@@ -48,6 +52,9 @@ def test_multi_angle_pool0_and_angle_f_alignment() -> None:
     ang_f = data["angle_f_quality_and_deletions"]
 
     assert tuple(ang_d["static_few_shot_card_ids"]) == FEW_SHOT_CARD_IDS
+    assert "state_machine" in ang_d["static_covered_tags"]
+    assert "constraint" in ang_d["static_covered_tags"]
+    assert ang_d["uncovered_eval_tags"] == ["action", "flow", "general_structure"]
     cov = ang_d["csr_gain_by_static_card_coverage"]
     assert (
         cov["tags_fully_covered_by_3_cards"]["n_requirements"]

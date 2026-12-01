@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "research/analysis"))
 
 from deep_rq1_analysis import (
     ANALYSIS_JSON_OUT,
+    ANALYSIS_MD_OUT,
     cluster_paired_bootstrap_ci,
     holm_bonferroni,
     mcnemar_exact_two_sided,
@@ -20,8 +21,11 @@ from deep_rq1_analysis import (
 
 def test_mcnemar_exact_known_and_symmetric() -> None:
     assert mcnemar_exact_two_sided(0, 0) == 1.0
-    assert abs(mcnemar_exact_two_sided(10, 0) - (2.0 / 1024.0)) < 1e-7
+    assert abs(mcnemar_exact_two_sided(10, 0) - (2.0 / 1024.0)) < 1e-12
     assert mcnemar_exact_two_sided(12, 3) == mcnemar_exact_two_sided(3, 12)
+    p38 = mcnemar_exact_two_sided(38, 0)
+    assert p38 > 0.0
+    assert abs(p38 - (2.0 / (2**38))) / (2.0 / (2**38)) < 1e-9
 
 
 def test_holm_bonferroni_order_and_monotonicity() -> None:
@@ -34,6 +38,8 @@ def test_holm_bonferroni_order_and_monotonicity() -> None:
     assert abs(adj[3] - 0.045) < 1e-8
     assert abs(adj[0] - 0.08) < 1e-8
     assert abs(adj[2] - 0.20) < 1e-8
+    tiny_adj = holm_bonferroni([2.0 / (2**38), 0.01182])
+    assert tiny_adj[0] > 0.0
 
 
 def test_wilcoxon_signed_rank_exact_and_ties() -> None:
@@ -111,7 +117,12 @@ def test_generated_deep_analysis_consistency() -> None:
     assert len(sec1["mcnemar_12test_family"]) == 12
     for t in sec1["mcnemar_12test_family"]:
         assert "p_holm_12" in t and "p_holm_per_model_4" in t
-        assert t["p_holm_12"] >= t["p_raw"] - 1e-9
+        assert t["p_raw"] > 0.0 and t["p_holm_12"] > 0.0
+        assert t["p_holm_12"] >= t["p_raw"] - 1e-12
+    md_text = ANALYSIS_MD_OUT.read_text(encoding="utf-8")
+    assert "Holm-12 p=0.05859375) 呈显著提升" not in md_text
+    assert "| `qwen4-max` | `vanilla_gcr vs zero_shot` |" in md_text
+    assert "0 | 0 | 0 |" not in md_text
 
     assert all(
         c["pair"] != "vanilla_gcr vs zero_shot"

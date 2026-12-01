@@ -51,7 +51,7 @@ MCNEMAR_PAIRS: tuple[tuple[str, str], ...] = (
 
 
 def mcnemar_exact_two_sided(b: int, c: int) -> float:
-    """Exact two-sided binomial McNemar p-value from discordant counts (b, c)."""
+    """Exact two-sided binomial McNemar p-value from discordant counts (b, c), unrounded."""
     if b < 0 or c < 0:
         raise ValueError("Discordant counts must be non-negative.")
     n = b + c
@@ -59,11 +59,11 @@ def mcnemar_exact_two_sided(b: int, c: int) -> float:
         return 1.0
     k = min(b, c)
     tail = sum(math.comb(n, i) for i in range(k + 1)) / (2**n)
-    return min(1.0, round(2.0 * tail, 8))
+    return min(1.0, 2.0 * tail)
 
 
 def holm_bonferroni(p_values: list[float]) -> list[float]:
-    """Step-down Holm-Bonferroni adjusted p-values preserving original index order."""
+    """Step-down Holm-Bonferroni adjusted p-values (unrounded) preserving original index order."""
     m = len(p_values)
     if m == 0:
         return []
@@ -74,7 +74,7 @@ def holm_bonferroni(p_values: list[float]) -> list[float]:
         factor = m - rank
         cand = min(1.0, max(0.0, float(p_val) * factor))
         running_max = max(running_max, cand)
-        adjusted[orig_idx] = round(min(1.0, running_max), 8)
+        adjusted[orig_idx] = min(1.0, running_max)
     return adjusted
 
 
@@ -108,7 +108,7 @@ def _wilcoxon_exact_dp_p(n: int, w_stat: int) -> float:
         for s in range(total_w, rank - 1, -1):
             dp[s] += dp[s - rank]
     lower_tail = sum(dp[0 : w_stat + 1]) / (2**n)
-    return min(1.0, round(2.0 * lower_tail, 8))
+    return min(1.0, 2.0 * lower_tail)
 
 
 def wilcoxon_signed_rank(diffs: list[float]) -> dict[str, Any]:
@@ -152,7 +152,7 @@ def wilcoxon_signed_rank(diffs: list[float]) -> dict[str, Any]:
         else:
             diff_abs = abs(w_min - mu)
             z = max(0.0, diff_abs - 0.5) / math.sqrt(var)
-            p_val = min(1.0, round(math.erfc(z / math.sqrt(2.0)), 8))
+            p_val = min(1.0, math.erfc(z / math.sqrt(2.0)))
         method = "normal_approx_tie_corrected"
 
     return {
@@ -1215,11 +1215,16 @@ def build_design_audit_matrix(sec1: dict, sec2: dict, sec3: dict, sec4: dict) ->
         {
             "spec_clause": "Part 2.2/2.4: 首次生成注入 Pool 0 卡片（不增设独立规划调用）",
             "empirical_basis": (
-                f"12-test McNemar 全家族校正后：few_shot 相比 zero_shot 在 DeepSeek (+25.3%, Holm-12 p="
-                f"{sec1['mcnemar_12test_family'][0]['p_holm_12']}), Qwen (+16.0%, Holm-12 p="
-                f"{sec1['mcnemar_12test_family'][4]['p_holm_12']}) 呈显著提升；CoT 相比 zero_shot 在三模型均无显著正向增益。"
+                f"采用全族 Holm-12（α=0.05）为主校正准则（组内 Holm-4 作参考）：few_shot 相比 zero_shot 仅在 DeepSeek "
+                f"通过全族 Holm-12 显著提升（+25.3%, exact p={sec1['mcnemar_12test_family'][0]['p_raw']:.2e}, "
+                f"Holm-12 p={sec1['mcnemar_12test_family'][0]['p_holm_12']:.2e}）；Qwen（+16.0%, exact p="
+                f"{sec1['mcnemar_12test_family'][4]['p_raw']:.4f}, 组内 Holm-4 p={sec1['mcnemar_12test_family'][4]['p_holm_per_model_4']:.4f}, "
+                f"全族 Holm-12 p={sec1['mcnemar_12test_family'][4]['p_holm_12']:.4f}）与 GLM（+12.0%, exact p="
+                f"{sec1['mcnemar_12test_family'][8]['p_raw']:.4f}, 组内 Holm-4 p={sec1['mcnemar_12test_family'][8]['p_holm_per_model_4']:.4f}, "
+                f"全族 Holm-12 p={sec1['mcnemar_12test_family'][8]['p_holm_12']:.4f}）均未通过 α=0.05 全族 Holm-12 校正；"
+                "CoT 相比 zero_shot 在三模型均未观察到统计显著的正向编译收益（点估计分别为 -1.3%、+1.3%、+2.7%）。"
             ),
-            "audit_status": "有实证动机支撑（仅作设计依据，非组合效果证明）",
+            "audit_status": "有实证动机支撑（严格以全族 Holm-12 为准，不将 Qwen/GLM 写为全族显著）",
             "proposed_revision": "保持无独立规划调用的 <=4 次预算架构；默认优先采用题目实例无关的 Pool 0 条件化检索替代通用 CoT 模板。",
         },
         {
@@ -1282,6 +1287,10 @@ def build_design_audit_matrix(sec1: dict, sec2: dict, sec3: dict, sec4: dict) ->
 # ---------------------------------------------------------------------------
 
 
+def _fmt_p(p: float) -> str:
+    return f"{p:.2e}" if p < 1e-4 else f"{p:.4f}"
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     sec1 = report["section1_statistics"]
     sec2 = report["section2_explicit_failures"]
@@ -1293,8 +1302,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# RQ1 阶段 2C 深度实证统计、机理拆解与设计启示审计报告",
         "",
-        "- 数据边界：`split1_dev_diag`（$N=75$ 条需求，3 个固定单快照模型：`dashscope/deepseek-v4.1-flash`、`qwen4-max`、`zhipu/glm-5.4`）",
-        "- 性质声明：全部统计检验均属**事后探索性配对分析（post-hoc exploratory paired analysis）**，外部 LLM API 调用为 0，严格隔离 `Split 2A/2B` 与 `split1_dev_val`。",
+        "- 数据边界：`split1_dev_diag`（$N=75$ 条不同需求，3 个固定单快照模型：`dashscope/deepseek-v4.1-flash`、`qwen4-max`、`zhipu/glm-5.4`）",
+        "- 性质声明：全部统计检验均属**事后探索性配对分析（post-hoc exploratory paired analysis）**，以**全族 Holm-12（$\\alpha=0.05$）**为主校正准则（组内 Holm-4 仅作并列参考）；外部 LLM API 调用为 0，严格隔离 `Split 2A/2B` 与 `split1_dev_val`。",
         "",
         "## 一、配对统计检验与基线行为拆解（Section 1）",
         "",
@@ -1306,8 +1315,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     for t in sec1["mcnemar_12test_family"]:
         lines.append(
             f"| `{t['model']}` | `{t['pair']}` | {t['both_pass']} | {t['new_only_pass']} | {t['old_only_pass']} | {t['both_fail']} | "
-            f"{t['delta_csr']:+.1%} | [{t['ci95_low']:+.1%}, {t['ci95_high']:+.1%}] | {t['p_raw']:.4g} | "
-            f"{t['p_holm_per_model_4']:.4g} | {t['p_holm_12']:.4g} |"
+            f"{t['delta_csr']:+.1%} | [{t['ci95_low']:+.1%}, {t['ci95_high']:+.1%}] | {_fmt_p(t['p_raw'])} | "
+            f"{_fmt_p(t['p_holm_per_model_4'])} | {_fmt_p(t['p_holm_12'])} |"
         )
 
     lines.extend(
@@ -1340,7 +1349,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     for c in sec1["conditional_matched_valid_overlap"]:
         if c["analysis_mode"] == "exploratory_wilcoxon_n_ge_10":
-            stat_txt = f"Wilcoxon p={c['wilcoxon_ent_f1']['p_value']:.4g} / {c['wilcoxon_rel_f1']['p_value']:.4g}"
+            stat_txt = f"Wilcoxon p={_fmt_p(c['wilcoxon_ent_f1']['p_value'])} / {_fmt_p(c['wilcoxon_rel_f1']['p_value'])}"
         else:
             stat_txt = f"N<10 描述差: ΔEnt={c['descriptive_ent_diff_mean']}, ΔRel={c['descriptive_rel_diff_mean']}"
         lines.append(

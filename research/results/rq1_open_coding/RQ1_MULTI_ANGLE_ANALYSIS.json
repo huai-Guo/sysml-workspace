@@ -1387,33 +1387,42 @@
     "edit_aggressiveness_by_outcome": {
       "clean_no_reg_no_del": {
         "transitions_n": 217,
-        "line_change_ratio_mean": 0.1192,
-        "line_change_ratio_median": 0.08,
+        "line_seq_dissimilarity_mean": 0.1192,
+        "line_seq_dissimilarity_median": 0.08,
+        "modified_line_fraction_mean": 0.1441,
+        "modified_line_fraction_median": 0.1,
         "block_change_ratio_mean": 0.2242,
         "block_change_ratio_median": 0.12
       },
       "with_rpa_reg_event": {
         "transitions_n": 37,
-        "line_change_ratio_mean": 0.168,
-        "line_change_ratio_median": 0.12,
+        "line_seq_dissimilarity_mean": 0.168,
+        "line_seq_dissimilarity_median": 0.12,
+        "modified_line_fraction_mean": 0.2035,
+        "modified_line_fraction_median": 0.16,
         "block_change_ratio_mean": 0.3196,
         "block_change_ratio_median": 0.2
       },
       "with_rpa_reg_changed_block": {
         "transitions_n": 29,
-        "line_change_ratio_mean": 0.2079,
-        "line_change_ratio_median": 0.21,
+        "line_seq_dissimilarity_mean": 0.2079,
+        "line_seq_dissimilarity_median": 0.21,
+        "modified_line_fraction_mean": 0.2513,
+        "modified_line_fraction_median": 0.23,
         "block_change_ratio_mean": 0.3955,
         "block_change_ratio_median": 0.29
       },
       "in_rpa_del_trajectory": {
         "transitions_n": 35,
-        "line_change_ratio_mean": 0.0944,
-        "line_change_ratio_median": 0.06,
+        "line_seq_dissimilarity_mean": 0.0944,
+        "line_seq_dissimilarity_median": 0.06,
+        "modified_line_fraction_mean": 0.1197,
+        "modified_line_fraction_median": 0.08,
         "block_change_ratio_mean": 0.2465,
         "block_change_ratio_median": 0.14
       }
-    }
+    },
+    "metric_note": "line_seq_dissimilarity = 1 - SequenceMatcher.ratio(); modified_line_fraction = lines in non-equal opcodes divided by max(len(before), len(after)). Observational co-occurrence only, not causal proof."
   },
   "angle_d_pool0_mechanism": {
     "static_few_shot_card_ids": [
@@ -2210,33 +2219,33 @@
   "decision_implications": [
     {
       "finding_id": "I1",
-      "title": "静态 Pool 0（3 张卡片）未覆盖 action/flow 等高频构造，动态/按需卡片检索存在明确设计动机",
-      "evidence": "3 张固定卡片未覆盖的标签（含 action=23、flow=14）在 few_shot 下总体增益为 +21.9%，而全覆盖子集为 +14.7%；且 70/152 条 few_shot 失败轨迹含未覆盖标签。",
-      "next_step_decision": "下一阶段设计支持按需求构造提示与报错信号从 18 张 Pool 0 卡片动态选卡（保持题目实例无关），而非死锁静态 3 卡。"
+      "title": "静态 3 卡已覆盖 state_machine/constraint，仅标签级未覆盖 action/flow/general_structure；动态选卡作待验证假设",
+      "evidence": "现有 3 张静态卡片（['pool0_card_06', 'pool0_card_13', 'pool0_card_16']）已覆盖 state_machine 与 constraint；标签层面仅未覆盖 ['action', 'flow', 'general_structure']（虽有 15 张卡片未启用，但并不意味着有 15 类构造未覆盖）。未覆盖标签子集（N=32）下 few_shot 相对 zero_shot 增益为 +21.9%，且 70/152 条 failed few_shot 含此类标签。",
+      "next_step_decision": "尚无消融证据证明补卡必定改善这些失败；Phase 3 将基于输入需求文本与诊断线索（严禁使用参考元数据）开展动态选卡对照验证。"
     },
     {
       "finding_id": "I2",
-      "title": "截断主要由过度思考（reasoning runaway）驱动，且 vanilla_gcr 大量算力消耗在最终仍失败轨迹上",
-      "evidence": "GLM 共有 136 次唯一截断调用，Qwen 46 次，DeepSeek 7 次；截断调用中 reasoning_tokens 占据完成预算绝大部分。DeepSeek/GLM 的 vanilla_gcr 总 Token 分别有 56.0% 和 69.2% 消耗在最终仍未通过的轨迹上。",
-      "next_step_decision": "保持所有模型默认开启思考模式以确保公平比较，同时在 Agent 修复阶段压缩冗余上下文（只喂紧凑根因与局部块），并设置明确的截断恢复/紧凑重生成路径。"
+      "title": "截断时推理预算接近耗尽，且最终失败轨迹占 vanilla_gcr 高额计算成本",
+      "evidence": "GLM 共有 136 次唯一截断调用，Qwen 46 次，DeepSeek 7 次；截断调用中 reasoning_tokens 占据完成预算绝大部分。最终仍失败轨迹（final_fail）在 DeepSeek 与 GLM 的 vanilla_gcr 总 Token 成本中分别占 56.0% 和 69.2%。",
+      "next_step_decision": "保持所有模型默认开启思考模式，设置显式截断恢复路径作为待验证策略；尚不能先验确定压缩上下文必然能控制推理耗尽。"
     },
     {
       "finding_id": "I3",
-      "title": "诊断黏滞度量化揭示“大模型靠朴素重试很难自行修通”的顽固错误类型",
-      "evidence": "在 vanilla_gcr 相邻失败轮次转移中，排名第一高黏滞模板 `Empty extracted SysML source.` 持续率达 53.9%（出现 89 次、跨轮新增 41 次）。",
-      "next_step_decision": "对高黏滞语义/文法模式，单靠原样报错重试收益低，必须在修复提示中附带精确 Pilot `0.63.1` 合法语法/库对照规则。"
+      "title": "高黏滞报错与大幅重写伴随现象共同支撑范围约束与精确语法/库提示的研究动机",
+      "evidence": "在 vanilla_gcr 相邻失败转移中，`Empty extracted SysML source.` 持续率达 53.9%；同时伴有块改动回归的转移呈现更高的行序列差异度（均值 0.2079 vs clean 0.1192）。",
+      "next_step_decision": "上述仅反映共现关系而非因果证明（不能宣称重写幅度导致破坏）；足以支撑在 Phase 3 中研究范围约束与依赖扩展机制。"
     },
     {
       "finding_id": "I4",
-      "title": "三模型失效画像显著异质，后续设计不得只针对单一模型特性过拟合",
-      "evidence": "Venn 分析显示：vanilla_gcr 单模型最高 CSR@4 为 Qwen 80.0%，但 3 模型联合并集可达 89.3%；Qwen 突出表现为明确删语句（7/9 例）与较高截断，DeepSeek 突出表现为跨块回归（21.3%），GLM 突出表现为推理预算耗尽截断（46.7% 任一轮截断）。",
-      "next_step_decision": "Phase 3 核心协议需同时涵盖三模型瓶颈：截断紧凑恢复（护 GLM/Qwen）+ 局部块防回归（护 DeepSeek）+ 扩展声明防删减守卫（护 Qwen/GLM）。"
+      "title": "三模型存在输出互补性，且 9 例声明净减少支撑增加内容丢失筛查",
+      "evidence": "vanilla_gcr 三模型联合并集达 89.3%（说明存在跨模型输出互补）；同时存在 9 条清晰源码建模声明净减少的 RPA-Del 轨迹（尚不能直接宣称这 9 条均删掉了书面需求）。",
+      "next_step_decision": "联合并集不意味着单一公平预算 Agent 可达 89.3%；9 例净删减推动我们在 Phase 3 设计语句族+实体联合内容丢失筛查。"
     },
     {
       "finding_id": "I5",
-      "title": "明确识别出 0/12 全军覆没与 >=200 实体超大模型的规模悬崖",
-      "evidence": "全集 75 条中有 7 条在 12 组基线配置下全军覆没（0/12 通过）；这些硬核样本与 >=9/12 易解样本在代码行数（中位数 30.0 vs 13.0）和实体规模上存在清晰分化。",
-      "next_step_decision": "Phase 3 验收应重点跟踪这批高复杂度/超大模型的突破率与删减风险，防止只在简单题刷分。"
+      "title": "大规模参考模型通过率偏低（仅用于离线剖析，严禁作运行时路由输入）",
+      "evidence": "离线按参考模型实体数/行数分层可见：large/xlarge 分桶通过率偏低且全配置 0/12 未解共 7 条。尚不能确立存在通用的“100 实体临界点”。",
+      "next_step_decision": "在后续验证中专项跟踪高复杂度任务的预算、截断与修复表现；运行时一切路由与选卡严格禁止依赖参考模型元数据。"
     }
   ]
 }

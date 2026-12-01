@@ -476,7 +476,14 @@ def analyze_angle_c_stickiness_and_scope(
             if src_a.strip() and src_b.strip():
                 la = src_a.splitlines()
                 lb = src_b.splitlines()
-                line_change_ratio = 1.0 - difflib.SequenceMatcher(None, la, lb).ratio()
+                sm = difflib.SequenceMatcher(None, la, lb)
+                line_seq_dissimilarity = 1.0 - sm.ratio()
+                touched_lines = sum(
+                    max(i2 - i1, j2 - j1)
+                    for tag, i1, i2, j1, j2 in sm.get_opcodes()
+                    if tag != "equal"
+                )
+                modified_line_fraction = touched_lines / max(len(la), len(lb), 1)
                 ha = _block_hashes(src_a)
                 hb = _block_hashes(src_b)
                 if ha:
@@ -486,7 +493,8 @@ def analyze_angle_c_stickiness_and_scope(
                     changed_blocks = 0
                     block_change_ratio = 1.0 if src_a != src_b else 0.0
                 metrics = {
-                    "line_change_ratio": round(line_change_ratio, 4),
+                    "line_seq_dissimilarity": round(line_seq_dissimilarity, 4),
+                    "modified_line_fraction": round(min(1.0, modified_line_fraction), 4),
                     "block_change_ratio": round(block_change_ratio, 4),
                     "blocks_before": float(len(ha)),
                 }
@@ -527,12 +535,15 @@ def analyze_angle_c_stickiness_and_scope(
 
     scope_summary = {}
     for gname, items in scope_groups.items():
-        lratios = sorted(x["line_change_ratio"] for x in items)
+        lratios = sorted(x["line_seq_dissimilarity"] for x in items)
+        mratios = sorted(x["modified_line_fraction"] for x in items)
         bratios = sorted(x["block_change_ratio"] for x in items)
         scope_summary[gname] = {
             "transitions_n": len(items),
-            "line_change_ratio_mean": _mean([x["line_change_ratio"] for x in items]),
-            "line_change_ratio_median": _quantile(lratios, 0.5),
+            "line_seq_dissimilarity_mean": _mean([x["line_seq_dissimilarity"] for x in items]),
+            "line_seq_dissimilarity_median": _quantile(lratios, 0.5),
+            "modified_line_fraction_mean": _mean([x["modified_line_fraction"] for x in items]),
+            "modified_line_fraction_median": _quantile(mratios, 0.5),
             "block_change_ratio_mean": _mean([x["block_change_ratio"] for x in items]),
             "block_change_ratio_median": _quantile(bratios, 0.5),
         }
@@ -541,6 +552,10 @@ def analyze_angle_c_stickiness_and_scope(
         "total_failed_round_transitions": total_transitions,
         "top20_pattern_stickiness": stickiness_table,
         "edit_aggressiveness_by_outcome": scope_summary,
+        "metric_note": (
+            "line_seq_dissimilarity = 1 - SequenceMatcher.ratio(); modified_line_fraction = lines in non-equal "
+            "opcodes divided by max(len(before), len(after)). Observational co-occurrence only, not causal proof."
+        ),
     }
 
 
@@ -882,62 +897,62 @@ def build_decision_implications(
     ang_e: dict,
     ang_f: dict,
 ) -> list[dict[str, Any]]:
-    _ = ang_a, ang_b, ang_c, ang_d, ang_e, ang_f  # All findings directly rendered from structured dicts
+    _ = ang_a, ang_b, ang_c, ang_d, ang_e, ang_f
     top_sticky = ang_c["top20_pattern_stickiness"][0]
     pool0_cov = ang_d["csr_gain_by_static_card_coverage"]
     return [
         {
             "finding_id": "I1",
-            "title": "静态 Pool 0（3 张卡片）未覆盖 action/flow 等高频构造，动态/按需卡片检索存在明确设计动机",
+            "title": "静态 3 卡已覆盖 state_machine/constraint，仅标签级未覆盖 action/flow/general_structure；动态选卡作待验证假设",
             "evidence": (
-                f"3 张固定卡片未覆盖的标签（含 action=23、flow=14）在 few_shot 下总体增益为 "
-                f"{pool0_cov['contains_uncovered_tag_action_flow_etc']['pooled_delta_csr']:+.1%}，而全覆盖子集为 "
-                f"{pool0_cov['tags_fully_covered_by_3_cards']['pooled_delta_csr']:+.1%}；且 "
-                f"{ang_d['failed_few_shot_with_uncovered_tags']}/{ang_d['failed_few_shot_trajectories_total']} 条 few_shot 失败轨迹含未覆盖标签。"
+                f"现有 3 张静态卡片（{ang_d['static_few_shot_card_ids']}）已覆盖 state_machine 与 constraint；"
+                f"标签层面仅未覆盖 {ang_d['uncovered_eval_tags']}（虽有 {ang_d['unused_pool0_cards_count']} 张卡片未启用，"
+                "但并不意味着有 15 类构造未覆盖）。未覆盖标签子集（N=32）下 few_shot 相对 zero_shot 增益为 "
+                f"{pool0_cov['contains_uncovered_tag_action_flow_etc']['pooled_delta_csr']:+.1%}，且 "
+                f"{ang_d['failed_few_shot_with_uncovered_tags']}/{ang_d['failed_few_shot_trajectories_total']} 条 failed few_shot 含此类标签。"
             ),
-            "next_step_decision": "下一阶段设计支持按需求构造提示与报错信号从 18 张 Pool 0 卡片动态选卡（保持题目实例无关），而非死锁静态 3 卡。",
+            "next_step_decision": "尚无消融证据证明补卡必定改善这些失败；Phase 3 将基于输入需求文本与诊断线索（严禁使用参考元数据）开展动态选卡对照验证。",
         },
         {
             "finding_id": "I2",
-            "title": "截断主要由过度思考（reasoning runaway）驱动，且 vanilla_gcr 大量算力消耗在最终仍失败轨迹上",
+            "title": "截断时推理预算接近耗尽，且最终失败轨迹占 vanilla_gcr 高额计算成本",
             "evidence": (
                 f"GLM 共有 {ang_b['truncation_anatomy']['unique_truncated_calls_by_model']['zhipu/glm-5.4']['count']} 次唯一截断调用，"
                 f"Qwen {ang_b['truncation_anatomy']['unique_truncated_calls_by_model']['qwen4-max']['count']} 次，"
                 f"DeepSeek {ang_b['truncation_anatomy']['unique_truncated_calls_by_model']['dashscope/deepseek-v4.1-flash']['count']} 次；"
-                "截断调用中 reasoning_tokens 占据完成预算绝大部分。DeepSeek/GLM 的 vanilla_gcr 总 Token 分别有 "
-                f"{ang_b['vanilla_gcr_compute_allocation']['dashscope/deepseek-v4.1-flash']['final_fail']['token_share']:.1%} 和 "
-                f"{ang_b['vanilla_gcr_compute_allocation']['zhipu/glm-5.4']['final_fail']['token_share']:.1%} 消耗在最终仍未通过的轨迹上。"
+                "截断调用中 reasoning_tokens 占据完成预算绝大部分。最终仍失败轨迹（final_fail）在 DeepSeek 与 GLM 的 "
+                f"vanilla_gcr 总 Token 成本中分别占 {ang_b['vanilla_gcr_compute_allocation']['dashscope/deepseek-v4.1-flash']['final_fail']['token_share']:.1%} "
+                f"和 {ang_b['vanilla_gcr_compute_allocation']['zhipu/glm-5.4']['final_fail']['token_share']:.1%}。"
             ),
-            "next_step_decision": "保持所有模型默认开启思考模式以确保公平比较，同时在 Agent 修复阶段压缩冗余上下文（只喂紧凑根因与局部块），并设置明确的截断恢复/紧凑重生成路径。",
+            "next_step_decision": "保持所有模型默认开启思考模式，设置显式截断恢复路径作为待验证策略；尚不能先验确定压缩上下文必然能控制推理耗尽。",
         },
         {
             "finding_id": "I3",
-            "title": "诊断黏滞度量化揭示“大模型靠朴素重试很难自行修通”的顽固错误类型",
+            "title": "高黏滞报错与大幅重写伴随现象共同支撑范围约束与精确语法/库提示的研究动机",
             "evidence": (
-                f"在 vanilla_gcr 相邻失败轮次转移中，排名第一高黏滞模板 `{top_sticky['normalized_message']}` 持续率达 "
-                f"{top_sticky['persistence_rate']:.1%}（出现 {top_sticky['present_at_t']} 次、跨轮新增 {top_sticky['newly_introduced_at_t_plus_1']} 次）。"
+                f"在 vanilla_gcr 相邻失败转移中，`{top_sticky['normalized_message']}` 持续率达 {top_sticky['persistence_rate']:.1%}；"
+                f"同时伴有块改动回归的转移呈现更高的行序列差异度（均值 {ang_c['edit_aggressiveness_by_outcome']['with_rpa_reg_changed_block']['line_seq_dissimilarity_mean']} vs "
+                f"clean {ang_c['edit_aggressiveness_by_outcome']['clean_no_reg_no_del']['line_seq_dissimilarity_mean']}）。"
             ),
-            "next_step_decision": "对高黏滞语义/文法模式，单靠原样报错重试收益低，必须在修复提示中附带精确 Pilot `0.63.1` 合法语法/库对照规则。",
+            "next_step_decision": "上述仅反映共现关系而非因果证明（不能宣称重写幅度导致破坏）；足以支撑在 Phase 3 中研究范围约束与依赖扩展机制。",
         },
         {
             "finding_id": "I4",
-            "title": "三模型失效画像显著异质，后续设计不得只针对单一模型特性过拟合",
+            "title": "三模型存在输出互补性，且 9 例声明净减少支撑增加内容丢失筛查",
             "evidence": (
-                "Venn 分析显示：vanilla_gcr 单模型最高 CSR@4 为 Qwen 80.0%，但 3 模型联合并集可达 "
-                f"{ang_e['venn_overlap_by_baseline']['vanilla_gcr']['oracle_3model_union_csr']:.1%}；"
-                "Qwen 突出表现为明确删语句（7/9 例）与较高截断，DeepSeek 突出表现为跨块回归（21.3%），GLM 突出表现为推理预算耗尽截断（46.7% 任一轮截断）。"
+                f"vanilla_gcr 三模型联合并集达 {ang_e['venn_overlap_by_baseline']['vanilla_gcr']['oracle_3model_union_csr']:.1%}（说明存在跨模型输出互补）；"
+                f"同时存在 {len(ang_f['rpa_del_clear_statement_drops_table'])} 条清晰源码建模声明净减少的 RPA-Del 轨迹（尚不能直接宣称这 9 条均删掉了书面需求）。"
             ),
-            "next_step_decision": "Phase 3 核心协议需同时涵盖三模型瓶颈：截断紧凑恢复（护 GLM/Qwen）+ 局部块防回归（护 DeepSeek）+ 扩展声明防删减守卫（护 Qwen/GLM）。",
+            "next_step_decision": "联合并集不意味着单一公平预算 Agent 可达 89.3%；9 例净删减推动我们在 Phase 3 设计语句族+实体联合内容丢失筛查。",
         },
         {
             "finding_id": "I5",
-            "title": "明确识别出 0/12 全军覆没与 >=200 实体超大模型的规模悬崖",
+            "title": "大规模参考模型通过率偏低（仅用于离线剖析，严禁作运行时路由输入）",
             "evidence": (
-                f"全集 75 条中有 {len(ang_a['universally_unsolved_0_of_12'])} 条在 12 组基线配置下全军覆没（0/12 通过）；"
-                f"这些硬核样本与 >=9/12 易解样本在代码行数（中位数 {ang_a['hard_0_of_12_vs_easy_ge9_of_12']['hard_0_of_12']['median_loc']} vs "
-                f"{ang_a['hard_0_of_12_vs_easy_ge9_of_12']['easy_ge9_of_12']['median_loc']}）和实体规模上存在清晰分化。"
+                f"离线按参考模型实体数/行数分层可见：large/xlarge 分桶通过率偏低且全配置 0/12 未解共 {len(ang_a['universally_unsolved_0_of_12'])} 条。"
+                "尚不能确立存在通用的“100 实体临界点”。"
             ),
-            "next_step_decision": "Phase 3 验收应重点跟踪这批高复杂度/超大模型的突破率与删减风险，防止只在简单题刷分。",
+            "next_step_decision": "在后续验证中专项跟踪高复杂度任务的预算、截断与修复表现；运行时一切路由与选卡严格禁止依赖参考模型元数据。",
         },
     ]
 
@@ -978,7 +993,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "### A2. 按参考模型实体规模分桶（三模型汇总）",
+            "### A2. 按参考模型实体规模分桶（三模型汇总，仅用于离线分析，严禁作运行时路由输入）",
             "",
             "| 规模分桶 | 需求数 | `zero_shot` CSR (AnyTrunc%) | `few_shot` CSR (AnyTrunc%) | `vanilla_gcr` CSR@4 (AnyTrunc% / FinalTrunc%) |",
             "| :--- | :---: | :---: | :---: | :---: |",
@@ -999,7 +1014,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             f"- **75 条需求通过次数分布（0–12 次配置）**：`{ang_a['solve_count_histogram_of_12']}`；`0/12` 全军覆没共 **{hard_sum['hard_0_of_12']['n']}** 条（中位行数 {hard_sum['hard_0_of_12']['median_loc']}、中位实体数 {hard_sum['hard_0_of_12']['median_entity_count']}）vs `>=9/12` 易解共 **{hard_sum['easy_ge9_of_12']['n']}** 条（中位行数 {hard_sum['easy_ge9_of_12']['median_loc']}、中位实体数 {hard_sum['easy_ge9_of_12']['median_entity_count']}）。",
             "",
-            "## Angle B：推理 Token 经济学、截断解剖与 `vanilla_gcr` 算力去向",
+            "## Angle B：推理 Token 经济学、截断解剖与 `vanilla_gcr` 成本占比",
             "",
             "### B1. 唯一截断 API 调用解剖（按模型去重 `vanilla_gcr` 首轮复用）",
             "",
@@ -1019,7 +1034,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "### B2. `vanilla_gcr` 总算力去向（首轮即过 vs 修复通过 vs 最终仍失败）",
+            "### B2. `vanilla_gcr` 总计算成本归属分布（首轮即过 vs 修复通过 vs 最终仍失败轨迹成本占比）",
             "",
             "| 模型 | 结果归属 | 样本数 | LLM 调用占比 | 总 Token 占比 | 推理 Token 占比 | 总耗时占比 |",
             "| :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
@@ -1035,7 +1050,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Angle C：`vanilla_gcr` 错误黏滞度排行与重写幅度动力学",
+            "## Angle C：`vanilla_gcr` 错误黏滞度排行与局部改写差异度",
             "",
             f"- 全部相邻失败轮次转移数：**{ang_c['total_failed_round_transitions']}**",
             "",
@@ -1057,15 +1072,16 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "### C2. 不同轨迹结果的局部重写幅度对比",
+            "### C2. 不同轨迹结果的局部改写差异度对比（观测共现，非因果归因）",
             "",
-            "| 转移类别 | 转移次数 | 行变动率(均值 / 中位) | 块变动率(均值 / 中位) |",
-            "| :--- | :---: | :---: | :---: |",
+            "| 转移类别 | 转移次数 | 行序列差异度 1-ratio (均值/中位) | 实改行占比(均值/中位) | 块变动率(均值/中位) |",
+            "| :--- | :---: | :---: | :---: | :---: |",
         ]
     )
     for gname, gs in ang_c["edit_aggressiveness_by_outcome"].items():
         lines.append(
-            f"| `{gname}` | {gs['transitions_n']} | {gs['line_change_ratio_mean']} / {gs['line_change_ratio_median']} | "
+            f"| `{gname}` | {gs['transitions_n']} | {gs['line_seq_dissimilarity_mean']} / {gs['line_seq_dissimilarity_median']} | "
+            f"{gs['modified_line_fraction_mean']} / {gs['modified_line_fraction_median']} | "
             f"{gs['block_change_ratio_mean']} / {gs['block_change_ratio_median']} |"
         )
 
@@ -1073,9 +1089,9 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Angle D：`Pool 0` 静态 3 卡覆盖差距与 `few_shot` 诊断消解机制",
+            "## Angle D：`Pool 0` 静态 3 卡覆盖范围与 `few_shot` 诊断消解机制",
             "",
-            f"- 当前 `few_shot` 固定使用 `{ang_d['static_few_shot_card_ids']}`，未覆盖 `split1_dev_diag` 中的 `{ang_d['uncovered_eval_tags']}`（另有 {ang_d['unused_pool0_cards_count']} 张可用 Pool 0 卡片未被启用）。",
+            f"- 当前 `few_shot` 固定使用 `{ang_d['static_few_shot_card_ids']}`，已覆盖 `state_machine` 与 `constraint` 等标签（`{ang_d['static_covered_tags']}`）；标签层面未覆盖 `split1_dev_diag` 中的 **`{ang_d['uncovered_eval_tags']}`**（其余 {ang_d['unused_pool0_cards_count']} 张未用卡片不等于 15 类未覆盖构造）。",
             f"- **全覆盖标签子集** (N={cov['tags_fully_covered_by_3_cards']['n_requirements']}): Pooled `zero_shot`={cov['tags_fully_covered_by_3_cards']['pooled_zero_shot_csr']:.1%} $\\rightarrow$ `few_shot`={cov['tags_fully_covered_by_3_cards']['pooled_few_shot_csr']:.1%} ({cov['tags_fully_covered_by_3_cards']['pooled_delta_csr']:+.1%})",
             f"- **含未覆盖标签（`action`/`flow` 等）子集** (N={cov['contains_uncovered_tag_action_flow_etc']['n_requirements']}): Pooled `zero_shot`={cov['contains_uncovered_tag_action_flow_etc']['pooled_zero_shot_csr']:.1%} $\\rightarrow$ `few_shot`={cov['contains_uncovered_tag_action_flow_etc']['pooled_few_shot_csr']:.1%} ({cov['contains_uncovered_tag_action_flow_etc']['pooled_delta_csr']:+.1%})",
             f"- `few_shot` 总失败轨迹 **{ang_d['failed_few_shot_trajectories_total']}** 条中，有 **{ang_d['failed_few_shot_with_uncovered_tags']}** 条包含静态 3 卡未覆盖标签。",

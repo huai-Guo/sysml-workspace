@@ -1,7 +1,7 @@
 # RQ1 阶段 2C 深度实证统计、机理拆解与设计启示审计报告
 
-- 数据边界：`split1_dev_diag`（$N=75$ 条需求，3 个固定单快照模型：`dashscope/deepseek-v4.1-flash`、`qwen4-max`、`zhipu/glm-5.4`）
-- 性质声明：全部统计检验均属**事后探索性配对分析（post-hoc exploratory paired analysis）**，外部 LLM API 调用为 0，严格隔离 `Split 2A/2B` 与 `split1_dev_val`。
+- 数据边界：`split1_dev_diag`（$N=75$ 条不同需求，3 个固定单快照模型：`dashscope/deepseek-v4.1-flash`、`qwen4-max`、`zhipu/glm-5.4`）
+- 性质声明：全部统计检验均属**事后探索性配对分析（post-hoc exploratory paired analysis）**，以**全族 Holm-12（$\alpha=0.05$）**为主校正准则（组内 Holm-4 仅作并列参考）；外部 LLM API 调用为 0，严格隔离 `Split 2A/2B` 与 `split1_dev_val`。
 
 ## 一、配对统计检验与基线行为拆解（Section 1）
 
@@ -9,18 +9,18 @@
 
 | 模型 | 对比基线 | 均过 | 仅新过 | 仅旧过 | 均败 | ΔCSR | 需求聚类 Bootstrap 95% CI | Exact p | 组内 Holm(4) | 全族 Holm(12) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `dashscope/deepseek-v4.1-flash` | `few_shot vs zero_shot` | 10 | 21 | 2 | 42 | +25.3% | [+14.7%, +37.3%] | 6.604e-05 | 0.0001981 | 0.0004623 |
-| `dashscope/deepseek-v4.1-flash` | `cot vs zero_shot` | 8 | 3 | 4 | 60 | -1.3% | [-8.0%, +5.3%] | 1 | 1 | 1 |
-| `dashscope/deepseek-v4.1-flash` | `vanilla_gcr vs zero_shot` | 12 | 38 | 0 | 25 | +50.7% | [+40.0%, +61.3%] | 0 | 0 | 0 |
-| `dashscope/deepseek-v4.1-flash` | `vanilla_gcr vs few_shot` | 25 | 25 | 6 | 19 | +25.3% | [+12.0%, +38.7%] | 0.0008779 | 0.001756 | 0.005267 |
-| `qwen4-max` | `few_shot vs zero_shot` | 12 | 16 | 4 | 43 | +16.0% | [+5.3%, +26.7%] | 0.01182 | 0.02364 | 0.05859 |
-| `qwen4-max` | `cot vs zero_shot` | 11 | 6 | 5 | 53 | +1.3% | [-6.7%, +9.3%] | 1 | 1 | 1 |
-| `qwen4-max` | `vanilla_gcr vs zero_shot` | 16 | 44 | 0 | 15 | +58.7% | [+48.0%, +69.3%] | 0 | 0 | 0 |
-| `qwen4-max` | `vanilla_gcr vs few_shot` | 27 | 33 | 1 | 14 | +42.7% | [+30.7%, +54.7%] | 0 | 0 | 0 |
-| `zhipu/glm-5.4` | `few_shot vs zero_shot` | 4 | 10 | 1 | 60 | +12.0% | [+4.0%, +20.0%] | 0.01172 | 0.02344 | 0.05859 |
-| `zhipu/glm-5.4` | `cot vs zero_shot` | 3 | 4 | 2 | 66 | +2.7% | [-4.0%, +9.3%] | 0.6875 | 0.6875 | 1 |
-| `zhipu/glm-5.4` | `vanilla_gcr vs zero_shot` | 5 | 34 | 0 | 36 | +45.3% | [+34.7%, +56.0%] | 0 | 0 | 0 |
-| `zhipu/glm-5.4` | `vanilla_gcr vs few_shot` | 14 | 25 | 0 | 36 | +33.3% | [+22.7%, +44.0%] | 6e-08 | 1.8e-07 | 4.8e-07 |
+| `dashscope/deepseek-v4.1-flash` | `few_shot vs zero_shot` | 10 | 21 | 2 | 42 | +25.3% | [+14.7%, +37.3%] | 6.60e-05 | 0.0002 | 0.0005 |
+| `dashscope/deepseek-v4.1-flash` | `cot vs zero_shot` | 8 | 3 | 4 | 60 | -1.3% | [-8.0%, +5.3%] | 1.0000 | 1.0000 | 1.0000 |
+| `dashscope/deepseek-v4.1-flash` | `vanilla_gcr vs zero_shot` | 12 | 38 | 0 | 25 | +50.7% | [+40.0%, +61.3%] | 7.28e-12 | 2.91e-11 | 8.00e-11 |
+| `dashscope/deepseek-v4.1-flash` | `vanilla_gcr vs few_shot` | 25 | 25 | 6 | 19 | +25.3% | [+12.0%, +38.7%] | 0.0009 | 0.0018 | 0.0053 |
+| `qwen4-max` | `few_shot vs zero_shot` | 12 | 16 | 4 | 43 | +16.0% | [+5.3%, +26.7%] | 0.0118 | 0.0236 | 0.0586 |
+| `qwen4-max` | `cot vs zero_shot` | 11 | 6 | 5 | 53 | +1.3% | [-6.7%, +9.3%] | 1.0000 | 1.0000 | 1.0000 |
+| `qwen4-max` | `vanilla_gcr vs zero_shot` | 16 | 44 | 0 | 15 | +58.7% | [+48.0%, +69.3%] | 1.14e-13 | 4.55e-13 | 1.36e-12 |
+| `qwen4-max` | `vanilla_gcr vs few_shot` | 27 | 33 | 1 | 14 | +42.7% | [+30.7%, +54.7%] | 4.07e-09 | 1.22e-08 | 3.67e-08 |
+| `zhipu/glm-5.4` | `few_shot vs zero_shot` | 4 | 10 | 1 | 60 | +12.0% | [+4.0%, +20.0%] | 0.0117 | 0.0234 | 0.0586 |
+| `zhipu/glm-5.4` | `cot vs zero_shot` | 3 | 4 | 2 | 66 | +2.7% | [-4.0%, +9.3%] | 0.6875 | 0.6875 | 1.0000 |
+| `zhipu/glm-5.4` | `vanilla_gcr vs zero_shot` | 5 | 34 | 0 | 36 | +45.3% | [+34.7%, +56.0%] | 1.16e-10 | 4.66e-10 | 1.16e-09 |
+| `zhipu/glm-5.4` | `vanilla_gcr vs few_shot` | 14 | 25 | 0 | 36 | +33.3% | [+22.7%, +44.0%] | 5.96e-08 | 1.79e-07 | 4.77e-07 |
 
 ### 1.2 `vanilla_gcr` 互斥拆解（首轮即通过 vs 经修复通过）
 
@@ -37,11 +37,11 @@
 | 模型 | 有效交集配对 | 交集 N | Ent-F1 (A vs B) | Rel-F1 (A vs B) | Wilcoxon p (Ent / Rel) 或描述性差值 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | `dashscope/deepseek-v4.1-flash` | `vanilla_gcr vs few_shot` | 25 | 0.7451 vs 0.7283 | 0.6272 vs 0.6181 | Wilcoxon p=0.7841 / 0.7012 |
-| `dashscope/deepseek-v4.1-flash` | `few_shot vs zero_shot` | 10 | 0.836 vs 0.8356 | 0.7437 vs 0.735 | Wilcoxon p=1 / 0.9375 |
+| `dashscope/deepseek-v4.1-flash` | `few_shot vs zero_shot` | 10 | 0.836 vs 0.8356 | 0.7437 vs 0.735 | Wilcoxon p=1.0000 / 0.9375 |
 | `dashscope/deepseek-v4.1-flash` | `cot vs zero_shot` | 8 | 0.8637 vs 0.8674 | 0.7101 vs 0.7293 | N<10 描述差: ΔEnt=-0.0037, ΔRel=-0.0192 |
-| `qwen4-max` | `vanilla_gcr vs few_shot` | 27 | 0.6432 vs 0.6566 | 0.5225 vs 0.5153 | Wilcoxon p=0.4637 / 0.449 |
-| `qwen4-max` | `few_shot vs zero_shot` | 12 | 0.7512 vs 0.7914 | 0.6148 vs 0.6885 | Wilcoxon p=0.1294 / 0.07422 |
-| `qwen4-max` | `cot vs zero_shot` | 11 | 0.8183 vs 0.816 | 0.6982 vs 0.7244 | Wilcoxon p=1 / 0.8203 |
+| `qwen4-max` | `vanilla_gcr vs few_shot` | 27 | 0.6432 vs 0.6566 | 0.5225 vs 0.5153 | Wilcoxon p=0.4637 / 0.4490 |
+| `qwen4-max` | `few_shot vs zero_shot` | 12 | 0.7512 vs 0.7914 | 0.6148 vs 0.6885 | Wilcoxon p=0.1294 / 0.0742 |
+| `qwen4-max` | `cot vs zero_shot` | 11 | 0.8183 vs 0.816 | 0.6982 vs 0.7244 | Wilcoxon p=1.0000 / 0.8203 |
 | `zhipu/glm-5.4` | `vanilla_gcr vs few_shot` | 14 | 0.7705 vs 0.8023 | 0.6435 vs 0.6501 | Wilcoxon p=0.2402 / 0.8311 |
 | `zhipu/glm-5.4` | `few_shot vs zero_shot` | 4 | 0.9821 vs 0.8822 | 0.9616 vs 0.8631 | N<10 描述差: ΔEnt=0.0999, ΔRel=0.0984 |
 | `zhipu/glm-5.4` | `cot vs zero_shot` | 3 | 0.8788 vs 0.9171 | 0.8365 vs 0.9155 | N<10 描述差: ΔEnt=-0.0383, ΔRel=-0.079 |
@@ -125,7 +125,7 @@
 
 | 设计草案条款 | 对应 2C 实证证据 | 审计结论 | 建议修订要点 |
 | :--- | :--- | :--- | :--- |
-| Part 2.2/2.4: 首次生成注入 Pool 0 卡片（不增设独立规划调用） | 12-test McNemar 全家族校正后：few_shot 相比 zero_shot 在 DeepSeek (+25.3%, Holm-12 p=0.00046228), Qwen (+16.0%, Holm-12 p=0.05859375) 呈显著提升；CoT 相比 zero_shot 在三模型均无显著正向增益。 | **有实证动机支撑（仅作设计依据，非组合效果证明）** | 保持无独立规划调用的 <=4 次预算架构；默认优先采用题目实例无关的 Pool 0 条件化检索替代通用 CoT 模板。 |
+| Part 2.2/2.4: 首次生成注入 Pool 0 卡片（不增设独立规划调用） | 采用全族 Holm-12（α=0.05）为主校正准则（组内 Holm-4 作参考）：few_shot 相比 zero_shot 仅在 DeepSeek 通过全族 Holm-12 显著提升（+25.3%, exact p=6.60e-05, Holm-12 p=4.62e-04）；Qwen（+16.0%, exact p=0.0118, 组内 Holm-4 p=0.0236, 全族 Holm-12 p=0.0586）与 GLM（+12.0%, exact p=0.0117, 组内 Holm-4 p=0.0234, 全族 Holm-12 p=0.0586）均未通过 α=0.05 全族 Holm-12 校正；CoT 相比 zero_shot 在三模型均未观察到统计显著的正向编译收益（点估计分别为 -1.3%、+1.3%、+2.7%）。 | **有实证动机支撑（严格以全族 Holm-12 为准，不将 Qwen/GLM 写为全族显著）** | 保持无独立规划调用的 <=4 次预算架构；默认优先采用题目实例无关的 Pool 0 条件化检索替代通用 CoT 模板。 |
 | Part 2.4 路径 B: C1.2 解析阻塞先于下游语义修复 | C1.2 主因 84/120 (70.0%，覆盖 51/64 不同需求) 并占 61.0% 原始诊断负载；单轮失败 424/534 存在语法诊断，定向补库仅直通 2/39。 | **有实证动机支撑（注意补库直通与语法阻塞仅作并列动机）** | 规范明确禁止将任何题目名称或案例补丁写入 Agent，所有修复原则与语法卡片均须保持题目实例无关。 |
 | Part 2.4 路径 C: 允许声明式依赖扩展的局部块修改范围 | 显性样本下游共现达 C3.1=11, C2.1=9, C2.3=8, C3.3=8, C4.1=8（且存在 27 条语法阻塞造成的漏检风险）；GCR 99 个块回归中 33 个属于块文本未变但前轮有语法阻塞的级联/依赖反应。 | **有实证动机支撑 + 待验证假设** | 在正式设计中补充明确依赖扩展预算阈值（如最多扩展一跳声明/端口/导入区，防止退化成全文件静默改写）。 |
 | Part 3.2 第二层: 允许修通语法后总诊断数上升的阶段进展裁决 | GCR 2x2 观测显示：33/99 (33/99) 新增块级诊断发生在块文本未改变且前轮存在语法阻塞的转移中，单纯按总错误数单调下降会误杀有效语法解阻塞。 | **建议保留并细化判据（核心效果待 Phase 3/4 验证）** | 明确区分“语法阻塞消除 + 文本改动块无新破坏”与“未改块新增报错”，对前者按阶段进展接受，对文本改坏块零容忍。 |
