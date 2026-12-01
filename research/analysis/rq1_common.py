@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "research/results/rq1_open_coding"
 INTERIM = ROOT / "research/data/interim/rq1_coding_batches"
-MODELS = ("deepseek-v4-flash", "qwen4-max", "zhipu__glm-5.4")
+MODELS = ("dashscope__deepseek-v4.1-flash", "qwen4-max", "zhipu__glm-5.4")
 SINGLE = ("zero_shot", "few_shot", "cot")
 BASELINES = (*SINGLE, "vanilla_gcr")
 

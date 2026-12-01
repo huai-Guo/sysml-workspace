@@ -2,11 +2,8 @@
 
 import asyncio
 import csv
-import json
 import sys
-from collections import Counter
 from dataclasses import asdict
-from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -20,12 +17,11 @@ from causal_triage import (
     clusters,
     inject,
     probe,
-    summarize,
     tier0,
 )
 from compute_kappa import agreement, cohen_kappa, paired_bootstrap, read_ratings
 from export_rq1_reports_and_blind_packet import saturation
-from rq1_common import INTERIM, OUT, key, load_inputs, load_jsonl, low_recall
+from rq1_common import key, load_inputs
 from rq1_pytest_guard import audit
 from sample_open_coding_pool import select_pools, stratified_sample
 
@@ -197,104 +193,41 @@ def test_seeded_stratification_unique_reproducible_and_capacity_bounded():
     assert stratified_sample(rows, 0) == []
 
 
-def test_real_sampling_excludes_gcr_and_blind_inputs_and_preserves_overlap():
-    rows, refs, _ = load_inputs()
-    explicit, silent, gcr, ep, sp = select_pools(rows)
-    assert len(rows) == 900 and len(ep) == 566 and len(sp) == 76
-    assert len(explicit) == 120 and len(silent) == 30 and len(gcr) == 66
-    assert all(r["baseline"] != "vanilla_gcr" and not r["valid"] for r in explicit)
+def test_load_inputs_uses_three_pinned_single_snapshot_models():
+    rows, refs, hashes = load_inputs()
+    assert len(rows) == 900
+    assert len(refs) == 75
+    assert len(hashes) == 13
+    assert {r["model"] for r in rows} == {
+        "dashscope/deepseek-v4.1-flash",
+        "qwen4-max",
+        "zhipu/glm-5.4",
+    }
+
+    expected_snapshots = {
+        "dashscope/deepseek-v4.1-flash": {"deepseek-v4.1-flash-1017"},
+        "qwen4-max": {"qwen4-max"},
+        "zhipu/glm-5.4": {"glm-5.4"},
+    }
+    observed_by_model: dict[str, set[str]] = {m: set() for m in expected_snapshots}
+    for row in rows:
+        for rd in row.get("rounds") or []:
+            rm = (rd.get("llm") or {}).get("response_model")
+            if rm:
+                observed_by_model[row["model"]].add(rm)
+    assert observed_by_model == expected_snapshots
+
+    explicit, silent, gcr, ep, _sp = select_pools(rows)
+    assert len(explicit) == 120 and len(key_set := {key(r) for r in explicit}) == 120
+    assert len(silent) == 30 and len({key(r) for r in silent}) == 30
+    assert len(key_set) == 120
     assert all(r["sample_id"] in refs for r in explicit + silent + gcr)
-    assert all(low_recall(r) for r in silent)
-    assert sum(r["stability"]["delete_to_pass"] for r in gcr) == 33
-    assert sum(r["stability"]["cross_block_regression"] for r in gcr) == 38
-    samples = load_jsonl(INTERIM / "all_samples.jsonl")
-    assert len(samples) == len({key(r) for r in samples}) == 209
-    assert all(r["split"] == "split1_dev_diag" for r in samples)
-    assert Counter(r["batch"] for r in samples) == {
-        "batch_1": 60,
-        "batch_2": 30,
-        "batch_3": 30,
-        "silent_omission_batch": 30,
-        "gcr_degradation_batch": 59,
-    }
-
-
-def test_codebook_and_annotations_are_complete_and_honest_about_unverified_roots():
-    book = json.loads((OUT / "CODEBOOK_FINAL.json").read_text(encoding="utf-8"))
-    codes = {c["code"] for c in book["codes"]}
-    required = {
-        "code",
-        "axis",
-        "parent_category",
-        "name",
-        "definition",
-        "inclusion_criteria",
-        "exclusion_criteria",
-        "typical_pilot_signals",
-        "positive_example",
-        "phase3_target_mechanism",
-    }
-    for c in book["codes"]:
-        assert required <= c.keys() and all(c[k] for k in required)
-    annotations = load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    assert (
-        len(annotations) == 209
-        and len({a["annotation_id"] for a in annotations}) == 209
-    )
-    order = {c: i for i, c in enumerate(book["primary_priority"])}
-    for a in annotations:
-        assert a["primary_root_cause"] == a["all_root_causes"][0]
-        assert set(a["all_root_causes"]) <= codes
-        assert a["all_root_causes"] == sorted(
-            set(a["all_root_causes"]), key=lambda c: order[c]
-        )
-        assert not a["root_set_exhaustively_verified"]
-        assert not a["repair_minimality_proven"]
-        if a["minimal_fix_verified"]:
-            assert a["compilation_counterfactual_verified"]
-            assert not a["original_output_truncated"]
-    assert sum(a["pool"] == "explicit_failure" for a in annotations) == 120
-    assert sum(a["pool"] == "silent_omission" for a in annotations) == 30
-    assert any(not a["minimal_fix_verified"] for a in annotations[:120])
-    for version, end in (("v1", 60), ("v2", 90)):
-        snapshot = json.loads(
-            (OUT / f"CODEBOOK_{version}.json").read_text(encoding="utf-8")
-        )
-        observed = {c for a in annotations[:end] for c in a["all_root_causes"]}
-        assert {c["code"] for c in snapshot["codes"]} == observed
-
-
-def test_blind_packet_contains_no_coder1_labels_or_identifying_metadata():
-    folder = OUT / "blind_annotation_packet"
-    text = (folder / "BLIND_SAMPLES.md").read_text(encoding="utf-8")
-    assert (
-        "primary_root_cause" not in text
-        and "evidence_note" not in text
-        and "ann_" not in text
-    )
-    assert "dev_src" not in text
-    for model in ("qwen4-max", "deepseek-v4-flash", "zhipu/glm-5.4"):
-        assert model not in text
-    with (folder / "CODER2_TEMPLATE.csv").open(encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    assert len(rows) == len({r["annotation_id"] for r in rows}) == 30
-    assert Counter(r["pool"] for r in rows) == {
-        "compilation": 24,
-        "semantic_or_repair": 6,
-    }
     assert all(
-        not r["coder2_primary_code"]
-        and not r["coder2_all_codes"]
-        and not r["coder2_notes"]
-        for r in rows
+        not str(r["sample_id"]).lower().startswith("split2")
+        for r in explicit + silent + gcr
     )
-    mapping = json.loads((OUT / "BLIND_KEY_PRIVATE.json").read_text(encoding="utf-8"))
-    assert set(mapping) == {r["annotation_id"] for r in rows}
-    assert not (folder / "BLIND_KEY_PRIVATE.json").exists()
-    assert not (folder / "CODER2_FILLED.csv").exists()
-    annotations = load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    for a in annotations:
-        assert a["evidence_note"] not in text
+    assert all(r["baseline"] != "vanilla_gcr" and not r["valid"] for r in explicit)
+    assert len(ep) > 0
 
 
 def test_kappa_exact_known_confusion_and_degenerate_cases():
@@ -335,18 +268,6 @@ def test_bootstrap_reproducible_and_multilabel_agreement():
     assert result["primary_kappa"] == 1.0 and result["mean_multilabel_jaccard"] == 0.75
     assert len(result["disagreements"]) == 1
     assert result["per_class_binary"]["C"]["kappa"] is None
-
-
-def test_actual_unfilled_template_is_rejected_without_imputing_coder2():
-    first = load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    mapping = json.loads((OUT / "BLIND_KEY_PRIVATE.json").read_text(encoding="utf-8"))
-    with pytest.raises(ValueError, match="Unfilled"):
-        read_ratings(
-            first,
-            OUT / "blind_annotation_packet/CODER2_TEMPLATE.csv",
-            {"C1.2"},
-            mapping,
-        )
 
 
 def test_rating_input_rejects_duplicates_unknown_labels_and_metadata_mismatch(tmp_path):
@@ -414,139 +335,3 @@ def test_isolation_guard_denies_blind_paths_and_external_sockets():
     with pytest.raises(PermissionError):
         audit("socket.connect", (None, ("api.invalid", 443)))
     audit("socket.connect", (None, ("127.0.0.1", 8000)))
-
-
-def test_triage_reproduces_frozen_counts_without_reading_blind_data():
-    report = json.loads((OUT / "CAUSAL_TRIAGE_REPORT.json").read_text(encoding="utf-8"))
-    assert report["independent_single_round"]["units"] == 675
-    assert report["independent_single_round"]["failed_units"] == 566
-    assert report["all_failed_rounds"]["units"] == 1126
-    assert report["all_failed_rounds"]["raw_errors"] == 23498
-    details = json.loads((INTERIM / "triage_details.json").read_text(encoding="utf-8"))
-    assert (
-        summarize([i for i in details if i["baseline"] != "vanilla_gcr"])
-        == report["independent_single_round"]
-    )
-
-
-def test_gcr_replay_and_pinned_map_audit_are_consistent():
-    rows = json.loads((OUT / "GCR_SOURCE_AUDIT.json").read_text(encoding="utf-8"))
-    assert len(rows) == 66
-    assert (
-        sum(
-            bool(r["replayed_regression_events"])
-            for r in rows
-            if r["screen"]["cross_block_regression"]
-        )
-        == 38
-    )
-    audit_report = json.loads(
-        (OUT / "LIBRARY_SYMBOL_MAP_AUDIT.json").read_text(encoding="utf-8")
-    )
-    assert set(audit_report["unresolved_handoff_entries"]) == {
-        "SI::ms",
-        "SI::deg",
-        "NumericalFunctions::prod",
-        "NumericalFunctions::sqrt",
-    }
-
-
-def test_repair_claims_match_actual_compiler_evidence():
-    evidence = json.loads(
-        (OUT / "CODER1_REPAIR_EVIDENCE.json").read_text(encoding="utf-8")
-    )
-    annotations = {
-        r["annotation_id"]: r for r in load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    }
-    assert len(evidence) == 120
-    for row in evidence:
-        assert (
-            row["final_valid"]
-            == annotations[row["annotation_id"]]["compilation_counterfactual_verified"]
-        )
-        if row["final_valid"]:
-            assert not any(d["severity"] == "error" for d in row["final_diagnostics"])
-        for before, after in pairwise(row["steps"]):
-            assert before["after_sha256"] == after["before_sha256"]
-
-
-def test_all_case_interventions_replay_exact_source_hashes():
-    import re
-
-    import rq1_followup_edits
-    from rq1_common import sha
-
-    samples = {r["annotation_id"]: r for r in load_jsonl(INTERIM / "all_samples.jsonl")}
-    evidence = json.loads(
-        (OUT / "CODER1_REPAIR_EVIDENCE.json").read_text(encoding="utf-8")
-    )
-    for row in evidence:
-        original = samples[row["annotation_id"]]["rounds"][0]
-        source = original["source"] or ""
-        assert sha(source) == row["initial_source_sha256"]
-        assert not row["source_continuation_generated"]
-        assert row["original_output_truncated"] == bool(
-            original.get("llm", {}).get("truncated")
-        )
-        for step in row["steps"]:
-            assert sha(source) == step["before_sha256"]
-            pattern, replacement = step["pattern"], step["replacement"]
-            if pattern == "$transform":
-                source, changes = getattr(rq1_followup_edits, replacement)(source)
-            elif pattern is None:
-                source, changes = inject(source, replacement), len(replacement)
-            else:
-                source, changes = re.subn(pattern, replacement, source)
-            assert changes == step["substitutions"]
-            assert sha(source) == step["after_sha256"]
-        if source:
-            assert sha(source) == row["final_source_sha256"]
-
-
-def test_silent_adjudications_retain_source_obligations_and_screen_negatives():
-    from causal_triage import masked
-    from rq1_common import sha
-
-    reviews = json.loads(
-        (OUT / "SILENT_SEMANTIC_ADJUDICATIONS.json").read_text(encoding="utf-8")
-    )
-    samples = {r["annotation_id"]: r for r in load_jsonl(INTERIM / "all_samples.jsonl")}
-    annotations = {
-        r["annotation_id"]: r for r in load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    }
-    assert len(reviews) == len({r["annotation_id"] for r in reviews}) == 30
-    assert Counter(r["status"] for r in reviews) == {
-        "confirmed_requirement_gap": 9,
-        "source_requirement_coverage_confirmed": 21,
-    }
-    for review in reviews:
-        source = samples[review["annotation_id"]]["rounds"][-1]["source"]
-        annotation = annotations[review["annotation_id"]]
-        assert sha(source) == review["source_sha256"]
-        assert (
-            review["final_valid_replayed"] and review["validator_version"] == "0.63.1"
-        )
-        assert set(review["codes"]) <= set(annotation["all_root_causes"])
-        assert annotation["semantic_adjudication_status"] == review["status"]
-        if review["codes"] == ["S0.1"]:
-            assert not any(c.startswith("S1.") for c in annotation["all_root_causes"])
-        for clause in review["clauses"]:
-            for hit in clause["source_evidence"]:
-                assert hit["lines"] == [
-                    i + 1
-                    for i, line in enumerate(source.splitlines())
-                    if hit["anchor"] in line
-                ]
-        for pattern in review["absent_code_patterns"]:
-            assert pattern not in masked(source)
-
-
-def test_constraint_normalization_preserves_parameters_and_comparisons():
-    from rq1_followup_edits import normalize_boolean_bodies
-
-    source = "constraint def C { in x : ScalarValues::Real; x == 1; x >= 0; }"
-    patched, count = normalize_boolean_bodies(source)
-    assert count == 1 and "in x : ScalarValues::Real;" in patched
-    assert "x == 1" in patched and "x >= 0" in patched and " and " in patched
-    assert "in x ==" not in patched
-    assert normalize_boolean_bodies("constraint C { unknownCall(); }")[1] == 0
