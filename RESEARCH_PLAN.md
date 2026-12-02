@@ -125,13 +125,14 @@ sysml-workspace/
   - [ ] **4.1 逆向语义依赖切片与最小扰动局部修复算法（攻克语法合规与防退化）**：
     - 结合本地 `sysml.library` 符号索引执行确定性标准库导入预修复与 `SysMLValidator` 规范码条款转译；
     - 在 `partial_model` 实体关系图上运行 **$k$-hop 逆向语义依赖切片（Backward Semantic Slicing）**，精确提取“出错块 + 被引用类型定义签名”最小充分上下文，实施基于 AST 偏移量的局部补丁替换，并基于综合缺陷势能函数执行防退化自动回滚。
-  - [ ] **4.2 Def-Usage 契约先行合成与二部图/可达性静态审查算法（攻克“高编译合规假象”与低召回率）**：
-    - [ ] **调研文献如何判定自然语言需求与系统模型的语义一致性**，据此细化本节的评测方法。
-      - 对照需求工程中的需求追踪、模型驱动工程中的行为与约束验证、SysML/UML 生成评测。先考察各方法如何核对需求中的元素及其类型，再考察如何验证元素间的归属、方向、分支与约束。重点查明它们怎样处理命名不同但含义相同的模型。
-      - 对每篇入选文献记录原文出处、判定单位、所需输入、正确性依据和评价指标。注明哪些结论可从书面需求直接得到，哪些需要推导或有来源的领域规则，以及证据不足时如何处理。
-      - 交付一份带出处的方法对照表。用现有诊断集中的螺栓错建、秒表分支遗漏和配置约束脱节案例检验方法是否适用，再选定可复现的比较方法及误报、漏报、无法判定的报告口径。[已有案例与证据](research/docs/PHASE3_PROBLEM_EVIDENCE.md)
+  - [ ] **4.2 Def-Usage 契约先行合成与语义图/静态约束审查算法（攻克“高编译合规假象”与低召回率）**：
+    - [x] **调研文献如何判定自然语言需求与系统模型的语义一致性**：已完成对照表与诊断集三案例检验，定稿文档见 [SEMANTIC_CONSISTENCY_LITERATURE_REVIEW.md](research/docs/SEMANTIC_CONSISTENCY_LITERATURE_REVIEW.md)。
+      - **职责边界锁定**：控制流分支、端口方向、约束符号绑定等静态检查归入 **Agent 内部找错与修复机制**，不自造评测指标；外部语义评价统一采用 **3 种公开已有方法**：
+        1. **`SysMEval-P / R / F1`**（Jin et al., 2025, [arXiv:2508.03215](https://arxiv.org/abs/2508.03215)）：衡量生成模型与参考模型的语义一致性（官方提示词仅接收双模型，不直接读取原始需求；原样复用两份上游镜像逐字节一致的 `sysm-eval-p.txt` / `sysm-eval-r.txt`，使用关键字绑定修复上游 [get_sysm_eval.py](research/data/raw/src01_02_cmu_gcr_sysmbench/sysmbench_original_upstream/src/metrics/get_sysm_eval.py#L96) 第 96/98 行传反 bug，并列报告全有效样本含双零按 `F1=0` 计入的均值、宏平均调和 F1 与 CMU [summarize_gpt41_scores.py](research/data/raw/src01_02_cmu_gcr_sysmbench/evaluation_scripts/summarize_gpt41_scores.py#L160) 跳过 `P=R=0` 复现口径；与原论文 17 模型最高约 62% F1 直接排名需保持样本、裁判与汇总口径一致；外部裁判仅在输出冻结后评分，绝不回流给 Agent）。
+        2. **实体与关系 `P / R / F1`**（Chen et al., *MODELS 2023*, [DOI](https://doi.org/10.1109/MODELS58315.2023.00037)；公开本地 Pilot 实现见 [topo_metrics.py](research/eval/topo_metrics.py#L117)）：衡量可复算的结构匹配程度，匹配规则为实体按粗粒度类别一致 + 归一化名称精确匹配或词元 Jaccard $\ge 0.50$ 做 1 对 1 贪心匹配，关系按 `kind` 相同且起止端点满足相同阈值匹配。
+        3. **基于 SEQUAL 的人工盲审**（Lindland, Sindre & Sølvberg, *IEEE Software 1994*）：三者中唯一直接对照**书面需求与生成模型**的评价项，分别审定错误/矛盾内容（Semantic Validity）与遗漏内容（Semantic Completeness）；现有 30 条（覆盖 20 条不同需求，见 [AGENT_WORK_REPORT.md](research/results/rq1_open_coding/AGENT_WORK_REPORT.md#L40)）为 Agent Coder 1 定向裁定，可用于校准；人类一致性 $\kappa$ 须待两名人员独立评分后再报告；`ann_139` 可用于检验注释诱导，裁判是否真的被误导仍待实测。
     - 依据 SysML v2 `Definition-Usage` 二元语法规定实施“全局类型/共轭端口契约锁定 $\rightarrow$ 实例用法组装”两阶段合成，配合 `Pool 0` 语法构型按需检索；
-    - 编译通过后，运行 **需求核对单与架构图二部图最大匹配（匈牙利算法）** 计算语义要素覆盖度，并运行 **DFS/Tarjan 静态图分析** 检测状态机不可达/死锁节点、悬挂端口与 `Delete-to-Pass` 节点骤降，触发定向增量补全循环。
+    - 结合控制流/状态转移分支、端口方向、约束符号绑定等静态检查与增量补全循环，在同预算（$\le 4$ 次调用）下提升语义一致性。
 - **🛑 停靠验收门禁（Gate 4）**：`ThesisAgent` 在 `Split 1` 上单元测试与端到端对比验证通过，确认无过拟合硬编码后 **冻结全部算法超参与提示词（Code & Prompt Freeze）**。
 
 ---
@@ -139,10 +140,21 @@ sysml-workspace/
 ### Stage 5：封存盲测集（Split 2）开盲盒评测、消融实验、显著性检验与论文大表生成
 - **当前状态**：`[ ] 待启动`
 - **前置条件**：Stage 4 正式封版。
-- **阶段目标**：解封 `Split 2A（SysMBench 151条）` 与 `Split 2B（Revise 增量演化集）`，一次性跑出支撑南大盲审优/良评定的完整定量证据链。
+- **阶段目标**：解封 `Split 2A（SysMBench 经 Pilot 0.63.1 核验封存的 118 条有效样本）` 与 `Split 2B（Revise 增量演化集 30 条）`，一次性跑出支撑南大盲审优/良评定的完整定量证据链。
 - **具体任务**：
-  - [ ] **5.1 盲测主对比实验（回答 RQ2 & RQ3）**：在 `Split 2A` 与 `Split 2B` 上对比 `B1~B6` 与 `ThesisAgent` 的编译率（`Pass@1..k`）、收敛开销、跨块零退化率、`DiagramIR` 结构拓扑 F1、画布布局稳定率、`CodeBLEU` 与异源裁判 `SysMEval（P/R/F1）`，全部附带 **Wilcoxon $p$-value / Cliff's $\delta$ / McNemar 检验**。
-  - [ ] **5.2 逐模块消融实验（回答 RQ4 前半）**：依次消融“规范码转译与静态导入”、“逆向依赖切片局部修复（退回整文件重写）”、“契约先行合成”、“二部图与可达性静态审查”，验证每一核心算法模块的统计显著贡献。
+  - [ ] **5.1 盲测主对比实验（回答 RQ2 & RQ3）**：在 `Split 2A`（118 条）与 `Split 2B`（30 条）上，同预算（总调用 $\le 4$、开启默认 Thinking、锁定三基座模型）对比 `Zero-Shot`、`Few-Shot`、`CoT`、`Vanilla GCR` 与 `ThesisAgent`，并按统一公开指标口径汇报：
+
+    | 评价主线与指标 | 输入 | 分母与聚合方式 | 适用范围与口径说明 |
+    | :--- | :--- | :--- | :--- |
+    | **主线一：`CSR@1` / `CSR@4`**（[run_baselines.py](research/eval/run_baselines.py#L408)） | OMG Pilot `0.63.1` 每轮编译诊断 | 分母：该分片全部有效样本 $N$；聚合：同一顺序修复轨迹在前 $1 / 4$ 次调用内至少一次编译通过的占比（区别于独立采样 `pass@k`） | `Split 1`、`Split 2A`、`Split 2B`；`Regress%` 与 `Del2Pass%` 保留为 RQ1 诊断指标（分母为多轮轨迹数） |
+    | **主线一：轮次错误收敛与推理/截断成本** | 每轮 `severity=error` 诊断、Token 统计与 `finish_reason` | 按需求配对；汇报轮次错误数、首次/任意/末轮截断率及配对差置信区间 | 全部分片；配对检验同下 |
+    | **主线二：`SysMEval-P / R / F1`**（[arXiv:2508.03215](https://arxiv.org/abs/2508.03215)） | 生成模型 + 参考模型（不直接读需求） | 并列报告 **(a) 全有效评分样本宏平均**（含 `P=R=0` 按 `F1=0` 计入）及 `harmonic(mean_P, mean_R)`，与 **(b) CMU 复现口径**（[summarize_gpt41_scores.py](research/data/raw/src01_02_cmu_gcr_sysmbench/evaluation_scripts/summarize_gpt41_scores.py#L160) 跳过 `P=R=0` 后的均值与 `nonzero_n`） | 拥有参考模型的评测集（`Split 2A`/`Split 2B` 等）；输出冻结后由外部裁判评分，绝不回流给 Agent |
+    | **主线二：实体与关系 `P / R / F1`**（[topo_metrics.py](research/eval/topo_metrics.py#L117)） | Pilot 解析出的生成语义模型与参考语义模型 | 报告全样本口径（未编译记 0）与编译通过配对交集口径；1 对 1 贪心匹配按粗粒度类别 + 名称/词元 Jaccard $\ge 0.50$ | 拥有参考模型的评测集；作可复算结构匹配补充 |
+    | **主线二：基于 SEQUAL 的人工盲审** | 书面需求 + 生成模型（直接对照） | 分层抽样盲审 Semantic Validity 与 Semantic Completeness；仅在两名人类独立评分完成后报告 Cohen's $\kappa$ | 用于校验自动指标并与书面需求直连 |
+    | **系统扩展：`SimpleHierarchicalLayout` 画布布局稳定率** | 修订前后节点布局坐标 | 未变更节点语义 ID 存活率与坐标偏移 | `Split 2B` 增量演化集 |
+    | **统计检验规范** | 各配置配对结果 | 二元 `CSR` 采用精确 **McNemar + Holm-Bonferroni**；多轮或连续指标按需求配对并报告配对 Bootstrap 95% 置信区间，配对检验用 **Wilcoxon 符号秩检验**，效应量优先报告 **配对差** 或 **配对秩二列相关** | 所有主对比与消融实验（已排除 `CodeBLEU`） |
+
+  - [ ] **5.2 逐模块消融实验（回答 RQ4 前半）**：依次消融“规范码转译与静态导入”、“逆向依赖切片局部修复（退回整文件重写）”、“契约先行合成”、“静态控制流/端口/约束审查”，验证每一核心算法模块的统计显著贡献。
   - [ ] **5.3 跨基座泛化验证（回答 RQ4 后半）**：在另一异源基座模型上抽样复现核心对比（`Zero-Shot` vs `Vanilla GCR` vs `Chunk-RAG` vs `ThesisAgent`）。
   - [ ] **5.4 论文三线表与可视化脚本生成**：在 `research/reports/` 一键导出全部 LaTeX/CSV 表格与分析图。
 - **🛑 停靠验收门禁（Gate 5）**：全套盲测数据、显著性检验指标与消融结论核验无误。
