@@ -1,0 +1,47 @@
+{
+  "new_chat": [
+    "button[aria-label*='New chat']",
+    "button[aria-label*='新对话']",
+    "a[aria-label*='New chat']",
+    "a[aria-label*='新对话']",
+    "[data-test-id='new-chat-button']"
+  ],
+  "prompt_input": [
+    "div.ql-editor[contenteditable='true']",
+    "rich-textarea div[contenteditable='true']",
+    "div[role='textbox'][contenteditable='true']",
+    "textarea"
+  ],
+  "send_button": [
+    "button[aria-label*='Send']",
+    "button[aria-label*='发送']",
+    "button.send-button"
+  ],
+  "stop_button": [
+    "button[aria-label*='Stop']",
+    "button[aria-label*='停止']",
+    "button.stop-button"
+  ],
+  "copy_button": [
+    "button[aria-label*='Copy']",
+    "button[aria-label*='复制']",
+    "copy-button button"
+  ],
+  "response_blocks": [
+    "model-response message-content",
+    "message-content .markdown",
+    ".model-response-text",
+    "[data-message-author-role='model']"
+  ],
+  "challenge_keywords": [
+    "verify you are human",
+    "unusual traffic",
+    "captcha",
+    "sign in",
+    "too many requests",
+    "rate limit",
+    "验证您是人类",
+    "异常流量",
+    "请求过于频繁"
+  ]
+}
