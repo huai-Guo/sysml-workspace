@@ -587,6 +587,7 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
             timeout_seconds=args.timeout,
             max_retries=3,
             tpm_limit=args.tpm_limit,
+            stream=args.stream,
         )
 
         try:
@@ -680,6 +681,7 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
         "tpm_limit": args.tpm_limit,
         "seed": args.seed,
         "max_repair_rounds": args.max_repair_rounds,
+        "stream": args.stream,
         "thinking_mode": "default_enabled",
     }
     report_json, report_md = build_summary_report(
@@ -702,13 +704,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--models", default=",".join(EVAL_MODELS))
     p.add_argument("--baselines", default=",".join(ALL_BASELINES))
     p.add_argument("--sample-ids", default="")
-    p.add_argument("--max-tokens", type=int, default=32768)
-    p.add_argument("--timeout", type=float, default=600.0)
+    p.add_argument("--max-tokens", type=int, default=65536)
+    p.add_argument("--timeout", type=float, default=900.0)
     p.add_argument("--tpm-limit", type=int, default=500000)
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--max-repair-rounds", type=int, default=3)
     p.add_argument("--concurrency", type=int, default=8)
+    p.add_argument(
+        "--stream",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Use SSE streaming for LLM calls to prevent idle gateway disconnects.",
+    )
     p.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
     p.add_argument("--no-summary", action="store_true")
     p.add_argument("--summarize-only", action="store_true")

@@ -36,6 +36,9 @@ from research.eval.sysm_eval import (
 from research.eval.sysm_eval import (
     main as sysmeval_main,
 )
+from research.eval.sysm_eval import (
+    parse_args as parse_sysmeval_args,
+)
 
 
 def test_vendored_templates_byte_parity_and_placeholders() -> None:
@@ -261,6 +264,11 @@ def test_mock_transport_and_cli_dry_run_and_blind_guard(tmp_path: Path) -> None:
     val_path = REPO_ROOT / "research" / "data" / "processed" / "split1_dev_val.jsonl"
     with pytest.raises(RuntimeError):
         sysmeval_main(["--input-jsonl", str(val_path), "--dry-run"])
+
+    cli_args = parse_sysmeval_args(["--judge-model", "moonshot/kimi-k3.1-pro", "--temperature", "1.0", "--concurrency", "4"])
+    assert cli_args.judge_model == "moonshot/kimi-k3.1-pro"
+    assert cli_args.temperature == 1.0
+    assert cli_args.concurrency == 4
 
     # Sanity check that constants point under REPO_ROOT
     assert CMU_PROMPT_DIR.is_relative_to(REPO_ROOT)

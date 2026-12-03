@@ -107,7 +107,7 @@ async def run_thesis_agent_sample(
     val_lock: asyncio.Lock,
     config: ThesisAgentConfig | None = None,
     temperature: float = 0.0,
-    max_tokens: int = 32768,
+    max_tokens: int = 65536,
     seed: int | None = 42,
     pool0_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -426,6 +426,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=6)
+    parser.add_argument("--max-tokens", type=int, default=65536)
+    parser.add_argument("--timeout", type=float, default=900.0)
+    parser.add_argument(
+        "--stream",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Use SSE streaming for LLM calls to prevent idle gateway disconnects.",
+    )
     parser.add_argument("--dry-run", action="store_true", default=False)
     parser.add_argument("--allow-api-calls", action="store_true", default=False)
     parser.add_argument("--allow-blind-split", action="store_true", default=False)
@@ -477,26 +485,33 @@ def main(argv: list[str] | None = None) -> int:
 
     async def _run_live() -> dict[str, Any]:
         base_url, api_key = load_api_config()
-        client = AsyncEvalLLMClient(base_url=base_url, api_key=api_key, concurrency=args.concurrency)
+        client = AsyncEvalLLMClient(
+            base_url=base_url,
+            api_key=api_key,
+            timeout_seconds=args.timeout,
+            stream=args.stream,
+        )
+        sem = asyncio.Semaphore(max(1, args.concurrency))
         validator = PilotSubprocessValidator(TOOLING)
         val_lock = asyncio.Lock()
         all_summaries: dict[str, Any] = {}
         try:
             for model in args.models:
-                records = await asyncio.gather(
-                    *(
-                        run_thesis_agent_sample(
-                            sample=s,
-                            ref_model=s["reference"]["semantic_model"],
-                            model=model,
+
+                async def _bounded_run(sample_obj: dict[str, Any], target_model: str = model) -> dict[str, Any]:
+                    async with sem:
+                        return await run_thesis_agent_sample(
+                            sample=sample_obj,
+                            ref_model=sample_obj["reference"]["semantic_model"],
+                            model=target_model,
                             client=client,
                             validator=validator,
                             val_lock=val_lock,
                             config=cfg,
+                            max_tokens=args.max_tokens,
                         )
-                        for s in samples
-                    )
-                )
+
+                records = list(await asyncio.gather(*(_bounded_run(s) for s in samples)))
                 model_dir = args.output_dir / args.ablation / model.replace("/", "__").replace(":", "_")
                 model_dir.mkdir(parents=True, exist_ok=True)
                 out_jsonl = model_dir / "thesis_agent.jsonl"

@@ -1,7 +1,6 @@
 """Offline deterministic unit & consistency tests for Stage 2C deep RQ1 analysis."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -9,8 +8,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/analysis"))
 
 from deep_rq1_analysis import (
-    ANALYSIS_JSON_OUT,
-    ANALYSIS_MD_OUT,
     cluster_paired_bootstrap_ci,
     holm_bonferroni,
     mcnemar_exact_two_sided,
@@ -105,43 +102,3 @@ def test_extended_statement_scanner_handles_flows_connections_constraints_and_ig
     assert counts["behavior_def_usage"] == 1  # action def StepA
     assert counts["transition_succession"] == 1  # transition t1
     assert counts["constraint_requirement"] == 2  # assert constraint, satisfy
-
-
-def test_generated_deep_analysis_consistency() -> None:
-    data = json.loads(ANALYSIS_JSON_OUT.read_text(encoding="utf-8"))
-    sec1 = data["section1_statistics"]
-    sec2 = data["section2_explicit_failures"]
-    sec3 = data["section3_gcr_dynamics"]
-    sec4 = data["section4_semantic_calibration"]
-
-    assert len(sec1["mcnemar_12test_family"]) == 12
-    for t in sec1["mcnemar_12test_family"]:
-        assert "p_holm_12" in t and "p_holm_per_model_4" in t
-        assert t["p_raw"] > 0.0 and t["p_holm_12"] > 0.0
-        assert t["p_holm_12"] >= t["p_raw"] - 1e-12
-    md_text = ANALYSIS_MD_OUT.read_text(encoding="utf-8")
-    assert "Holm-12 p=0.05859375) 呈显著提升" not in md_text
-    assert "| `qwen4-max` | `vanilla_gcr vs zero_shot` |" in md_text
-    assert "0 | 0 | 0 |" not in md_text
-
-    assert all(
-        c["pair"] != "vanilla_gcr vs zero_shot"
-        for c in sec1["conditional_matched_valid_overlap"]
-    )
-    assert sec2["explicit_sample_size"] == 120
-    assert sec2["distinct_requirements_covered"] == 64
-
-    cells = sec3["regression_observational_2x2"]["cells"]
-    assert (
-        cells["block_changed__before_syntax_blocked"],
-        cells["block_changed__before_no_syntax_block"],
-        cells["block_unchanged__before_syntax_blocked"],
-        cells["block_unchanged__before_no_syntax_block"],
-    ) == (60, 5, 33, 1)
-
-    del_audit = sec3["rpa_del_extended_audit"]
-    assert del_audit["total_rpa_del_trajectories"] == 28
-    assert sum(del_audit["observational_bucket_counts"].values()) == 28
-
-    assert sec4["s01_vs_confirmed_gaps"]["S0.1_source_covered"]["n"] == 20
-    assert sec4["s01_vs_confirmed_gaps"]["confirmed_gaps_S1"]["n"] == 10

@@ -250,7 +250,7 @@ def analyze_directory(
     md.extend(
         [
             "",
-            "## Reasoning Token & Latency Percentiles (at `max_tokens=32768`, `timeout=600s`)",
+            "## Reasoning Token & Latency Percentiles (at `max_tokens=65536`, `timeout=900s`)",
             "",
             "| Model::Baseline | N | Trunc | ExtFail | Reason P50 | Reason P90 | Reason Max | Latency P50 (ms) | Latency P90 (ms) |",
             "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",

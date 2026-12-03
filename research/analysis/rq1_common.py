@@ -11,7 +11,14 @@ import rq1_isolation  # noqa: F401 -- install offline/held-out audit hook
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "research/results/rq1_open_coding"
 INTERIM = ROOT / "research/data/interim/rq1_coding_batches"
-MODELS = ("dashscope__deepseek-v4.1-flash", "qwen4-max", "zhipu__glm-5.4")
+MODELS = (
+    "dashscope__deepseek-v4.1-flash",
+    "qwen4-max",
+    "zhipu__glm-5.4",
+    "dashscope__kimi-k3.1-pro",
+    "doubao-seed-2.1-pro",
+    "MiniMax-M3.1-Flash",
+)
 SINGLE = ("zero_shot", "few_shot", "cot")
 BASELINES = (*SINGLE, "vanilla_gcr")
 
@@ -120,6 +127,9 @@ def load_inputs():
                     "dashscope__deepseek-v4.1-flash": "deepseek-v4.1-flash-1017",
                     "qwen4-max": "qwen4-max",
                     "zhipu__glm-5.4": "glm-5.4",
+                    "dashscope__kimi-k3.1-pro": "kimi-k3.1-pro",
+                    "doubao-seed-2.1-pro": "doubao-seed-2-1-pro-260915",
+                    "MiniMax-M3.1-Flash": "MiniMax-M3.1-Flash",
                 }[model]
                 assert all(
                     (rd.get("llm") or {}).get("response_model") == expected
@@ -129,7 +139,7 @@ def load_inputs():
                 path.read_bytes()
             ).hexdigest()
             rows.extend(batch)
-    assert len({key(r) for r in rows}) == 900
+    assert len({key(r) for r in rows}) == len(MODELS) * len(BASELINES) * 75
     return rows, refs, hashes
 
 

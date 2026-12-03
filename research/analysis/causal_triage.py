@@ -16,6 +16,7 @@ from dataclasses import asdict
 
 from rq1_common import (
     INTERIM,
+    MODELS,
     OUT,
     ROOT,
     SINGLE,
@@ -403,7 +404,7 @@ async def main():
         await v.aclose()
     single = [i for i in items if i["baseline"] in SINGLE]
     failed = [i for i in items if not i["valid"]]
-    assert len(single) == 675
+    assert len(single) == len(MODELS) * len(SINGLE) * 75
     assert len(failed) == sum(not rd["valid"] for row in rows for rd in row["rounds"])
     assert sum(i["raw_error_count"] for i in failed) == sum(
         len(errors(rd.get("diagnostics") or []))

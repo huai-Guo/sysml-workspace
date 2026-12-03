@@ -4,10 +4,10 @@ Offline unit tests for the Phase 2 evaluation scaffold (0 external API calls).
 from __future__ import annotations
 
 import asyncio
-from dataclasses import asdict
 import json
-from pathlib import Path
 import sys
+from dataclasses import asdict
+from pathlib import Path
 
 import httpx
 import pytest
@@ -15,6 +15,8 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "backend" / "src"))
 sys.path.insert(0, str(REPO_ROOT))
+
+from sysml_workspace.parser import PilotSubprocessValidator
 
 from research.eval.llm_client import AsyncEvalLLMClient, SlidingWindowTPMLimiter
 from research.eval.prompts import (
@@ -31,7 +33,6 @@ from research.eval.topo_metrics import (
     compute_repair_stability_metrics,
     compute_topology_metrics,
 )
-from sysml_workspace.parser import PilotSubprocessValidator
 
 TOOLING_DIR = REPO_ROOT / "backend" / "tooling" / "sysml-validator"
 
@@ -290,3 +291,103 @@ def test_summarize_records_truncation_and_all_round_models() -> None:
     assert s["final_round_truncated_rate"] == 0.5
     assert s["response_model_counts"] == {"snap-a": 3, "snap-b": 1}
     assert s["observed_response_models"] == ["snap-a", "snap-b"]
+
+
+def test_llm_client_streaming_sse_parses_reasoning_content_and_usage() -> None:
+    captured_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        captured_payloads.append(body)
+        sse_lines = [
+            f'data: {json.dumps({"id": "c1", "model": "qwen4-max", "choices": [{"index": 0, "delta": {"reasoning_content": "step1 "}, "finish_reason": None}]})}',
+            f'data: {json.dumps({"id": "c1", "model": "qwen4-max", "choices": [{"index": 0, "delta": {"reasoning_content": "step2"}, "finish_reason": None}]})}',
+            f'data: {json.dumps({"id": "c1", "model": "qwen4-max", "choices": [{"index": 0, "delta": {"content": "```sysml\npackage P {}\n"}, "finish_reason": None}]})}',
+            f'data: {json.dumps({"id": "c1", "model": "qwen4-max", "choices": [{"index": 0, "delta": {"content": "```"}, "finish_reason": "stop"}]})}',
+            f'data: {json.dumps({"id": "c1", "model": "qwen4-max", "choices": [], "usage": {"prompt_tokens": 50, "completion_tokens": 120, "total_tokens": 170, "completion_tokens_details": {"reasoning_tokens": 80}}})}',
+            "data: [DONE]",
+        ]
+        raw_sse = ("\n\n".join(sse_lines) + "\n\n").encode("utf-8")
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=raw_sse)
+
+    async def _run() -> None:
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-test-key",
+            stream=True,
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            res = await client.chat(
+                model="qwen4-max",
+                messages=build_zero_shot_messages("Test"),
+                temperature=0.0,
+                max_tokens=65536,
+                seed=42,
+            )
+            assert captured_payloads[0]["stream"] is True
+            assert captured_payloads[0]["stream_options"] == {"include_usage": True}
+            assert res.error is None
+            assert res.response_model == "qwen4-max"
+            assert res.reasoning_content == "step1 step2"
+            assert res.has_reasoning is True
+            assert res.content == "```sysml\npackage P {}\n```"
+            assert res.finish_reason == "stop"
+            assert res.truncated is False
+            assert res.prompt_tokens == 50
+            assert res.reasoning_tokens == 80
+            assert res.output_tokens == 40
+            assert res.completion_tokens == 120
+            assert res.request_params["stream"] is True
+        finally:
+            await client.aclose()
+
+    asyncio.run(_run())
+
+
+def test_llm_client_streaming_fallback_when_stream_options_rejected() -> None:
+    captured_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        captured_payloads.append(body)
+        if "stream_options" in body:
+            return httpx.Response(
+                400,
+                json={"error": {"message": "Unknown parameter: stream_options"}},
+            )
+        sse_lines = [
+            f'data: {json.dumps({"id": "c2", "model": "glm-5.4", "choices": [{"index": 0, "delta": {"content": "package Q {}"}, "finish_reason": "stop"}]})}',
+            "data: [DONE]",
+        ]
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=("\n\n".join(sse_lines) + "\n\n").encode("utf-8"),
+        )
+
+    async def _run() -> None:
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-test-key",
+            stream=True,
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            res = await client.chat(
+                model="zhipu/glm-5.4",
+                messages=build_zero_shot_messages("Test"),
+                temperature=0.0,
+                max_tokens=65536,
+            )
+            assert len(captured_payloads) == 2
+            assert "stream_options" in captured_payloads[0]
+            assert "stream_options" not in captured_payloads[1]
+            assert res.error is None
+            assert res.content == "package Q {}"
+            assert res.finish_reason == "stop"
+            assert res.response_model == "glm-5.4"
+        finally:
+            await client.aclose()
+
+    asyncio.run(_run())

@@ -10,11 +10,11 @@ import sys
 from dataclasses import asdict
 from itertools import pairwise
 
-from rq1_common import INTERIM, OUT, ROOT, dump_json, load_inputs, load_jsonl, sha
+from rq1_common import INTERIM, MODELS, OUT, ROOT, dump_json, load_inputs, sha
 
 sys.path.insert(0, str(ROOT / "backend/src"))
 sys.path.insert(0, str(ROOT / "research/eval"))
-from sysml_workspace.parser import PilotSubprocessValidator
+from sysml_workspace.parser import PilotSubprocessValidator, SysMLValidatorError
 from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
 from topo_metrics import _block_error_status
 
@@ -78,15 +78,30 @@ def audit(row):
 async def main():
     all_rows, _, _ = load_inputs()
     gcr = [r for r in all_rows if r["baseline"] == "vanilla_gcr"]
-    assert len(gcr) == 225
+    assert len(gcr) == len(MODELS) * 75
     dump_json(OUT / "GCR_CENSUS.json", [
         {"sample_id": r["sample_id"], "model": r["model"], "screen": r["stability"],
          "round_sha256": [sha(rd["source"] or "") for rd in r["rounds"]]}
         for r in gcr
     ])
-    rows = load_jsonl(INTERIM / "all_gcr_degradation.jsonl")
+    rows = []
+    for idx, r in enumerate(
+        (
+            row
+            for row in gcr
+            if row["stability"]["delete_to_pass"] or row["stability"]["cross_block_regression"]
+        ),
+        start=1,
+    ):
+        rec = dict(r)
+        rec.setdefault("annotation_id", f"gcr_{idx:03d}")
+        rows.append(rec)
     cache_path = INTERIM / "pilot_cache.json"
-    cache = json.loads(cache_path.read_text(encoding="utf-8"))
+    cache = (
+        json.loads(cache_path.read_text(encoding="utf-8"))
+        if cache_path.is_file()
+        else {}
+    )
     validator = PilotSubprocessValidator(
         tooling_dir=ROOT / "backend/tooling/sysml-validator", use_daemon=True
     )
@@ -99,16 +114,38 @@ async def main():
                     continue
                 digest = sha(source)
                 if digest not in cache:
-                    r = await validator.validate(source)
-                    assert r.validator_version == "0.63.1"
-                    cache[digest] = {
-                        "valid": r.valid,
-                        "diagnostics": [asdict(d) for d in r.diagnostics],
-                        "semantic_model": r.semantic_model,
-                        "partial_model": r.partial_model,
-                        "source_sha256": r.source_sha256,
-                        "validator_revision": r.validator_revision,
-                    }
+                    try:
+                        r = await validator.validate(source)
+                        assert r.validator_version == "0.63.1"
+                        cache[digest] = {
+                            "valid": r.valid,
+                            "diagnostics": [asdict(d) for d in r.diagnostics],
+                            "semantic_model": r.semantic_model,
+                            "partial_model": r.partial_model,
+                            "source_sha256": r.source_sha256,
+                            "validator_revision": r.validator_revision,
+                        }
+                    except SysMLValidatorError as exc:
+                        cache[digest] = {
+                            "valid": False,
+                            "diagnostics": [
+                                {
+                                    "severity": "error",
+                                    "kind": "internal",
+                                    "message": f"Pilot validator internal failure: {exc}",
+                                    "line": 1,
+                                    "column": 1,
+                                    "offset": 0,
+                                    "length": 0,
+                                    "code": None,
+                                    "source": "sysml-agent-validator",
+                                }
+                            ],
+                            "semantic_model": None,
+                            "partial_model": None,
+                            "source_sha256": digest,
+                            "validator_revision": None,
+                        }
                 payload = cache[digest]
                 rd.update(
                     partial_model=payload["partial_model"],

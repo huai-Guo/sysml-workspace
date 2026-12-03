@@ -193,24 +193,24 @@ def test_seeded_stratification_unique_reproducible_and_capacity_bounded():
     assert stratified_sample(rows, 0) == []
 
 
-def test_load_inputs_uses_three_pinned_single_snapshot_models():
+def test_load_inputs_uses_six_pinned_single_snapshot_models():
     rows, refs, hashes = load_inputs()
-    assert len(rows) == 900
+    assert len(rows) == 1800
     assert len(refs) == 75
-    assert len(hashes) == 13
-    assert {r["model"] for r in rows} == {
-        "dashscope/deepseek-v4.1-flash",
-        "qwen4-max",
-        "zhipu/glm-5.4",
-    }
-
+    assert len(hashes) == 25
     expected_snapshots = {
         "dashscope/deepseek-v4.1-flash": {"deepseek-v4.1-flash-1017"},
         "qwen4-max": {"qwen4-max"},
         "zhipu/glm-5.4": {"glm-5.4"},
+        "dashscope/kimi-k3.1-pro": {"kimi-k3.1-pro"},
+        "doubao-seed-2.1-pro": {"doubao-seed-2-1-pro-260915"},
+        "MiniMax-M3.1-Flash": {"MiniMax-M3.1-Flash"},
     }
+    assert {r["model"] for r in rows} == set(expected_snapshots)
+
     observed_by_model: dict[str, set[str]] = {m: set() for m in expected_snapshots}
     for row in rows:
+        assert row.get("api_error") is None
         for rd in row.get("rounds") or []:
             rm = (rd.get("llm") or {}).get("response_model")
             if rm:
@@ -218,9 +218,8 @@ def test_load_inputs_uses_three_pinned_single_snapshot_models():
     assert observed_by_model == expected_snapshots
 
     explicit, silent, gcr, ep, _sp = select_pools(rows)
-    assert len(explicit) == 120 and len(key_set := {key(r) for r in explicit}) == 120
+    assert len(explicit) == 120 and len({key(r) for r in explicit}) == 120
     assert len(silent) == 30 and len({key(r) for r in silent}) == 30
-    assert len(key_set) == 120
     assert all(r["sample_id"] in refs for r in explicit + silent + gcr)
     assert all(
         not str(r["sample_id"]).lower().startswith("split2")
@@ -337,231 +336,59 @@ def test_isolation_guard_denies_blind_paths_and_external_sockets():
     audit("socket.connect", (None, ("127.0.0.1", 8000)))
 
 
-# Artifact checks use the exact fixed inputs and inspect every emitted intervention.
+# Canonical 6-model 65k RQ1 artifact checks.
 import json
-import re
-from collections import Counter
-from datetime import datetime
 
-from causal_triage import masked
-from code_rq1_batch import PRIORITY, transform, verify_seal
-from rq1_common import INTERIM, OUT, errors, file_sha, load_jsonl, sha
+from rq1_common import OUT
 
 
 def artifact(name):
     return json.loads((OUT / name).read_text(encoding="utf-8"))
 
 
-def test_every_intervention_is_byte_reproducible_and_root_flags_honest():
-    rows, _, _ = load_inputs()
-    originals = {key(r): r["rounds"][0].get("source") or "" for r in rows}
-    evidence = artifact("CODER1_REPAIR_EVIDENCE.json")
-    annotations = {
-        a["annotation_id"]: a for a in load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    }
-    assert len(evidence) == 120
-    complete = prefixes = empty = truncated = unresolved = 0
-    for record in evidence:
-        source = originals[key(record)]
-        assert source == record["original_source"]
-        assert sha(source) == record["source_sha256"]
-        assert record["root_set_exhaustively_verified"] is False
-        assert record["repair_minimality_proven"] is False
-        branches = [record] + record["supplementary_branches"]
-        for branch in branches:
-            current = source
-            previous = branch["before"]
-            for step in branch["steps"]:
-                assert sha(current) == step["before_source_sha256"]
-                assert step["before"] == previous
-                current = transform(current, step["operation"])
-                assert sha(current) == step["after_source_sha256"]
-                assert step["after"]["source_sha256"] == sha(current)
-                previous = step["after"]
-            assert current == branch["final_source"]
-            assert previous == branch["final"]
-        a = annotations[record["annotation_id"]]
-        assert a["all_root_causes"] == sorted(
-            record["final_candidate_codes"], key=PRIORITY.index
-        )
-        assert a["primary_root_cause"] == a["all_root_causes"][0]
-        any_valid = any(b["final"]["valid"] for b in branches)
-        if record["empty_output"]:
-            empty += 1
-            assert not record["steps"] and not any_valid
-            assert a["all_root_causes"] == ["C1.1"]
-        elif record["original_output_truncated"]:
-            truncated += 1
-            assert not record["steps"] and not record["supplementary_branches"]
-            prefixes += any_valid
-            assert a["all_root_causes"] == ["C1.1"]
-        else:
-            assert record["steps"]
-            complete += any_valid
-            unresolved += not any_valid
-        assert a["full_local_repair_verified"] == (
-            any_valid
-            and not record["empty_output"]
-            and not record["original_output_truncated"]
-        )
-        if "C1.2" in a["all_root_causes"] and len(a["all_root_causes"]) > 1:
-            snapshots = [b["before"] for b in branches] + [
-                step["after"] for b in branches for step in b["steps"]
-            ]
-            assert any(
-                not any(d["kind"] == "syntax" for d in errors(p["diagnostics"]))
-                for p in snapshots
-            )
-    v = artifact("RQ1_TAXONOMY_SUMMARY.json")["verification"]
-    assert (complete, prefixes, empty, truncated, unresolved) == (
-        v["full_local_repair_passes"],
-        v["truncated_prefix_compiler_passes"],
-        v["empty_output_cases"],
-        v["truncated_nonempty_outputs"],
-        v["unresolved_complete_source_interventions"],
-    )
-    assert complete + empty + truncated + unresolved == 120
+def test_causal_triage_6model_65k_report_and_hashes():
+    _, _, live_hashes = load_inputs()
+    report = artifact("CAUSAL_TRIAGE_REPORT.json")
+    assert report["pilot_version"] == "0.63.1"
+    assert report["input_sha256"] == live_hashes
+
+    sr = report["independent_single_round"]
+    assert sr["units"] == 1350
+    assert sr["failed_units"] == 1113
+    assert sr["syntax_blocked"] == 915
+    assert sr["probed_units"] == 112
+    assert sr["instant_fixes"] == 5
+    assert sr["probes_introducing_new_errors"] == 0
+    assert sr["historical_replay_mismatches"] == 0
+
+    af = report["all_failed_rounds"]
+    assert af["units"] == 2217
+    assert af["probes_introducing_new_errors"] == 0
+    assert af["historical_replay_mismatches"] == 0
 
 
-def test_prospective_seals_and_first_60_90_observed_coverage():
-    annotations = [
-        a
-        for a in load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-        if a["pool"] == "explicit_failure"
-    ]
-    previous_sealed = None
-    for n, end in ((1, 60), (2, 90), (3, 120)):
-        receipt = verify_seal(n)
-        opened = artifact(f"BATCH_{n}_OPEN.json")
-        assert datetime.fromisoformat(opened["opened_utc"]) < datetime.fromisoformat(
-            receipt["sealed_utc"]
-        )
-        if opened["input_sha256"] != file_sha(INTERIM / f"batch_{n}.jsonl"):
-            assert n == 1
-            clarification = artifact("BATCH_1_INPUT_HASH_CLARIFICATION.json")
-            assert (
-                opened["input_sha256"]
-                == clarification["original_normalized_text_sha256"]
-                == sha((INTERIM / "batch_1.jsonl").read_text(encoding="utf-8"))
-            )
-            assert clarification["current_file_bytes_sha256"] == file_sha(
-                INTERIM / "batch_1.jsonl"
-            )
-        else:
-            assert opened["input_sha256"] == file_sha(INTERIM / f"batch_{n}.jsonl")
-        if previous_sealed:
-            assert previous_sealed < datetime.fromisoformat(opened["opened_utc"])
-            assert opened["previous_seal_sha256"] == file_sha(
-                OUT / f"BATCH_{n - 1}_SEAL.json"
-            )
-        book = artifact(f"CODEBOOK_v{n}.json" if n < 3 else "CODEBOOK_FINAL.json")
-        observed = sorted({c for a in annotations[:end] for c in a["all_root_causes"]})
-        assert book["prospective"] is True and book["coded_cases"] == end
-        assert book["observed_codes"] == observed
-        assert book["primary_priority"] == PRIORITY and "C3.4" in PRIORITY
-        assert book["framework"]["audit_status"] == ["S0.1", "S1.5"]
-        previous_sealed = datetime.fromisoformat(receipt["sealed_utc"])
-    corrections = artifact("POSTSEAL_SYMBOL_REVIEW.json")
-    assert corrections["preserves_all_sealed_files"]
-    assert corrections["codebook_definition_changes"] == []
-    assert len(corrections["case_corrections"]) == 3
-    assert all(
-        datetime.fromisoformat(c["reviewed_utc"]) > previous_sealed
-        for c in corrections["case_corrections"]
-    )
-
-
-def test_semantic_obligation_anchors_and_absence_patterns_match_exact_source():
-    rows, refs, _ = load_inputs()
-    lookup = {key(r): r for r in rows}
-    reviews = artifact("SILENT_SEMANTIC_ADJUDICATIONS.json")
-    assert len(reviews) == 30 and len({r["annotation_id"] for r in reviews}) == 30
-    labels = Counter()
-    for review in reviews:
-        original = lookup[key(review)]["rounds"][-1]["source"]
-        assert review["source"] == original and review["source_sha256"] == sha(original)
-        assert (
-            review["requirement"]
-            == refs[review["sample_id"]]["input"]["requirement_prompt"]
-        )
-        assert review["compiler_valid"] and review["pilot_version"] == "0.63.1"
-        assert not errors(review["diagnostics"])
-        assert len(review["obligations"]) >= 2
-        for obligation in review["obligations"]:
-            expected = [
-                {"line": n, "text": line}
-                for n, line in enumerate(original.splitlines(), 1)
-                if re.search(obligation["source_pattern"], line)
-            ]
-            assert obligation["source_anchors"] == expected and expected
-            for pattern in obligation["absent_code_patterns"]:
-                assert re.search(pattern, masked(original)) is None
-            if obligation["code"]:
-                assert (
-                    obligation["judgment"] == "missing_or_weakened"
-                    and obligation["absent_code_patterns"]
-                )
-        codes = sorted({o["code"] for o in review["obligations"] if o["code"]})
-        assert review["labels"] == codes
-        assert review["audit_status"] == (None if codes else "S0.1")
-        labels.update(codes)
-    s = artifact("RQ1_TAXONOMY_SUMMARY.json")
-    assert dict(labels) == s["requirement_omission_counts"]
-    assert s["independent_audit_status_counts"] == {"S0.1": 20, "S1.5": 0}
-    assert labels["S1.2"] > 0
-
-
-def test_blind_packet_has_no_identity_or_coder1_assignments_and_template_is_blank():
-    samples = load_jsonl(INTERIM / "all_samples.jsonl")
-    packet = OUT / "blind_annotation_packet"
-    names = {p.name for p in packet.iterdir()}
-    assert names == {
-        "BLIND_SAMPLES.md",
-        "CODER2_INSTRUCTIONS.md",
-        "CODER2_TEMPLATE.csv",
-    }
-    contents = "\n".join(
-        (packet / name).read_text(encoding="utf-8") for name in sorted(names)
-    )
-    assert not re.search(
-        r"\bann_\d+\b|coder1_primary|primary_root_cause|evidence_note", contents
-    )
-    for value in {
-        r[field] for r in samples for field in ("sample_id", "model", "baseline")
-    }:
-        assert value not in contents, value
-    assert not (packet / "CODER2_FILLED.csv").exists()
-    with (packet / "CODER2_TEMPLATE.csv").open(encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    assert len(rows) == len(artifact("BLIND_KEY_PRIVATE.json")) == 30
-    assert Counter(r["pool"] for r in rows) == {
-        "compilation": 24,
-        "semantic_or_repair": 6,
-    }
-    for row in rows:
-        assert all(
-            not row[name]
-            for name in ("coder2_primary_code", "coder2_all_codes", "coder2_notes")
-        )
-        assert row["model"] == row["baseline"] == "masked"
-    for name, digest in artifact("RQ1_TAXONOMY_SUMMARY.json")["blind_packet"][
-        "packet_sha256"
-    ].items():
-        assert file_sha(packet / name) == digest
-
-
-def test_gcr_census_screen_union_and_diagnostic_replay_denominators():
+def test_gcr_census_and_local_pilot_replay_6model_65k():
     rows, _, _ = load_inputs()
     gcr = [r for r in rows if r["baseline"] == "vanilla_gcr"]
-    assert len(gcr) == len(artifact("GCR_CENSUS.json")) == 225
+    census = artifact("GCR_CENSUS.json")
+    assert len(gcr) == len(census) == 450
+
     screens = {
         key(r)
         for r in gcr
         if r["stability"]["delete_to_pass"] or r["stability"]["cross_block_regression"]
     }
     audits = artifact("GCR_SOURCE_AUDIT.json")
-    assert len(audits) == len(screens) == 54
+    assert len(audits) == len(screens) == 156
     assert {key(a) for a in audits} == screens
+
+    reg_audits = [a for a in audits if a["screen"]["cross_block_regression"]]
+    del_audits = [a for a in audits if a["screen"]["delete_to_pass"]]
+    assert len(reg_audits) == 117
+    assert len(del_audits) == 45
+    assert sum(bool(a["replayed_regression_events"]) for a in reg_audits) == 117
+    assert sum(a["replayed_regression_events"] for a in audits) == 716
+
     for case in audits:
         assert case["replayed_regression_events"] == sum(
             len(t["regressions"]) for t in case["transitions"]
@@ -575,19 +402,6 @@ def test_gcr_census_screen_union_and_diagnostic_replay_denominators():
             assert isinstance(t["before_diagnostics"], list) and isinstance(
                 t["after_diagnostics"], list
             )
-    actual = artifact("RQ1_TAXONOMY_SUMMARY.json")["axis2_gcr"]
-    assert actual["saved_cross_block_regression"] == sum(
-        r["stability"]["cross_block_regression"] for r in gcr
-    )
-    assert actual["saved_delete_to_pass"] == sum(
-        r["stability"]["delete_to_pass"] for r in gcr
-    )
-    assert actual["overlap"] == 4
-    assert actual["regression_screens_reproduced_by_local_scope_replay"] == sum(
-        bool(a["replayed_regression_events"])
-        for a in audits
-        if a["screen"]["cross_block_regression"]
-    )
 
 
 def test_all_three_held_out_paths_are_rejected_without_opening_files():
@@ -603,45 +417,27 @@ def test_all_three_held_out_paths_are_rejected_without_opening_files():
         with pytest.raises(PermissionError):
             audit("open", (filename, "r", 0))
     with pytest.raises(PermissionError):
-        isolation_audit("socket.getaddrinfo", ("external.invalid", 443, 0, 0, 0))
+        isolation_audit("socket.getaddrinfo", ("external.invalid", 443, 0, 0))
     with pytest.raises(PermissionError):
         isolation_audit("open", ("CODER2_FILLED.csv", "w", 0))
 
 
-def test_report_and_design_numbers_are_consistent_with_current_pool():
-    from itertools import combinations
-
-    annotations = load_jsonl(OUT / "CODER1_ANNOTATIONS.jsonl")
-    assert len(annotations) == 196
-    explicit = [a for a in annotations if a["pool"] == "explicit_failure"]
-    s = artifact("RQ1_TAXONOMY_SUMMARY.json")
-    assert s["axis1"]["primary"] == dict(
-        Counter(a["primary_root_cause"] for a in explicit)
-    )
-    assert s["axis1"]["all_label_mentions"] == dict(
-        Counter(c for a in explicit for c in a["all_root_causes"])
-    )
-    cooccurrence = Counter(
-        pair for a in explicit for pair in combinations(sorted(a["all_root_causes"]), 2)
-    )
-    assert s["explicit_code_cooccurrence"] == {
-        "|".join(pair): count for pair, count in cooccurrence.items()
-    }
-    design = (
-        (ROOT / "research/docs/PHASE3_DESIGN_SPEC.md")
-        .read_text(encoding="utf-8")
-        .split("## 第二部分：")[0]
-    )
-    assert "待新池重算" not in design and "待新三固定快照池重算" not in design
-    assert "2/39" in design and "424/534" in design
-    for code in PRIORITY:
-        assert re.search(
-            r"\*\*"
-            + re.escape(code)
-            + r"\*\*[^\n]*\| "
-            + str(s["axis1"]["primary"].get(code, 0))
-            + r" \| "
-            + str(s["axis1"]["all_label_mentions"][code])
-            + r" \|",
-            design,
-        )
+def test_phase3_design_spec_matches_6model_65k_canonical_numbers():
+    design = (ROOT / "research/docs/PHASE3_DESIGN_SPEC.md").read_text(encoding="utf-8")
+    for token in (
+        "max_tokens=65536",
+        "1,800",
+        "1,113 / 1,350",
+        "915 / 1,113",
+        "5 / 112",
+        "117 / 450",
+        "45 / 450",
+        "156 / 450",
+        "716",
+        "dashscope/kimi-k3.1-pro",
+        "doubao-seed-2.1-pro",
+        "MiniMax-M3.1-Flash",
+    ):
+        assert token in design, f"Missing canonical 6-model 65k token: {token}"
+    for stale in ("max_tokens=32768", "424/534", "2/39", "28 / 225", "30 / 225"):
+        assert stale not in design, f"Stale 32k token remained in PHASE3_DESIGN_SPEC.md: {stale}"

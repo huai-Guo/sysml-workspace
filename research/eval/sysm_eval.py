@@ -17,6 +17,7 @@ Design invariants:
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import json
 import re
@@ -263,7 +264,7 @@ async def evaluate_sysmeval_pair(
     sample_id: str,
     reference_model: str,
     generated_model: str,
-    judge_fn: Callable[[str, str], Awaitable[str]],
+    judge_fn: Callable[[str, str], Awaitable[str | tuple[str, dict[str, Any]]]],
     prompt_dir: Path | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -271,15 +272,19 @@ async def evaluate_sysmeval_pair(
     Evaluate one `(reference_model, generated_model)` pair using an async judge callable.
 
     `judge_fn(metric_kind, prompt)` receives `"precision"` or `"recall"` and the rendered
-    official prompt string, and returns the raw judge response text.
+    official prompt string, and returns either raw judge text or `(text, meta_dict)`.
     """
     prompts = build_sysmeval_prompts(
         reference_model=reference_model,
         generated_model=generated_model,
         prompt_dir=prompt_dir,
     )
-    p_raw = await judge_fn("precision", prompts["precision"])
-    r_raw = await judge_fn("recall", prompts["recall"])
+    p_resp, r_resp = await asyncio.gather(
+        judge_fn("precision", prompts["precision"]),
+        judge_fn("recall", prompts["recall"]),
+    )
+    p_raw, p_meta = p_resp if isinstance(p_resp, tuple) else (p_resp, {})
+    r_raw, r_meta = r_resp if isinstance(r_resp, tuple) else (r_resp, {})
     p_parsed = parse_sysmeval_score(p_raw)
     r_parsed = parse_sysmeval_score(r_raw)
     sample_f1 = compute_sample_f1(p_parsed.score, r_parsed.score)
@@ -292,6 +297,7 @@ async def evaluate_sysmeval_pair(
             "score": p_parsed.score,
             "parse_status": p_parsed.parse_status,
             "raw_response": p_raw,
+            **({"llm": p_meta} if p_meta else {}),
         },
         "recall": {
             "numerator": r_parsed.numerator,
@@ -299,6 +305,7 @@ async def evaluate_sysmeval_pair(
             "score": r_parsed.score,
             "parse_status": r_parsed.parse_status,
             "raw_response": r_raw,
+            **({"llm": r_meta} if r_meta else {}),
         },
         "precision_score": p_parsed.score,
         "recall_score": r_parsed.score,
@@ -317,10 +324,11 @@ def make_llm_judge_fn(
     judge_model: str,
     temperature: float = 0.0,
     max_tokens: int = 8192,
-) -> Callable[[str, str], Awaitable[str]]:
+    include_meta: bool = False,
+) -> Callable[[str, str], Awaitable[str | tuple[str, dict[str, Any]]]]:
     """Wrap `AsyncEvalLLMClient` into the `judge_fn` interface for `evaluate_sysmeval_pair`."""
 
-    async def _judge(_metric_kind: str, prompt: str) -> str:
+    async def _judge(_metric_kind: str, prompt: str) -> str | tuple[str, dict[str, Any]]:
         res = await client.chat(
             model=judge_model,
             messages=[{"role": "user", "content": prompt}],
@@ -329,7 +337,21 @@ def make_llm_judge_fn(
         )
         if res.error:
             raise RuntimeError(f"SysMEval judge API error ({judge_model}): {res.error}")
-        return res.content or ""
+        text = res.content or ""
+        if not include_meta:
+            return text
+        meta = {
+            "requested_model": res.requested_model,
+            "response_model": res.response_model,
+            "finish_reason": res.finish_reason,
+            "truncated": res.truncated,
+            "has_reasoning": res.has_reasoning,
+            "prompt_tokens": res.prompt_tokens,
+            "reasoning_tokens": res.reasoning_tokens,
+            "output_tokens": res.output_tokens,
+            "latency_ms": res.latency_ms,
+        }
+        return text, meta
 
     return _judge
 
@@ -343,7 +365,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--input-jsonl", type=Path, default=None, help="Input pairs JSONL file.")
     parser.add_argument("--output-json", type=Path, default=None, help="Output summary/records JSON path.")
-    parser.add_argument("--judge-model", type=str, default="gpt-4.1-2025-04-14")
+    parser.add_argument("--judge-model", type=str, default="moonshot/kimi-k3.1-pro")
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--concurrency", type=int, default=6)
+    parser.add_argument("--tpm-limit", type=int, default=500000)
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -405,35 +431,58 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
-    import asyncio
-
     async def _run_live() -> list[dict[str, Any]]:
         base_url, api_key = load_api_config()
-        client = AsyncEvalLLMClient(base_url=base_url, api_key=api_key)
+        client = AsyncEvalLLMClient(
+            base_url=base_url,
+            api_key=api_key,
+            tpm_limit=args.tpm_limit,
+        )
+        sem = asyncio.Semaphore(max(1, args.concurrency))
+        cached: dict[str, dict[str, Any]] = {}
+        if args.output_json and args.output_json.is_file():
+            try:
+                prev = json.loads(args.output_json.read_text(encoding="utf-8"))
+                for r in prev.get("records") or []:
+                    if isinstance(r, dict) and r.get("sample_id") and r.get("precision_score") is not None and r.get("recall_score") is not None:
+                        cached[str(r["sample_id"])] = r
+            except (OSError, json.JSONDecodeError, TypeError):
+                cached = {}
+
         try:
-            judge_fn = make_llm_judge_fn(client, judge_model=args.judge_model)
-            results: list[dict[str, Any]] = []
-            for idx, row in enumerate(rows):
+            judge_fn = make_llm_judge_fn(
+                client,
+                judge_model=args.judge_model,
+                temperature=args.temperature,
+                max_tokens=args.max_tokens,
+                include_meta=True,
+            )
+
+            async def _eval_row(idx: int, row: dict[str, Any]) -> dict[str, Any]:
                 sid = str(row.get("sample_id") or f"row_{idx}")
-                res = await evaluate_sysmeval_pair(
-                    sample_id=sid,
-                    reference_model=str(row["reference_model"]),
-                    generated_model=str(row["generated_model"]),
-                    judge_fn=judge_fn,
-                    metadata={
-                        k: row[k]
-                        for k in ("domain", "grammar", "difficulty")
-                        if k in row
-                    },
-                )
-                results.append(res)
-            return results
+                if sid in cached:
+                    return cached[sid]
+                async with sem:
+                    return await evaluate_sysmeval_pair(
+                        sample_id=sid,
+                        reference_model=str(row["reference_model"]),
+                        generated_model=str(row["generated_model"]),
+                        judge_fn=judge_fn,
+                        metadata={
+                            k: row[k]
+                            for k in ("domain", "grammar", "difficulty")
+                            if k in row
+                        },
+                    )
+
+            return list(await asyncio.gather(*(_eval_row(idx, row) for idx, row in enumerate(rows))))
         finally:
             await client.aclose()
 
     records = asyncio.run(_run_live())
     summary = {
         "judge_model": args.judge_model,
+        "temperature": args.temperature,
         "overall": aggregate_sysmeval_results(records),
         "records": records,
     }
