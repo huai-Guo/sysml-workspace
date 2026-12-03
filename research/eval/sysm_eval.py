@@ -365,9 +365,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--input-jsonl", type=Path, default=None, help="Input pairs JSONL file.")
     parser.add_argument("--output-json", type=Path, default=None, help="Output summary/records JSON path.")
-    parser.add_argument("--judge-model", type=str, default="moonshot/kimi-k3.1-pro")
+    parser.add_argument("--judge-model", type=str, default="hy4-flash")
     parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--max-tokens", type=int, default=32768)
+    parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument(
+        "--stream",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Use SSE streaming for LLM judge calls to prevent idle disconnects.",
+    )
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--tpm-limit", type=int, default=500000)
     parser.add_argument(
@@ -436,7 +443,9 @@ def main(argv: list[str] | None = None) -> int:
         client = AsyncEvalLLMClient(
             base_url=base_url,
             api_key=api_key,
+            timeout_seconds=args.timeout,
             tpm_limit=args.tpm_limit,
+            stream=args.stream,
         )
         sem = asyncio.Semaphore(max(1, args.concurrency))
         cached: dict[str, dict[str, Any]] = {}
