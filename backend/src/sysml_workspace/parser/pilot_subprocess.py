@@ -291,7 +291,8 @@ class PilotSubprocessValidator(SysMLValidator):
             temp_path.unlink(missing_ok=True)
 
     def _runtime_paths(self) -> tuple[str, Path, Path, Path]:
-        bundle = self._tooling_dir.parent.parent / ".tools" / "sysml-pilot-0.62.0" / "sysml"
+        pilot_version = _load_pilot_version(self._tooling_dir)
+        bundle = self._tooling_dir.parent.parent / ".tools" / f"sysml-pilot-{pilot_version}" / "sysml"
         classes = self._tooling_dir / "build" / "classes"
         jars = sorted(bundle.glob("jupyter-sysml-kernel-*-all.jar"))
         executable = shutil.which("java")
@@ -391,6 +392,15 @@ def parse_validation_payload(
             or not isinstance(model.get("relations"), list)):
         raise SysMLValidatorError("Invalid semantic model payload.")
 
+    partial_model = payload.get("partial_model")
+    if partial_model is not None and (
+        not isinstance(partial_model, dict)
+        or partial_model.get("schema_version") != "1"
+        or not isinstance(partial_model.get("entities"), list)
+        or not isinstance(partial_model.get("relations"), list)
+    ):
+        partial_model = None
+
     return SysMLValidationResult(
         valid=valid,
         diagnostics=diagnostics,
@@ -408,6 +418,7 @@ def parse_validation_payload(
         source_sha256=source_sha256,
         duration_ms=duration_ms,
         semantic_model=model,
+        partial_model=partial_model,
     )
 
 
@@ -534,6 +545,27 @@ def _load_validator_revisions(tooling_dir: Path) -> tuple[str, str]:
             "Pinned validator metadata is missing validator/library revisions."
         )
     return validator_revision, library_revision
+
+
+def _load_pilot_version(tooling_dir: Path) -> str:
+    lock_path = tooling_dir / "upstream.lock.json"
+    try:
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SysMLValidatorError(
+            f"Could not read pinned validator metadata: {lock_path}"
+        ) from exc
+
+    if not isinstance(lock, dict):
+        raise SysMLValidatorError(
+            "Pinned validator metadata must be a JSON object."
+        )
+    pilot_version = _optional_str(lock.get("pilotVersion"))
+    if not pilot_version:
+        raise SysMLValidatorError(
+            "Pinned validator metadata is missing pilotVersion."
+        )
+    return pilot_version
 
 
 async def _terminate_process(

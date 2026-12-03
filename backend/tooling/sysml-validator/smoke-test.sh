@@ -66,8 +66,8 @@ for name, fixture, expected_exit, expected_valid, expected_kind in cases:
     validator = result.get("validator", {})
     if (
         validator.get("name") != "omg-sysml-v2-pilot"
-        or validator.get("version") != "0.62.0"
-        or validator.get("tag") != "2026-08"
+        or validator.get("version") != "0.63.1"
+        or validator.get("tag") != "2026-09.1"
     ):
         raise SystemExit(f"{name}: unexpected validator metadata: {validator}")
 

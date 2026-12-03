@@ -309,7 +309,7 @@ async function loadReadiness() {
     const validatorChip = document.querySelector('#validator-status');
     validatorChip.className = `status-chip ${validatorReady ? 'ready' : 'missing'}`;
     validatorChip.querySelector('span').textContent = validatorReady ? 'Pilot 已就绪' : 'Pilot 待安装';
-    validatorChip.title = validatorReady ? 'SysML Pilot 0.62.0' : (validator.missing || []).join('、');
+    validatorChip.title = validatorReady ? 'SysML Pilot 0.63.1' : (validator.missing || []).join('、');
 
     const guidance = [];
     if (!modelReady) guidance.push(`模型配置：${(model.missing || []).join('；') || '尚未配置'}。`);

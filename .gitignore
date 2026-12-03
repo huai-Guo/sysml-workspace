@@ -59,4 +59,8 @@ deploy/.env
 .tools/
 */.tools/
 *.zip
+research/data/raw/
+research/data/interim/
+research/results/smoke/
+research/results/phase2_split1_diag/*/*.jsonl
 

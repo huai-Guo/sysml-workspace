@@ -79,7 +79,16 @@ def _readiness() -> dict[str, object]:
 
     tooling_dir = _tooling_dir()
     repo_root = tooling_dir.parent.parent
-    validator_bundle = repo_root / ".tools" / "sysml-pilot-0.62.0" / "sysml"
+    pilot_version = "0.63.1"
+    lock_path = tooling_dir / "upstream.lock.json"
+    if lock_path.is_file():
+        try:
+            lock = json.loads(lock_path.read_text(encoding="utf-8"))
+            if isinstance(lock, dict) and isinstance(lock.get("pilotVersion"), str) and lock["pilotVersion"].strip():
+                pilot_version = lock["pilotVersion"].strip()
+        except (OSError, json.JSONDecodeError):
+            pass
+    validator_bundle = repo_root / ".tools" / f"sysml-pilot-{pilot_version}" / "sysml"
     checks = {
         "validate.ps1": (tooling_dir / "validate.ps1").is_file(),
         "upstream.lock.json": (tooling_dir / "upstream.lock.json").is_file(),
