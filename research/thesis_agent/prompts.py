@@ -46,6 +46,36 @@ def _format_diags(diags: list[dict[str, Any]]) -> str:
     return "\n".join(rows)
 
 
+def _format_rejection_feedback(rejection_feedback: dict[str, Any] | None) -> str:
+    if not rejection_feedback:
+        return ""
+    reason = str(rejection_feedback.get("reason") or "rejected")
+    details = rejection_feedback.get("details") or {}
+    rnd = rejection_feedback.get("round")
+    lines = [
+        f"IMPORTANT — Previous repair attempt (round {rnd}) was REJECTED and rolled back (reason: `{reason}`)."
+    ]
+    if reason == "out_of_scope_modification":
+        violated = details.get("violated_blocks") or []
+        lines.append(
+            f"Violated locked block(s): {', '.join(str(b) for b in violated)}. "
+            "Do NOT touch or reformat any LOCKED block; keep every locked block byte-for-byte identical."
+        )
+    elif reason == "content_deletion_guard":
+        lines.append(
+            f"Modeling statements dropped from {details.get('best_modeling_total')} to {details.get('cand_modeling_total')} "
+            f"(entities {details.get('best_entity_count')} -> {details.get('cand_entity_count')}). "
+            "Fix the errors WITHOUT deleting required elements."
+        )
+    else:
+        lines.append(
+            f"Previous candidate still had syntax_errors={rejection_feedback.get('candidate_syntax_errors')}, "
+            f"total_errors={rejection_feedback.get('candidate_error_count')}. "
+            "Try a materially different minimal fix targeted directly at the listed diagnostics."
+        )
+    return "\n".join(lines) + "\n\n"
+
+
 def build_initial_messages(
     *,
     requirement_prompt: str,
@@ -74,14 +104,17 @@ def build_path_a_recovery_messages(
     *,
     requirement_prompt: str,
     selected_cards: list[dict[str, Any]],
+    rejection_feedback: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Path A: compact recovery prompt after empty output or token truncation (C1.1 / D2)."""
     cards_text = _format_card_examples(selected_cards[:2])
+    fb = _format_rejection_feedback(rejection_feedback)
     return [
         {"role": "system", "content": _TRUNCATION_SYSTEM_PROMPT},
         {
             "role": "user",
             "content": (
+                f"{fb}"
                 "The previous generation ran out of token budget before emitting complete code.\n"
                 "Write a clean, compact, complete SysML v2 model covering every requirement concisely "
                 "(skip verbose doc comments, keep identifiers concise, always import `private import ScalarValues::*;`).\n\n"
@@ -99,6 +132,7 @@ def build_path_b_syntax_messages(
     current_source: str,
     route_info: dict[str, Any],
     selected_cards: list[dict[str, Any]],
+    rejection_feedback: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Path B: syntax-unblock prompt highlighting representative syntax windows without downstream noise."""
     diags_text = _format_diags(route_info.get("prompt_diagnostics") or [])
@@ -115,12 +149,14 @@ def build_path_b_syntax_messages(
     )
     cards_text = _format_card_examples(selected_cards[:2])
     lib_guide = pinned_library_guidance_text()
+    fb = _format_rejection_feedback(rejection_feedback)
 
     return [
         {"role": "system", "content": REPAIR_SYSTEM_PROMPT},
         {
             "role": "user",
             "content": (
+                f"{fb}"
                 f"Original engineering specification:\n{requirement_prompt.strip()}\n\n"
                 f"Current SysML v2 source:\n```sysml\n{current_source.strip()}\n```\n\n"
                 f"Priority syntax diagnostics from OMG SysML v2 Pilot:\n{diags_text}\n{note}\n"
@@ -139,6 +175,7 @@ def build_path_c_scoped_messages(
     requirement_prompt: str,
     current_source: str,
     route_info: dict[str, Any],
+    rejection_feedback: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Path C: scoped semantic/contract repair prompt locking unaffected healthy blocks."""
     diags_text = _format_diags(route_info.get("prompt_diagnostics") or [])
@@ -146,6 +183,7 @@ def build_path_c_scoped_messages(
     locked = route_info.get("locked_blocks") or []
     scope_enforced = bool(route_info.get("scope_enforced"))
     lib_guide = pinned_library_guidance_text()
+    fb = _format_rejection_feedback(rejection_feedback)
 
     if scope_enforced and allowed:
         scope_note = (
@@ -162,6 +200,7 @@ def build_path_c_scoped_messages(
         {
             "role": "user",
             "content": (
+                f"{fb}"
                 f"Original engineering specification:\n{requirement_prompt.strip()}\n\n"
                 f"Current SysML v2 source (0 syntax errors; remaining semantic/type/contract diagnostics):\n"
                 f"```sysml\n{current_source.strip()}\n```\n\n"

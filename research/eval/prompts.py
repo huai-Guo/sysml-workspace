@@ -5,8 +5,8 @@ for Phase 2 baseline evaluation (Zero-Shot, Few-Shot via Pool 0, CoT, Vanilla GC
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -180,34 +180,62 @@ def build_repair_messages(
 def extract_sysml_source(content: str | None) -> tuple[str, bool]:
     """
     Strictly extract SysML v2 code from `message.content` ONLY.
-    Returns `(source_code, extraction_success)`.
+    Strips closed `<think>...</think>` reasoning blocks and parses markdown code fences
+    using a strict line-anchored state machine so inline backticks in prose never corrupt
+    block matching. Returns `(source_code, extraction_success)`.
     """
     if not isinstance(content, str) or not content.strip():
         return "", False
 
-    stripped = content.strip()
+    stripped = re.sub(r"<think>[\s\S]*?</think>", "", content, flags=re.IGNORECASE).strip()
+    if not stripped:
+        return "", False
 
-    # 1. Closed markdown code fences anywhere in content (prefer last SysML-like block)
-    fenced = re.findall(r"```(?:sysml|kerml|text)?\s*([\s\S]*?)```", stripped, re.IGNORECASE)
-    if fenced:
-        sysml_blocks = [b.strip() for b in fenced if _SYSML_DECL_RE.search(b)]
+    # 1. Line-anchored markdown code fences (immune to inline backticks or odd fence counts in prose)
+    fence_re = re.compile(r"^\s*```([A-Za-z0-9_-]*)\s*$")
+    allowed_langs = {"", "sysml", "kerml", "text"}
+    closed_blocks: list[tuple[str, str]] = []
+    in_fence = False
+    cur_lang = ""
+    cur_lines: list[str] = []
+
+    for line in stripped.splitlines():
+        m_fence = fence_re.match(line)
+        if m_fence:
+            tag = m_fence.group(1).strip().lower()
+            if not in_fence:
+                in_fence = True
+                cur_lang = tag
+                cur_lines = []
+            elif tag == "":
+                closed_blocks.append((cur_lang, "\n".join(cur_lines).strip()))
+                in_fence = False
+                cur_lang = ""
+                cur_lines = []
+            else:
+                # A tagged fence line inside an unclosed block starts a new fenced block.
+                closed_blocks.append((cur_lang, "\n".join(cur_lines).strip()))
+                cur_lang = tag
+                cur_lines = []
+        elif in_fence:
+            cur_lines.append(line)
+
+    if in_fence and cur_lines:
+        closed_blocks.append((cur_lang, "\n".join(cur_lines).strip()))
+
+    if closed_blocks:
+        sysml_blocks = [
+            body
+            for lang, body in closed_blocks
+            if lang in allowed_langs and body and _SYSML_DECL_RE.search(body)
+        ]
         if sysml_blocks:
             return sysml_blocks[-1], True
-        first_nonempty = next((b.strip() for b in fenced if b.strip()), "")
+        any_sysml = [body for _, body in closed_blocks if body and _SYSML_DECL_RE.search(body)]
+        if any_sysml:
+            return any_sysml[-1], True
+        first_nonempty = next((body for _, body in closed_blocks if body), "")
         return (first_nonempty, bool(_SYSML_DECL_RE.search(first_nonempty)))
-
-    # 2. Unclosed code fence (e.g., if truncated near end)
-    if "```" in stripped:
-        parts = stripped.split("```")
-        if len(parts) >= 2:
-            candidate = parts[-1] if parts[-1].strip() else parts[1]
-            lines = candidate.splitlines()
-            if lines and lines[0].strip().lower() in {"sysml", "kerml", "text"}:
-                candidate = "\n".join(lines[1:])
-            candidate = candidate.strip()
-            if _SYSML_DECL_RE.search(candidate):
-                return candidate, True
-            return "", False
 
     # 3. Unfenced raw code (strip leading prose before package/definition)
     m = _SYSML_DECL_RE.search(stripped)

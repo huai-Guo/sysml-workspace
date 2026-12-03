@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import sys
-from pathlib import Path
 
 from sysml_workspace.parser import PilotSubprocessValidator
 
@@ -16,18 +15,8 @@ from research.thesis_agent.diagnostics import (
     compile_record,
     import_probe,
 )
+from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
 from research.thesis_agent.requirements import check_requirement, order_probe
-
-TOOLING = Path(__file__).resolve().parents[2] / "backend/tooling/sysml-validator"
-
-
-async def compile_pinned(pilot, source):
-    result = await pilot.validate(source)
-    if result.validator_version != "0.63.1":
-        raise RuntimeError(
-            f"Expected Pilot 0.63.1, received {result.validator_version!r}"
-        )
-    return result
 
 
 async def inspect_model(

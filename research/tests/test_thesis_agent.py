@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,7 +23,7 @@ from sysml_workspace.parser import PilotSubprocessValidator
 from research.eval.llm_client import AsyncEvalLLMClient
 from research.eval.run_baselines import summarize_records
 from research.thesis_agent.agent import main as agent_main
-from research.thesis_agent.agent import run_thesis_agent_sample
+from research.thesis_agent.agent import run_live_evaluation, run_thesis_agent_sample
 from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.offline import TOOLING
 from research.thesis_agent.pool0_retriever import select_pool0_cards
@@ -414,3 +416,168 @@ def test_agent_cli_dry_run_and_blind_split_guards() -> None:
     assert ThesisAgentConfig.from_ablation("no_semantic_polish").enable_semantic_polish is False
     assert ThesisAgentConfig.from_ablation("full").max_llm_calls == 4
     json.dumps(ThesisAgentConfig().to_dict())
+
+
+def test_agent_module_does_not_install_offline_socket_guard() -> None:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join([str(REPO_ROOT / "backend" / "src"), str(REPO_ROOT)])
+    code = (
+        "import sys; "
+        "import research.thesis_agent.agent as mod; "
+        "assert 'rq1_isolation' not in sys.modules; "
+        "sys.audit('socket.connect', (None, ('api.example.invalid', 443))); "
+        "print('OK')"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"stderr={proc.stderr}\nstdout={proc.stdout}"
+    assert "OK" in proc.stdout
+
+
+def test_rejection_feedback_changes_next_round_prompt() -> None:
+    captured_prompts: list[str] = []
+    base_err = (
+        "package ScopeDemo {\n"
+        "    private import ScalarValues::*;\n"
+        "    part def A { attribute ok1 : Real = 1.0; }\n"
+        "    part def B { attribute bad : MissingT; }\n"
+        "    part def C { attribute ok2 : Real = 2.0; }\n"
+        "    part def D { attribute ok3 : Real = 3.0; }\n"
+        "}"
+    )
+    oos_edit = base_err.replace("ok3 : Real = 3.0;", "ok3 : Real = 999.0;")
+    clean_fix = base_err.replace("attribute bad : MissingT;", "attribute bad : Real = 4.0;")
+    replies = [
+        ("stop", f"```sysml\n{base_err}\n```"),
+        # R2 edits locked out-of-scope block D -> rejected with out_of_scope_modification
+        ("stop", f"```sysml\n{oos_edit}\n```"),
+        # R3 keeps A, C, D byte-identical and fixes B cleanly
+        ("stop", f"```sysml\n{clean_fix}\n```"),
+    ]
+    idx = {"i": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        captured_prompts.append(json.dumps(body["messages"], ensure_ascii=False))
+        i = min(idx["i"], len(replies) - 1)
+        idx["i"] += 1
+        finish_reason, content = replies[i]
+        return httpx.Response(
+            200,
+            json={
+                "id": f"resp-rej-{i}",
+                "model": "qwen4-max",
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": finish_reason,
+                        "message": {"role": "assistant", "content": content},
+                    }
+                ],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 50, "total_tokens": 100},
+            },
+        )
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        val_lock = asyncio.Lock()
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-key",
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            ref_model = (await pilot.validate(clean_fix)).semantic_model
+            sample = {
+                "sample_id": "mock_rej_001",
+                "input": {"requirement_prompt": "Define A, B, C, D with Real attributes."},
+                "metadata": {"difficulty": "easy"},
+                "provenance": {"relative_path": "mock/scope.sysml"},
+            }
+            rec = await run_thesis_agent_sample(
+                sample=sample,
+                ref_model=ref_model,
+                model="qwen4-max",
+                client=client,
+                validator=pilot,
+                val_lock=val_lock,
+                config=ThesisAgentConfig(enable_semantic_polish=False),
+            )
+            assert rec["valid"] is True
+            assert rec["agent_audit"]["llm_calls_used"] == 3
+            assert rec["agent_audit"]["round_audits"][1]["accepted"] is False
+            assert rec["agent_audit"]["round_audits"][1]["decision_reason"] == "out_of_scope_modification"
+            assert len(captured_prompts) == 3
+            assert captured_prompts[2] != captured_prompts[1]
+            assert "out_of_scope_modification" in captured_prompts[2]
+            assert "ScopeDemo::D" in captured_prompts[2]
+        finally:
+            await client.aclose()
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_formal_live_evaluation_on_real_dev_diag_sample(tmp_path: Path) -> None:
+    dev_path = REPO_ROOT / "research" / "data" / "processed" / "split1_dev_diag.jsonl"
+    first_line = next(line for line in dev_path.read_text(encoding="utf-8").splitlines() if line.strip())
+    sample = json.loads(first_line)
+    # Confirm real dataset rows do not ship prebuilt reference.semantic_model
+    assert "semantic_model" not in (sample.get("reference") or {})
+    ref_source = str(sample["reference"]["sysml_source"])
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "id": "resp-real-0",
+                "model": "qwen4-max",
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": f"```sysml\n{ref_source}\n```"},
+                    }
+                ],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 180, "total_tokens": 300},
+            },
+        )
+
+    async def _verify() -> None:
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-key",
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            summaries = await run_live_evaluation(
+                samples=[sample],
+                models=["qwen4-max"],
+                split_name="split1_dev_diag",
+                ablation="full",
+                cfg=ThesisAgentConfig(enable_semantic_polish=False),
+                output_dir=tmp_path,
+                concurrency=1,
+                client=client,
+            )
+        finally:
+            await client.aclose()
+
+        assert summaries["qwen4-max"]["csr_at_1"] == 1.0
+        out_jsonl = tmp_path / "split1_dev_diag" / "full" / "qwen4-max" / "thesis_agent.jsonl"
+        summary_json = tmp_path / "split1_dev_diag" / "full" / "SUMMARY.json"
+        assert out_jsonl.is_file()
+        assert summary_json.is_file()
+        rows = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert len(rows) == 1
+        assert rows[0]["api_error"] is None
+        assert rows[0]["valid"] is True
+        assert rows[0]["topology"]["entity_f1"] == 1.0
+
+    asyncio.run(_verify())

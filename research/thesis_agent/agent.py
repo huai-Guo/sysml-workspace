@@ -36,7 +36,7 @@ from research.eval.topo_metrics import (
     compute_topology_metrics,
 )
 from research.thesis_agent.config import ThesisAgentConfig
-from research.thesis_agent.offline import TOOLING, compile_pinned
+from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
 from research.thesis_agent.pool0_retriever import select_pool0_cards
 from research.thesis_agent.prompts import (
     build_initial_messages,
@@ -135,6 +135,7 @@ async def run_thesis_agent_sample(
     polish_attempted = False
     stop_reason = "budget_exhausted"
     last_route_info: dict[str, Any] = {"route": "initial_generation"}
+    last_rejection: dict[str, Any] | None = None
 
     for round_idx in range(1, cfg.max_llm_calls + 1):
         # Decide prompt for this LLM call
@@ -177,6 +178,7 @@ async def run_thesis_agent_sample(
                     messages = build_path_a_recovery_messages(
                         requirement_prompt=effective_prompt,
                         selected_cards=cards,
+                        rejection_feedback=last_rejection,
                     )
                 elif route_mode["route"] == "path_b_syntax_unblock":
                     cards = select_pool0_cards(
@@ -191,12 +193,14 @@ async def run_thesis_agent_sample(
                         current_source=best_state.source,
                         route_info=route_mode,
                         selected_cards=cards,
+                        rejection_feedback=last_rejection,
                     )
                 else:
                     messages = build_path_c_scoped_messages(
                         requirement_prompt=effective_prompt,
                         current_source=best_state.source,
                         route_info=route_mode,
+                        rejection_feedback=last_rejection,
                     )
 
         llm_res = await client.chat(
@@ -284,6 +288,15 @@ async def run_thesis_agent_sample(
         accepted = bool(decision["accepted"])
         if accepted or best_state is None:
             best_state = cand_snap
+            last_rejection = None
+        else:
+            last_rejection = {
+                "round": round_idx,
+                "reason": decision["reason"],
+                "details": decision["details"],
+                "candidate_error_count": cand_snap.error_count,
+                "candidate_syntax_errors": cand_snap.syntax_errors,
+            }
         if best_state.valid and first_valid_state is None:
             first_valid_state = best_state
 
@@ -424,8 +437,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="full",
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RESULTS_DIR)
+    parser.add_argument("--sample-ids", type=str, default="")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=6)
+    parser.add_argument("--tpm-limit", type=int, default=500000)
     parser.add_argument("--max-tokens", type=int, default=65536)
     parser.add_argument("--timeout", type=float, default=900.0)
     parser.add_argument(
@@ -440,6 +455,118 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+async def run_live_evaluation(
+    *,
+    samples: list[dict[str, Any]],
+    models: list[str],
+    split_name: str,
+    ablation: str,
+    cfg: ThesisAgentConfig,
+    output_dir: Path,
+    concurrency: int = 6,
+    max_tokens: int = 65536,
+    timeout: float = 900.0,
+    tpm_limit: int = 500000,
+    stream: bool = True,
+    client: AsyncEvalLLMClient | None = None,
+) -> dict[str, Any]:
+    """Run formal split evaluation with evaluation-side reference graph construction and split-scoped output."""
+    owns_client = client is None
+    if client is None:
+        base_url, api_key = load_api_config()
+        client = AsyncEvalLLMClient(
+            base_url=base_url,
+            api_key=api_key,
+            timeout_seconds=timeout,
+            tpm_limit=tpm_limit,
+            stream=stream,
+        )
+
+    sem = asyncio.Semaphore(max(1, concurrency))
+    validator = PilotSubprocessValidator(tooling_dir=TOOLING, use_daemon=True, timeout_seconds=45)
+    await validator.warmup()
+    val_lock = asyncio.Lock()
+    split_ablation_dir = output_dir / split_name / ablation
+    split_ablation_dir.mkdir(parents=True, exist_ok=True)
+    all_summaries: dict[str, Any] = {}
+    ordered_ids = [str(s["sample_id"]) for s in samples]
+
+    try:
+        # Build reference semantic graphs strictly on the evaluation side (never exposed to Agent prompts/routing).
+        ref_models: dict[str, dict[str, Any]] = {}
+        for s in samples:
+            sid = str(s["sample_id"])
+            ref_obj = s.get("reference") or {}
+            if isinstance(ref_obj.get("semantic_model"), dict):
+                ref_models[sid] = ref_obj["semantic_model"]
+                continue
+            ref_src = str(ref_obj.get("sysml_source") or "")
+            if not ref_src.strip():
+                raise ValueError(f"Sample {sid!r} missing reference.sysml_source")
+            ref_res = await _validate_pinned_locked(validator, val_lock, ref_src, cfg.pinned_pilot_version)
+            if not ref_res.valid or ref_res.semantic_model is None:
+                raise RuntimeError(f"Reference sample failed Pilot {cfg.pinned_pilot_version}: {sid}")
+            ref_models[sid] = ref_res.semantic_model
+
+        for model in models:
+            model_dir = split_ablation_dir / model.replace("/", "__").replace(":", "_")
+            model_dir.mkdir(parents=True, exist_ok=True)
+            out_jsonl = model_dir / "thesis_agent.jsonl"
+            records_by_sid: dict[str, dict[str, Any]] = {}
+            if out_jsonl.is_file():
+                for line in out_jsonl.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    obj = json.loads(line)
+                    if obj.get("api_error") is None and obj.get("sample_id"):
+                        records_by_sid[str(obj["sample_id"])] = obj
+
+            ckpt_lock = asyncio.Lock()
+            pending = [s for s in samples if str(s["sample_id"]) not in records_by_sid]
+
+            async def _bounded_run(
+                sample_obj: dict[str, Any],
+                target_model: str = model,
+                target_map: dict[str, dict[str, Any]] = records_by_sid,
+                target_path: Path = out_jsonl,
+                target_lock: asyncio.Lock = ckpt_lock,
+            ) -> None:
+                sid = str(sample_obj["sample_id"])
+                async with sem:
+                    rec = await run_thesis_agent_sample(
+                        sample=sample_obj,
+                        ref_model=ref_models[sid],
+                        model=target_model,
+                        client=client,
+                        validator=validator,
+                        val_lock=val_lock,
+                        config=cfg,
+                        max_tokens=max_tokens,
+                    )
+                async with target_lock:
+                    target_map[sid] = rec
+                    lines = [
+                        json.dumps(target_map[k], ensure_ascii=False)
+                        for k in ordered_ids
+                        if k in target_map
+                    ]
+                    target_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+
+            if pending:
+                await asyncio.gather(*(_bounded_run(s) for s in pending))
+
+            ordered_records = [records_by_sid[k] for k in ordered_ids if k in records_by_sid]
+            all_summaries[model] = summarize_records(ordered_records, max_repair_rounds=cfg.max_llm_calls - 1)
+    finally:
+        if owns_client:
+            await client.aclose()
+        await validator.aclose()
+
+    summary_path = split_ablation_dir / "SUMMARY.json"
+    summary_path.write_text(json.dumps(all_summaries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return all_summaries
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     split_path = SPLIT_PATHS[args.split]
@@ -452,6 +579,9 @@ def main(argv: list[str] | None = None) -> int:
         for line in split_path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    if args.sample_ids.strip():
+        wanted = {x.strip() for x in args.sample_ids.split(",") if x.strip()}
+        samples = [s for s in samples if str(s["sample_id"]) in wanted]
     if args.limit is not None:
         samples = samples[: args.limit]
     cfg = ThesisAgentConfig.from_ablation(args.ablation)
@@ -483,52 +613,21 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
 
-    async def _run_live() -> dict[str, Any]:
-        base_url, api_key = load_api_config()
-        client = AsyncEvalLLMClient(
-            base_url=base_url,
-            api_key=api_key,
-            timeout_seconds=args.timeout,
+    summaries = asyncio.run(
+        run_live_evaluation(
+            samples=samples,
+            models=args.models,
+            split_name=args.split,
+            ablation=args.ablation,
+            cfg=cfg,
+            output_dir=args.output_dir,
+            concurrency=args.concurrency,
+            max_tokens=args.max_tokens,
+            timeout=args.timeout,
+            tpm_limit=args.tpm_limit,
             stream=args.stream,
         )
-        sem = asyncio.Semaphore(max(1, args.concurrency))
-        validator = PilotSubprocessValidator(TOOLING)
-        val_lock = asyncio.Lock()
-        all_summaries: dict[str, Any] = {}
-        try:
-            for model in args.models:
-
-                async def _bounded_run(sample_obj: dict[str, Any], target_model: str = model) -> dict[str, Any]:
-                    async with sem:
-                        return await run_thesis_agent_sample(
-                            sample=sample_obj,
-                            ref_model=sample_obj["reference"]["semantic_model"],
-                            model=target_model,
-                            client=client,
-                            validator=validator,
-                            val_lock=val_lock,
-                            config=cfg,
-                            max_tokens=args.max_tokens,
-                        )
-
-                records = list(await asyncio.gather(*(_bounded_run(s) for s in samples)))
-                model_dir = args.output_dir / args.ablation / model.replace("/", "__").replace(":", "_")
-                model_dir.mkdir(parents=True, exist_ok=True)
-                out_jsonl = model_dir / "thesis_agent.jsonl"
-                out_jsonl.write_text(
-                    "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n",
-                    encoding="utf-8",
-                )
-                all_summaries[model] = summarize_records(records, max_repair_rounds=cfg.max_llm_calls - 1)
-        finally:
-            await client.aclose()
-            await validator.aclose()
-        return all_summaries
-
-    summaries = asyncio.run(_run_live())
-    summary_path = args.output_dir / args.ablation / "SUMMARY.json"
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
-    summary_path.write_text(json.dumps(summaries, indent=2, ensure_ascii=False), encoding="utf-8")
+    )
     print(json.dumps(summaries, indent=2, ensure_ascii=False))
     return 0
 

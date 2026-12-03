@@ -1,6 +1,6 @@
 # Phase 2 Baseline Evaluation Summary
 
-- Config: `{"split": "research/data/processed/split1_dev_diag.jsonl", "sample_count": 75, "models": ["dashscope/deepseek-v4.1-flash", "qwen4-max", "zhipu/glm-5.4", "dashscope/kimi-k3.1-pro", "doubao-seed-2.1-pro", "MiniMax-M3.1-Flash"], "baselines": ["zero_shot", "few_shot", "cot", "vanilla_gcr"], "temperature": 0.0, "max_tokens": 65536, "timeout_seconds": 600.0, "tpm_limit": 500000, "seed": 42, "max_repair_rounds": 3, "stream": true, "thinking_mode": "default_enabled"}`
+- Config: `{"split": "research/data/processed/split1_dev_diag.jsonl", "sample_count": 75, "models": ["dashscope/deepseek-v4.1-flash", "qwen4-max", "zhipu/glm-5.4", "dashscope/kimi-k3.1-pro", "doubao-seed-2.1-pro", "MiniMax-M3.1-Flash"], "baselines": ["zero_shot", "few_shot", "cot", "vanilla_gcr"], "temperature": 0.0, "max_tokens": 65536, "timeout_seconds": 900.0, "tpm_limit": 500000, "seed": 42, "max_repair_rounds": 3, "stream": true, "thinking_mode": "default_enabled"}`
 
 | Model | Baseline | N | Ext% | 1stTrunc% | AnyTrunc% | FinalTrunc% | CSR@1 | CSR@4 | Regress% | Del2Pass% | Kind-F1 | Ent-P | Ent-R | Ent-F1 | Rel-F1 | Val-N | Val-Ent-F1 | ReasonTok | OutTok | Latency(ms) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

@@ -76,6 +76,34 @@ def test_extract_sysml_source_strictly_content_only() -> None:
     assert code2 == "package Demo {\n  part def Axle;\n}"
 
 
+def test_extract_sysml_source_handles_think_tags_and_inline_backticks() -> None:
+    with_think = (
+        "<think>\nLet's draft:\n```sysml\npackage WrongDraft { part def Bad; }\n```\n"
+        "Wait, I should also check `part def` syntax.\n</think>\n"
+        "Here is the final SysML model:\n"
+        "```sysml\npackage RightModel {\n  part def Wheel;\n}\n```\n"
+    )
+    code, ok = extract_sysml_source(with_think)
+    assert ok is True
+    assert "package RightModel" in code
+    assert "WrongDraft" not in code
+    assert "`" not in code
+
+    minimax_like = (
+        "Reasoning inline with `attribute` and inline ```sysml``` reference in prose.\n"
+        "First snippet:\n"
+        "```sysml\npackage DraftOne {\n  part def OldPart;\n}\n```\n"
+        "Prose mentioning `part def` and ```code``` inline should never be treated as a fence.\n"
+        "Final model:\n"
+        "```sysml\npackage FinalClean {\n  part def Sensor;\n}\n```\n"
+        "Done."
+    )
+    code2, ok2 = extract_sysml_source(minimax_like)
+    assert ok2 is True
+    assert code2 == "package FinalClean {\n  part def Sensor;\n}"
+    assert "`" not in code2
+
+
 def test_llm_client_mock_transport_preserves_thinking_and_parses_reasoning() -> None:
     captured_payloads: list[dict] = []
     captured_urls: list[str] = []
