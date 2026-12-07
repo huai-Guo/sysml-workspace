@@ -193,18 +193,19 @@ def test_seeded_stratification_unique_reproducible_and_capacity_bounded():
     assert stratified_sample(rows, 0) == []
 
 
-def test_load_inputs_uses_six_pinned_single_snapshot_models():
+def test_load_inputs_uses_seven_pinned_pure_65k_single_snapshot_models():
     rows, refs, hashes = load_inputs()
-    assert len(rows) == 1800
+    assert len(rows) == 2100
     assert len(refs) == 75
-    assert len(hashes) == 25
+    assert len(hashes) == 29
     expected_snapshots = {
         "dashscope/deepseek-v4.1-flash": {"deepseek-v4.1-flash-1017"},
         "qwen4-max": {"qwen4-max"},
         "zhipu/glm-5.4": {"glm-5.4"},
-        "dashscope/kimi-k3.1-pro": {"kimi-k3.1-pro"},
+        "moonshot/kimi-k3.1-pro": {"kimi-k3.1-pro"},
         "doubao-seed-2.1-pro": {"doubao-seed-2-1-pro-260915"},
         "MiniMax-M3.1-Flash": {"MiniMax-M3.1-Flash"},
+        "hy4": {"hy4"},
     }
     assert {r["model"] for r in rows} == set(expected_snapshots)
 
@@ -212,7 +213,11 @@ def test_load_inputs_uses_six_pinned_single_snapshot_models():
     for row in rows:
         assert row.get("api_error") is None
         for rd in row.get("rounds") or []:
-            rm = (rd.get("llm") or {}).get("response_model")
+            llm = rd.get("llm") or {}
+            rp = llm.get("request_params") or {}
+            assert rp.get("max_tokens") == 65536
+            assert rp.get("stream") is True
+            rm = llm.get("response_model")
             if rm:
                 observed_by_model[row["model"]].add(rm)
     assert observed_by_model == expected_snapshots
@@ -346,32 +351,32 @@ def artifact(name):
     return json.loads((OUT / name).read_text(encoding="utf-8"))
 
 
-def test_causal_triage_6model_65k_report_and_hashes():
+def test_causal_triage_7model_pure65k_report_and_hashes():
     _, _, live_hashes = load_inputs()
     report = artifact("CAUSAL_TRIAGE_REPORT.json")
     assert report["pilot_version"] == "0.63.1"
     assert report["input_sha256"] == live_hashes
 
     sr = report["independent_single_round"]
-    assert sr["units"] == 1350
-    assert sr["failed_units"] == 1113
-    assert sr["syntax_blocked"] == 915
-    assert sr["probed_units"] == 112
-    assert sr["instant_fixes"] == 5
-    assert sr["probes_introducing_new_errors"] == 0
+    assert sr["units"] == 1575
+    assert sr["failed_units"] == 1287
+    assert sr["syntax_blocked"] == 1067
+    assert sr["probed_units"] == 120
+    assert sr["instant_fixes"] == 10
+    assert sr["probes_introducing_new_errors"] == 1
     assert sr["historical_replay_mismatches"] == 0
 
     af = report["all_failed_rounds"]
-    assert af["units"] == 2217
-    assert af["probes_introducing_new_errors"] == 0
+    assert af["units"] == 2526
+    assert af["probes_introducing_new_errors"] == 2
     assert af["historical_replay_mismatches"] == 0
 
 
-def test_gcr_census_and_local_pilot_replay_6model_65k():
+def test_gcr_census_and_local_pilot_replay_7model_pure65k():
     rows, _, _ = load_inputs()
     gcr = [r for r in rows if r["baseline"] == "vanilla_gcr"]
     census = artifact("GCR_CENSUS.json")
-    assert len(gcr) == len(census) == 450
+    assert len(gcr) == len(census) == 525
 
     screens = {
         key(r)
@@ -379,15 +384,15 @@ def test_gcr_census_and_local_pilot_replay_6model_65k():
         if r["stability"]["delete_to_pass"] or r["stability"]["cross_block_regression"]
     }
     audits = artifact("GCR_SOURCE_AUDIT.json")
-    assert len(audits) == len(screens) == 156
+    assert len(audits) == len(screens) == 169
     assert {key(a) for a in audits} == screens
 
     reg_audits = [a for a in audits if a["screen"]["cross_block_regression"]]
     del_audits = [a for a in audits if a["screen"]["delete_to_pass"]]
-    assert len(reg_audits) == 117
-    assert len(del_audits) == 45
-    assert sum(bool(a["replayed_regression_events"]) for a in reg_audits) == 117
-    assert sum(a["replayed_regression_events"] for a in audits) == 716
+    assert len(reg_audits) == 124
+    assert len(del_audits) == 51
+    assert sum(bool(a["replayed_regression_events"]) for a in reg_audits) == 124
+    assert sum(a["replayed_regression_events"] for a in audits) == 796
 
     for case in audits:
         assert case["replayed_regression_events"] == sum(
@@ -422,22 +427,23 @@ def test_all_three_held_out_paths_are_rejected_without_opening_files():
         isolation_audit("open", ("CODER2_FILLED.csv", "w", 0))
 
 
-def test_phase3_design_spec_matches_6model_65k_canonical_numbers():
+def test_phase3_design_spec_matches_7model_pure65k_canonical_numbers():
     design = (ROOT / "research/docs/PHASE3_DESIGN_SPEC.md").read_text(encoding="utf-8")
     for token in (
         "max_tokens=65536",
-        "1,800",
-        "1,113 / 1,350",
-        "915 / 1,113",
-        "5 / 112",
-        "117 / 450",
-        "45 / 450",
-        "156 / 450",
-        "716",
-        "dashscope/kimi-k3.1-pro",
+        "2,100",
+        "1,287 / 1,575",
+        "1,067 / 1,287",
+        "10 / 120",
+        "124 / 525",
+        "51 / 525",
+        "169 / 525",
+        "796",
+        "moonshot/kimi-k3.1-pro",
         "doubao-seed-2.1-pro",
         "MiniMax-M3.1-Flash",
+        "`hy4`",
     ):
-        assert token in design, f"Missing canonical 6-model 65k token: {token}"
-    for stale in ("max_tokens=32768", "424/534", "2/39", "28 / 225", "30 / 225"):
-        assert stale not in design, f"Stale 32k token remained in PHASE3_DESIGN_SPEC.md: {stale}"
+        assert token in design, f"Missing canonical 7-model pure-65k token: {token}"
+    for stale in ("max_tokens=32768", "dashscope/kimi-k3.1-pro", "424/534", "2/39", "28 / 225", "30 / 225"):
+        assert stale not in design, f"Stale token remained in PHASE3_DESIGN_SPEC.md: {stale}"

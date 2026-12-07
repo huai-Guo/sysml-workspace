@@ -15,7 +15,7 @@
      - **`Regress%`、`Del2Pass%`**：明确保留为 **RQ1 诊断指标**，辅助解释修复稳健性；
      - **标准配对统计检验**：二元 `CSR` 采用精确 **McNemar** + **Holm-Bonferroni** 多重校正；多轮或连续指标按需求配对并报告 **配对 Bootstrap 95% 置信区间**，配对检验可用 **Wilcoxon Signed-Rank**，效应量优先报告 **配对差（paired difference）** 或 **配对秩二列相关（paired rank-biserial correlation）**。
 2. **主线二（生成模型是否符合原始需求）——三类公开标准方法互补**
-   - 已有证据与文献一致表明：传统文本指标（`BLEU`/`CodeBLEU`）对声明式系统模型严重失真（`SysMBench` 中传统 BLEU 最高仅约 4%，本论文已排除）；纯词法规则在 30 条诊断样本上仅覆盖 `5/183` 段（[PHASE3_PROBLEM_EVIDENCE.md](PHASE3_PROBLEM_EVIDENCE.md#L32)）。因此，主线二**不自造指标**，直接采用以下 **3 类已公开发表的互补标准方法**：
+   - 已有证据与文献一致表明：传统文本指标（`BLEU`/`CodeBLEU`）对声明式系统模型严重失真（`SysMBench` 中传统 BLEU 最高仅约 4%，本论文已排除）；纯词法规则召回同样高度受限（当前 7 模型纯 65K 基线上 `static_auditor` 触发率仅 `9/317 = 2.8%`，详见 [AUDIT_REPORT_7MODEL_PURE65K.md](AUDIT_REPORT_7MODEL_PURE65K.md)）。因此，主线二**不自造指标**，直接采用以下 **3 类已公开发表的互补标准方法**：
      1. **自动语义对齐：`SysMEval-P / R / F1`**（Jin et al., 2025, [arXiv:2508.03215](https://arxiv.org/abs/2508.03215)）——衡量生成模型与参考模型的语义一致性（官方提示词只接收这两个模型，不直接读取原始需求；原样复用两份上游镜像逐字节一致的 [sysm-eval-p.txt](../data/raw/src01_02_cmu_gcr_sysmbench/evaluation_scripts/Evaluation_Prompts/sysm-eval-p.txt) 与 [sysm-eval-r.txt](../data/raw/src01_02_cmu_gcr_sysmbench/evaluation_scripts/Evaluation_Prompts/sysm-eval-r.txt)）；
      2. **可复算结构匹配：实体与关系 `P / R / F1`**（Chen et al., *MODELS 2023*, [DOI](https://doi.org/10.1109/MODELS58315.2023.00037)）——基于 Pilot 语义模型按类别、名称与词元相似度阈值计算确定性结构匹配（本地实现见 [topo_metrics.py](../eval/topo_metrics.py#L117)）；
      3. **人工需求直连核查：基于 SEQUAL 的人工盲审**（Lindland, Sindre & Sølvberg, *IEEE Software 1994*）——三者中唯一直接对照**书面需求与生成模型**的评价项，分别按 Semantic Validity 与 Semantic Completeness 审定错建/矛盾与遗漏内容。
@@ -64,7 +64,7 @@ SysML v2 具有高度表达灵活性。结合本论文诊断集人工裁定经�
 | --- | --- | --- | --- |
 | **L1 书面直证（Written-Explicit）** | 需求文本明文陈述的对象、属性、数量、端口方向、状态/动作转移分支与逻辑约束 | “connecting rod offers two length-2 bolt variants”、“from paused ... resume to running or advance to stopped” | **直接作为强制核验义务**，缺失或违背直接计入 `violated_or_missing` |
 | **L2 确定性结构/逻辑派生（Logically Derived）** | 仅需 L1 书面义务 + SysML v2 语言静态规则（Pilot AST、控制流/迁移有向边、约束引用闭包）即可逻辑推出，无需外部物理假设 | `vehicle.engine.cylinderCount == 4 implies usesFourCylinderActions` 存在但 `providePower4` 从未出现在约束表达式中 → 标志与动作发生性无约束绑定 | **计入语义缺口**，必须同时给出 L1 源句与 L2 结构/图见证 |
-| **L3 领域规则/物理常识（Domain-Grounded）** | 依赖外部物理定律、单位换算体系（如 `1 SI::m == 1000 SI::mm`）或领域默认工程约定（如“共享测量基准下车高高于座椅高度”） | 单位制折算、未写明的默认安全边界或物理互斥公理 | **必须显式标注规则出处与假设前提**；除非评测前已在基准中冻结前提（见 [PHASE3_PROBLEM_EVIDENCE.md](PHASE3_PROBLEM_EVIDENCE.md#L20)），否则**不混入书面违背扣分** |
+| **L3 领域规则/物理常识（Domain-Grounded）** | 依赖外部物理定律、单位换算体系（如 `1 SI::m == 1000 SI::mm`）或领域默认工程约定（如“共享测量基准下车高高于座椅高度”） | 单位制折算、未写明的默认安全边界或物理互斥公理 | **必须显式标注规则出处与假设前提**；除非评测前已在基准中冻结前提，否则**不混入书面违背扣分** |
 
 **三态输出硬性规定**：任一条义务或模型声明均须严格判定为以下三态之一，禁止在证据不足时强行二值化：
 - `supported`（有明确源码锚点 + AST/结构语义一致支持）；
@@ -73,38 +73,38 @@ SysML v2 具有高度表达灵活性。结合本论文诊断集人工裁定经�
 
 ---
 
-## 四、用诊断集 3 个真实错例检验各类方法
+## 四、用 3 个典型语义错例（定性说明例）检验各类方法
 
-本节从 [SILENT_SEMANTIC_ADJUDICATIONS.json](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json) 抽取已确认语义缺口的 3 个典型案例（含 1 个同需求覆盖对照案例），实测各类方法在真实 SysML v2 输出上的适用性与盲区：
+> **口径说明**：本节 3 个案例保留自早期开发探索阶段的定性语义观察，**仅用于定性说明各类文献评价方法的检出能力与盲区，不参与当前 7 模型纯原生 65K 的任何定量统计**（当前最新定量结果统一以 [AUDIT_REPORT_7MODEL_PURE65K.md](AUDIT_REPORT_7MODEL_PURE65K.md) 为准）。
 
-### 案例 1：割草机连杆螺栓错建 + 力端口缺方向（`ann_142` vs 对照 `ann_122`，样本 `dev_src05_092`）
-- **书面需求**：`The connecting rod offers two length-2 bolt variants: 2.5-mass steel and 2.0-mass aluminum.` 且要求 `mating output and input force ports`（参见 [SILENT_SEMANTIC_ADJUDICATIONS.json](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L138)）。
-- **错例特征（`ann_142`, DeepSeek `vanilla_gcr`, `S1.4 + S1.1`）**：
-  - 将变体直接建为 `part def SteelConnectingRod :> ConnectingRod` 与 `AluminumConnectingRod :> ConnectingRod`，源码中**没有任何 `Bolt` 定义或 `bolt` 用法**（[源码锚点](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L4556-L4580)）；
-  - `OutputForcePort`/`InputForcePort` 仅继承空标签 `port def ForcePort { attribute force : ISQ::ForceValue; }`，**缺失 `in`/`out` 方向修饰符**（[源码锚点](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L4583-L4607)）。
-- **对照组（`ann_122`, Qwen `vanilla_gcr`, `source_covered`）**：
-  - 正确在 `ConnectingRod` 内建模 `variation part bolt : Bolt[1]` 与 `SteelBolt`/`AluminumBolt`，且端口使用 `out item force` / `in item force`；但同时引入了需求未明言的 `MechanicalComponent` 抽象与 `wheel1..wheel4` 展开写法（[源码](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L140)）。
+### 案例 1：割草机连杆螺栓错建 + 力端口缺方向（定性例 `dev_src05_092`）
+- **书面需求**：`The connecting rod offers two length-2 bolt variants: 2.5-mass steel and 2.0-mass aluminum.` 且要求 `mating output and input force ports`。
+- **错例特征（`S1.4 + S1.1`）**：
+  - 将变体直接建为 `part def SteelConnectingRod :> ConnectingRod` 与 `AluminumConnectingRod :> ConnectingRod`，源码中**没有任何 `Bolt` 定义或 `bolt` 用法**；
+  - `OutputForcePort`/`InputForcePort` 仅继承空标签 `port def ForcePort { attribute force : ISQ::ForceValue; }`，**缺失 `in`/`out` 方向修饰符**。
+- **对照组（`source_covered`）**：
+  - 正确在 `ConnectingRod` 内建模 `variation part bolt : Bolt[1]` 与 `SteelBolt`/`AluminumBolt`，且端口使用 `out item force` / `in item force`；但同时引入了需求未明言的 `MechanicalComponent` 抽象与 `wheel1..wheel4` 展开写法。
 - **方法检验结论**：
-  - *纯关键词/正则匹配*：**漏报**（`ann_142` 中同样出现 `steel`、`aluminum`、`length = 2`、`2.5`、`2.0` 与 `OutputForcePort`）；
-  - *纯 ArDoCo（TEAM/MEAT）*：可借 `TEAM` 检出文本实体 `bolt` 缺失，但对 `port def` 内部缺 `in/out` 流向修饰符**不敏感**，且 `MEAT` 容易把 `ann_122` 中合法的 `MechanicalComponent` 误报为多余元素；
-  - *原版 SysMEval（`arXiv:2508.03215`）*：官方提示词明确要求 `"IGNORE formatting or identifier NAMING differences if the structure and semantics match"`，因此比严格 AST 匹配更能包容 `ann_122` 的命名/数组展开等价表达，同时能检出 `ann_142` 缺失 `Bolt` 原子声明；但在极细粒度端口方向修饰符（`S1.1`）上仍可能出现模糊判断；
-  - *SEQUAL 人工评估（Lindland et al., 1994）*：按 **Semantic Validity / Completeness** 逐项审阅，可精确捕捉 `S1.4` 错建与 `S1.1` 缺 `in`/`out` 方向，同时确认 `ann_122` 为合法辅助抽象。
+  - *纯关键词/正则匹配*：**漏报**（错例中同样出现 `steel`、`aluminum`、`length = 2`、`2.5`、`2.0` 与 `OutputForcePort`）；
+  - *纯 ArDoCo（TEAM/MEAT）*：可借 `TEAM` 检出文本实体 `bolt` 缺失，但对 `port def` 内部缺 `in/out` 流向修饰符**不敏感**，且 `MEAT` 容易把对照组中合法的 `MechanicalComponent` 误报为多余元素；
+  - *原版 SysMEval（`arXiv:2508.03215`）*：官方提示词明确要求 `"IGNORE formatting or identifier NAMING differences if the structure and semantics match"`，因此比严格 AST 匹配更能包容命名/数组展开等价表达，同时能检出缺失 `Bolt` 原子声明；但在极细粒度端口方向修饰符（`S1.1`）上仍可能出现模糊判断；
+  - *SEQUAL 人工评估（Lindland et al., 1994）*：按 **Semantic Validity / Completeness** 逐项审阅，可精确捕捉 `S1.4` 错建与 `S1.1` 缺 `in`/`out` 方向，同时确认辅助抽象合法。
 
-### 案例 2：秒表状态机分支退化为单条线性序列（`ann_139`，样本 `dev_src05_094`）
-- **书面需求**：`From the paused mode, receiving a vehicle off signal can either resume operation by transitioning back to running or advance to the stopped state.`（[SILENT_SEMANTIC_ADJUDICATIONS.json](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L3852)）。
-- **错例特征（`ann_139`, GLM `vanilla_gcr`, `S1.2`）**：
+### 案例 2：秒表状态机分支退化为单条线性序列（定性例 `dev_src05_094`）
+- **书面需求**：`From the paused mode, receiving a vehicle off signal can either resume operation by transitioning back to running or advance to the stopped state.`。
+- **错例特征（`S1.2`）**：
   - `ready`、`running`、`paused`、`stopped` 四个状态占位节点及 `pausedToRunning`、`pausedToStopped` 六个信号接收动作**全部存在**；
-  - 更具欺骗性的是，**文件头部注释（第 7–15 行）完整写出了正确的状态转移表**；但主体 `StopwatchControllerBehavior` 却用一条裸顺序链 `first ready; then running; ... then paused; then pausedToRunning; then running; then pausedToStopped; then stopped; ...` 串死，按源码实际控制流有向边，从 `paused` 只能沿链走向 `running`，缺乏从 `paused` 直接分叉至 `stopped` 的分支边（[源码](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L3854) 与 [PHASE3_PROBLEM_EVIDENCE.md](PHASE3_PROBLEM_EVIDENCE.md#L35)）。
+  - 更具欺骗性的是，**文件头部注释完整写出了正确的状态转移表**；但主体 `StopwatchControllerBehavior` 却用一条裸顺序链 `first ready; then running; ... then paused; then pausedToRunning; then running; then pausedToStopped; then stopped; ...` 串死，按源码实际控制流有向边，从 `paused` 只能沿链走向 `running`，缺乏从 `paused` 直接分叉至 `stopped` 的分支边。
 - **方法检验结论**：
   - *ArDoCo / 元素存在性匹配 / Chen et al. MODELS 2023 节点级匹配*：**漏报或严重低估**（所有具名实体 100% 存在）；
   - *ADDiff / 行为轨迹语义差分（Maoz et al., *ASE 2011*）*：基于活动图执行轨迹与可达边抽取，可确定性检出 `paused -> stopped` 分支边缺失；
-  - *原版 SysMEval（`arXiv:2508.03215`）*：若受文件头部注释（第 7–15 行）与动作命名 `pausedToStopped` 诱导，存在漏判风险——这属于公开 LLM 裁判方法固有的 **Threats to Validity**，必须在论文中如实披露并用 **SEQUAL 人工抽样审查**交叉校验；而静态控制流检查则归属本论文 **Agent 内部技术方案**，不单独包装为评测指标。
+  - *原版 SysMEval（`arXiv:2508.03215`）*：若受文件头部注释与动作命名 `pausedToStopped` 诱导，存在漏判风险——这属于公开 LLM 裁判方法固有的 **Threats to Validity**，必须在论文中如实披露并用 **SEQUAL 人工抽样审查**交叉校验；而静态控制流检查则归属本论文 **Agent 内部技术方案**，不单独包装为评测指标。
 
-### 案例 3：车辆产品线配置标志与可选动作脱节（`ann_128`，样本 `dev_src04_079`）
-- **书面需求**：`The superset model introduces compatibility constraints across structural and behavioral variation points. A four-cylinder engine pairs exclusively with a manual transmission and corresponding torque actions...`（[SILENT_SEMANTIC_ADJUDICATIONS.json](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L2045)）。
-- **错例特征（`ann_128`, Qwen `vanilla_gcr`, `S1.3`）**：
+### 案例 3：车辆产品线配置标志与可选动作脱节（定性例 `dev_src04_079`）
+- **书面需求**：`The superset model introduces compatibility constraints across structural and behavioral variation points. A four-cylinder engine pairs exclusively with a manual transmission and corresponding torque actions...`。
+- **错例特征（`S1.3`）**：
   - `VehicleSuperset` 同时声明了布尔属性 `usesFourCylinderActions : Boolean`、`usesSixCylinderActions : Boolean` 与可选动作 `action providePower4 : ProvidePower4[0..1]`、`action providePower6 : ProvidePower6[0..1]`；
-  - 但模型中所有 `assert constraint` 仅把 `engine.cylinderCount` 约束到上述布尔属性，**没有任何约束将布尔属性或 `cylinderCount` 与 `providePower4` / `providePower6` 的实际发生或重数绑定**（[源码锚点](../results/rq1_open_coding/SILENT_SEMANTIC_ADJUDICATIONS.json#L2273-L2321)）。
+  - 但模型中所有 `assert constraint` 仅把 `engine.cylinderCount` 约束到上述布尔属性，**没有任何约束将布尔属性或 `cylinderCount` 与 `providePower4` / `providePower6` 的实际发生或重数绑定**。
 - **方法检验结论**：
   - *实体存在性 / 词法规则匹配*：**完全漏报**（属性、动作和约束关键词全部齐全）；
   - *CDDiff / 形式化约束见证（Maoz et al., *ECOOP 2011*）*：对可编码进 Alloy/SMT 的约束子集，可直接构造反例赋值 `(cylinderCount = 4, usesFourCylinderActions = true, providePower4.size = 0)`，确定性极强；但在自然语言自动转译上覆盖范围受限；

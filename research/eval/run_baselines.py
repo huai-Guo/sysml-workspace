@@ -670,13 +670,31 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
     if args.no_summary:
         return {"skipped_summary": True, "models": models, "baselines": baselines}
 
+    observed_temps: dict[str, list[float]] = {}
+    observed_max_tokens: dict[str, list[int]] = {}
+    for m in models:
+        ts: set[float] = set()
+        mts: set[int] = set()
+        for recs in (all_runs.get(m) or {}).values():
+            for rec in recs:
+                for rd in rec.get("rounds") or []:
+                    rp = (rd.get("llm") or {}).get("request_params") or {}
+                    if rp.get("temperature") is not None:
+                        ts.add(float(rp["temperature"]))
+                    if rp.get("max_tokens") is not None:
+                        mts.add(int(rp["max_tokens"]))
+        observed_temps[m] = sorted(ts)
+        observed_max_tokens[m] = sorted(mts)
+
     run_config = {
         "split": str(split_path.relative_to(REPO_ROOT)).replace("\\", "/") if split_path.is_relative_to(REPO_ROOT) else str(split_path),
         "sample_count": len(samples),
         "models": models,
         "baselines": baselines,
         "temperature": args.temperature,
+        "observed_temperatures_by_model": observed_temps,
         "max_tokens": args.max_tokens,
+        "observed_max_tokens_by_model": observed_max_tokens,
         "timeout_seconds": args.timeout,
         "tpm_limit": args.tpm_limit,
         "seed": args.seed,
