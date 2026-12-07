@@ -65,6 +65,17 @@ SPLIT_PATHS: dict[str, Path] = {
     "split2b_blind_revise": PROCESSED_DIR / "split2b_blind_revise.jsonl",
 }
 
+MODEL_DEFAULT_TEMPERATURES: dict[str, float] = {
+    "hy4": 1.0,
+    "moonshot/kimi-k3.1-pro": 1.0,
+}
+
+
+def resolve_model_temperature(model: str, temperature_override: float | None = None) -> float:
+    if temperature_override is not None:
+        return float(temperature_override)
+    return MODEL_DEFAULT_TEMPERATURES.get(model, 0.0)
+
 
 async def _validate_pinned_locked(
     validator: PilotSubprocessValidator,
@@ -441,6 +452,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--tpm-limit", type=int, default=500000)
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        default=None,
+        help="Optional temperature override; defaults to per-model protocol (hy4=1.0, others=0.0).",
+    )
     parser.add_argument("--max-tokens", type=int, default=65536)
     parser.add_argument("--timeout", type=float, default=900.0)
     parser.add_argument(
@@ -464,6 +481,7 @@ async def run_live_evaluation(
     cfg: ThesisAgentConfig,
     output_dir: Path,
     concurrency: int = 6,
+    temperature: float | None = None,
     max_tokens: int = 65536,
     timeout: float = 900.0,
     tpm_limit: int = 500000,
@@ -532,6 +550,7 @@ async def run_live_evaluation(
                 target_lock: asyncio.Lock = ckpt_lock,
             ) -> None:
                 sid = str(sample_obj["sample_id"])
+                eff_temp = resolve_model_temperature(target_model, temperature)
                 async with sem:
                     rec = await run_thesis_agent_sample(
                         sample=sample_obj,
@@ -541,6 +560,7 @@ async def run_live_evaluation(
                         validator=validator,
                         val_lock=val_lock,
                         config=cfg,
+                        temperature=eff_temp,
                         max_tokens=max_tokens,
                     )
                 async with target_lock:
@@ -622,6 +642,7 @@ def main(argv: list[str] | None = None) -> int:
             cfg=cfg,
             output_dir=args.output_dir,
             concurrency=args.concurrency,
+            temperature=args.temperature,
             max_tokens=args.max_tokens,
             timeout=args.timeout,
             tpm_limit=args.tpm_limit,

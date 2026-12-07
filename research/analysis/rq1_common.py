@@ -15,9 +15,10 @@ MODELS = (
     "dashscope__deepseek-v4.1-flash",
     "qwen4-max",
     "zhipu__glm-5.4",
-    "dashscope__kimi-k3.1-pro",
+    "moonshot__kimi-k3.1-pro",
     "doubao-seed-2.1-pro",
     "MiniMax-M3.1-Flash",
+    "hy4",
 )
 SINGLE = ("zero_shot", "few_shot", "cot")
 BASELINES = (*SINGLE, "vanilla_gcr")
@@ -127,9 +128,10 @@ def load_inputs():
                     "dashscope__deepseek-v4.1-flash": "deepseek-v4.1-flash-1017",
                     "qwen4-max": "qwen4-max",
                     "zhipu__glm-5.4": "glm-5.4",
-                    "dashscope__kimi-k3.1-pro": "kimi-k3.1-pro",
+                    "moonshot__kimi-k3.1-pro": "kimi-k3.1-pro",
                     "doubao-seed-2.1-pro": "doubao-seed-2-1-pro-260915",
                     "MiniMax-M3.1-Flash": "MiniMax-M3.1-Flash",
+                    "hy4": "hy4",
                 }[model]
                 assert all(
                     (rd.get("llm") or {}).get("response_model") == expected

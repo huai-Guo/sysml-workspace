@@ -24,9 +24,10 @@ EVAL_MODELS: tuple[str, ...] = (
     "dashscope/deepseek-v4.1-flash",
     "qwen4-max",
     "zhipu/glm-5.4",
-    "dashscope/kimi-k3.1-pro",
+    "moonshot/kimi-k3.1-pro",
     "doubao-seed-2.1-pro",
     "MiniMax-M3.1-Flash",
+    "hy4",
 )
 
 
