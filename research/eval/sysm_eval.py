@@ -448,13 +448,20 @@ def main(argv: list[str] | None = None) -> int:
             stream=args.stream,
         )
         sem = asyncio.Semaphore(max(1, args.concurrency))
-        cached: dict[str, dict[str, Any]] = {}
+        def _row_cache_key(r: dict[str, Any], fallback_sid: str) -> tuple[str, str, str]:
+            return (
+                str(r.get("model") or ""),
+                str(r.get("method") or r.get("baseline") or ""),
+                str(r.get("sample_id") or fallback_sid),
+            )
+
+        cached: dict[tuple[str, str, str], dict[str, Any]] = {}
         if args.output_json and args.output_json.is_file():
             try:
                 prev = json.loads(args.output_json.read_text(encoding="utf-8"))
                 for r in prev.get("records") or []:
                     if isinstance(r, dict) and r.get("sample_id") and r.get("precision_score") is not None and r.get("recall_score") is not None:
-                        cached[str(r["sample_id"])] = r
+                        cached[_row_cache_key(r, str(r["sample_id"]))] = r
             except (OSError, json.JSONDecodeError, TypeError):
                 cached = {}
 
@@ -469,8 +476,9 @@ def main(argv: list[str] | None = None) -> int:
 
             async def _eval_row(idx: int, row: dict[str, Any]) -> dict[str, Any]:
                 sid = str(row.get("sample_id") or f"row_{idx}")
-                if sid in cached:
-                    return cached[sid]
+                ckey = _row_cache_key(row, sid)
+                if ckey in cached:
+                    return cached[ckey]
                 async with sem:
                     return await evaluate_sysmeval_pair(
                         sample_id=sid,
@@ -479,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
                         judge_fn=judge_fn,
                         metadata={
                             k: row[k]
-                            for k in ("domain", "grammar", "difficulty")
+                            for k in ("model", "method", "baseline", "domain", "grammar", "difficulty")
                             if k in row
                         },
                     )

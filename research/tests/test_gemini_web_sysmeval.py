@@ -353,5 +353,129 @@ def test_selectors_json_and_cli_pack_score_on_real_dev_sample(tmp_path: Path) ->
     (work_dir / "raw_responses.jsonl").write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
     assert neon_main(["score", "--work-dir", str(work_dir)]) == 0
     summary = json.loads((work_dir / "SUMMARY_SYSMEVAL.json").read_text(encoding="utf-8"))
+    assert summary["run_complete"] is True
     assert summary["by_model_method"]["qwen4-max::vanilla_gcr"]["full_split"]["mean_f1"] == pytest.approx(1.0)
     assert summary["test_retest"]["f1"]["exact_match_rate"] == pytest.approx(1.0)
+
+
+def test_score_marks_incomplete_when_judge_responses_missing(tmp_path: Path) -> None:
+    split_path, inputs = _write_fake_split_and_results(tmp_path)
+    work_dir = tmp_path / "incomplete_work"
+    pack_blind_tasks(split_path=split_path, input_paths=inputs, out_dir=work_dir, retest_count=0, seed=42)
+    queue = [
+        json.loads(ln)
+        for ln in (work_dir / "tasks_queue.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    # Only return responses for the first 2 tasks (leaving other valid samples unreturned)
+    raw_lines = [
+        json.dumps(
+            {
+                "task_uid": t["task_uid"],
+                "metric": t["metric"],
+                "prompt_sha256": t["prompt_sha256"],
+                "timestamp_utc": "2026-12-07T08:00:00Z",
+                "ui_model_label": "Gemini Web (Neon)",
+                "runner_mode": "cdp",
+                "attempt": 1,
+                "final_status": "ok",
+                "parsed": {"numerator": 4.0, "denominator": 4.0, "score": 1.0, "parse_status": "ok"},
+                "raw_response": "Score: 4/4",
+            },
+            ensure_ascii=False,
+        )
+        for t in queue[:2]
+    ]
+    (work_dir / "raw_responses.jsonl").write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
+
+    summary = score_blind_run(work_dir=work_dir)
+    assert summary["run_complete"] is False
+    assert summary["missing_judge_tasks"] == len(queue) - 2
+    mm = summary["by_model_method"]["qwen4-max::vanilla_gcr"]
+    assert mm["complete"] is False
+    assert mm["invalid_zero_n"] == 1
+    assert mm["missing_judge_n"] >= 2
+    # Official full_split mean must NOT silently treat missing judge responses as 0.0
+    assert mm["full_split"]["mean_f1"] is None
+
+
+def test_cross_judge_aligns_by_model_method_sample_id_without_mixing(tmp_path: Path) -> None:
+    split_path, inputs1 = _write_fake_split_and_results(tmp_path)
+    # Add a second method (thesis_agent) on the exact same sample_ids
+    res2 = tmp_path / "thesis_agent.jsonl"
+    rows2 = [
+        {
+            "sample_id": f"dev_mock_{i:03d}",
+            "model": "qwen4-max",
+            "baseline": "thesis_agent",
+            "valid": i <= 3,
+            "rounds": [{"source": f"package GenTA{i} {{ part def P{i}; }}" if i <= 3 else ""}],
+        }
+        for i in range(1, 5)
+    ]
+    res2.write_text("\n".join(json.dumps(r) for r in rows2) + "\n", encoding="utf-8")
+
+    work_dir = tmp_path / "multi_mm_work"
+    pack_blind_tasks(
+        split_path=split_path,
+        input_paths=[*inputs1, res2],
+        out_dir=work_dir,
+        retest_count=0,
+        seed=42,
+    )
+    manifest = json.loads((work_dir / "blind_manifest.json").read_text(encoding="utf-8"))
+    raw_lines = []
+    for uid, meta in manifest.items():
+        # Give vanilla_gcr score=0.50 (2/4) and thesis_agent score=1.00 (4/4)
+        score_str = "2/4" if meta["method"] == "vanilla_gcr" else "4/4"
+        num = 2.0 if meta["method"] == "vanilla_gcr" else 4.0
+        raw_lines.append(
+            json.dumps(
+                {
+                    "task_uid": uid,
+                    "metric": meta["metric"],
+                    "prompt_sha256": meta["prompt_sha256"],
+                    "timestamp_utc": "2026-12-07T08:05:00Z",
+                    "ui_model_label": "Gemini Web (Neon)",
+                    "runner_mode": "cdp",
+                    "attempt": 1,
+                    "final_status": "ok",
+                    "parsed": {"numerator": num, "denominator": 4.0, "score": num / 4.0, "parse_status": "ok"},
+                    "raw_response": f"Score: {score_str}",
+                },
+                ensure_ascii=False,
+            )
+        )
+    (work_dir / "raw_responses.jsonl").write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
+
+    # 1. Cross-judge WITHOUT model/method keys on multi-method run must raise ValueError
+    bad_cj = tmp_path / "bad_cj.json"
+    bad_cj.write_text(
+        json.dumps({"judge_model": "hy4-flash", "records": [{"sample_id": "dev_mock_001", "f1_score": 0.5}]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="model"):
+        score_blind_run(work_dir=work_dir, cross_judge_json=bad_cj)
+
+    # 2. Cross-judge WITH (model, method, sample_id) keys aligns cleanly with exact match (MAD=0.0)
+    good_cj = tmp_path / "good_cj.json"
+    good_cj.write_text(
+        json.dumps(
+            {
+                "judge_model": "hy4-flash",
+                "records": [
+                    {"model": "qwen4-max", "method": "vanilla_gcr", "sample_id": f"dev_mock_{i:03d}", "f1_score": 0.5}
+                    for i in range(1, 4)
+                ]
+                + [
+                    {"model": "qwen4-max", "method": "thesis_agent", "sample_id": f"dev_mock_{i:03d}", "f1_score": 1.0}
+                    for i in range(1, 4)
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    summary = score_blind_run(work_dir=work_dir, cross_judge_json=good_cj)
+    assert summary["cross_judge"]["match_key"] == "(model, method, sample_id)"
+    assert summary["cross_judge"]["f1_alignment"]["n_pairs"] == 6
+    assert summary["cross_judge"]["f1_alignment"]["mad"] == pytest.approx(0.0)

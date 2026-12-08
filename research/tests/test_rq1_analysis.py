@@ -359,16 +359,16 @@ def test_causal_triage_7model_pure65k_report_and_hashes():
 
     sr = report["independent_single_round"]
     assert sr["units"] == 1575
-    assert sr["failed_units"] == 1287
-    assert sr["syntax_blocked"] == 1067
-    assert sr["probed_units"] == 120
-    assert sr["instant_fixes"] == 10
-    assert sr["probes_introducing_new_errors"] == 1
+    assert sr["failed_units"] == 1278
+    assert sr["syntax_blocked"] == 1045
+    assert sr["probed_units"] == 131
+    assert sr["instant_fixes"] == 12
+    assert sr["probes_introducing_new_errors"] == 3
     assert sr["historical_replay_mismatches"] == 0
 
     af = report["all_failed_rounds"]
-    assert af["units"] == 2526
-    assert af["probes_introducing_new_errors"] == 2
+    assert af["units"] == 2504
+    assert af["probes_introducing_new_errors"] == 6
     assert af["historical_replay_mismatches"] == 0
 
 
@@ -384,15 +384,15 @@ def test_gcr_census_and_local_pilot_replay_7model_pure65k():
         if r["stability"]["delete_to_pass"] or r["stability"]["cross_block_regression"]
     }
     audits = artifact("GCR_SOURCE_AUDIT.json")
-    assert len(audits) == len(screens) == 169
+    assert len(audits) == len(screens) == 167
     assert {key(a) for a in audits} == screens
 
     reg_audits = [a for a in audits if a["screen"]["cross_block_regression"]]
     del_audits = [a for a in audits if a["screen"]["delete_to_pass"]]
-    assert len(reg_audits) == 124
+    assert len(reg_audits) == 123
     assert len(del_audits) == 51
-    assert sum(bool(a["replayed_regression_events"]) for a in reg_audits) == 124
-    assert sum(a["replayed_regression_events"] for a in audits) == 796
+    assert sum(bool(a["replayed_regression_events"]) for a in reg_audits) == 123
+    assert sum(a["replayed_regression_events"] for a in audits) == 805
 
     for case in audits:
         assert case["replayed_regression_events"] == sum(
@@ -432,13 +432,13 @@ def test_phase3_design_spec_matches_7model_pure65k_canonical_numbers():
     for token in (
         "max_tokens=65536",
         "2,100",
-        "1,287 / 1,575",
-        "1,067 / 1,287",
-        "10 / 120",
-        "124 / 525",
+        "1,278 / 1,575",
+        "1,045 / 1,278",
+        "12 / 131",
+        "123 / 525",
         "51 / 525",
-        "169 / 525",
-        "796",
+        "167 / 525",
+        "805",
         "moonshot/kimi-k3.1-pro",
         "doubao-seed-2.1-pro",
         "MiniMax-M3.1-Flash",

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -329,7 +330,10 @@ async def run_thesis_agent_sample(
             {
                 "round": round_idx,
                 "route": last_route_info,
+                "candidate_extracted_ok": cand_snap.extracted_ok,
                 "candidate_sha256": cand_snap.source_sha256,
+                "candidate_source": cand_snap.source,
+                "candidate_diagnostics": cand_snap.diagnostics,
                 "candidate_valid": cand_snap.valid,
                 "candidate_error_count": cand_snap.error_count,
                 "candidate_syntax_errors": cand_snap.syntax_errors,
@@ -536,7 +540,13 @@ async def run_live_evaluation(
                     if not line.strip():
                         continue
                     obj = json.loads(line)
-                    if obj.get("api_error") is None and obj.get("sample_id"):
+                    obj_cfg = (obj.get("agent_audit") or {}).get("config")
+                    if (
+                        obj.get("api_error") is None
+                        and obj.get("sample_id")
+                        and obj.get("model") == model
+                        and (obj_cfg is None or obj_cfg == cfg.to_dict())
+                    ):
                         records_by_sid[str(obj["sample_id"])] = obj
 
             ckpt_lock = asyncio.Lock()
@@ -584,6 +594,28 @@ async def run_live_evaluation(
 
     summary_path = split_ablation_dir / "SUMMARY.json"
     summary_path.write_text(json.dumps(all_summaries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    extractor_file = REPO_ROOT / "research" / "eval" / "prompts.py"
+    split_file = SPLIT_PATHS.get(split_name)
+    run_manifest = {
+        "split": split_name,
+        "split_sha256": hashlib.sha256(split_file.read_bytes()).hexdigest() if (split_file and split_file.is_file()) else None,
+        "ablation": ablation,
+        "sample_count": len(samples),
+        "models": list(models),
+        "temperatures_by_model": {m: resolve_model_temperature(m, temperature) for m in models},
+        "max_tokens": max_tokens,
+        "timeout_seconds": timeout,
+        "stream": stream,
+        "pilot_version": cfg.pinned_pilot_version,
+        "extractor_file": "research/eval/prompts.py",
+        "extractor_sha256": hashlib.sha256(extractor_file.read_bytes()).hexdigest() if extractor_file.is_file() else None,
+        "config": cfg.to_dict(),
+    }
+    (split_ablation_dir / "RUN_MANIFEST.json").write_text(
+        json.dumps(run_manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     return all_summaries
 
 
