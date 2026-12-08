@@ -299,7 +299,7 @@ class AsyncEvalLLMClient:
                     resp = await self._client.post("chat/completions", json=payload)
                     latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
 
-                    if resp.status_code in (429, 500, 502, 503, 504):
+                    if resp.status_code in (429, 500, 502, 503, 504, 529):
                         last_err = f"HTTP {resp.status_code}: {resp.text[:300]}"
                         if attempt < self._max_retries:
                             await asyncio.sleep((2**attempt) + random.uniform(0.1, 0.5))
@@ -360,7 +360,7 @@ class AsyncEvalLLMClient:
                         attempt_payload["stream_options"] = {"include_usage": True}
 
                     async with self._client.stream("POST", "chat/completions", json=attempt_payload) as resp:
-                        if resp.status_code in (429, 500, 502, 503, 504):
+                        if resp.status_code in (429, 500, 502, 503, 504, 529):
                             err_body = (await resp.aread()).decode("utf-8", errors="replace")[:300]
                             latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
                             last_err = f"HTTP {resp.status_code}: {err_body}"

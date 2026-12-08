@@ -1,29 +1,29 @@
 {
-  "total_error_diagnostics": 75384,
-  "unique_normalized_patterns": 117,
+  "total_error_diagnostics": 71871,
+  "unique_normalized_patterns": 113,
   "top_25_diagnostic_patterns": [
     {
       "kind": "syntax",
       "normalized_message": "no viable alternative at input '<ID>'",
-      "total_occurrences": 16496,
+      "total_occurrences": 14586,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 1867,
         "doubao-seed-2.1-pro": 2966,
         "hy4": 2588,
-        "MiniMax-M3.1-Flash": 5414,
+        "MiniMax-M3.1-Flash": 3504,
         "moonshot__kimi-k3.1-pro": 828,
         "qwen4-max": 732,
         "zhipu__glm-5.4": 2101
       },
       "by_baseline": {
-        "cot": 3786,
-        "few_shot": 2293,
-        "vanilla_gcr": 7341,
-        "zero_shot": 3076
+        "cot": 3134,
+        "few_shot": 2211,
+        "vanilla_gcr": 6772,
+        "zero_shot": 2469
       },
       "by_subset": {
-        "engineering_system": 12350,
-        "grammar_stress_test": 4146
+        "engineering_system": 10862,
+        "grammar_stress_test": 3724
       },
       "examples": [
         {
@@ -55,25 +55,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Type '<ID>'.",
-      "total_occurrences": 11728,
+      "total_occurrences": 11212,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 1674,
         "doubao-seed-2.1-pro": 1394,
         "hy4": 3056,
-        "MiniMax-M3.1-Flash": 1744,
+        "MiniMax-M3.1-Flash": 1228,
         "moonshot__kimi-k3.1-pro": 1221,
         "qwen4-max": 1678,
         "zhipu__glm-5.4": 961
       },
       "by_baseline": {
-        "cot": 3422,
-        "few_shot": 581,
-        "vanilla_gcr": 5197,
-        "zero_shot": 2528
+        "cot": 3031,
+        "few_shot": 601,
+        "vanilla_gcr": 5084,
+        "zero_shot": 2496
       },
       "by_subset": {
-        "engineering_system": 10787,
-        "grammar_stress_test": 941
+        "engineering_system": 10268,
+        "grammar_stress_test": 944
       },
       "examples": [
         {
@@ -105,25 +105,25 @@
     {
       "kind": "semantic",
       "normalized_message": "An attribute must be typed by attribute definitions.",
-      "total_occurrences": 10854,
+      "total_occurrences": 10247,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 1716,
         "doubao-seed-2.1-pro": 939,
         "hy4": 2852,
-        "MiniMax-M3.1-Flash": 1617,
+        "MiniMax-M3.1-Flash": 1010,
         "moonshot__kimi-k3.1-pro": 1055,
         "qwen4-max": 1771,
         "zhipu__glm-5.4": 904
       },
       "by_baseline": {
-        "cot": 3698,
-        "few_shot": 364,
-        "vanilla_gcr": 4648,
-        "zero_shot": 2144
+        "cot": 3145,
+        "few_shot": 325,
+        "vanilla_gcr": 4611,
+        "zero_shot": 2166
       },
       "by_subset": {
-        "engineering_system": 10401,
-        "grammar_stress_test": 453
+        "engineering_system": 9785,
+        "grammar_stress_test": 462
       },
       "examples": [
         {
@@ -155,25 +155,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Feature '<ID>'.",
-      "total_occurrences": 5597,
+      "total_occurrences": 5541,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 250,
         "doubao-seed-2.1-pro": 1308,
         "hy4": 367,
-        "MiniMax-M3.1-Flash": 843,
+        "MiniMax-M3.1-Flash": 787,
         "moonshot__kimi-k3.1-pro": 346,
         "qwen4-max": 1894,
         "zhipu__glm-5.4": 589
       },
       "by_baseline": {
-        "cot": 1340,
-        "few_shot": 945,
-        "vanilla_gcr": 2659,
-        "zero_shot": 653
+        "cot": 1289,
+        "few_shot": 1156,
+        "vanilla_gcr": 2369,
+        "zero_shot": 727
       },
       "by_subset": {
-        "engineering_system": 4943,
-        "grammar_stress_test": 654
+        "engineering_system": 4863,
+        "grammar_stress_test": 678
       },
       "examples": [
         {
@@ -205,25 +205,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Element '<ID>'.",
-      "total_occurrences": 5357,
+      "total_occurrences": 5292,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 603,
         "doubao-seed-2.1-pro": 527,
         "hy4": 963,
-        "MiniMax-M3.1-Flash": 644,
+        "MiniMax-M3.1-Flash": 579,
         "moonshot__kimi-k3.1-pro": 1063,
         "qwen4-max": 1092,
         "zhipu__glm-5.4": 465
       },
       "by_baseline": {
-        "cot": 1513,
-        "few_shot": 409,
-        "vanilla_gcr": 2314,
-        "zero_shot": 1121
+        "cot": 1549,
+        "few_shot": 435,
+        "vanilla_gcr": 2211,
+        "zero_shot": 1097
       },
       "by_subset": {
-        "engineering_system": 5037,
-        "grammar_stress_test": 320
+        "engineering_system": 4960,
+        "grammar_stress_test": 332
       },
       "examples": [
         {
@@ -255,25 +255,25 @@
     {
       "kind": "semantic",
       "normalized_message": "A usage must be typed by definitions.",
-      "total_occurrences": 5341,
+      "total_occurrences": 5218,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 539,
         "doubao-seed-2.1-pro": 1917,
         "hy4": 732,
-        "MiniMax-M3.1-Flash": 776,
+        "MiniMax-M3.1-Flash": 653,
         "moonshot__kimi-k3.1-pro": 307,
         "qwen4-max": 424,
         "zhipu__glm-5.4": 646
       },
       "by_baseline": {
-        "cot": 1252,
-        "few_shot": 432,
+        "cot": 1149,
+        "few_shot": 398,
         "vanilla_gcr": 2702,
-        "zero_shot": 955
+        "zero_shot": 969
       },
       "by_subset": {
-        "engineering_system": 4786,
-        "grammar_stress_test": 555
+        "engineering_system": 4686,
+        "grammar_stress_test": 532
       },
       "examples": [
         {
@@ -305,24 +305,24 @@
     {
       "kind": "semantic",
       "normalized_message": "Cannot override a binding feature value",
-      "total_occurrences": 3571,
+      "total_occurrences": 3556,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 231,
         "doubao-seed-2.1-pro": 403,
         "hy4": 684,
-        "MiniMax-M3.1-Flash": 23,
+        "MiniMax-M3.1-Flash": 8,
         "moonshot__kimi-k3.1-pro": 191,
         "qwen4-max": 1680,
         "zhipu__glm-5.4": 359
       },
       "by_baseline": {
-        "cot": 720,
-        "vanilla_gcr": 1720,
-        "zero_shot": 615,
+        "cot": 726,
+        "vanilla_gcr": 1698,
+        "zero_shot": 616,
         "few_shot": 516
       },
       "by_subset": {
-        "engineering_system": 3539,
+        "engineering_system": 3524,
         "grammar_stress_test": 32
       },
       "examples": [
@@ -355,25 +355,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Must have at least two related elements",
-      "total_occurrences": 2090,
+      "total_occurrences": 1942,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 154,
         "doubao-seed-2.1-pro": 367,
         "hy4": 346,
-        "MiniMax-M3.1-Flash": 457,
+        "MiniMax-M3.1-Flash": 309,
         "moonshot__kimi-k3.1-pro": 136,
         "qwen4-max": 292,
         "zhipu__glm-5.4": 338
       },
       "by_baseline": {
-        "cot": 401,
-        "few_shot": 375,
-        "vanilla_gcr": 990,
-        "zero_shot": 324
+        "cot": 383,
+        "few_shot": 345,
+        "vanilla_gcr": 906,
+        "zero_shot": 308
       },
       "by_subset": {
-        "engineering_system": 1524,
-        "grammar_stress_test": 566
+        "engineering_system": 1470,
+        "grammar_stress_test": 472
       },
       "examples": [
         {
@@ -405,25 +405,25 @@
     {
       "kind": "syntax",
       "normalized_message": "mismatched input '<ID>' expecting '<ID>'",
-      "total_occurrences": 1814,
+      "total_occurrences": 1707,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 245,
         "doubao-seed-2.1-pro": 449,
         "hy4": 304,
-        "MiniMax-M3.1-Flash": 320,
+        "MiniMax-M3.1-Flash": 213,
         "moonshot__kimi-k3.1-pro": 137,
         "qwen4-max": 176,
         "zhipu__glm-5.4": 183
       },
       "by_baseline": {
-        "cot": 440,
-        "few_shot": 286,
-        "vanilla_gcr": 767,
-        "zero_shot": 321
+        "cot": 413,
+        "few_shot": 258,
+        "vanilla_gcr": 721,
+        "zero_shot": 315
       },
       "by_subset": {
-        "engineering_system": 1205,
-        "grammar_stress_test": 609
+        "engineering_system": 1167,
+        "grammar_stress_test": 540
       },
       "examples": [
         {
@@ -455,25 +455,25 @@
     {
       "kind": "semantic",
       "normalized_message": "An occurrence, item or part must be typed by occurrence definitions.",
-      "total_occurrences": 1450,
+      "total_occurrences": 1597,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 116,
         "doubao-seed-2.1-pro": 304,
         "hy4": 170,
-        "MiniMax-M3.1-Flash": 145,
+        "MiniMax-M3.1-Flash": 292,
         "moonshot__kimi-k3.1-pro": 228,
         "qwen4-max": 377,
         "zhipu__glm-5.4": 110
       },
       "by_baseline": {
-        "cot": 274,
-        "few_shot": 241,
-        "vanilla_gcr": 625,
-        "zero_shot": 310
+        "cot": 306,
+        "few_shot": 246,
+        "vanilla_gcr": 710,
+        "zero_shot": 335
       },
       "by_subset": {
-        "engineering_system": 1295,
-        "grammar_stress_test": 155
+        "engineering_system": 1409,
+        "grammar_stress_test": 188
       },
       "examples": [
         {
@@ -505,25 +505,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Cannot identify flow end (use dot notation)",
-      "total_occurrences": 981,
+      "total_occurrences": 979,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 48,
         "doubao-seed-2.1-pro": 166,
         "hy4": 145,
-        "MiniMax-M3.1-Flash": 101,
+        "MiniMax-M3.1-Flash": 99,
         "moonshot__kimi-k3.1-pro": 90,
         "qwen4-max": 214,
         "zhipu__glm-5.4": 217
       },
       "by_baseline": {
-        "cot": 218,
-        "few_shot": 176,
-        "vanilla_gcr": 414,
-        "zero_shot": 173
+        "cot": 220,
+        "few_shot": 144,
+        "vanilla_gcr": 426,
+        "zero_shot": 189
       },
       "by_subset": {
-        "engineering_system": 848,
-        "grammar_stress_test": 133
+        "engineering_system": 843,
+        "grammar_stress_test": 136
       },
       "examples": [
         {
@@ -555,25 +555,25 @@
     {
       "kind": "syntax",
       "normalized_message": "missing EOF at '<ID>'",
-      "total_occurrences": 874,
+      "total_occurrences": 855,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 107,
         "doubao-seed-2.1-pro": 181,
         "hy4": 131,
-        "MiniMax-M3.1-Flash": 187,
+        "MiniMax-M3.1-Flash": 168,
         "moonshot__kimi-k3.1-pro": 61,
         "qwen4-max": 81,
         "zhipu__glm-5.4": 126
       },
       "by_baseline": {
-        "cot": 203,
-        "few_shot": 98,
-        "vanilla_gcr": 418,
-        "zero_shot": 155
+        "cot": 197,
+        "few_shot": 95,
+        "vanilla_gcr": 410,
+        "zero_shot": 153
       },
       "by_subset": {
-        "engineering_system": 541,
-        "grammar_stress_test": 333
+        "engineering_system": 537,
+        "grammar_stress_test": 318
       },
       "examples": [
         {
@@ -604,74 +604,25 @@
     },
     {
       "kind": "semantic",
-      "normalized_message": "A flow usage must be typed by flow definitions.",
-      "total_occurrences": 639,
-      "by_model": {
-        "dashscope__deepseek-v4.1-flash": 84,
-        "doubao-seed-2.1-pro": 106,
-        "hy4": 269,
-        "MiniMax-M3.1-Flash": 55,
-        "moonshot__kimi-k3.1-pro": 3,
-        "zhipu__glm-5.4": 122
-      },
-      "by_baseline": {
-        "cot": 138,
-        "few_shot": 187,
-        "vanilla_gcr": 227,
-        "zero_shot": 87
-      },
-      "by_subset": {
-        "engineering_system": 618,
-        "grammar_stress_test": 21
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_017",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 400,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        },
-        {
-          "sample_id": "dev_src04_017",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 401,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        },
-        {
-          "sample_id": "dev_src04_017",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 402,
-          "raw_message": "A flow usage must be typed by flow definitions."
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
       "normalized_message": "Must invoke a behavior or a behavioral feature",
-      "total_occurrences": 590,
+      "total_occurrences": 660,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 48,
         "doubao-seed-2.1-pro": 62,
         "hy4": 188,
-        "MiniMax-M3.1-Flash": 73,
+        "MiniMax-M3.1-Flash": 143,
         "moonshot__kimi-k3.1-pro": 84,
         "qwen4-max": 104,
         "zhipu__glm-5.4": 31
       },
       "by_baseline": {
-        "cot": 131,
-        "few_shot": 107,
-        "vanilla_gcr": 235,
-        "zero_shot": 117
+        "cot": 109,
+        "few_shot": 96,
+        "vanilla_gcr": 284,
+        "zero_shot": 171
       },
       "by_subset": {
-        "engineering_system": 517,
+        "engineering_system": 587,
         "grammar_stress_test": 73
       },
       "examples": [
@@ -703,26 +654,75 @@
     },
     {
       "kind": "semantic",
+      "normalized_message": "A flow usage must be typed by flow definitions.",
+      "total_occurrences": 633,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 84,
+        "doubao-seed-2.1-pro": 106,
+        "hy4": 269,
+        "MiniMax-M3.1-Flash": 49,
+        "moonshot__kimi-k3.1-pro": 3,
+        "zhipu__glm-5.4": 122
+      },
+      "by_baseline": {
+        "cot": 135,
+        "few_shot": 184,
+        "vanilla_gcr": 227,
+        "zero_shot": 87
+      },
+      "by_subset": {
+        "engineering_system": 615,
+        "grammar_stress_test": 18
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_017",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 400,
+          "raw_message": "A flow usage must be typed by flow definitions."
+        },
+        {
+          "sample_id": "dev_src04_017",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 401,
+          "raw_message": "A flow usage must be typed by flow definitions."
+        },
+        {
+          "sample_id": "dev_src04_017",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 402,
+          "raw_message": "A flow usage must be typed by flow definitions."
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
       "normalized_message": "Must be an accessible feature (use dot notation for nesting)",
-      "total_occurrences": 560,
+      "total_occurrences": 584,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 67,
         "doubao-seed-2.1-pro": 49,
         "hy4": 32,
-        "MiniMax-M3.1-Flash": 127,
+        "MiniMax-M3.1-Flash": 151,
         "moonshot__kimi-k3.1-pro": 72,
         "qwen4-max": 116,
         "zhipu__glm-5.4": 97
       },
       "by_baseline": {
-        "cot": 171,
-        "few_shot": 82,
-        "vanilla_gcr": 221,
-        "zero_shot": 86
+        "cot": 143,
+        "few_shot": 79,
+        "vanilla_gcr": 248,
+        "zero_shot": 114
       },
       "by_subset": {
-        "engineering_system": 379,
-        "grammar_stress_test": 181
+        "engineering_system": 424,
+        "grammar_stress_test": 160
       },
       "examples": [
         {
@@ -754,25 +754,25 @@
     {
       "kind": "semantic",
       "normalized_message": "Couldn't resolve reference to Classifier '<ID>'.",
-      "total_occurrences": 513,
+      "total_occurrences": 519,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 92,
         "doubao-seed-2.1-pro": 117,
         "hy4": 64,
-        "MiniMax-M3.1-Flash": 33,
+        "MiniMax-M3.1-Flash": 39,
         "moonshot__kimi-k3.1-pro": 45,
         "qwen4-max": 50,
         "zhipu__glm-5.4": 112
       },
       "by_baseline": {
-        "cot": 95,
-        "vanilla_gcr": 254,
-        "zero_shot": 103,
-        "few_shot": 61
+        "cot": 97,
+        "vanilla_gcr": 260,
+        "zero_shot": 104,
+        "few_shot": 58
       },
       "by_subset": {
-        "engineering_system": 496,
-        "grammar_stress_test": 17
+        "engineering_system": 499,
+        "grammar_stress_test": 20
       },
       "examples": [
         {
@@ -802,27 +802,77 @@
       ]
     },
     {
+      "kind": "semantic",
+      "normalized_message": "Must be a valid feature",
+      "total_occurrences": 480,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 8,
+        "doubao-seed-2.1-pro": 5,
+        "hy4": 13,
+        "MiniMax-M3.1-Flash": 106,
+        "moonshot__kimi-k3.1-pro": 21,
+        "qwen4-max": 98,
+        "zhipu__glm-5.4": 229
+      },
+      "by_baseline": {
+        "cot": 24,
+        "vanilla_gcr": 273,
+        "zero_shot": 153,
+        "few_shot": 30
+      },
+      "by_subset": {
+        "engineering_system": 461,
+        "grammar_stress_test": 19
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_086",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 709,
+          "raw_message": "Must be a valid feature"
+        },
+        {
+          "sample_id": "dev_src04_086",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 727,
+          "raw_message": "Must be a valid feature"
+        },
+        {
+          "sample_id": "dev_src04_030",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "vanilla_gcr",
+          "round": 1,
+          "line": 59,
+          "raw_message": "Must be a valid feature"
+        }
+      ]
+    },
+    {
       "kind": "syntax",
       "normalized_message": "extraneous input '<ID>' expecting EOF",
-      "total_occurrences": 466,
+      "total_occurrences": 456,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 82,
         "doubao-seed-2.1-pro": 108,
         "hy4": 86,
-        "MiniMax-M3.1-Flash": 49,
+        "MiniMax-M3.1-Flash": 39,
         "moonshot__kimi-k3.1-pro": 59,
         "qwen4-max": 40,
         "zhipu__glm-5.4": 42
       },
       "by_baseline": {
         "cot": 118,
-        "few_shot": 48,
-        "vanilla_gcr": 214,
-        "zero_shot": 86
+        "few_shot": 47,
+        "vanilla_gcr": 207,
+        "zero_shot": 84
       },
       "by_subset": {
-        "engineering_system": 293,
-        "grammar_stress_test": 173
+        "engineering_system": 286,
+        "grammar_stress_test": 170
       },
       "examples": [
         {
@@ -854,25 +904,25 @@
     {
       "kind": "syntax",
       "normalized_message": "missing '<ID>' at '<ID>'",
-      "total_occurrences": 417,
+      "total_occurrences": 383,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 54,
         "doubao-seed-2.1-pro": 72,
         "hy4": 58,
-        "MiniMax-M3.1-Flash": 95,
+        "MiniMax-M3.1-Flash": 61,
         "moonshot__kimi-k3.1-pro": 31,
         "qwen4-max": 30,
         "zhipu__glm-5.4": 77
       },
       "by_baseline": {
-        "cot": 86,
+        "cot": 93,
         "few_shot": 69,
-        "vanilla_gcr": 193,
-        "zero_shot": 69
+        "vanilla_gcr": 158,
+        "zero_shot": 63
       },
       "by_subset": {
-        "engineering_system": 235,
-        "grammar_stress_test": 182
+        "engineering_system": 207,
+        "grammar_stress_test": 176
       },
       "examples": [
         {
@@ -903,119 +953,25 @@
     },
     {
       "kind": "semantic",
-      "normalized_message": "Must be a valid feature",
-      "total_occurrences": 382,
-      "by_model": {
-        "dashscope__deepseek-v4.1-flash": 8,
-        "doubao-seed-2.1-pro": 5,
-        "hy4": 13,
-        "MiniMax-M3.1-Flash": 8,
-        "moonshot__kimi-k3.1-pro": 21,
-        "qwen4-max": 98,
-        "zhipu__glm-5.4": 229
-      },
-      "by_baseline": {
-        "cot": 25,
-        "vanilla_gcr": 224,
-        "zero_shot": 103,
-        "few_shot": 30
-      },
-      "by_subset": {
-        "engineering_system": 362,
-        "grammar_stress_test": 20
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_086",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 709,
-          "raw_message": "Must be a valid feature"
-        },
-        {
-          "sample_id": "dev_src04_086",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 727,
-          "raw_message": "Must be a valid feature"
-        },
-        {
-          "sample_id": "dev_src04_030",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "vanilla_gcr",
-          "round": 1,
-          "line": 59,
-          "raw_message": "Must be a valid feature"
-        }
-      ]
-    },
-    {
-      "kind": "syntax",
-      "normalized_message": "no viable alternative at character '<ID>'",
-      "total_occurrences": 347,
-      "by_model": {
-        "doubao-seed-2.1-pro": 40,
-        "MiniMax-M3.1-Flash": 307
-      },
-      "by_baseline": {
-        "vanilla_gcr": 99,
-        "zero_shot": 76,
-        "cot": 172
-      },
-      "by_subset": {
-        "engineering_system": 308,
-        "grammar_stress_test": 39
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_004",
-          "model": "doubao-seed-2.1-pro",
-          "baseline": "vanilla_gcr",
-          "round": 4,
-          "line": 383,
-          "raw_message": "no viable alternative at character ' '"
-        },
-        {
-          "sample_id": "dev_src04_004",
-          "model": "doubao-seed-2.1-pro",
-          "baseline": "vanilla_gcr",
-          "round": 4,
-          "line": 384,
-          "raw_message": "no viable alternative at character ' '"
-        },
-        {
-          "sample_id": "dev_src04_004",
-          "model": "doubao-seed-2.1-pro",
-          "baseline": "vanilla_gcr",
-          "round": 4,
-          "line": 390,
-          "raw_message": "no viable alternative at character ' '"
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
       "normalized_message": "Subsetting/redefining feature must be constant if subsetted/redefined feature is constant",
-      "total_occurrences": 311,
+      "total_occurrences": 339,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 4,
         "doubao-seed-2.1-pro": 148,
         "hy4": 45,
-        "MiniMax-M3.1-Flash": 16,
+        "MiniMax-M3.1-Flash": 44,
         "moonshot__kimi-k3.1-pro": 56,
         "qwen4-max": 5,
         "zhipu__glm-5.4": 37
       },
       "by_baseline": {
-        "vanilla_gcr": 98,
-        "zero_shot": 80,
+        "vanilla_gcr": 120,
+        "zero_shot": 86,
         "cot": 71,
         "few_shot": 62
       },
       "by_subset": {
-        "engineering_system": 306,
+        "engineering_system": 334,
         "grammar_stress_test": 5
       },
       "examples": [
@@ -1047,56 +1003,6 @@
     },
     {
       "kind": "semantic",
-      "normalized_message": "A port must be typed by port definitions.",
-      "total_occurrences": 281,
-      "by_model": {
-        "dashscope__deepseek-v4.1-flash": 15,
-        "doubao-seed-2.1-pro": 30,
-        "hy4": 25,
-        "MiniMax-M3.1-Flash": 78,
-        "moonshot__kimi-k3.1-pro": 7,
-        "qwen4-max": 71,
-        "zhipu__glm-5.4": 55
-      },
-      "by_baseline": {
-        "cot": 99,
-        "few_shot": 23,
-        "vanilla_gcr": 104,
-        "zero_shot": 55
-      },
-      "by_subset": {
-        "engineering_system": 234,
-        "grammar_stress_test": 47
-      },
-      "examples": [
-        {
-          "sample_id": "dev_src04_013",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 63,
-          "raw_message": "A port must be typed by port definitions."
-        },
-        {
-          "sample_id": "dev_src04_013",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 69,
-          "raw_message": "A port must be typed by port definitions."
-        },
-        {
-          "sample_id": "dev_src04_013",
-          "model": "dashscope__deepseek-v4.1-flash",
-          "baseline": "cot",
-          "round": 1,
-          "line": 83,
-          "raw_message": "A port must be typed by port definitions."
-        }
-      ]
-    },
-    {
-      "kind": "semantic",
       "normalized_message": "Redefining feature must have a compatible direction",
       "total_occurrences": 275,
       "by_model": {
@@ -1109,10 +1015,10 @@
         "zhipu__glm-5.4": 72
       },
       "by_baseline": {
-        "vanilla_gcr": 149,
+        "vanilla_gcr": 150,
         "zero_shot": 58,
         "cot": 31,
-        "few_shot": 37
+        "few_shot": 36
       },
       "by_subset": {
         "engineering_system": 265,
@@ -1146,27 +1052,127 @@
       ]
     },
     {
+      "kind": "semantic",
+      "normalized_message": "A port must be typed by port definitions.",
+      "total_occurrences": 269,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 15,
+        "doubao-seed-2.1-pro": 30,
+        "hy4": 25,
+        "MiniMax-M3.1-Flash": 66,
+        "moonshot__kimi-k3.1-pro": 7,
+        "qwen4-max": 71,
+        "zhipu__glm-5.4": 55
+      },
+      "by_baseline": {
+        "cot": 108,
+        "few_shot": 32,
+        "vanilla_gcr": 90,
+        "zero_shot": 39
+      },
+      "by_subset": {
+        "engineering_system": 240,
+        "grammar_stress_test": 29
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 63,
+          "raw_message": "A port must be typed by port definitions."
+        },
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 69,
+          "raw_message": "A port must be typed by port definitions."
+        },
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 83,
+          "raw_message": "A port must be typed by port definitions."
+        }
+      ]
+    },
+    {
+      "kind": "semantic",
+      "normalized_message": "An action must be typed by action definitions.",
+      "total_occurrences": 268,
+      "by_model": {
+        "dashscope__deepseek-v4.1-flash": 31,
+        "doubao-seed-2.1-pro": 66,
+        "hy4": 29,
+        "MiniMax-M3.1-Flash": 41,
+        "moonshot__kimi-k3.1-pro": 10,
+        "qwen4-max": 61,
+        "zhipu__glm-5.4": 30
+      },
+      "by_baseline": {
+        "cot": 70,
+        "few_shot": 53,
+        "vanilla_gcr": 112,
+        "zero_shot": 33
+      },
+      "by_subset": {
+        "engineering_system": 214,
+        "grammar_stress_test": 54
+      },
+      "examples": [
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 64,
+          "raw_message": "An action must be typed by action definitions."
+        },
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 70,
+          "raw_message": "An action must be typed by action definitions."
+        },
+        {
+          "sample_id": "dev_src04_013",
+          "model": "dashscope__deepseek-v4.1-flash",
+          "baseline": "cot",
+          "round": 1,
+          "line": 75,
+          "raw_message": "An action must be typed by action definitions."
+        }
+      ]
+    },
+    {
       "kind": "syntax",
       "normalized_message": "extraneous input '<ID>' expecting '<ID>'",
-      "total_occurrences": 268,
+      "total_occurrences": 266,
       "by_model": {
         "dashscope__deepseek-v4.1-flash": 65,
         "doubao-seed-2.1-pro": 30,
         "hy4": 87,
-        "MiniMax-M3.1-Flash": 42,
+        "MiniMax-M3.1-Flash": 40,
         "moonshot__kimi-k3.1-pro": 16,
         "qwen4-max": 12,
         "zhipu__glm-5.4": 16
       },
       "by_baseline": {
-        "cot": 120,
-        "vanilla_gcr": 80,
-        "zero_shot": 48,
-        "few_shot": 20
+        "cot": 108,
+        "vanilla_gcr": 84,
+        "zero_shot": 49,
+        "few_shot": 25
       },
       "by_subset": {
-        "engineering_system": 234,
-        "grammar_stress_test": 34
+        "engineering_system": 233,
+        "grammar_stress_test": 33
       },
       "examples": [
         {
@@ -1197,70 +1203,69 @@
     },
     {
       "kind": "semantic",
-      "normalized_message": "An action must be typed by action definitions.",
-      "total_occurrences": 262,
+      "normalized_message": "Must redefine an owning-type feature",
+      "total_occurrences": 253,
       "by_model": {
-        "dashscope__deepseek-v4.1-flash": 31,
-        "doubao-seed-2.1-pro": 66,
-        "hy4": 29,
-        "MiniMax-M3.1-Flash": 35,
-        "moonshot__kimi-k3.1-pro": 10,
-        "qwen4-max": 61,
-        "zhipu__glm-5.4": 30
+        "dashscope__deepseek-v4.1-flash": 27,
+        "doubao-seed-2.1-pro": 93,
+        "hy4": 14,
+        "MiniMax-M3.1-Flash": 22,
+        "moonshot__kimi-k3.1-pro": 52,
+        "zhipu__glm-5.4": 45
       },
       "by_baseline": {
-        "cot": 59,
-        "few_shot": 59,
-        "vanilla_gcr": 109,
-        "zero_shot": 35
+        "cot": 25,
+        "vanilla_gcr": 111,
+        "zero_shot": 51,
+        "few_shot": 66
       },
       "by_subset": {
-        "engineering_system": 207,
-        "grammar_stress_test": 55
+        "engineering_system": 242,
+        "grammar_stress_test": 11
       },
       "examples": [
         {
-          "sample_id": "dev_src04_013",
+          "sample_id": "dev_src04_029",
           "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 64,
-          "raw_message": "An action must be typed by action definitions."
+          "line": 11,
+          "raw_message": "Must redefine an owning-type feature"
         },
         {
-          "sample_id": "dev_src04_013",
+          "sample_id": "dev_src04_029",
           "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 70,
-          "raw_message": "An action must be typed by action definitions."
+          "line": 12,
+          "raw_message": "Must redefine an owning-type feature"
         },
         {
-          "sample_id": "dev_src04_013",
+          "sample_id": "dev_src04_036",
           "model": "dashscope__deepseek-v4.1-flash",
           "baseline": "cot",
           "round": 1,
-          "line": 75,
-          "raw_message": "An action must be typed by action definitions."
+          "line": 34,
+          "raw_message": "Must redefine an owning-type feature"
         }
       ]
     }
   ],
   "conformance_illusion": {
-    "low_recall_or_low_rel_valid_count": 195,
+    "low_recall_or_low_rel_valid_count": 211,
     "grammar_tags_in_low_recall_cases": {
-      "part_def": 151,
-      "attribute": 122,
-      "part_usage": 114,
-      "action": 72,
-      "port": 69,
+      "part_def": 160,
+      "attribute": 124,
+      "part_usage": 120,
+      "action": 76,
+      "port": 70,
       "connection": 56,
       "conjugated_port": 44,
-      "flow": 40,
+      "flow": 44,
       "constraint": 17,
-      "requirement": 10,
-      "state_machine": 8,
-      "general_structure": 5
+      "requirement": 12,
+      "state_machine": 10,
+      "general_structure": 6
     },
     "sample_cases": [
       {
@@ -2017,11 +2022,11 @@
   },
   "gcr_dynamics": {
     "transition_counts": {
-      "r1_fail__final_pass": 236,
-      "r1_fail__final_fail": 208,
-      "r1_pass__final_pass": 81
+      "r1_fail__final_pass": 238,
+      "r1_fail__final_fail": 202,
+      "r1_pass__final_pass": 85
     },
-    "cross_block_regression_count": 124,
+    "cross_block_regression_count": 123,
     "cross_block_regressions": [
       {
         "sample_id": "dev_src04_004",
@@ -2458,37 +2463,58 @@
         "rounds": 4
       },
       {
+        "sample_id": "dev_src04_001",
+        "model": "MiniMax-M3.1-Flash",
+        "regressed_block_events": 6,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
         "sample_id": "dev_src04_003",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 17,
+        "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_004",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 29,
+        "regressed_block_events": 30,
         "final_valid": false,
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_006",
+        "sample_id": "dev_src04_005",
         "model": "MiniMax-M3.1-Flash",
         "regressed_block_events": 3,
         "final_valid": true,
-        "rounds": 4
+        "rounds": 3
       },
       {
         "sample_id": "dev_src04_013",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 3,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_015",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 8,
+        "regressed_block_events": 5,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_026",
+        "model": "MiniMax-M3.1-Flash",
+        "regressed_block_events": 11,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_027",
+        "model": "MiniMax-M3.1-Flash",
+        "regressed_block_events": 11,
         "final_valid": false,
         "rounds": 4
       },
@@ -2500,44 +2526,44 @@
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_034",
+        "sample_id": "dev_src04_035",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
+        "regressed_block_events": 1,
         "final_valid": true,
-        "rounds": 3
+        "rounds": 4
       },
       {
         "sample_id": "dev_src04_036",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
+        "regressed_block_events": 1,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_037",
+        "model": "MiniMax-M3.1-Flash",
+        "regressed_block_events": 6,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_038",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_039",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 3,
         "final_valid": false,
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_046",
+        "sample_id": "dev_src04_043",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_057",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
@@ -2551,14 +2577,14 @@
       {
         "sample_id": "dev_src04_062",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 3,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_066",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
+        "regressed_block_events": 2,
         "final_valid": false,
         "rounds": 4
       },
@@ -2570,37 +2596,30 @@
         "rounds": 4
       },
       {
-        "sample_id": "dev_src04_076",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src04_078",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
-        "final_valid": true,
-        "rounds": 3
-      },
-      {
         "sample_id": "dev_src04_079",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 13,
+        "regressed_block_events": 9,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_081",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
+        "regressed_block_events": 12,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src04_082",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 3,
+        "regressed_block_events": 2,
+        "final_valid": false,
+        "rounds": 4
+      },
+      {
+        "sample_id": "dev_src04_084",
+        "model": "MiniMax-M3.1-Flash",
+        "regressed_block_events": 1,
         "final_valid": false,
         "rounds": 4
       },
@@ -2612,44 +2631,23 @@
         "rounds": 4
       },
       {
-        "sample_id": "dev_src05_087",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 8,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src05_088",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 1,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
         "sample_id": "dev_src05_089",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 4,
-        "final_valid": false,
-        "rounds": 4
-      },
-      {
-        "sample_id": "dev_src05_090",
-        "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
+        "regressed_block_events": 6,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src05_091",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 2,
+        "regressed_block_events": 3,
         "final_valid": false,
         "rounds": 4
       },
       {
         "sample_id": "dev_src05_092",
         "model": "MiniMax-M3.1-Flash",
-        "regressed_block_events": 14,
+        "regressed_block_events": 5,
         "final_valid": false,
         "rounds": 4
       },
@@ -3057,34 +3055,26 @@
       {
         "sample_id": "dev_src04_005",
         "model": "MiniMax-M3.1-Flash",
-        "round1_entity_count": 144,
-        "final_entity_count": 136,
-        "entity_delta": -8,
-        "entity_recall": 0.4771
+        "round1_entity_count": 212,
+        "final_entity_count": 207,
+        "entity_delta": -5,
+        "entity_recall": 0.5817
       },
       {
-        "sample_id": "dev_src04_020",
+        "sample_id": "dev_src04_006",
         "model": "MiniMax-M3.1-Flash",
-        "round1_entity_count": 25,
-        "final_entity_count": 24,
-        "entity_delta": -1,
-        "entity_recall": 1.0
+        "round1_entity_count": 36,
+        "final_entity_count": 34,
+        "entity_delta": -2,
+        "entity_recall": 0.537
       },
       {
         "sample_id": "dev_src04_022",
         "model": "MiniMax-M3.1-Flash",
-        "round1_entity_count": 11,
+        "round1_entity_count": 12,
         "final_entity_count": 8,
-        "entity_delta": -3,
-        "entity_recall": 0.875
-      },
-      {
-        "sample_id": "dev_src04_053",
-        "model": "MiniMax-M3.1-Flash",
-        "round1_entity_count": 101,
-        "final_entity_count": 99,
-        "entity_delta": -2,
-        "entity_recall": 0.8642
+        "entity_delta": -4,
+        "entity_recall": 1.0
       },
       {
         "sample_id": "dev_src04_054",
@@ -3095,11 +3085,19 @@
         "entity_recall": 1.0
       },
       {
+        "sample_id": "dev_src04_059",
+        "model": "MiniMax-M3.1-Flash",
+        "round1_entity_count": 39,
+        "final_entity_count": 33,
+        "entity_delta": -6,
+        "entity_recall": 0.9375
+      },
+      {
         "sample_id": "dev_src04_063",
         "model": "MiniMax-M3.1-Flash",
-        "round1_entity_count": 13,
-        "final_entity_count": 10,
-        "entity_delta": -3,
+        "round1_entity_count": 16,
+        "final_entity_count": 15,
+        "entity_delta": -1,
         "entity_recall": 1.0
       },
       {
@@ -3440,46 +3438,46 @@
     "MiniMax-M3.1-Flash::cot": {
       "n": 75,
       "truncated_count": 4,
-      "extraction_fail_count": 2,
-      "reasoning_tokens_p50": 0.0,
-      "reasoning_tokens_p90": 41559.0,
-      "reasoning_tokens_max": 51266.0,
-      "latency_ms_p50": 259474.51,
-      "latency_ms_p90": 567537.52,
-      "latency_ms_max": 835383.86
+      "extraction_fail_count": 1,
+      "reasoning_tokens_p50": 12388.0,
+      "reasoning_tokens_p90": 46677.0,
+      "reasoning_tokens_max": 65536.0,
+      "latency_ms_p50": 287803.7,
+      "latency_ms_p90": 539989.23,
+      "latency_ms_max": 881065.68
     },
     "MiniMax-M3.1-Flash::few_shot": {
       "n": 75,
-      "truncated_count": 1,
-      "extraction_fail_count": 0,
-      "reasoning_tokens_p50": 23637.0,
-      "reasoning_tokens_p90": 41090.0,
-      "reasoning_tokens_max": 54413.0,
-      "latency_ms_p50": 208635.57,
-      "latency_ms_p90": 419779.65,
-      "latency_ms_max": 1328370.48
+      "truncated_count": 2,
+      "extraction_fail_count": 1,
+      "reasoning_tokens_p50": 24721.0,
+      "reasoning_tokens_p90": 45017.0,
+      "reasoning_tokens_max": 65534.0,
+      "latency_ms_p50": 218093.07,
+      "latency_ms_p90": 462084.75,
+      "latency_ms_max": 1139404.64
     },
     "MiniMax-M3.1-Flash::vanilla_gcr": {
       "n": 75,
-      "truncated_count": 2,
-      "extraction_fail_count": 0,
-      "reasoning_tokens_p50": 66949.0,
-      "reasoning_tokens_p90": 120417.0,
-      "reasoning_tokens_max": 153572.0,
-      "latency_ms_p50": 782322.88,
-      "latency_ms_p90": 1797539.99,
-      "latency_ms_max": 2650801.46
+      "truncated_count": 4,
+      "extraction_fail_count": 3,
+      "reasoning_tokens_p50": 69693.0,
+      "reasoning_tokens_p90": 143743.0,
+      "reasoning_tokens_max": 191453.0,
+      "latency_ms_p50": 782333.96,
+      "latency_ms_p90": 1620229.94,
+      "latency_ms_max": 3145894.37
     },
     "MiniMax-M3.1-Flash::zero_shot": {
       "n": 75,
-      "truncated_count": 1,
-      "extraction_fail_count": 2,
-      "reasoning_tokens_p50": 0.0,
-      "reasoning_tokens_p90": 23124.0,
-      "reasoning_tokens_max": 42244.0,
-      "latency_ms_p50": 194425.56,
-      "latency_ms_p90": 385308.36,
-      "latency_ms_max": 953158.13
+      "truncated_count": 2,
+      "extraction_fail_count": 3,
+      "reasoning_tokens_p50": 197.0,
+      "reasoning_tokens_p90": 35077.0,
+      "reasoning_tokens_max": 46986.0,
+      "latency_ms_p50": 228350.73,
+      "latency_ms_p90": 438652.19,
+      "latency_ms_max": 945542.3
     },
     "moonshot__kimi-k3.1-pro::cot": {
       "n": 75,

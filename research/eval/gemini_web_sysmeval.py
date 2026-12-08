@@ -1059,9 +1059,29 @@ def score_blind_run(
         inv_recs = invalid_by_mm.get((model, method), [])
         agg_valid = aggregate_sysmeval_results(valid_recs)
         total_n = len(valid_recs) + len(inv_recs)
-        sum_p = sum(float(r["precision_score"]) for r in valid_recs if r["precision_score"] is not None)
-        sum_r = sum(float(r["recall_score"]) for r in valid_recs if r["recall_score"] is not None)
-        sum_f1 = sum(float(r["f1_score"]) for r in valid_recs if r["f1_score"] is not None)
+
+        missing_judge_n = sum(
+            1 for r in valid_recs if r.get("precision") is None or r.get("recall") is None
+        )
+        returned_recs = [
+            r for r in valid_recs if r.get("precision") is not None and r.get("recall") is not None
+        ]
+        parse_failed_returned_n = sum(
+            1
+            for r in returned_recs
+            if r["precision_score"] is None or r["recall_score"] is None
+        )
+        scored_recs = [
+            r
+            for r in returned_recs
+            if r["precision_score"] is not None and r["recall_score"] is not None and r["f1_score"] is not None
+        ]
+        sum_p = sum(float(r["precision_score"]) for r in scored_recs)
+        sum_r = sum(float(r["recall_score"]) for r in scored_recs)
+        sum_f1 = sum(float(r["f1_score"]) for r in scored_recs)
+
+        is_complete = (missing_judge_n == 0) and (parse_failed_returned_n == 0)
+        partial_denom = len(scored_recs) + len(inv_recs)
         label = f"{model}::{method}"
         summary_by_mm[label] = {
             "model": model,
@@ -1069,12 +1089,22 @@ def score_blind_run(
             "total_samples": total_n,
             "compiled_valid_n": len(valid_recs),
             "invalid_zero_n": len(inv_recs),
+            "missing_judge_n": missing_judge_n,
+            "parse_failed_n": parse_failed_returned_n,
+            "complete": is_complete,
             "valid_only": agg_valid,
             "full_split": {
+                "complete": is_complete,
                 "denominator_n": total_n,
-                "mean_precision": (sum_p / total_n) if total_n else None,
-                "mean_recall": (sum_r / total_n) if total_n else None,
-                "mean_f1": (sum_f1 / total_n) if total_n else None,
+                "invalid_zero_n": len(inv_recs),
+                "missing_judge_n": missing_judge_n,
+                "parse_failed_n": parse_failed_returned_n,
+                # Do NOT treat unreturned judge responses as 0.0 in official full-split means.
+                "mean_precision": (sum_p / total_n) if (total_n and missing_judge_n == 0) else None,
+                "mean_recall": (sum_r / total_n) if (total_n and missing_judge_n == 0) else None,
+                "mean_f1": (sum_f1 / total_n) if (total_n and missing_judge_n == 0) else None,
+                "partial_scored_plus_invalid_n": partial_denom,
+                "partial_mean_f1": (sum_f1 / partial_denom) if partial_denom else None,
             },
         }
 
@@ -1102,23 +1132,49 @@ def score_blind_run(
         cj_data = json.loads(cross_judge_json.read_text(encoding="utf-8"))
         cj_recs = cj_data.get("records") if isinstance(cj_data, dict) else cj_data
         if isinstance(cj_recs, list):
-            cj_by_sid = {
-                str(r["sample_id"]): r
-                for r in cj_recs
-                if isinstance(r, dict) and r.get("sample_id") and r.get("f1_score") is not None
-            }
+            cj_by_triple: dict[tuple[str, str, str], dict[str, Any]] = {}
+            cj_by_sid: dict[str, dict[str, Any]] = {}
+            has_triple_keys = False
+            for r in cj_recs:
+                if not isinstance(r, dict) or not r.get("sample_id") or r.get("f1_score") is None:
+                    continue
+                sid_s = str(r["sample_id"])
+                m_s = str(r.get("model") or "")
+                meth_s = str(r.get("method") or r.get("baseline") or "")
+                if m_s and meth_s:
+                    has_triple_keys = True
+                    cj_by_triple[(m_s, meth_s, sid_s)] = r
+                else:
+                    cj_by_sid[sid_s] = r
+
+            if not has_triple_keys and len(all_mm) > 1:
+                raise ValueError(
+                    "Cross-judge records must include `model` and `method`/`baseline` when aligning "
+                    "multi-model or multi-method runs (preventing cross-model sample_id collision)."
+                )
+
             matched_f1: list[tuple[float, float]] = []
-            for (_, _, sid), reps in rep_index.items():
-                if 1 in reps and reps[1]["f1_score"] is not None and sid in cj_by_sid:
-                    matched_f1.append((float(reps[1]["f1_score"]), float(cj_by_sid[sid]["f1_score"])))
+            match_key_mode = "(model, method, sample_id)" if has_triple_keys else "sample_id_single_group"
+            for (model, method, sid), reps in rep_index.items():
+                if 1 not in reps or reps[1]["f1_score"] is None:
+                    continue
+                cj_rec = cj_by_triple.get((model, method, sid)) if has_triple_keys else cj_by_sid.get(sid)
+                if cj_rec is not None:
+                    matched_f1.append((float(reps[1]["f1_score"]), float(cj_rec["f1_score"])))
             cross_judge_report = {
                 "cross_judge_file": str(cross_judge_json),
                 "cross_judge_model": cj_data.get("judge_model") if isinstance(cj_data, dict) else None,
+                "match_key": match_key_mode,
                 "f1_alignment": compute_retest_metrics(matched_f1),
             }
 
+    missing_tasks_total = len(manifest) - len(latest_by_uid)
+    run_complete = (missing_tasks_total == 0) and all(v["complete"] for v in summary_by_mm.values())
+
     summary = {
         "generated_utc": _utc_now_iso(),
+        "run_complete": run_complete,
+        "missing_judge_tasks": missing_tasks_total,
         "ui_model_labels": sorted(ui_labels),
         "time_window_utc": {
             "first": min(timestamps) if timestamps else None,
@@ -1141,15 +1197,17 @@ def score_blind_run(
     md_lines = [
         "# Gemini Web (Neon) SysMEval Evaluation Summary",
         "",
+        f"- Run Complete: `{run_complete}` (missing judge tasks: `{missing_tasks_total}`)",
         f"- UI Model Labels: `{', '.join(sorted(ui_labels)) or 'N/A'}`",
         f"- Time Window (UTC): `{summary['time_window_utc']['first']}` -> `{summary['time_window_utc']['last']}`",
         f"- Completed Tasks: `{len(latest_by_uid)} / {len(manifest)}`",
         "",
         "## 1. Dual-Denominator SysMEval Results",
         "",
-        "| Model | Method | Total N | Valid N | Scored N | ParseFail | Valid-P | Valid-R | Valid-F1 | Full-F1 |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Model | Method | Complete | Total N | Valid N | Invalid(0) | Scored N | MissingJudge | ParseFail | Valid-P | Valid-R | Valid-F1 | Full-F1 |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
+
     def _fmt_score(v: Any) -> str:
         return f"{v:.4f}" if isinstance(v, (int, float)) else "N/A"
 
@@ -1157,8 +1215,9 @@ def score_blind_run(
         vo = item["valid_only"]
         fs = item["full_split"]
         md_lines.append(
-            f"| `{item['model']}` | `{item['method']}` | {item['total_samples']} | {item['compiled_valid_n']} | "
-            f"{vo['valid_scored_n']} | {vo['parse_failed_n']} | {_fmt_score(vo['mean_precision'])} | "
+            f"| `{item['model']}` | `{item['method']}` | `{item['complete']}` | {item['total_samples']} | "
+            f"{item['compiled_valid_n']} | {item['invalid_zero_n']} | {vo['valid_scored_n']} | "
+            f"{item['missing_judge_n']} | {item['parse_failed_n']} | {_fmt_score(vo['mean_precision'])} | "
             f"{_fmt_score(vo['mean_recall'])} | {_fmt_score(vo['mean_f1_all_valid'])} | {_fmt_score(fs['mean_f1'])} |"
         )
 

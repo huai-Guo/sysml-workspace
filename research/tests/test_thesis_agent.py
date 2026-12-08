@@ -513,6 +513,10 @@ def test_rejection_feedback_changes_next_round_prompt() -> None:
             assert rec["agent_audit"]["llm_calls_used"] == 3
             assert rec["agent_audit"]["round_audits"][1]["accepted"] is False
             assert rec["agent_audit"]["round_audits"][1]["decision_reason"] == "out_of_scope_modification"
+            # Rejected candidate source & diagnostics must be preserved for block-level replay
+            assert "999.0" in rec["agent_audit"]["round_audits"][1]["candidate_source"]
+            assert "999.0" not in rec["rounds"][1]["source"]
+            assert isinstance(rec["agent_audit"]["round_audits"][1]["candidate_diagnostics"], list)
             assert len(captured_prompts) == 3
             assert captured_prompts[2] != captured_prompts[1]
             assert "out_of_scope_modification" in captured_prompts[2]
@@ -574,6 +578,12 @@ def test_formal_live_evaluation_on_real_dev_diag_sample(tmp_path: Path) -> None:
         summary_json = tmp_path / "split1_dev_diag" / "full" / "SUMMARY.json"
         assert out_jsonl.is_file()
         assert summary_json.is_file()
+        manifest_json = tmp_path / "split1_dev_diag" / "full" / "RUN_MANIFEST.json"
+        assert manifest_json.is_file()
+        manifest = json.loads(manifest_json.read_text(encoding="utf-8"))
+        assert manifest["split"] == "split1_dev_diag"
+        assert manifest["extractor_sha256"] and len(manifest["extractor_sha256"]) == 64
+        assert manifest["temperatures_by_model"]["qwen4-max"] == 0.0
         rows = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
         assert len(rows) == 1
         assert rows[0]["api_error"] is None

@@ -1,43 +1,43 @@
 # Phase 2 Empirical Error & Conformance Illusion Analysis (Split 1 Dev Diag)
 
-- Total error diagnostics across all rounds: **75384** (unique normalized patterns: **117**)
-- Conformance Illusion cases (valid model with `Entity-R < 0.60` or `Rel-F1 < 0.40`): **195**
-- Vanilla GCR transitions: `{'r1_fail__final_pass': 236, 'r1_fail__final_fail': 208, 'r1_pass__final_pass': 81}`
-- Vanilla GCR `cross_block_regression` cases: **124**; `delete_to_pass` cases: **51**
+- Total error diagnostics across all rounds: **71871** (unique normalized patterns: **113**)
+- Conformance Illusion cases (valid model with `Entity-R < 0.60` or `Rel-F1 < 0.40`): **211**
+- Vanilla GCR transitions: `{'r1_fail__final_pass': 238, 'r1_fail__final_fail': 202, 'r1_pass__final_pass': 85}`
+- Vanilla GCR `cross_block_regression` cases: **123**; `delete_to_pass` cases: **51**
 
 ## Top 20 Normalized OMG Pilot 0.63.1 Diagnostic Patterns
 
 | Rank | Kind | Count | Engineering | StressTest | Normalized Message |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| 1 | `syntax` | 16496 | 12350 | 4146 | `no viable alternative at input '<ID>'` |
-| 2 | `semantic` | 11728 | 10787 | 941 | `Couldn't resolve reference to Type '<ID>'.` |
-| 3 | `semantic` | 10854 | 10401 | 453 | `An attribute must be typed by attribute definitions.` |
-| 4 | `semantic` | 5597 | 4943 | 654 | `Couldn't resolve reference to Feature '<ID>'.` |
-| 5 | `semantic` | 5357 | 5037 | 320 | `Couldn't resolve reference to Element '<ID>'.` |
-| 6 | `semantic` | 5341 | 4786 | 555 | `A usage must be typed by definitions.` |
-| 7 | `semantic` | 3571 | 3539 | 32 | `Cannot override a binding feature value` |
-| 8 | `semantic` | 2090 | 1524 | 566 | `Must have at least two related elements` |
-| 9 | `syntax` | 1814 | 1205 | 609 | `mismatched input '<ID>' expecting '<ID>'` |
-| 10 | `semantic` | 1450 | 1295 | 155 | `An occurrence, item or part must be typed by occurrence definitions.` |
-| 11 | `semantic` | 981 | 848 | 133 | `Cannot identify flow end (use dot notation)` |
-| 12 | `syntax` | 874 | 541 | 333 | `missing EOF at '<ID>'` |
-| 13 | `semantic` | 639 | 618 | 21 | `A flow usage must be typed by flow definitions.` |
-| 14 | `semantic` | 590 | 517 | 73 | `Must invoke a behavior or a behavioral feature` |
-| 15 | `semantic` | 560 | 379 | 181 | `Must be an accessible feature (use dot notation for nesting)` |
-| 16 | `semantic` | 513 | 496 | 17 | `Couldn't resolve reference to Classifier '<ID>'.` |
-| 17 | `syntax` | 466 | 293 | 173 | `extraneous input '<ID>' expecting EOF` |
-| 18 | `syntax` | 417 | 235 | 182 | `missing '<ID>' at '<ID>'` |
-| 19 | `semantic` | 382 | 362 | 20 | `Must be a valid feature` |
-| 20 | `syntax` | 347 | 308 | 39 | `no viable alternative at character '<ID>'` |
+| 1 | `syntax` | 14586 | 10862 | 3724 | `no viable alternative at input '<ID>'` |
+| 2 | `semantic` | 11212 | 10268 | 944 | `Couldn't resolve reference to Type '<ID>'.` |
+| 3 | `semantic` | 10247 | 9785 | 462 | `An attribute must be typed by attribute definitions.` |
+| 4 | `semantic` | 5541 | 4863 | 678 | `Couldn't resolve reference to Feature '<ID>'.` |
+| 5 | `semantic` | 5292 | 4960 | 332 | `Couldn't resolve reference to Element '<ID>'.` |
+| 6 | `semantic` | 5218 | 4686 | 532 | `A usage must be typed by definitions.` |
+| 7 | `semantic` | 3556 | 3524 | 32 | `Cannot override a binding feature value` |
+| 8 | `semantic` | 1942 | 1470 | 472 | `Must have at least two related elements` |
+| 9 | `syntax` | 1707 | 1167 | 540 | `mismatched input '<ID>' expecting '<ID>'` |
+| 10 | `semantic` | 1597 | 1409 | 188 | `An occurrence, item or part must be typed by occurrence definitions.` |
+| 11 | `semantic` | 979 | 843 | 136 | `Cannot identify flow end (use dot notation)` |
+| 12 | `syntax` | 855 | 537 | 318 | `missing EOF at '<ID>'` |
+| 13 | `semantic` | 660 | 587 | 73 | `Must invoke a behavior or a behavioral feature` |
+| 14 | `semantic` | 633 | 615 | 18 | `A flow usage must be typed by flow definitions.` |
+| 15 | `semantic` | 584 | 424 | 160 | `Must be an accessible feature (use dot notation for nesting)` |
+| 16 | `semantic` | 519 | 499 | 20 | `Couldn't resolve reference to Classifier '<ID>'.` |
+| 17 | `semantic` | 480 | 461 | 19 | `Must be a valid feature` |
+| 18 | `syntax` | 456 | 286 | 170 | `extraneous input '<ID>' expecting EOF` |
+| 19 | `syntax` | 383 | 207 | 176 | `missing '<ID>' at '<ID>'` |
+| 20 | `semantic` | 339 | 334 | 5 | `Subsetting/redefining feature must be constant if subsetted/redefined feature is constant` |
 
 ## Reasoning Token & Latency Percentiles (at `max_tokens=65536`, `timeout=900s`)
 
 | Model::Baseline | N | Trunc | ExtFail | Reason P50 | Reason P90 | Reason Max | Latency P50 (ms) | Latency P90 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `MiniMax-M3.1-Flash::cot` | 75 | 4 | 2 | 0.0 | 41559.0 | 51266.0 | 259474.51 | 567537.52 |
-| `MiniMax-M3.1-Flash::few_shot` | 75 | 1 | 0 | 23637.0 | 41090.0 | 54413.0 | 208635.57 | 419779.65 |
-| `MiniMax-M3.1-Flash::vanilla_gcr` | 75 | 2 | 0 | 66949.0 | 120417.0 | 153572.0 | 782322.88 | 1797539.99 |
-| `MiniMax-M3.1-Flash::zero_shot` | 75 | 1 | 2 | 0.0 | 23124.0 | 42244.0 | 194425.56 | 385308.36 |
+| `MiniMax-M3.1-Flash::cot` | 75 | 4 | 1 | 12388.0 | 46677.0 | 65536.0 | 287803.7 | 539989.23 |
+| `MiniMax-M3.1-Flash::few_shot` | 75 | 2 | 1 | 24721.0 | 45017.0 | 65534.0 | 218093.07 | 462084.75 |
+| `MiniMax-M3.1-Flash::vanilla_gcr` | 75 | 4 | 3 | 69693.0 | 143743.0 | 191453.0 | 782333.96 | 1620229.94 |
+| `MiniMax-M3.1-Flash::zero_shot` | 75 | 2 | 3 | 197.0 | 35077.0 | 46986.0 | 228350.73 | 438652.19 |
 | `dashscope__deepseek-v4.1-flash::cot` | 75 | 0 | 0 | 14413.0 | 22227.0 | 25379.0 | 95950.4 | 150056.14 |
 | `dashscope__deepseek-v4.1-flash::few_shot` | 75 | 0 | 0 | 9794.0 | 16457.0 | 25959.0 | 61187.64 | 109065.29 |
 | `dashscope__deepseek-v4.1-flash::vanilla_gcr` | 75 | 0 | 0 | 37031.0 | 78706.0 | 103166.0 | 217677.07 | 489379.38 |
