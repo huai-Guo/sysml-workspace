@@ -48,6 +48,7 @@
 - [x] 实现严格 $\le 4$ 次调用、题目实例无关的 [research/thesis_agent/](research/thesis_agent/agent.py)：动态 `Pool 0` 检索（`D1`）、编译门控标准库预修、三路分流（`Path A` 截断紧凑恢复 `D2` / `Path B` 语法破障 / `Path C` 一跳依赖扩展与范围外逐字节守卫）、`last_rejection` 拒绝反馈、四层序贯接受、可选 `Path D` 静态审阅（`D4`）、候选源码/诊断逐轮落盘与 `RUN_MANIFEST.json` 冻结证明。
 - [x] 修复正式入口全部阻断点（中性 `pilot_runtime.py` 脱离离线 socket 守卫、评测侧构建参考语义图、`<split>/<ablation>/<model>` 目录隔离、每模型默认温度对齐、续跑 `model`/`config` 校验），并通过真实 `split1_dev_diag` 样本端到端测试。
 - [x] 实现并修复第 8 家族外部语义裁判流水线 [gemini_web_sysmeval.py](research/eval/gemini_web_sysmeval.py)（盲化 `pack`、CDP 分批暂停 `run-cdp`、剪贴板兜底 `run-clipboard`、按 `(model, method, sample_id)` 跨裁判对齐、分离 `missing_judge_n` 与 `invalid_zero_n` + Test-Retest `ICC(A,1)` + `MANIFEST.sha256`）。
+- [ ] 审阅 [Phase 3 设计规范第四部分](research/docs/PHASE3_DESIGN_SPEC.md) 的 RQ1 证据链和 v2 模块设计。通过后实现、离线验收并做开发集小样本试跑，再冻结主实验与共享首稿的机制对照。
 - [ ] 在 `split1_dev_diag` 启动 7 模型 `ThesisAgent` 主对比与预注册 4 模型消融（`kimi`、`qwen4-max`、`deepseek`、`glm-5.4`），并完成代码/提示词/超参冻结（**Gate 4**）。
 
 ### Stage 5：冻结留出验证与盲测解锁 — `[ ] 严格封存待 Gate 4`
