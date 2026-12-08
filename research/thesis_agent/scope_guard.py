@@ -1,12 +1,13 @@
 """
-Deterministic pre-repair, three-way repair routing, 1-hop dependency expansion,
-locked-block byte-equality verification, extended SysML v2 statement-family guard,
-and C5 four-layer candidate acceptance adjudication.
+M2/M3/M5: Two-stage per-library deterministic pre-repair, staged/clustered repair routing,
+healthy sibling identification, three-trigger content-retention guard, global block change
+audit, and C5 four-layer candidate acceptance adjudication.
 """
 from __future__ import annotations
 
+import asyncio
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from hashlib import sha256
 from typing import Any
@@ -15,7 +16,20 @@ from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
 from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
 
 from research.thesis_agent.config import ThesisAgentConfig
-from research.thesis_agent.diagnostics import import_probe, scoped_errors
+from research.thesis_agent.diagnostics import (
+    cluster_diagnostics,
+    compare_counts,
+    import_probe,
+    map_diagnostic_scopes,
+    new_errors_multiset_diff,
+    scoped_errors,
+)
+from research.thesis_agent.patch_engine import (
+    build_authorization_plan,
+    find_package_import_slots,
+    verify_candidate_boundaries,
+    verify_protected_utf8_bytes,
+)
 from research.thesis_agent.pool0_retriever import (
     PINNED_0631_LIBRARIES,
     UNAVAILABLE_0631_SYMBOLS,
@@ -204,10 +218,8 @@ def try_deterministic_pre_repair(
     val_result: SysMLValidationResult,
 ) -> tuple[str, list[dict[str, Any]]]:
     """
-    Apply safe, zero-LLM-call deterministic pre-repairs:
-      1. `import` -> `private import` when Pilot points to a bare import syntax error;
-      2. Uniquely resolved Pilot 0.63.1 standard-library `import <Lib>::*;` when syntax
-         has already cleared and `Couldn't resolve reference` names a unique pinned symbol.
+    Backward-compatible single-shot deterministic pre-repair helper.
+    For v2 two-stage per-package/per-library zero-new-error probing, use `run_deterministic_pre_repair`.
     """
     if val_result.valid or not source.strip():
         return source, []
@@ -245,7 +257,6 @@ def try_deterministic_pre_repair(
             continue
         symbol = m.group(2).split("::")[-1].strip()
         libs = _PINNED_SYMBOL_INDEX.get(symbol, [])
-        # Strictly require an unambiguous single library match.
         if len(libs) != 1:
             continue
         lib = libs[0]
@@ -311,6 +322,60 @@ def _syntax_windows(source: str, diags: list[dict[str, Any]], *, radius: int = 3
     return windows
 
 
+def _healthy_balanced_siblings(source: str, val_result: SysMLValidationResult) -> list[str]:
+    """Identify lexically balanced top-level non-Package blocks with 0 mapped diagnostics (Path B soft anchor)."""
+    all_spans = scan_sysml_blocks(source)
+    non_pkg_counts = Counter(s.qualified_name for s in all_spans if s.kind != "Package" and s.is_block)
+    unique_non_pkg = {q for q, c in non_pkg_counts.items() if c == 1}
+    pkg_counts = Counter(s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block)
+    unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
+
+    errored_blocks: set[str] = set()
+    errored_lines: set[int] = set()
+    for d in val_result.diagnostics:
+        if d.severity != "error":
+            continue
+        if isinstance(d.line, int):
+            errored_lines.add(d.line)
+        bq, _, _ = map_diagnostic_scopes(source, d, all_spans, unique_non_pkg, unique_pkgs)
+        if bq:
+            errored_blocks.add(bq)
+
+    healthy: list[str] = []
+    for sp in all_spans:
+        if sp.kind == "Package" or not sp.is_block or sp.depth != 1:
+            continue
+        if sp.qualified_name not in unique_non_pkg:
+            continue
+        if sp.qualified_name in errored_blocks:
+            continue
+        # Ensure no error line falls inside this sibling span either
+        if any(sp.start_line <= ln <= sp.end_line for ln in errored_lines):
+            continue
+        body = strip_comments_and_strings(sp.slice_text(source))
+        if body.count("{") > 0 and body.count("{") == body.count("}"):
+            healthy.append(sp.qualified_name)
+    return sorted(healthy)
+
+
+def _dedupe_flat_diags(errors: list[SysMLDiagnostic], limit: int) -> list[dict[str, Any]]:
+    ordered = sorted(
+        errors,
+        key=lambda d: (d.line if d.line is not None else 10**9, d.column if d.column is not None else 10**9),
+    )
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
+    for d in ordered:
+        k = _diagnostic_key(d)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(_format_diag_dict(d))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def compute_repair_route_and_scope(
     *,
     source: str,
@@ -320,135 +385,85 @@ def compute_repair_route_and_scope(
     config: ThesisAgentConfig,
 ) -> dict[str, Any]:
     """
-    Determine C4 repair route (Path A / Path B / Path C) and 1-hop allowed edit scope.
+    Determine M3 repair route (Path A / Path B / Path C), diagnostic presentation
+    (`staged_clustered` | `staged_unclustered` | `raw_flat`), and M4 authorization plan.
     """
     if (config.enable_truncation_recovery and (truncated or not extracted_ok)) or not source.strip():
         return {
             "route": "path_a_truncation_recovery",
+            "diagnostic_mode": config.diagnostic_mode,
             "scope_enforced": False,
             "allowed_blocks": [],
             "locked_blocks": [],
             "locked_hashes": {},
             "prompt_diagnostics": [],
             "syntax_windows": [],
+            "healthy_sibling_blocks": [],
+            "authorization_plan": None,
         }
 
     assert val_result is not None
     errors = [d for d in val_result.diagnostics if d.severity == "error"]
     syntax_errs = [d for d in errors if d.kind == "syntax"]
+    diag_mode = (config.diagnostic_mode or "staged_clustered").strip().lower()
 
     if syntax_errs:
-        sorted_syn = sorted(
-            syntax_errs,
-            key=lambda d: (d.line if d.line is not None else 10**9, d.column if d.column is not None else 10**9),
-        )
-        deduped: list[dict[str, Any]] = []
-        seen: set[tuple[Any, ...]] = set()
-        for d in sorted_syn:
-            k = _diagnostic_key(d)
-            if k in seen:
-                continue
-            seen.add(k)
-            deduped.append(_format_diag_dict(d))
-            if len(deduped) >= config.max_syntax_diagnostics_in_prompt:
-                break
+        if diag_mode == "raw_flat":
+            prompt_diags = _dedupe_flat_diags(errors, config.max_semantic_diagnostics_in_prompt)
+            suppressed = 0
+        elif diag_mode == "staged_unclustered":
+            prompt_diags = _dedupe_flat_diags(syntax_errs, config.max_syntax_diagnostics_in_prompt)
+            suppressed = max(0, len(errors) - len(syntax_errs))
+        else:
+            prompt_diags = cluster_diagnostics(
+                source,
+                syntax_errs,
+                max_clusters=config.max_syntax_diagnostics_in_prompt,
+                kind_filter="syntax",
+            )
+            suppressed = max(0, len(errors) - len(syntax_errs))
+
         return {
             "route": "path_b_syntax_unblock",
+            "diagnostic_mode": diag_mode,
             "scope_enforced": False,
             "allowed_blocks": [],
             "locked_blocks": [],
             "locked_hashes": {},
-            "prompt_diagnostics": deduped,
-            "syntax_windows": _syntax_windows(source, deduped),
-            "suppressed_downstream_errors": max(0, len(errors) - len(syntax_errs)),
+            "prompt_diagnostics": prompt_diags,
+            "syntax_windows": _syntax_windows(source, prompt_diags),
+            "suppressed_downstream_errors": suppressed,
+            "healthy_sibling_blocks": _healthy_balanced_siblings(source, val_result),
+            "authorization_plan": None,
         }
 
-    # Path C: Syntax cleared; inspect semantic errors and build 1-hop AST/lexical scope.
-    sorted_sem = sorted(
-        errors,
-        key=lambda d: (d.line if d.line is not None else 10**9, d.column if d.column is not None else 10**9),
-    )
-    prompt_sem: list[dict[str, Any]] = []
-    seen_sem: set[tuple[Any, ...]] = set()
-    for d in sorted_sem:
-        k = _diagnostic_key(d)
-        if k in seen_sem:
-            continue
-        seen_sem.add(k)
-        prompt_sem.append(_format_diag_dict(d))
-        if len(prompt_sem) >= config.max_semantic_diagnostics_in_prompt:
-            break
+    # Path C: Syntax cleared; compute diagnostic presentation & M4 authorization plan.
+    if diag_mode in {"raw_flat", "staged_unclustered"}:
+        prompt_sem = _dedupe_flat_diags(errors, config.max_semantic_diagnostics_in_prompt)
+    else:
+        prompt_sem = cluster_diagnostics(
+            source,
+            errors,
+            max_clusters=config.max_semantic_diagnostics_in_prompt,
+            kind_filter=None,
+        )
 
-    snap = scoped_errors(source, val_result)
-    block_errors: dict[str, int] = snap["block_errors"]
-    block_hashes: dict[str, str] = snap["block_sha256"]
-    errored_blocks = sorted(qname for qname, cnt in block_errors.items() if cnt > 0)
-
-    spans = [
-        s
-        for s in scan_sysml_blocks(source)
-        if s.kind != "Package" and s.is_block and s.qualified_name in block_errors
-    ]
-    span_by_qname = {s.qualified_name: s for s in spans}
-    clean_slices = {
-        qname: strip_comments_and_strings(sp.slice_text(source), mask_single_quotes=False)
-        for qname, sp in span_by_qname.items()
-    }
-
-    # If >0 unscoped errors or no identified errored blocks or disabled guard, do not enforce hard lock.
-    if (
-        not config.enable_scoped_repair_and_rollback
-        or not errored_blocks
-        or len(block_errors) <= 1
-    ):
-        return {
-            "route": "path_c_scoped_semantic",
-            "scope_enforced": False,
-            "errored_blocks": errored_blocks,
-            "expanded_blocks": [],
-            "allowed_blocks": errored_blocks,
-            "locked_blocks": [],
-            "locked_hashes": {},
-            "prompt_diagnostics": prompt_sem,
-            "unscoped_errors": snap["unscoped_errors"],
-        }
-
-    # 1-hop bidirectional declarative dependency expansion across unique blocks
-    expanded: set[str] = set()
-    for eq in errored_blocks:
-        e_text = clean_slices[eq]
-        e_name = span_by_qname[eq].name
-        e_pat = re.compile(rf"\b{re.escape(e_name)}\b")
-        for other_q, other_sp in span_by_qname.items():
-            if other_q in errored_blocks:
-                continue
-            o_pat = re.compile(rf"\b{re.escape(other_sp.name)}\b")
-            if o_pat.search(e_text) or e_pat.search(clean_slices[other_q]):
-                expanded.add(other_q)
-
-    # Also allow adding imports/referenced symbols cleanly without breaking if > ratio threshold.
-    total_blocks = len(block_errors)
-    allowed_set = set(errored_blocks) | expanded
-    if len(allowed_set) / total_blocks > config.max_scope_block_ratio:
-        # Trim 1-hop expansion back to directly errored blocks if budget ratio exceeded.
-        allowed_set = set(errored_blocks)
-        expanded = set()
-
-    # If still >= max_scope_block_ratio or nothing left to lock, enforce only if >= 1 locked block remains.
-    locked_blocks = sorted(set(block_errors) - allowed_set)
-    scope_enforced = bool(locked_blocks) and (len(allowed_set) / total_blocks <= config.max_scope_block_ratio)
-    locked_hashes = {q: block_hashes[q] for q in locked_blocks} if scope_enforced else {}
-
+    plan = build_authorization_plan(source=source, val_result=val_result, config=config)
     return {
         "route": "path_c_scoped_semantic",
-        "scope_enforced": scope_enforced,
-        "errored_blocks": errored_blocks,
-        "expanded_blocks": sorted(expanded),
-        "allowed_blocks": sorted(allowed_set),
-        "locked_blocks": locked_blocks if scope_enforced else [],
-        "locked_hashes": locked_hashes,
+        "diagnostic_mode": diag_mode,
+        "scope_enforced": bool(plan["scope_enforced"]),
+        "plan_status": plan["plan_status"],
+        "block_patch_compatible": bool(plan["block_patch_compatible"]),
+        "errored_blocks": plan["errored_blocks"],
+        "expanded_blocks": plan["expanded_blocks"],
+        "allowed_blocks": plan["allowed_blocks"],
+        "locked_blocks": plan["locked_blocks"],
+        "locked_hashes": plan["locked_hashes"],
         "prompt_diagnostics": prompt_sem,
-        "unscoped_errors": snap["unscoped_errors"],
+        "unscoped_errors": plan["unscoped_errors"],
+        "healthy_sibling_blocks": [],
+        "authorization_plan": plan,
     }
 
 
@@ -462,7 +477,7 @@ def check_locked_blocks_unchanged(
     spans = [s for s in scan_sysml_blocks(cand_source) if s.kind != "Package" and s.is_block]
     qname_slices: dict[str, list[str]] = defaultdict(list)
     for sp in spans:
-        qname_slices[sp.qualified_name].append(sha256(sp.slice_text(cand_source).encode()).hexdigest())
+        qname_slices[sp.qualified_name].append(sha256(sp.slice_text(cand_source).encode("utf-8")).hexdigest())
 
     violated: list[str] = []
     for qname, expected_hash in sorted(locked_hashes.items()):
@@ -560,75 +575,434 @@ def build_candidate_snapshot(
     )
 
 
+def _snapshot_to_val_result(snap: CandidateSnapshot) -> SysMLValidationResult:
+    diags = tuple(
+        SysMLDiagnostic(
+            severity=str(d.get("severity") or "error"),
+            kind=str(d.get("kind") or "semantic"),
+            message=str(d.get("message") or ""),
+            line=d.get("line"),
+            column=d.get("column"),
+            offset=d.get("offset"),
+            length=d.get("length"),
+            code=d.get("code"),
+        )
+        for d in snap.diagnostics
+    )
+    return SysMLValidationResult(
+        valid=snap.valid,
+        diagnostics=diags,
+        semantic_model=snap.semantic_model,
+        partial_model=snap.partial_model,
+        source_sha256=snap.source_sha256,
+    )
+
+
+async def _validate_locked(
+    validator: Any,
+    val_lock: asyncio.Lock,
+    source: str,
+    expected_version: str,
+) -> SysMLValidationResult:
+    async with val_lock:
+        res = await validator.validate(source)
+    if res.validator_version != expected_version:
+        raise RuntimeError(f"Expected Pilot {expected_version}, received {res.validator_version!r}")
+    return res
+
+
+async def run_deterministic_pre_repair(
+    *,
+    snap: CandidateSnapshot,
+    validator: Any,
+    val_lock: asyncio.Lock,
+    config: ThesisAgentConfig,
+    authorization_plan: dict[str, Any] | None = None,
+    original_protected_source: str | None = None,
+) -> tuple[CandidateSnapshot, int]:
+    """
+    M2: Two-stage zero-LLM deterministic pre-repair with per-package/per-library probing
+    and zero-new-error multiset gating.
+
+    Stage 1: Fix bare `import` pointed to by Pilot syntax errors; accept only when syntax
+             errors strictly decrease with 0 new syntax error identities. Record revealed
+             downstream semantic diagnostics, then continue to Stage 2 if syntax cleared.
+    Stage 2: When syntax_errors == 0, probe unique pinned 0.63.1 library imports one
+             candidate at a time inside the exact owning package. Prefer exact `SI::<sym>;`
+             for SI symbols to prevent single-letter feature collisions. Accept only when
+             `new_errors_multiset_diff == []` and (valid or strict semantic error drop).
+    """
+    if not config.enable_deterministic_pre_repair or snap.valid or not snap.source.strip():
+        return snap, 0
+
+    cur = snap
+    ops: list[dict[str, Any]] = list(snap.pre_repair_ops)
+    probes_used = 0
+    max_probes = max(0, int(config.max_pre_repair_pilot_probes))
+    enforce_plan = bool(authorization_plan and authorization_plan.get("scope_enforced"))
+    authorized_pkgs = (
+        set((authorization_plan or {}).get("authorized_import_slots") or {})
+        if enforce_plan
+        else None
+    )
+    accepted_import_insertions: list[tuple[int, str]] = []
+
+    # Stage 1: Bare `import` visibility fix (syntax-targeted)
+    if cur.syntax_errors > 0 and probes_used < max_probes and not enforce_plan:
+        cur_val = _snapshot_to_val_result(cur)
+        fixed_import, import_positions = import_probe(cur.source, cur_val)
+        if import_positions and fixed_import != cur.source:
+            probes_used += 1
+            pre_val = await _validate_locked(validator, val_lock, fixed_import, config.pinned_pilot_version)
+            new_syn = new_errors_multiset_diff(
+                cur.source, cur.diagnostics, fixed_import, pre_val.diagnostics, kind_filter="syntax"
+            )
+            pre_snap = build_candidate_snapshot(
+                round_idx=cur.round_idx,
+                source=fixed_import,
+                extracted_ok=True,
+                truncated=cur.truncated,
+                val_result=pre_val,
+            )
+            if (pre_snap.valid or (pre_snap.syntax_errors < cur.syntax_errors and len(new_syn) == 0)):
+                ops.append(
+                    {
+                        "operation": "insert_private_visibility",
+                        "positions": import_positions,
+                        "syntax_before": cur.syntax_errors,
+                        "syntax_after": pre_snap.syntax_errors,
+                        "revealed_semantic_errors": max(0, pre_snap.semantic_errors - cur.semantic_errors),
+                        "accepted": True,
+                    }
+                )
+                pre_snap.pre_repair_ops = list(ops)
+                cur = pre_snap
+            else:
+                ops.append(
+                    {
+                        "operation": "insert_private_visibility",
+                        "positions": import_positions,
+                        "accepted": False,
+                        "rejected_reason": "new_syntax_errors_or_no_progress",
+                    }
+                )
+                cur.pre_repair_ops = list(ops)
+
+    # Stage 2: Per-package, per-library/symbol probe ONLY when syntax is clear
+    if cur.valid or cur.syntax_errors > 0 or probes_used >= max_probes:
+        return cur, probes_used
+
+    all_spans = scan_sysml_blocks(cur.source)
+    non_pkg_counts = Counter(s.qualified_name for s in all_spans if s.kind != "Package" and s.is_block)
+    unique_non_pkg = {q for q, c in non_pkg_counts.items() if c == 1}
+    pkg_counts = Counter(s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block)
+    unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
+
+    # Build deterministic ordered candidate queue: `(pkg_qname, lib, symbol, stmt, op_name)`
+    candidates_queue: list[tuple[str, str, str, str, str]] = []
+    seen_stmt: set[tuple[str, str]] = set()
+    for d in cur.diagnostics:
+        if str(d.get("severity") or "error") != "error":
+            continue
+        m = _UNRESOLVED_RE.search(str(d.get("message") or ""))
+        if not m:
+            continue
+        raw_sym = m.group(2).strip()
+        if "::" in raw_sym:
+            # Already qualified (e.g., SI::ms) -> do not inject unqualified wildcard
+            continue
+        libs = _PINNED_SYMBOL_INDEX.get(raw_sym, [])
+        if len(libs) != 1:
+            continue
+        lib = libs[0]
+        _, pkg_q, _ = map_diagnostic_scopes(cur.source, d, all_spans, unique_non_pkg, unique_pkgs)
+        if pkg_q is None:
+            continue
+        if authorized_pkgs is not None and pkg_q not in authorized_pkgs:
+            continue
+        if lib == "SI":
+            stmt = f"private import SI::{raw_sym};"
+            op_name = "insert_exact_stdlib_import"
+        else:
+            stmt = f"private import {lib}::*;"
+            op_name = "insert_pinned_stdlib_import"
+        if (pkg_q, stmt) not in seen_stmt:
+            seen_stmt.add((pkg_q, stmt))
+            candidates_queue.append((pkg_q, lib, raw_sym, stmt, op_name))
+
+    candidates_queue.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    newline = "\r\n" if "\r\n" in cur.source else "\n"
+
+    for pkg_q, lib, sym, stmt, op_name in candidates_queue:
+        if cur.valid or probes_used >= max_probes:
+            break
+        cur_slots = find_package_import_slots(cur.source)
+        slot = cur_slots.get(pkg_q)
+        if slot is None:
+            continue
+        # Skip if this package already imports the library or exact symbol
+        cur_pkg_spans = [
+            s for s in scan_sysml_blocks(cur.source) if s.kind == "Package" and s.qualified_name == pkg_q
+        ]
+        if len(cur_pkg_spans) != 1:
+            continue
+        pkg_clean = strip_comments_and_strings(cur_pkg_spans[0].slice_text(cur.source), mask_single_quotes=True)
+        if re.search(rf"\bimport\s+{re.escape(lib)}\s*::\s*(?:\*|{re.escape(sym)})\s*;", pkg_clean):
+            continue
+
+        ins_text = f"{newline}    {stmt}"
+        cand_src = cur.source[:slot] + ins_text + cur.source[slot:]
+
+        # In Path C, enforce protected-region UTF-8 byte preservation against original_protected_source
+        if enforce_plan and authorization_plan is not None and original_protected_source is not None:
+            orig_slot = (authorization_plan.get("authorized_import_slots") or {}).get(pkg_q)
+            if orig_slot is None:
+                continue
+            trial_insertions = [*accepted_import_insertions, (int(orig_slot), ins_text)]
+            if not verify_protected_utf8_bytes(
+                original_protected_source,
+                cand_src,
+                authorization_plan,
+                authorized_import_insertions=trial_insertions,
+            ):
+                ops.append(
+                    {
+                        "operation": op_name,
+                        "package": pkg_q,
+                        "library": lib,
+                        "symbol": sym,
+                        "statement": stmt,
+                        "accepted": False,
+                        "rejected_reason": "protected_region_mismatch",
+                    }
+                )
+                continue
+        else:
+            trial_insertions = accepted_import_insertions
+
+        probes_used += 1
+        pre_val = await _validate_locked(validator, val_lock, cand_src, config.pinned_pilot_version)
+        new_errs = new_errors_multiset_diff(cur.source, cur.diagnostics, cand_src, pre_val.diagnostics)
+        pre_snap = build_candidate_snapshot(
+            round_idx=cur.round_idx,
+            source=cand_src,
+            extracted_ok=True,
+            truncated=cur.truncated,
+            val_result=pre_val,
+        )
+        strict_progress = pre_snap.valid or (
+            pre_snap.syntax_errors == 0 and pre_snap.error_count < cur.error_count
+        )
+        if strict_progress and len(new_errs) == 0:
+            accepted_import_insertions = trial_insertions
+            ops.append(
+                {
+                    "operation": op_name,
+                    "package": pkg_q,
+                    "library": lib,
+                    "symbol": sym,
+                    "statement": stmt,
+                    "errors_before": cur.error_count,
+                    "errors_after": pre_snap.error_count,
+                    "accepted": True,
+                }
+            )
+            pre_snap.pre_repair_ops = list(ops)
+            cur = pre_snap
+        else:
+            ops.append(
+                {
+                    "operation": op_name,
+                    "package": pkg_q,
+                    "library": lib,
+                    "symbol": sym,
+                    "statement": stmt,
+                    "errors_before": cur.error_count,
+                    "errors_after": pre_snap.error_count,
+                    "new_errors_count": len(new_errs),
+                    "accepted": False,
+                    "rejected_reason": "new_errors_introduced" if new_errs else "no_error_reduction",
+                }
+            )
+            cur.pre_repair_ops = list(ops)
+
+    return cur, probes_used
+
+
+def compute_global_block_audit(
+    best: CandidateSnapshot,
+    cand: CandidateSnapshot,
+) -> dict[str, Any]:
+    """Record global block changes between `best` and `cand`, separating changed vs unchanged text."""
+    diff = compare_counts(best.error_count, cand.error_count, best.block_errors, cand.block_errors)
+    newly_reporting = diff["newly_reporting_blocks"]
+    unchanged_newly_reporting = [
+        q
+        for q in newly_reporting
+        if best.block_sha256.get(q) is not None and best.block_sha256.get(q) == cand.block_sha256.get(q)
+    ]
+    changed_newly_reporting = [q for q in newly_reporting if q not in unchanged_newly_reporting]
+    return {
+        "errors_before": diff["errors_before"],
+        "errors_after": diff["errors_after"],
+        "newly_reporting_blocks": newly_reporting,
+        "unchanged_text_newly_reporting": unchanged_newly_reporting,
+        "changed_text_newly_reporting": changed_newly_reporting,
+        "cleared_blocks": diff["cleared_blocks"],
+        "unmatched_blocks": diff["no_longer_matched"],
+        "newly_matched_blocks": diff["newly_matched"],
+    }
+
+
 def evaluate_candidate_acceptance(
     *,
     best: CandidateSnapshot | None,
     cand: CandidateSnapshot,
     route_info: dict[str, Any],
     config: ThesisAgentConfig,
+    patch_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
-    C5 Four-Layer Sequential Candidate Acceptance Adjudicator.
+    M5: Four-Layer Sequential Candidate Acceptance Adjudicator with Global Block Audit.
 
-    Returns `{"accepted": bool, "reason": str, "details": dict}`.
+    Returns `{"accepted": bool, "reason": str, "details": dict, "block_audit": dict | None}`.
     """
-    # Layer 1a: extraction & non-empty usability check
-    if not cand.extracted_ok or not cand.source.strip():
-        return {"accepted": False, "reason": "extraction_failed", "details": {}}
+    block_audit = compute_global_block_audit(best, cand) if best is not None else None
 
-    # Layer 1b: Path C out-of-scope byte-equality check
+    # Layer 1a: patch protocol failure, truncation, or extraction failure
+    if patch_meta is not None and not patch_meta.get("ok", True):
+        return {
+            "accepted": False,
+            "reason": str(patch_meta.get("reason") or "patch_protocol_failed"),
+            "details": dict(patch_meta.get("details") or {}),
+            "block_audit": block_audit,
+        }
+
+    if not cand.extracted_ok or not cand.source.strip():
+        return {"accepted": False, "reason": "extraction_failed", "details": {}, "block_audit": block_audit}
+
+    if best is not None and cand.truncated:
+        return {"accepted": False, "reason": "truncated_output", "details": {}, "block_audit": block_audit}
+
+    # Layer 1b: Path C ambiguous-scope retention + protected-region & candidate boundary check
     if (
         best is not None
         and config.enable_scoped_repair_and_rollback
         and route_info.get("route") == "path_c_scoped_semantic"
-        and route_info.get("scope_enforced")
     ):
-        ok_scope, violated = check_locked_blocks_unchanged(cand.source, route_info.get("locked_hashes") or {})
-        if not ok_scope:
+        plan = route_info.get("authorization_plan")
+        plan_status = route_info.get("plan_status") or (plan.get("plan_status") if isinstance(plan, dict) else None)
+        if plan_status == "fallback_ambiguous_scope":
             return {
                 "accepted": False,
-                "reason": "out_of_scope_modification",
-                "details": {"violated_blocks": violated},
+                "reason": "ambiguous_authorization_scope",
+                "details": {"fallback_reason": (plan or {}).get("fallback_reason")},
+                "block_audit": block_audit,
             }
+        if route_info.get("scope_enforced") and not (patch_meta and patch_meta.get("protected_bytes_verified")):
+            if isinstance(plan, dict) and plan.get("protected_intervals"):
+                bound_ok, bound_reason, bound_details = verify_candidate_boundaries(
+                    best.source, cand.source, plan
+                )
+                if not bound_ok:
+                    return {
+                        "accepted": False,
+                        "reason": bound_reason or "out_of_scope_modification",
+                        "details": bound_details,
+                        "block_audit": block_audit,
+                    }
+            else:
+                ok_scope, violated = check_locked_blocks_unchanged(cand.source, route_info.get("locked_hashes") or {})
+                if not ok_scope:
+                    return {
+                        "accepted": False,
+                        "reason": "out_of_scope_modification",
+                        "details": {"violated_blocks": violated},
+                        "block_audit": block_audit,
+                    }
 
     if best is None:
-        return {"accepted": True, "reason": "initial_candidate", "details": {}}
+        return {"accepted": True, "reason": "initial_candidate", "details": {}, "block_audit": None}
 
-    # Layer 3: Joint Content-Retention Guard (Extended statement-family count + Pilot entities)
-    if (
-        config.enable_scoped_repair_and_rollback
-        and best.modeling_total >= config.min_modeling_statements_for_drop_guard
-    ):
+    # Layer 3: Three-trigger Content-Retention Guard (M5 / P4)
+    if config.enable_scoped_repair_and_rollback and best.modeling_total > 0:
         drop_ratio = (best.modeling_total - cand.modeling_total) / best.modeling_total
-        entities_dropped = (
-            best.entity_count is None
-            or cand.entity_count is None
-            or cand.entity_count < best.entity_count
-        )
-        if drop_ratio > config.max_statement_drop_ratio and entities_dropped:
+
+        # Trigger 1: Extreme source-statement collapse (independent of partial AST entity_count!)
+        if (
+            best.modeling_total >= config.min_modeling_statements_for_extreme_drop
+            and drop_ratio > config.extreme_statement_drop_ratio
+        ):
             return {
                 "accepted": False,
                 "reason": "content_deletion_guard",
                 "details": {
+                    "trigger": "extreme_statement_drop",
                     "best_modeling_total": best.modeling_total,
                     "cand_modeling_total": cand.modeling_total,
                     "drop_ratio": round(drop_ratio, 4),
                     "best_entity_count": best.entity_count,
                     "cand_entity_count": cand.entity_count,
                 },
+                "block_audit": block_audit,
             }
 
-    # If scope guard is disabled (ablation mode), fall back to GCR-like unconditional replacement
-    # as long as extracted_ok is True and we do not regress from valid -> invalid.
+        # Trigger 2: Critical family wipeout (constraint_requirement or transition_succession >=2 -> 0)
+        wiped_families = [
+            fam
+            for fam in ("constraint_requirement", "transition_succession")
+            if int(best.statement_counts.get(fam, 0)) >= 2 and int(cand.statement_counts.get(fam, 0)) == 0
+        ]
+        if wiped_families and drop_ratio > config.critical_family_wipeout_drop_ratio:
+            return {
+                "accepted": False,
+                "reason": "content_deletion_guard",
+                "details": {
+                    "trigger": "critical_family_wipeout",
+                    "wiped_families": wiped_families,
+                    "best_modeling_total": best.modeling_total,
+                    "cand_modeling_total": cand.modeling_total,
+                    "drop_ratio": round(drop_ratio, 4),
+                },
+                "block_audit": block_audit,
+            }
+
+        # Trigger 3: Syntax-clear joint statement + Pilot entity count guard
+        if (
+            best.syntax_errors == 0
+            and best.modeling_total >= config.min_modeling_statements_for_drop_guard
+            and drop_ratio > config.max_statement_drop_ratio
+        ):
+            entities_dropped = (
+                best.entity_count is None
+                or cand.entity_count is None
+                or cand.entity_count < best.entity_count
+            )
+            if entities_dropped:
+                return {
+                    "accepted": False,
+                    "reason": "content_deletion_guard",
+                    "details": {
+                        "trigger": "joint_statement_and_entity_drop",
+                        "best_modeling_total": best.modeling_total,
+                        "cand_modeling_total": cand.modeling_total,
+                        "drop_ratio": round(drop_ratio, 4),
+                        "best_entity_count": best.entity_count,
+                        "cand_entity_count": cand.entity_count,
+                    },
+                    "block_audit": block_audit,
+                }
+
+    # Ablation mode (`no_scope_guard`): GCR-like unconditional replacement without regressing valid -> invalid
     if not config.enable_scoped_repair_and_rollback:
         if best.valid and not cand.valid:
-            return {"accepted": False, "reason": "broke_valid_compilation", "details": {}}
-        return {"accepted": True, "reason": "ablation_unscoped_replace", "details": {}}
+            return {"accepted": False, "reason": "broke_valid_compilation", "details": {}, "block_audit": block_audit}
+        return {"accepted": True, "reason": "ablation_unscoped_replace", "details": {}, "block_audit": block_audit}
 
-    # Layer 2: Staged Compile Progress + Semantic Polish Progress
+    # Layer 2: Staged Compile Progress + Semantic Polish Progress + Edited-Block Regression Check
     if best.valid:
         if not cand.valid:
-            return {"accepted": False, "reason": "broke_valid_compilation", "details": {}}
+            return {"accepted": False, "reason": "broke_valid_compilation", "details": {}, "block_audit": block_audit}
         if cand.audit_high_count < best.audit_high_count:
             return {
                 "accepted": True,
@@ -637,13 +1011,14 @@ def evaluate_candidate_acceptance(
                     "before_high_findings": best.audit_high_count,
                     "after_high_findings": cand.audit_high_count,
                 },
+                "block_audit": block_audit,
             }
-        return {"accepted": False, "reason": "semantic_polish_no_improvement", "details": {}}
+        return {"accepted": False, "reason": "semantic_polish_no_improvement", "details": {}, "block_audit": block_audit}
 
     if cand.valid:
-        return {"accepted": True, "reason": "compiled_valid", "details": {}}
+        return {"accepted": True, "reason": "compiled_valid", "details": {}, "block_audit": block_audit}
 
-    # Syntax-unblock priority: clearing syntax errors is genuine progress even if total errors rise.
+    # Syntax-unblock priority: clearing syntax errors is genuine progress even if downstream errors appear.
     if best.syntax_errors > 0 and cand.syntax_errors == 0:
         return {
             "accepted": True,
@@ -654,6 +1029,7 @@ def evaluate_candidate_acceptance(
                 "before_total_errors": best.error_count,
                 "after_total_errors": cand.error_count,
             },
+            "block_audit": block_audit,
         }
 
     if best.syntax_errors > 0 and cand.syntax_errors < best.syntax_errors:
@@ -664,9 +1040,23 @@ def evaluate_candidate_acceptance(
                 "before_syntax_errors": best.syntax_errors,
                 "after_syntax_errors": cand.syntax_errors,
             },
+            "block_audit": block_audit,
         }
 
     if best.syntax_errors == 0 and cand.syntax_errors == 0 and cand.error_count < best.error_count:
+        # Same-stage check: reject if a reliably-attributed text-changed block introduced new errors
+        changed_reg = (block_audit or {}).get("changed_text_newly_reporting") or []
+        if changed_reg:
+            return {
+                "accepted": False,
+                "reason": "edited_block_regression",
+                "details": {
+                    "changed_text_newly_reporting": changed_reg,
+                    "before_total_errors": best.error_count,
+                    "after_total_errors": cand.error_count,
+                },
+                "block_audit": block_audit,
+            }
         return {
             "accepted": True,
             "reason": "semantic_errors_reduced",
@@ -674,6 +1064,7 @@ def evaluate_candidate_acceptance(
                 "before_total_errors": best.error_count,
                 "after_total_errors": cand.error_count,
             },
+            "block_audit": block_audit,
         }
 
     return {
@@ -685,4 +1076,5 @@ def evaluate_candidate_acceptance(
             "best_total_errors": best.error_count,
             "cand_total_errors": cand.error_count,
         },
+        "block_audit": block_audit,
     }

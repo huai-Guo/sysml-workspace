@@ -1,15 +1,18 @@
 """
-Configuration and ablation controls for the 4-round SysML v2 ThesisAgent.
+Configuration and ablation controls for the <=4-request SysML v2 ThesisAgent (v2).
 
-Frozen contract (`PHASE3_DESIGN_SPEC.md` C1-C5) defaults:
-  - `max_llm_calls = 4` (strictly includes Round 1 generation)
+Frozen contract (`PHASE3_DESIGN_SPEC.md` C1-C5 & `THESIS_AGENT_V2_DESIGN.md`) defaults:
+  - `max_llm_calls = 4` (strict cap on actual outbound LLM API requests, including retries)
   - `pinned_pilot_version = "0.63.1"`
-  - `max_pool0_cards = 3` (parity with `few_shot` baseline card count)
-Ablatable flags (`D1`-`D4`):
-  - `enable_dynamic_pool0` (D1)
-  - `enable_truncation_recovery` (D2)
-  - `enable_scoped_repair_and_rollback` (C4/C5/D3)
-  - `enable_semantic_polish` (D4)
+  - `max_pool0_cards = 3` (Round 1 parity with `few_shot` baseline; Path B/C cap = 2)
+Ablatable flags & independent mechanism controls:
+  - `enable_dynamic_pool0` (D1 / M1)
+  - `enable_truncation_recovery` (D2 / Path A)
+  - `enable_deterministic_pre_repair` (M2 / P3)
+  - `diagnostic_mode` ("staged_clustered" | "staged_unclustered" | "raw_flat", M3 / H1)
+  - `patch_protocol` ("block_patch" | "whole_file", M4 / H2a)
+  - `enable_scoped_repair_and_rollback` (M4+M5 combined ablation `no_scope_guard`)
+  - `enable_semantic_polish` (D4 / M6 / H3)
 """
 from __future__ import annotations
 
@@ -25,12 +28,20 @@ class ThesisAgentConfig:
     enable_deterministic_pre_repair: bool = True
     enable_scoped_repair_and_rollback: bool = True
     enable_semantic_polish: bool = True
+    diagnostic_mode: str = "staged_clustered"
+    patch_protocol: str = "block_patch"
     max_pool0_cards: int = 3
+    max_path_a_cards: int = 2
+    max_path_bc_cards: int = 2
     max_syntax_diagnostics_in_prompt: int = 12
     max_semantic_diagnostics_in_prompt: int = 15
+    max_pre_repair_pilot_probes: int = 6
     max_scope_block_ratio: float = 0.70
     max_statement_drop_ratio: float = 0.25
     min_modeling_statements_for_drop_guard: int = 5
+    extreme_statement_drop_ratio: float = 0.40
+    min_modeling_statements_for_extreme_drop: int = 8
+    critical_family_wipeout_drop_ratio: float = 0.15
     pinned_pilot_version: str = "0.63.1"
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,7 +49,7 @@ class ThesisAgentConfig:
 
     @classmethod
     def from_ablation(cls, preset: str) -> ThesisAgentConfig:
-        """Return a named configuration for controlled Phase 3/4 ablation studies."""
+        """Return a named configuration for controlled Phase 3/4 ablation and mechanism studies."""
         key = preset.strip().lower()
         if key == "full":
             return cls()
@@ -52,4 +63,10 @@ class ThesisAgentConfig:
             return cls(enable_scoped_repair_and_rollback=False)
         if key == "no_semantic_polish":
             return cls(enable_semantic_polish=False)
+        if key == "raw_flat_diag":
+            return cls(diagnostic_mode="raw_flat")
+        if key == "staged_unclustered_diag":
+            return cls(diagnostic_mode="staged_unclustered")
+        if key == "whole_file_patch":
+            return cls(patch_protocol="whole_file")
         raise ValueError(f"Unknown ablation preset: {preset!r}")

@@ -158,6 +158,7 @@ def test_llm_client_mock_transport_preserves_thinking_and_parses_reasoning() -> 
             assert captured_payloads[0]["seed"] == 42
 
             assert res.error is None
+            assert res.http_attempts == 1
             assert res.has_reasoning is True
             assert res.reasoning_tokens == 200
             assert res.output_tokens == 50
@@ -415,7 +416,124 @@ def test_llm_client_streaming_fallback_when_stream_options_rejected() -> None:
             assert res.content == "package Q {}"
             assert res.finish_reason == "stop"
             assert res.response_model == "glm-5.4"
+            assert res.http_attempts == 2
         finally:
             await client.aclose()
+
+    asyncio.run(_run())
+
+
+def test_request_budget_caps_429_529_timeout_and_stream_fallback() -> None:
+    from research.eval.llm_client import RequestBudget
+
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        n = len(calls) + 1
+        if n == 1:
+            calls.append("stream_options_400")
+            assert "stream_options" in body
+            return httpx.Response(400, json={"error": {"message": "Unknown parameter: stream_options"}})
+        if n == 2:
+            calls.append("http_429")
+            return httpx.Response(429, text="rate_limited")
+        if n == 3:
+            calls.append("timeout")
+            raise httpx.ReadTimeout("simulated timeout")
+        if n == 4:
+            calls.append("http_529")
+            return httpx.Response(529, text="overloaded_error")
+        calls.append("unexpected_5th")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "should_not_run"}}]})
+
+    async def _run() -> None:
+        budget = RequestBudget(max_attempts=4)
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-test-key",
+            stream=True,
+            max_retries=6,
+            retry_backoff_seconds=0.0,
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            res = await client.chat(
+                model="MiniMax-M3.1-Flash",
+                messages=build_zero_shot_messages("Test"),
+                temperature=0.0,
+                max_tokens=65536,
+                budget=budget,
+            )
+            assert calls == ["stream_options_400", "http_429", "timeout", "http_529"]
+            assert budget.used_attempts == 4
+            assert budget.remaining == 0
+            assert res.http_attempts == 4
+            assert res.error is not None
+        finally:
+            await client.aclose()
+
+    asyncio.run(_run())
+
+
+def test_vanilla_gcr_shares_exact_4_request_budget_across_r1_and_repair_retries() -> None:
+    from research.eval.run_baselines import _eval_vanilla_gcr
+
+    bad_src = "package P { private import ScalarValues::*; part def A { attribute x : MissingT; } }"
+    calls = {"n": 0}
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        # Attempt 1: 429 retry; Attempt 2: R1 invalid model; Attempt 3: 529 retry; Attempt 4: R2 invalid model -> stops at 4!
+        if calls["n"] in {1, 3}:
+            return httpx.Response(529 if calls["n"] == 3 else 429, text="transient_error")
+        return httpx.Response(
+            200,
+            json={
+                "id": f"gcr-{calls['n']}",
+                "model": "qwen4-max",
+                "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": f"```sysml\n{bad_src}\n```"}}],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 20, "total_tokens": 40},
+            },
+        )
+
+    async def _run() -> None:
+        pilot = PilotSubprocessValidator(tooling_dir=TOOLING_DIR, use_daemon=True, timeout_seconds=30)
+        val_lock = asyncio.Lock()
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-test-key",
+            max_retries=5,
+            retry_backoff_seconds=0.0,
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            ref_model = (await pilot.validate("package P { part def A; }")).semantic_model
+            sample = {
+                "sample_id": "mock_gcr_budget",
+                "input": {"requirement_prompt": "Define A."},
+                "metadata": {"difficulty": "easy"},
+                "provenance": {"relative_path": "mock/a.sysml"},
+            }
+            rec = await _eval_vanilla_gcr(
+                sample=sample,
+                ref_model=ref_model,
+                model="qwen4-max",
+                zero_shot_rec=None,
+                client=client,
+                validator=pilot,
+                val_lock=val_lock,
+                temperature=0.0,
+                max_tokens=65536,
+                seed=42,
+                max_repair_rounds=3,
+            )
+            assert calls["n"] == 4
+            assert rec["llm_budget_cap"] == 4
+            assert rec["llm_http_attempts_total"] == 4
+            assert rec["llm_decision_rounds_used"] == 2
+        finally:
+            await client.aclose()
+            await pilot.aclose()
 
     asyncio.run(_run())

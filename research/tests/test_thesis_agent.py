@@ -507,7 +507,7 @@ def test_rejection_feedback_changes_next_round_prompt() -> None:
                 client=client,
                 validator=pilot,
                 val_lock=val_lock,
-                config=ThesisAgentConfig(enable_semantic_polish=False),
+                config=ThesisAgentConfig(enable_semantic_polish=False, patch_protocol="whole_file"),
             )
             assert rec["valid"] is True
             assert rec["agent_audit"]["llm_calls_used"] == 3
@@ -589,5 +589,713 @@ def test_formal_live_evaluation_on_real_dev_diag_sample(tmp_path: Path) -> None:
         assert rows[0]["api_error"] is None
         assert rows[0]["valid"] is True
         assert rows[0]["topology"]["entity_f1"] == 1.0
+
+    asyncio.run(_verify())
+
+
+def test_v2_patch_engine_intervals_parent_child_crlf_non_bmp_and_fallbacks() -> None:
+    from research.thesis_agent.patch_engine import (
+        apply_block_patch_plan,
+        build_authorization_plan,
+        verify_protected_utf8_bytes,
+    )
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        cfg = ThesisAgentConfig()
+        try:
+            # 1. Child writable inside healthy parent + CRLF + non-BMP comment preserves parent shell & sibling bytes
+            src_child = (
+                "// Emoji header 🚀\r\n"
+                "package Plant {\r\n"
+                "    private import ScalarValues::*;\r\n"
+                "    part def HealthySibling { attribute ok : Real = 1.0; }\r\n"
+                "    part def OuterParent {\r\n"
+                "        attribute keepShell : Real = 2.0;\r\n"
+                "        part def InnerBroken { attribute bad : MissingType; }\r\n"
+                "        part def InnerHealthy { attribute good : Real = 3.0; }\r\n"
+                "    }\r\n"
+                "}\r\n"
+            )
+            res_child = await pilot.validate(src_child)
+            plan_child = build_authorization_plan(source=src_child, val_result=res_child, config=cfg)
+            assert plan_child["plan_status"] == "scoped_patch_ready"
+            assert plan_child["block_patch_compatible"] is True
+            assert "Plant::OuterParent::InnerBroken" in plan_child["target_spans"]
+            assert "Plant::OuterParent" not in plan_child["target_spans"]
+
+            patch_ok = (
+                "<<<BLOCK Plant::OuterParent::InnerBroken>>>\n"
+                "part def InnerBroken { attribute bad : Real = 4.0; }\n"
+                "<<<END>>>"
+            )
+            spliced, meta = apply_block_patch_plan(
+                original_source=src_child,
+                raw_content=patch_ok,
+                plan=plan_child,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert meta["ok"] is True
+            assert meta["patch_mode"] == "explicit_block_patch"
+            assert meta["protected_bytes_verified"] is True
+            assert verify_protected_utf8_bytes(src_child, spliced, plan_child) is True
+            assert "// Emoji header 🚀\r\n" in spliced
+            assert "attribute keepShell : Real = 2.0;" in spliced
+            assert "part def InnerHealthy { attribute good : Real = 3.0; }" in spliced
+            assert (await pilot.validate(spliced)).valid is True
+
+            # Malformed / truncated / out-of-scope / unauthorized sibling / unauthorized import patches -> rejected
+            for bad_patch, truncated, expected_reason in (
+                ("<<<BLOCK Plant::OuterParent::InnerBroken>>>\npart def InnerBroken { attribute bad : Real; }", False, "malformed_patch"),
+                (patch_ok, True, "truncated_output"),
+                ("<<<BLOCK Plant::HealthySibling>>>\npart def HealthySibling { attribute ok : Real = 9.0; }\n<<<END>>>", False, "patch_target_out_of_scope"),
+                (
+                    (
+                        "<<<BLOCK Plant::OuterParent::InnerBroken>>>\n"
+                        "part def InnerBroken { attribute bad : Real = 4.0; }\n"
+                        "part def SneakyExtra { attribute x : Real; }\n"
+                        "<<<END>>>"
+                    ),
+                    False,
+                    "unauthorized_sibling_declaration",
+                ),
+                (
+                    "<<<IMPORTS UnknownPkg>>>\nprivate import ISQ::*;\n<<<END>>>\n" + patch_ok,
+                    False,
+                    "unauthorized_import_patch",
+                ),
+            ):
+                _, bad_meta = apply_block_patch_plan(
+                    original_source=src_child,
+                    raw_content=bad_patch,
+                    plan=plan_child,
+                    truncated=truncated,
+                    patch_protocol="block_patch",
+                )
+                assert bad_meta["ok"] is False, f"Expected failure for {expected_reason}"
+                assert bad_meta["reason"] == expected_reason
+
+            # Unmarked full SysML fallback in block_patch mode -> restricted full_file_auto_spliced
+            full_reply = (
+                "```sysml\n"
+                + src_child.replace("attribute bad : MissingType;", "attribute bad : Real = 5.0;").replace(
+                    "attribute ok : Real = 1.0;", "attribute ok : Real = 999.0;"
+                )
+                + "\n```"
+            )
+            fb_src, fb_meta = apply_block_patch_plan(
+                original_source=src_child,
+                raw_content=full_reply,
+                plan=plan_child,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert fb_meta["ok"] is True
+            assert fb_meta["patch_mode"] == "full_file_auto_spliced"
+            assert "attribute bad : Real = 5.0;" in fb_src
+            # Protected sibling must remain untouched even though full reply tried to change it!
+            assert "attribute ok : Real = 1.0;" in fb_src
+            assert "999.0" not in fb_src
+
+            # 2. Parent writable WITH locked healthy descendant -> subtract locked descendant -> scoped_compatible_only
+            src_parent = (
+                "package Plant {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Sibling1 { attribute s1 : Real = 1.0; }\n"
+                "    part def Sibling2 { attribute s2 : Real = 2.0; }\n"
+                "    part def OuterBroken {\n"
+                "        attribute brokenAttr : MissingType;\n"
+                "        part def LockedChild { attribute c : Real = 3.0; }\n"
+                "    }\n"
+                "}\n"
+            )
+            res_parent = await pilot.validate(src_parent)
+            plan_parent = build_authorization_plan(source=src_parent, val_result=res_parent, config=cfg)
+            assert plan_parent["plan_status"] == "scoped_compatible_only"
+            assert plan_parent["block_patch_compatible"] is False
+            assert "Plant::OuterBroken::LockedChild" in plan_parent["locked_descendants"].get("Plant::OuterBroken", [])
+
+            # Compatible whole-file edit preserving LockedChild + Sibling1/2 succeeds; mutating LockedChild fails!
+            ok_parent_full = src_parent.replace("attribute brokenAttr : MissingType;", "attribute brokenAttr : Real = 1.0;")
+            _, ok_p_meta = apply_block_patch_plan(
+                original_source=src_parent,
+                raw_content=f"```sysml\n{ok_parent_full}\n```",
+                plan=plan_parent,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert ok_p_meta["ok"] is True
+            bad_parent_full = ok_parent_full.replace("attribute c : Real = 3.0;", "attribute c : Real = 9.0;")
+            _, bad_p_meta = apply_block_patch_plan(
+                original_source=src_parent,
+                raw_content=f"```sysml\n{bad_parent_full}\n```",
+                plan=plan_parent,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert bad_p_meta["ok"] is False
+            assert bad_p_meta["reason"] == "out_of_scope_modification"
+
+            # 3. Duplicate block names -> conservative fallback_ambiguous_scope
+            dup_src = (
+                "package DupPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Same { attribute a : MissingType; }\n"
+                "    part def Same { attribute b : Real; }\n"
+                "}\n"
+            )
+            res_dup = await pilot.validate(dup_src)
+            plan_dup = build_authorization_plan(source=dup_src, val_result=res_dup, config=cfg)
+            assert "DupPkg::Same" in plan_dup["duplicate_blocks"]
+            assert plan_dup["scope_enforced"] is False
+            assert plan_dup["plan_status"] == "fallback_ambiguous_scope"
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_two_stage_per_library_pre_repair_exact_si_and_identity_diff() -> None:
+    from research.thesis_agent.diagnostics import (
+        cluster_diagnostics,
+        new_errors_multiset_diff,
+    )
+    from research.thesis_agent.scope_guard import run_deterministic_pre_repair
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        val_lock = asyncio.Lock()
+        cfg = ThesisAgentConfig()
+        try:
+            # 1. Bare import + missing ISQ chains in one pass (bare import cleared -> downstream semantic revealed -> ISQ added)
+            chained_src = (
+                "package ChainPkg {\n"
+                "    import ScalarValues::*;\n"
+                "    part def Box { attribute m : MassValue; }\n"
+                "}\n"
+            )
+            res0 = await pilot.validate(chained_src)
+            snap0 = build_candidate_snapshot(round_idx=1, source=chained_src, extracted_ok=True, truncated=False, val_result=res0)
+            snap_after, probes_used = await run_deterministic_pre_repair(
+                snap=snap0,
+                validator=pilot,
+                val_lock=val_lock,
+                config=cfg,
+            )
+            assert probes_used >= 2
+            assert snap_after.valid is True
+            op_names = [op["operation"] for op in snap_after.pre_repair_ops]
+            assert "insert_private_visibility" in op_names
+            assert any(op["operation"] in {"insert_exact_stdlib_import", "insert_pinned_stdlib_import"} for op in snap_after.pre_repair_ops)
+
+            # 2. Multi-package exact SI::kg import MUST land in the owning package (PkgB), not PkgA!
+            multi_pkg = (
+                "package PkgA {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def A { attribute x : Real = 1.0; }\n"
+                "}\n"
+                "package PkgB {\n"
+                "    private import ScalarValues::*;\n"
+                "    private import ISQ::*;\n"
+                "    part def B { attribute m : MassValue = 5.0 [kg]; }\n"
+                "}\n"
+            )
+            res_mp = await pilot.validate(multi_pkg)
+            assert not res_mp.valid
+            snap_mp = build_candidate_snapshot(round_idx=1, source=multi_pkg, extracted_ok=True, truncated=False, val_result=res_mp)
+            snap_mp_fixed, _ = await run_deterministic_pre_repair(
+                snap=snap_mp,
+                validator=pilot,
+                val_lock=val_lock,
+                config=cfg,
+            )
+            assert snap_mp_fixed.valid is True
+            assert "private import SI::kg;" in snap_mp_fixed.source
+            assert snap_mp_fixed.source.index("private import SI::kg;") > snap_mp_fixed.source.index("package PkgB")
+
+            # 3. Single-letter SI collision (feature named `s` or `A` alongside `kg`):
+            #    Exact `private import SI::kg;` resolves `kg` cleanly WITHOUT colliding with user feature `A` / `s`!
+            collision_src = (
+                "package CollidePkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    private import ISQ::*;\n"
+                "    part def Motor {\n"
+                "        attribute A : Real = 1.0;\n"
+                "        attribute s : Real = 2.0;\n"
+                "        attribute massVal : MassValue = 10.0 [kg];\n"
+                "    }\n"
+                "}\n"
+            )
+            res_col = await pilot.validate(collision_src)
+            snap_col = build_candidate_snapshot(round_idx=1, source=collision_src, extracted_ok=True, truncated=False, val_result=res_col)
+            snap_col_fixed, _ = await run_deterministic_pre_repair(
+                snap=snap_col,
+                validator=pilot,
+                val_lock=val_lock,
+                config=cfg,
+            )
+            assert snap_col_fixed.valid is True
+            assert "private import SI::*;" not in snap_col_fixed.source
+            assert "private import SI::kg;" in snap_col_fixed.source
+
+            # 4. Line-shift tolerance & distinct-scope clustering
+            two_scope = (
+                "package ClusPkg {\n"
+                "    part def One { attribute x : MissingT; }\n"
+                "    part def Two { attribute y : MissingT; }\n"
+                "}\n"
+            )
+            res_two = await pilot.validate(two_scope)
+            shifted = "\n\n" + two_scope
+            res_shifted = await pilot.validate(shifted)
+            assert new_errors_multiset_diff(two_scope, res_two.diagnostics, shifted, res_shifted.diagnostics) == []
+            clusters = cluster_diagnostics(two_scope, list(res_two.diagnostics), max_clusters=10)
+            scopes = {c["scope"] for c in clusters}
+            assert "ClusPkg::One" in scopes and "ClusPkg::Two" in scopes
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_content_guard_partial_ast_collapse_family_wipeout_and_valid_refactor() -> None:
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        cfg = ThesisAgentConfig()
+        try:
+            # 1. Partial AST entity_count rises (syntax-broken source has tiny partial AST) while >40% modeling statements wiped out -> REJECTED!
+            syntax_rich = (
+                "package RichPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def A { attribute a1 : Real = 1.0; attribute a2 : Real = 2.0; }\n"
+                "    part def B { attribute b1 : Real = 3.0; attribute b2 : Real = 4.0; }\n"
+                "    part def C { attribute c1 : Real = 5.0; attribute c2 : Real = 6.0; }\n"
+                "    part def Broken {{ attribute z : Real = 7.0; }\n"
+            )
+            res_rich = await pilot.validate(syntax_rich)
+            stub_valid = (
+                "package RichPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def A { attribute a1 : Real = 1.0; }\n"
+                "    part def B;\n"
+                "}\n"
+            )
+            res_stub = await pilot.validate(stub_valid)
+            snap_stub = build_candidate_snapshot(round_idx=2, source=stub_valid, extracted_ok=True, truncated=False, val_result=res_stub)
+            # Force scenario where partial AST had fewer entities than valid stub
+            snap_rich_small_ast = build_candidate_snapshot(round_idx=1, source=syntax_rich, extracted_ok=True, truncated=False, val_result=res_rich)
+            snap_rich_small_ast.entity_count = 2
+            assert snap_stub.entity_count is not None and snap_stub.entity_count > snap_rich_small_ast.entity_count
+            dec_collapse = evaluate_candidate_acceptance(
+                best=snap_rich_small_ast,
+                cand=snap_stub,
+                route_info={"route": "path_b_syntax_unblock"},
+                config=cfg,
+            )
+            assert dec_collapse["accepted"] is False
+            assert dec_collapse["reason"] == "content_deletion_guard"
+            assert dec_collapse["details"]["trigger"] == "extreme_statement_drop"
+
+            # 2. Critical family wipeout: constraint_requirement drops >=2 -> 0 with ~25% drop (>15%, <40%) -> REJECTED!
+            req_rich = (
+                "package ReqPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def S { attribute v : MissingT; attribute w : Real = 1.0; attribute u : Real = 2.0; }\n"
+                "    part def P1 { attribute a1 : Real = 1.0; attribute a2 : Real = 2.0; }\n"
+                "    part def P2 { attribute b1 : Real = 3.0; attribute b2 : Real = 4.0; }\n"
+                "    part def P3 { attribute c1 : Real = 5.0; attribute c2 : Real = 6.0; }\n"
+                "    part def P4 { attribute d1 : Real = 7.0; attribute d2 : Real = 8.0; }\n"
+                "    part def P5 { attribute e1 : Real = 9.0; attribute e2 : Real = 10.0; }\n"
+                "    requirement def R1 { subject s : S; require constraint { s.w > 0.0 } }\n"
+                "    requirement def R2 { subject s : S; require constraint { s.u > 0.0 } }\n"
+                "}\n"
+            )
+            req_wiped = (
+                "package ReqPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def S { attribute v : Real = 0.0; attribute w : Real = 1.0; attribute u : Real = 2.0; }\n"
+                "    part def P1 { attribute a1 : Real = 1.0; attribute a2 : Real = 2.0; }\n"
+                "    part def P2 { attribute b1 : Real = 3.0; attribute b2 : Real = 4.0; }\n"
+                "    part def P3 { attribute c1 : Real = 5.0; attribute c2 : Real = 6.0; }\n"
+                "    part def P4 { attribute d1 : Real = 7.0; attribute d2 : Real = 8.0; }\n"
+                "    part def P5 { attribute e1 : Real = 9.0; attribute e2 : Real = 10.0; }\n"
+                "}\n"
+            )
+            snap_req1 = build_candidate_snapshot(round_idx=1, source=req_rich, extracted_ok=True, truncated=False, val_result=await pilot.validate(req_rich))
+            snap_req2 = build_candidate_snapshot(round_idx=2, source=req_wiped, extracted_ok=True, truncated=False, val_result=await pilot.validate(req_wiped))
+            dec_wipe = evaluate_candidate_acceptance(
+                best=snap_req1,
+                cand=snap_req2,
+                route_info={"route": "path_c_scoped_semantic", "scope_enforced": False},
+                config=cfg,
+            )
+            assert dec_wipe["accepted"] is False
+            assert dec_wipe["reason"] == "content_deletion_guard"
+            assert dec_wipe["details"]["trigger"] == "critical_family_wipeout"
+
+            # 3. Legitimate equivalent refactoring (multiplicity consolidation wheel1..4 -> wheels[4]) -> ACCEPTED!
+            expanded_wheels = (
+                "package CarPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Wheel { attribute radius : MissingT; }\n"
+                "    part def Car {\n"
+                "        part wheel1 : Wheel;\n"
+                "        part wheel2 : Wheel;\n"
+                "        part wheel3 : Wheel;\n"
+                "        part wheel4 : Wheel;\n"
+                "        attribute mass : Real = 1200.0;\n"
+                "        attribute length : Real = 4.2;\n"
+                "        attribute width : Real = 1.8;\n"
+                "        attribute height : Real = 1.5;\n"
+                "        attribute speed : Real = 100.0;\n"
+                "        attribute power : Real = 80.0;\n"
+                "    }\n"
+                "}\n"
+            )
+            compact_wheels = (
+                "package CarPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Wheel { attribute radius : Real = 0.3; }\n"
+                "    part def Car {\n"
+                "        part wheels : Wheel[4];\n"
+                "        attribute mass : Real = 1200.0;\n"
+                "        attribute length : Real = 4.2;\n"
+                "        attribute width : Real = 1.8;\n"
+                "        attribute height : Real = 1.5;\n"
+                "        attribute speed : Real = 100.0;\n"
+                "        attribute power : Real = 80.0;\n"
+                "    }\n"
+                "}\n"
+            )
+            snap_w1 = build_candidate_snapshot(round_idx=1, source=expanded_wheels, extracted_ok=True, truncated=False, val_result=await pilot.validate(expanded_wheels))
+            snap_w2 = build_candidate_snapshot(round_idx=2, source=compact_wheels, extracted_ok=True, truncated=False, val_result=await pilot.validate(compact_wheels))
+            dec_ref = evaluate_candidate_acceptance(
+                best=snap_w1,
+                cand=snap_w2,
+                route_info={"route": "path_c_scoped_semantic", "scope_enforced": False},
+                config=cfg,
+            )
+            assert dec_ref["accepted"] is True
+            assert "block_audit" in dec_ref
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_d4_transport_failure_preserves_valid_state_and_shared_4_request_budget() -> None:
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        val_lock = asyncio.Lock()
+        try:
+            ref_src = "package Ref { private import ScalarValues::*; part def Tank { attribute val : Real = 10.0; } }"
+            ref_model = (await pilot.validate(ref_src)).semantic_model
+            sample = {
+                "sample_id": "mock_d4_err_001",
+                "input": {
+                    "requirement_prompt": "Define part Tank with attribute val greater than 5.0 and formal requirement."
+                },
+                "metadata": {"difficulty": "easy"},
+                "provenance": {"relative_path": "mock/tank.sysml"},
+            }
+            r1_doc_only = (
+                "```sysml\npackage TankPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Tank { attribute val : Real = 10.0; }\n"
+                "    requirement def ReqT { doc /* val must exceed 5.0 */ subject t : Tank; }\n"
+                "}\n```"
+            )
+            calls = {"n": 0}
+
+            def d4_fail_handler(_request: httpx.Request) -> httpx.Response:
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return httpx.Response(
+                        200,
+                        json={
+                            "id": "resp-r1",
+                            "model": "qwen4-max",
+                            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": r1_doc_only}}],
+                            "usage": {"prompt_tokens": 50, "completion_tokens": 60, "total_tokens": 110},
+                        },
+                    )
+                return httpx.Response(529, text="overloaded_error")
+
+            client = AsyncEvalLLMClient(
+                base_url="https://mock.local/v1",
+                api_key="dummy-key",
+                max_retries=5,
+                retry_backoff_seconds=0.0,
+                transport=httpx.MockTransport(d4_fail_handler),
+            )
+            try:
+                rec = await run_thesis_agent_sample(
+                    sample=sample,
+                    ref_model=ref_model,
+                    model="qwen4-max",
+                    client=client,
+                    validator=pilot,
+                    val_lock=val_lock,
+                    config=ThesisAgentConfig(enable_semantic_polish=True),
+                )
+            finally:
+                await client.aclose()
+
+            # Shared 4-request budget strictly enforced across initial call + 529 retries!
+            assert calls["n"] == 4
+            assert rec["agent_audit"]["llm_http_attempts_total"] == 4
+            assert rec["agent_audit"]["llm_decision_rounds_used"] == 2
+            # Retained valid R1 MUST be preserved even though D4 transport failed!
+            assert rec["valid"] is True
+            assert rec["first_valid_round"] == 1
+            assert rec["transport_error"] is not None
+            assert rec["transport_status"] == "transport_error_after_valid"
+            summary = summarize_records([rec], max_repair_rounds=3)
+            assert summary["csr_at_1"] == 1.0
+            assert summary["csr_at_4"] == 1.0
+            assert summary["transport_error_count"] == 1
+
+            # Shared initial state credits consumed requests into the exact 4-request budget
+            init_bad = "package P { private import ScalarValues::*; part def Tank { attribute val : MissingT; } }"
+            calls_shared = {"n": 0}
+
+            def always_fail(_request: httpx.Request) -> httpx.Response:
+                calls_shared["n"] += 1
+                return httpx.Response(
+                    200,
+                    json={
+                        "id": f"resp-sh-{calls_shared['n']}",
+                        "model": "qwen4-max",
+                        "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": f"```sysml\n{init_bad}\n```"}}],
+                        "usage": {"prompt_tokens": 20, "completion_tokens": 20, "total_tokens": 40},
+                    },
+                )
+
+            c_shared = AsyncEvalLLMClient(
+                base_url="https://mock.local/v1",
+                api_key="dummy-key",
+                retry_backoff_seconds=0.0,
+                transport=httpx.MockTransport(always_fail),
+            )
+            try:
+                rec_sh = await run_thesis_agent_sample(
+                    sample=sample,
+                    ref_model=ref_model,
+                    model="qwen4-max",
+                    client=c_shared,
+                    validator=pilot,
+                    val_lock=val_lock,
+                    config=ThesisAgentConfig(enable_semantic_polish=False),
+                    initial_state={"source": init_bad, "extracted_ok": True, "truncated": False, "requests_used": 2},
+                )
+            finally:
+                await c_shared.aclose()
+
+            # 2 pre-consumed + 2 remaining = exactly 4 total outbound requests!
+            assert calls_shared["n"] == 2
+            assert rec_sh["agent_audit"]["llm_http_attempts_total"] == 4
+            assert rec_sh["agent_audit"]["initial_state_sha256"] is not None
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_gate_counterexamples_ambiguous_scope_and_injected_unrequested_sibling() -> None:
+    from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
+
+    from research.thesis_agent.patch_engine import (
+        apply_block_patch_plan,
+        build_authorization_plan,
+        verify_protected_utf8_bytes,
+    )
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        val_lock = asyncio.Lock()
+        cfg = ThesisAgentConfig(enable_semantic_polish=False)
+        try:
+            # Counterexample 1: Unreliable/unscoped diagnostic -> fallback_ambiguous_scope MUST retain previous state
+            base_src = (
+                "package AmbPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Healthy { attribute ok : Real = 1.0; }\n"
+                "    part def Broken { attribute bad : MissingType; }\n"
+                "}\n"
+            )
+            real_res = await pilot.validate(base_src)
+            # Inject an unscoped diagnostic (offset=None) alongside real diagnostic to trigger fallback_ambiguous_scope
+            amb_res = SysMLValidationResult(
+                valid=False,
+                diagnostics=(
+                    *real_res.diagnostics,
+                    SysMLDiagnostic(
+                        severity="error",
+                        kind="semantic",
+                        message="Unscoped package-level error without reliable offset.",
+                        line=1,
+                        column=1,
+                        offset=None,
+                        length=None,
+                    ),
+                ),
+                semantic_model=real_res.semantic_model,
+                partial_model=real_res.partial_model,
+                source_sha256=real_res.source_sha256,
+            )
+            route_amb = compute_repair_route_and_scope(
+                source=base_src,
+                extracted_ok=True,
+                truncated=False,
+                val_result=amb_res,
+                config=cfg,
+            )
+            assert route_amb["plan_status"] == "fallback_ambiguous_scope"
+            assert route_amb["scope_enforced"] is False
+
+            # Candidate fixes Broken AND mutates Healthy -> Pilot compiles valid, yet MUST be rejected!
+            mutated_valid = base_src.replace("ok : Real = 1.0;", "ok : Real = 777.0;").replace(
+                "attribute bad : MissingType;", "attribute bad : Real = 2.0;"
+            )
+            assert (await pilot.validate(mutated_valid)).valid is True
+            _, amb_patch_meta = apply_block_patch_plan(
+                original_source=base_src,
+                raw_content=f"```sysml\n{mutated_valid}\n```",
+                plan=route_amb["authorization_plan"],
+                truncated=False,
+                patch_protocol="whole_file",
+            )
+            assert amb_patch_meta["ok"] is False
+            assert amb_patch_meta["reason"] == "ambiguous_authorization_scope"
+
+            snap_base = build_candidate_snapshot(round_idx=1, source=base_src, extracted_ok=True, truncated=False, val_result=amb_res)
+            snap_mut = build_candidate_snapshot(
+                round_idx=2, source=mutated_valid, extracted_ok=True, truncated=False, val_result=await pilot.validate(mutated_valid)
+            )
+            dec_amb = evaluate_candidate_acceptance(best=snap_base, cand=snap_mut, route_info=route_amb, config=cfg)
+            assert dec_amb["accepted"] is False
+            assert dec_amb["reason"] == "ambiguous_authorization_scope"
+
+            # Also verify runtime retains previous state on duplicate-block ambiguous scope without burning LLM calls
+            dup_src = (
+                "package DupPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Healthy { attribute ok : Real = 1.0; }\n"
+                "    part def Dup { attribute bad : MissingType; }\n"
+                "    part def Dup { attribute other : Real = 2.0; }\n"
+                "}\n"
+            )
+            calls = {"n": 0}
+
+            def _should_not_be_called(_request: httpx.Request) -> httpx.Response:
+                calls["n"] += 1
+                return httpx.Response(
+                    200,
+                    json={
+                        "id": "r-dup",
+                        "model": "qwen4-max",
+                        "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": f"```sysml\n{mutated_valid}\n```"}}],
+                        "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+                    },
+                )
+
+            c_dup = AsyncEvalLLMClient(
+                base_url="https://mock.local/v1",
+                api_key="dummy-key",
+                retry_backoff_seconds=0.0,
+                transport=httpx.MockTransport(_should_not_be_called),
+            )
+            try:
+                rec_dup = await run_thesis_agent_sample(
+                    sample={
+                        "sample_id": "mock_amb_001",
+                        "input": {"requirement_prompt": "Define Healthy and Dup."},
+                        "metadata": {"difficulty": "easy"},
+                        "provenance": {"relative_path": "mock/dup.sysml"},
+                    },
+                    ref_model=(await pilot.validate(mutated_valid)).semantic_model,
+                    model="qwen4-max",
+                    client=c_dup,
+                    validator=pilot,
+                    val_lock=val_lock,
+                    config=cfg,
+                    initial_state={"source": dup_src, "extracted_ok": True, "truncated": False, "requests_used": 1},
+                )
+            finally:
+                await c_dup.aclose()
+            assert calls["n"] == 0
+            assert rec_dup["valid"] is False
+            assert rec_dup["agent_audit"]["stop_reason"] == "ambiguous_authorization_scope_retained"
+            assert rec_dup["rounds"][-1]["source"] == dup_src
+
+            # Counterexample 2: Authorized Path C whole-file candidate fixes Broken AND injects `part def Unrequested`!
+            plan_explicit = build_authorization_plan(source=base_src, val_result=real_res, config=cfg)
+            assert plan_explicit["plan_status"] == "scoped_patch_ready"
+            injected_sibling = base_src.replace(
+                "part def Broken { attribute bad : MissingType; }",
+                "part def Broken { attribute bad : Real = 2.0; }\n    part def Unrequested { attribute sneak : Real = 9.0; }",
+            )
+            assert (await pilot.validate(injected_sibling)).valid is True
+
+            # Strict UTF-8 check also rejects missing EOF newline with zero silent relaxation
+            assert verify_protected_utf8_bytes(base_src, injected_sibling.rstrip("\n"), plan_explicit) is False
+
+            _, inj_meta = apply_block_patch_plan(
+                original_source=base_src,
+                raw_content=f"```sysml\n{injected_sibling}\n```",
+                plan=plan_explicit,
+                truncated=False,
+                patch_protocol="whole_file",
+            )
+            assert inj_meta["ok"] is False
+            assert inj_meta["protected_bytes_verified"] is False
+            assert inj_meta["reason"] == "unauthorized_sibling_declaration"
+
+            # Direct evaluate_candidate_acceptance also rejects the injected sibling!
+            route_exp = compute_repair_route_and_scope(
+                source=base_src, extracted_ok=True, truncated=False, val_result=real_res, config=cfg
+            )
+            snap_exp = build_candidate_snapshot(round_idx=1, source=base_src, extracted_ok=True, truncated=False, val_result=real_res)
+            snap_inj = build_candidate_snapshot(
+                round_idx=2, source=injected_sibling, extracted_ok=True, truncated=False, val_result=await pilot.validate(injected_sibling)
+            )
+            dec_inj = evaluate_candidate_acceptance(best=snap_exp, cand=snap_inj, route_info=route_exp, config=cfg)
+            assert dec_inj["accepted"] is False
+            assert dec_inj["reason"] == "unauthorized_sibling_declaration"
+
+            # Also test Counterexample 2 under `scoped_compatible_only` (parent writable with locked child + injected sibling)
+            src_parent = (
+                "package Plant {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Sibling1 { attribute s1 : Real = 1.0; }\n"
+                "    part def Sibling2 { attribute s2 : Real = 2.0; }\n"
+                "    part def OuterBroken {\n"
+                "        attribute brokenAttr : MissingType;\n"
+                "        part def LockedChild { attribute c : Real = 3.0; }\n"
+                "    }\n"
+                "}\n"
+            )
+            res_p = await pilot.validate(src_parent)
+            plan_p = build_authorization_plan(source=src_parent, val_result=res_p, config=cfg)
+            assert plan_p["plan_status"] == "scoped_compatible_only"
+            inj_parent = src_parent.replace(
+                "attribute brokenAttr : MissingType;", "attribute brokenAttr : Real = 1.0;"
+            ).replace(
+                "    part def OuterBroken {",
+                "    part def Unrequested { attribute sneak : Real = 9.0; }\n    part def OuterBroken {",
+            )
+            assert (await pilot.validate(inj_parent)).valid is True
+            _, inj_p_meta = apply_block_patch_plan(
+                original_source=src_parent,
+                raw_content=f"```sysml\n{inj_parent}\n```",
+                plan=plan_p,
+                truncated=False,
+                patch_protocol="whole_file",
+            )
+            assert inj_p_meta["ok"] is False
+            assert inj_p_meta["reason"] == "unauthorized_sibling_declaration"
+        finally:
+            await pilot.aclose()
 
     asyncio.run(_verify())

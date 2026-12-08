@@ -1,13 +1,14 @@
 """
-Full <=4-call SysML v2 ThesisAgent runtime and split1_dev_diag evaluation runner.
+ThesisAgent v2 runtime and evaluation runner (`<= 4` actual outbound LLM API requests).
 
-Design guarantees:
-  - Total LLM API calls <= `config.max_llm_calls` (default 4, including Round 1).
+Design guarantees (`THESIS_AGENT_V2_DESIGN.md` & `PHASE3_DESIGN_SPEC.md` C1-C5):
+  - Shared `RequestBudget(max_attempts=cfg.max_llm_calls)` caps ALL outbound LLM API
+    requests (initial generation, repair, recovery, D4 polish, transient retries, and
+    request-format fallbacks).
+  - Subsequent transport failure preserves the latest valid/retained `best_state` and
+    `first_valid_state` so observed `CSR@k` is never zeroed out.
   - External evaluators (`SysMEval`) are NEVER called or fed back during generation/repair.
-  - Task-instance-agnostic runtime boundary: uses only input requirement text,
-    generated source, live Pilot 0.63.1 output, verified 0.63.1 stdlib map, and 18 Pool 0 cards.
-  - Strictly preserves blind isolation for `Split 2A/2B` and sealed `split1_dev_val`
-    unless explicit opt-in flags are supplied.
+  - Strictly task-instance-agnostic runtime boundary; blind/validation splits remain sealed.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from research.eval.llm_client import (
     EVAL_MODELS,
     AsyncEvalLLMClient,
     LLMCallResult,
+    RequestBudget,
     load_api_config,
 )
 from research.eval.prompts import extract_sysml_source
@@ -37,8 +39,13 @@ from research.eval.topo_metrics import (
     compute_topology_metrics,
 )
 from research.thesis_agent.config import ThesisAgentConfig
+from research.thesis_agent.patch_engine import apply_block_patch_plan
 from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
-from research.thesis_agent.pool0_retriever import select_pool0_cards
+from research.thesis_agent.pool0_retriever import (
+    INDEX_VERSION,
+    select_pool0_cards,
+    select_pool0_cards_with_provenance,
+)
 from research.thesis_agent.prompts import (
     build_initial_messages,
     build_path_a_recovery_messages,
@@ -51,7 +58,7 @@ from research.thesis_agent.scope_guard import (
     build_candidate_snapshot,
     compute_repair_route_and_scope,
     evaluate_candidate_acceptance,
-    try_deterministic_pre_repair,
+    run_deterministic_pre_repair,
 )
 from research.thesis_agent.static_auditor import audit_valid_model
 
@@ -70,6 +77,18 @@ MODEL_DEFAULT_TEMPERATURES: dict[str, float] = {
     "hy4": 1.0,
     "moonshot/kimi-k3.1-pro": 1.0,
 }
+
+ABLATION_CHOICES: tuple[str, ...] = (
+    "full",
+    "no_dynamic_pool0",
+    "no_trunc_recovery",
+    "no_pre_repair",
+    "no_scope_guard",
+    "no_semantic_polish",
+    "raw_flat_diag",
+    "staged_unclustered_diag",
+    "whole_file_patch",
+)
 
 
 def resolve_model_temperature(model: str, temperature_override: float | None = None) -> float:
@@ -98,307 +117,6 @@ def _accumulate_llm_usage(llm_calls: list[LLMCallResult]) -> dict[str, Any]:
         "total_output_tokens": sum(c.output_tokens or 0 for c in llm_calls),
         "total_tokens": sum(c.total_tokens or 0 for c in llm_calls),
         "total_latency_ms": round(sum(c.latency_ms for c in llm_calls), 2),
-    }
-
-
-def _should_accept_pre_repair(before: CandidateSnapshot, after: CandidateSnapshot) -> bool:
-    if after.valid and not before.valid:
-        return True
-    if before.syntax_errors > 0 and after.syntax_errors == 0:
-        return True
-    return (not before.valid) and (after.syntax_errors <= before.syntax_errors) and (after.error_count < before.error_count)
-
-
-async def run_thesis_agent_sample(
-    *,
-    sample: dict[str, Any],
-    ref_model: dict[str, Any],
-    model: str,
-    client: AsyncEvalLLMClient,
-    validator: PilotSubprocessValidator,
-    val_lock: asyncio.Lock,
-    config: ThesisAgentConfig | None = None,
-    temperature: float = 0.0,
-    max_tokens: int = 65536,
-    seed: int | None = 42,
-    pool0_path: Path | None = None,
-) -> dict[str, Any]:
-    """
-    Run the <=4-call ThesisAgent on one specification sample.
-
-    Returns a record fully compatible with `research.eval.run_baselines.summarize_records`,
-    augmented with `first_valid_round`, `first_valid_topology`, and `agent_audit`.
-    """
-    cfg = config or ThesisAgentConfig()
-    req_prompt = str(sample["input"]["requirement_prompt"])
-    base_model_source = sample["input"].get("base_model_source")
-    effective_prompt = (
-        f"{req_prompt}\n\nBase model to revise:\n```sysml\n{base_model_source.strip()}\n```"
-        if isinstance(base_model_source, str) and base_model_source.strip()
-        else req_prompt
-    )
-
-    llm_calls: list[LLMCallResult] = []
-    rounds: list[dict[str, Any]] = []
-    round_audits: list[dict[str, Any]] = []
-    best_state: CandidateSnapshot | None = None
-    first_valid_state: CandidateSnapshot | None = None
-    pilot_calls_used = 0
-    polish_attempted = False
-    stop_reason = "budget_exhausted"
-    last_route_info: dict[str, Any] = {"route": "initial_generation"}
-    last_rejection: dict[str, Any] | None = None
-
-    for round_idx in range(1, cfg.max_llm_calls + 1):
-        # Decide prompt for this LLM call
-        if round_idx == 1:
-            cards = select_pool0_cards(
-                requirement_prompt=effective_prompt,
-                max_cards=cfg.max_pool0_cards,
-                dynamic=cfg.enable_dynamic_pool0,
-                pool0_path=pool0_path,
-            )
-            last_route_info = {
-                "route": "initial_generation",
-                "selected_cards": [c["card_id"] for c in cards],
-            }
-            messages = build_initial_messages(requirement_prompt=effective_prompt, selected_cards=cards)
-        else:
-            assert best_state is not None
-            if best_state.valid and cfg.enable_semantic_polish and not polish_attempted:
-                high_findings = [f for f in best_state.audit_findings if f.get("confidence") == "high"]
-                polish_attempted = True
-                last_route_info = {
-                    "route": "path_d_semantic_polish",
-                    "finding_codes": [f.get("code") for f in high_findings],
-                }
-                messages = build_path_d_polish_messages(
-                    requirement_prompt=effective_prompt,
-                    current_source=best_state.source,
-                    high_findings=high_findings,
-                )
-            else:
-                route_mode = _route_from_snapshot(best_state, cfg)
-                last_route_info = route_mode
-                if route_mode["route"] == "path_a_truncation_recovery":
-                    cards = select_pool0_cards(
-                        requirement_prompt=effective_prompt,
-                        max_cards=cfg.max_pool0_cards,
-                        dynamic=cfg.enable_dynamic_pool0,
-                        pool0_path=pool0_path,
-                    )
-                    messages = build_path_a_recovery_messages(
-                        requirement_prompt=effective_prompt,
-                        selected_cards=cards,
-                        rejection_feedback=last_rejection,
-                    )
-                elif route_mode["route"] == "path_b_syntax_unblock":
-                    cards = select_pool0_cards(
-                        requirement_prompt=effective_prompt,
-                        diagnostics=route_mode.get("prompt_diagnostics"),
-                        max_cards=cfg.max_pool0_cards,
-                        dynamic=cfg.enable_dynamic_pool0,
-                        pool0_path=pool0_path,
-                    )
-                    messages = build_path_b_syntax_messages(
-                        requirement_prompt=effective_prompt,
-                        current_source=best_state.source,
-                        route_info=route_mode,
-                        selected_cards=cards,
-                        rejection_feedback=last_rejection,
-                    )
-                else:
-                    messages = build_path_c_scoped_messages(
-                        requirement_prompt=effective_prompt,
-                        current_source=best_state.source,
-                        route_info=route_mode,
-                        rejection_feedback=last_rejection,
-                    )
-
-        llm_res = await client.chat(
-            model=model,
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            seed=seed,
-        )
-        llm_calls.append(llm_res)
-        if llm_res.error is not None:
-            return {
-                "sample_id": sample["sample_id"],
-                "model": model,
-                "baseline": "thesis_agent",
-                "metadata": sample.get("metadata") or {},
-                "relative_path": (sample.get("provenance") or {}).get("relative_path", ""),
-                "api_error": llm_res.error,
-                "rounds": rounds,
-                "valid": False,
-                "final_round": len(rounds),
-                "extraction_success": False,
-                "truncated": llm_res.truncated,
-                "calls": [_call_summary(c) for c in llm_calls],
-                "agent_audit": {
-                    "config": cfg.to_dict(),
-                    "llm_calls_used": len(llm_calls),
-                    "pilot_calls_used": pilot_calls_used,
-                    "stop_reason": "api_error",
-                    "round_audits": round_audits,
-                },
-            }
-
-        extracted, extracted_ok = extract_sysml_source(llm_res.content)
-        cand_snap: CandidateSnapshot
-        if extracted_ok and extracted.strip():
-            val_res = await _validate_pinned_locked(validator, val_lock, extracted, cfg.pinned_pilot_version)
-            pilot_calls_used += 1
-            cand_snap = build_candidate_snapshot(
-                round_idx=round_idx,
-                source=extracted,
-                extracted_ok=extracted_ok,
-                truncated=llm_res.truncated,
-                val_result=val_res,
-            )
-
-            # Zero-LLM deterministic pre-repair (bare import or unique missing Pilot 0.63.1 stdlib import)
-            if cfg.enable_deterministic_pre_repair and not cand_snap.valid:
-                pre_src, pre_ops = try_deterministic_pre_repair(extracted, val_res)
-                if pre_ops and pre_src != extracted:
-                    pre_val = await _validate_pinned_locked(validator, val_lock, pre_src, cfg.pinned_pilot_version)
-                    pilot_calls_used += 1
-                    pre_snap = build_candidate_snapshot(
-                        round_idx=round_idx,
-                        source=pre_src,
-                        extracted_ok=True,
-                        truncated=llm_res.truncated,
-                        val_result=pre_val,
-                        pre_repair_ops=pre_ops,
-                    )
-                    if _should_accept_pre_repair(cand_snap, pre_snap):
-                        cand_snap = pre_snap
-
-            if cand_snap.valid:
-                cand_snap.audit_findings = audit_valid_model(
-                    requirement_prompt=effective_prompt,
-                    source=cand_snap.source,
-                    semantic_model=cand_snap.semantic_model,
-                )
-        else:
-            cand_snap = build_candidate_snapshot(
-                round_idx=round_idx,
-                source=extracted,
-                extracted_ok=False,
-                truncated=llm_res.truncated,
-                val_result=None,
-            )
-
-        decision = evaluate_candidate_acceptance(
-            best=best_state,
-            cand=cand_snap,
-            route_info=last_route_info,
-            config=cfg,
-        )
-        accepted = bool(decision["accepted"])
-        if accepted or best_state is None:
-            best_state = cand_snap
-            last_rejection = None
-        else:
-            last_rejection = {
-                "round": round_idx,
-                "reason": decision["reason"],
-                "details": decision["details"],
-                "candidate_error_count": cand_snap.error_count,
-                "candidate_syntax_errors": cand_snap.syntax_errors,
-            }
-        if best_state.valid and first_valid_state is None:
-            first_valid_state = best_state
-
-        round_rec = {
-            "round": round_idx,
-            "extraction_success": best_state.extracted_ok,
-            "source": best_state.source,
-            "valid": best_state.valid,
-            "diagnostics": best_state.diagnostics,
-            "semantic_model": best_state.semantic_model,
-            "partial_model": best_state.partial_model,
-            "llm": _call_summary(llm_res),
-            "candidate_accepted": accepted,
-            "decision_reason": decision["reason"],
-            "route": last_route_info.get("route"),
-        }
-        rounds.append(round_rec)
-        round_audits.append(
-            {
-                "round": round_idx,
-                "route": last_route_info,
-                "candidate_extracted_ok": cand_snap.extracted_ok,
-                "candidate_sha256": cand_snap.source_sha256,
-                "candidate_source": cand_snap.source,
-                "candidate_diagnostics": cand_snap.diagnostics,
-                "candidate_valid": cand_snap.valid,
-                "candidate_error_count": cand_snap.error_count,
-                "candidate_syntax_errors": cand_snap.syntax_errors,
-                "candidate_modeling_total": cand_snap.modeling_total,
-                "candidate_entity_count": cand_snap.entity_count,
-                "pre_repair_ops": cand_snap.pre_repair_ops,
-                "audit_findings": cand_snap.audit_findings,
-                "accepted": accepted,
-                "decision_reason": decision["reason"],
-                "decision_details": decision["details"],
-                "best_sha256": best_state.source_sha256,
-            }
-        )
-
-        # Stopping rule
-        if best_state.valid:
-            if not cfg.enable_semantic_polish:
-                stop_reason = "compiled_valid"
-                break
-            if best_state.audit_high_count == 0:
-                stop_reason = "compiled_valid_and_audit_clean"
-                break
-            if polish_attempted:
-                stop_reason = "compiled_valid_after_polish_attempt"
-                break
-
-    assert best_state is not None
-    final_topo = compute_topology_metrics(best_state.semantic_model, ref_model)
-    first_valid_topo = (
-        compute_topology_metrics(first_valid_state.semantic_model, ref_model)
-        if first_valid_state is not None
-        else None
-    )
-    stability = compute_repair_stability_metrics(rounds)
-    usage = _accumulate_llm_usage(llm_calls)
-    last_call = llm_calls[-1]
-
-    return {
-        "sample_id": sample["sample_id"],
-        "model": model,
-        "baseline": "thesis_agent",
-        "metadata": sample.get("metadata") or {},
-        "relative_path": (sample.get("provenance") or {}).get("relative_path", ""),
-        "api_error": None,
-        "valid": best_state.valid,
-        "final_round": len(rounds),
-        "first_valid_round": first_valid_state.round_idx if first_valid_state is not None else None,
-        "extraction_success": best_state.extracted_ok,
-        "truncated": any(c.truncated for c in llm_calls),
-        "response_model": last_call.response_model,
-        "has_reasoning": any(c.has_reasoning for c in llm_calls),
-        **usage,
-        "topology": final_topo,
-        "first_valid_topology": first_valid_topo,
-        "stability": stability,
-        "rounds": rounds,
-        "agent_audit": {
-            "config": cfg.to_dict(),
-            "llm_calls_used": len(llm_calls),
-            "pilot_calls_used": pilot_calls_used,
-            "stop_reason": stop_reason,
-            "final_source_sha256": best_state.source_sha256,
-            "polish_attempted": polish_attempted,
-            "round_audits": round_audits,
-        },
     }
 
 
@@ -438,8 +156,487 @@ def _route_from_snapshot(snap: CandidateSnapshot, cfg: ThesisAgentConfig) -> dic
     )
 
 
+def _serialize_route_for_audit(route_info: dict[str, Any]) -> dict[str, Any]:
+    """Keep compact, replayable route metadata without duplicating full target source texts."""
+    out = dict(route_info)
+    plan = out.get("authorization_plan")
+    if isinstance(plan, dict):
+        slim_plan = dict(plan)
+        if isinstance(slim_plan.get("target_spans"), dict):
+            slim_plan["target_spans"] = {
+                q: {k: v for k, v in sp.items() if k != "text"}
+                for q, sp in slim_plan["target_spans"].items()
+            }
+        out["authorization_plan"] = slim_plan
+    return out
+
+
+async def run_thesis_agent_sample(
+    *,
+    sample: dict[str, Any],
+    ref_model: dict[str, Any],
+    model: str,
+    client: AsyncEvalLLMClient,
+    validator: PilotSubprocessValidator,
+    val_lock: asyncio.Lock,
+    config: ThesisAgentConfig | None = None,
+    temperature: float = 0.0,
+    max_tokens: int = 65536,
+    seed: int | None = 42,
+    pool0_path: Path | None = None,
+    initial_state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """
+    Run the <=4-request ThesisAgent v2 on one specification sample.
+
+    Supports optional `initial_state` (`{"source", "extracted_ok", "truncated", "requests_used",
+    "llm_summary"?}`) for Stage C shared-start-state mechanism controls (H1/H2/H3), crediting
+    consumed requests into the shared `RequestBudget`.
+    """
+    cfg = config or ThesisAgentConfig()
+    req_prompt = str(sample["input"]["requirement_prompt"])
+    base_model_source = sample["input"].get("base_model_source")
+    effective_prompt = (
+        f"{req_prompt}\n\nBase model to revise:\n```sysml\n{base_model_source.strip()}\n```"
+        if isinstance(base_model_source, str) and base_model_source.strip()
+        else req_prompt
+    )
+
+    budget = RequestBudget(max_attempts=cfg.max_llm_calls)
+    llm_calls: list[LLMCallResult] = []
+    rounds: list[dict[str, Any]] = []
+    round_audits: list[dict[str, Any]] = []
+    best_state: CandidateSnapshot | None = None
+    first_valid_state: CandidateSnapshot | None = None
+    pilot_calls_used = 0
+    decision_rounds_used = 0
+    polish_attempted = False
+    stop_reason = "budget_exhausted"
+    transport_error: str | None = None
+    last_rejection: dict[str, Any] | None = None
+    start_round = 1
+    initial_state_sha256: str | None = None
+
+    # Optional frozen shared start state (for Stage C H1 / H2a / H2b / H3 controls)
+    if initial_state is not None:
+        init_src = str(initial_state.get("source") or "")
+        init_ext_ok = bool(initial_state.get("extracted_ok", bool(init_src.strip())))
+        init_trunc = bool(initial_state.get("truncated", False))
+        init_reqs = max(1, int(initial_state.get("requests_used", 1)))
+        for _ in range(init_reqs):
+            budget.consume(kind="shared_initial_state", model=model)
+        decision_rounds_used += 1
+        if init_ext_ok and init_src.strip():
+            init_val = await _validate_pinned_locked(validator, val_lock, init_src, cfg.pinned_pilot_version)
+            pilot_calls_used += 1
+            best_state = build_candidate_snapshot(
+                round_idx=1,
+                source=init_src,
+                extracted_ok=True,
+                truncated=init_trunc,
+                val_result=init_val,
+            )
+            if best_state.valid:
+                best_state.audit_findings = audit_valid_model(
+                    requirement_prompt=effective_prompt,
+                    source=best_state.source,
+                    semantic_model=best_state.semantic_model,
+                )
+                first_valid_state = best_state
+        else:
+            best_state = build_candidate_snapshot(
+                round_idx=1,
+                source=init_src,
+                extracted_ok=False,
+                truncated=init_trunc,
+                val_result=None,
+            )
+        initial_state_sha256 = best_state.source_sha256
+        rounds.append(
+            {
+                "round": 1,
+                "extraction_success": best_state.extracted_ok,
+                "source": best_state.source,
+                "valid": best_state.valid,
+                "diagnostics": best_state.diagnostics,
+                "semantic_model": best_state.semantic_model,
+                "partial_model": best_state.partial_model,
+                "llm": dict(initial_state.get("llm_summary") or {"shared_start_requests_used": init_reqs}),
+                "candidate_accepted": True,
+                "decision_reason": "shared_initial_state",
+                "route": "shared_initial_state",
+            }
+        )
+        round_audits.append(
+            {
+                "round": 1,
+                "route": {"route": "shared_initial_state"},
+                "candidate_extracted_ok": best_state.extracted_ok,
+                "candidate_sha256": best_state.source_sha256,
+                "candidate_source": best_state.source,
+                "candidate_diagnostics": best_state.diagnostics,
+                "candidate_valid": best_state.valid,
+                "candidate_error_count": best_state.error_count,
+                "candidate_syntax_errors": best_state.syntax_errors,
+                "accepted": True,
+                "decision_reason": "shared_initial_state",
+                "best_sha256": best_state.source_sha256,
+                "http_attempts": init_reqs,
+            }
+        )
+        start_round = 2
+
+        # Check early stopping on valid shared start state
+        if best_state.valid and (not cfg.enable_semantic_polish or best_state.audit_high_count == 0):
+            stop_reason = "compiled_valid" if not cfg.enable_semantic_polish else "compiled_valid_and_audit_clean"
+            start_round = cfg.max_llm_calls + 1
+
+    for round_idx in range(start_round, cfg.max_llm_calls + 1):
+        if budget.remaining <= 0:
+            stop_reason = "budget_exhausted"
+            break
+
+        # 1. Route + M1 card retrieval + M4 authorization plan
+        card_provenance: dict[str, Any] | None = None
+        if round_idx == 1:
+            cards, card_provenance = select_pool0_cards_with_provenance(
+                requirement_prompt=effective_prompt,
+                max_cards=cfg.max_pool0_cards,
+                dynamic=cfg.enable_dynamic_pool0,
+                pool0_path=pool0_path,
+            )
+            last_route_info: dict[str, Any] = {
+                "route": "initial_generation",
+                "selected_cards": [c["card_id"] for c in cards],
+                "card_provenance": card_provenance,
+            }
+            messages = build_initial_messages(requirement_prompt=effective_prompt, selected_cards=cards)
+        else:
+            assert best_state is not None
+            if best_state.valid and cfg.enable_semantic_polish and not polish_attempted:
+                high_findings = [f for f in best_state.audit_findings if f.get("confidence") == "high"]
+                polish_attempted = True
+                last_route_info = {
+                    "route": "path_d_semantic_polish",
+                    "finding_codes": [f.get("code") for f in high_findings],
+                }
+                messages = build_path_d_polish_messages(
+                    requirement_prompt=effective_prompt,
+                    current_source=best_state.source,
+                    high_findings=high_findings,
+                )
+            else:
+                route_mode = _route_from_snapshot(best_state, cfg)
+                last_route_info = route_mode
+                if route_mode["route"] == "path_a_truncation_recovery":
+                    cards, card_provenance = select_pool0_cards_with_provenance(
+                        requirement_prompt=effective_prompt,
+                        max_cards=cfg.max_path_a_cards,
+                        dynamic=cfg.enable_dynamic_pool0,
+                        pool0_path=pool0_path,
+                    )
+                    last_route_info["selected_cards"] = [c["card_id"] for c in cards]
+                    last_route_info["card_provenance"] = card_provenance
+                    messages = build_path_a_recovery_messages(
+                        requirement_prompt=effective_prompt,
+                        selected_cards=cards,
+                        rejection_feedback=last_rejection,
+                    )
+                elif route_mode["route"] == "path_b_syntax_unblock":
+                    cards, card_provenance = select_pool0_cards_with_provenance(
+                        requirement_prompt=effective_prompt,
+                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        max_cards=cfg.max_path_bc_cards,
+                        dynamic=cfg.enable_dynamic_pool0,
+                        pool0_path=pool0_path,
+                    )
+                    last_route_info["selected_cards"] = [c["card_id"] for c in cards]
+                    last_route_info["card_provenance"] = card_provenance
+                    messages = build_path_b_syntax_messages(
+                        requirement_prompt=effective_prompt,
+                        current_source=best_state.source,
+                        route_info=route_mode,
+                        selected_cards=cards,
+                        rejection_feedback=last_rejection,
+                    )
+                else:
+                    # If authorization cannot be determined under enabled scope guard, retain previous
+                    # state without burning an LLM call on an unauthorizable Path C state (M4).
+                    if cfg.enable_scoped_repair_and_rollback and route_mode.get("plan_status") == "fallback_ambiguous_scope":
+                        round_audits.append(
+                            {
+                                "round": round_idx,
+                                "route": _serialize_route_for_audit(route_mode),
+                                "accepted": False,
+                                "decision_reason": "ambiguous_authorization_scope",
+                                "decision_details": {
+                                    "fallback_reason": (route_mode.get("authorization_plan") or {}).get("fallback_reason")
+                                },
+                                "best_sha256": best_state.source_sha256,
+                                "http_attempts": 0,
+                            }
+                        )
+                        stop_reason = "ambiguous_authorization_scope_retained"
+                        break
+                    # Path C now receives M1 BM25 cards driven by specification + semantic/contract diagnostics (P2)
+                    cards, card_provenance = select_pool0_cards_with_provenance(
+                        requirement_prompt=effective_prompt,
+                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        max_cards=cfg.max_path_bc_cards,
+                        dynamic=cfg.enable_dynamic_pool0,
+                        pool0_path=pool0_path,
+                    )
+                    last_route_info["selected_cards"] = [c["card_id"] for c in cards]
+                    last_route_info["card_provenance"] = card_provenance
+                    last_route_info["assigned_patch_protocol"] = cfg.patch_protocol
+                    messages = build_path_c_scoped_messages(
+                        requirement_prompt=effective_prompt,
+                        current_source=best_state.source,
+                        route_info=route_mode,
+                        selected_cards=cards,
+                        patch_protocol=cfg.patch_protocol,
+                        rejection_feedback=last_rejection,
+                    )
+
+        # 2. Outbound LLM call strictly gated by shared RequestBudget
+        decision_rounds_used += 1
+        llm_res = await client.chat(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            seed=seed,
+            budget=budget,
+        )
+        llm_calls.append(llm_res)
+
+        if llm_res.error is not None:
+            transport_error = llm_res.error
+            round_audits.append(
+                {
+                    "round": round_idx,
+                    "route": _serialize_route_for_audit(last_route_info),
+                    "transport_error": llm_res.error,
+                    "http_attempts": llm_res.http_attempts,
+                    "accepted": False,
+                    "decision_reason": "transport_error",
+                    "best_sha256": best_state.source_sha256 if best_state is not None else None,
+                }
+            )
+            if best_state is not None and best_state.valid:
+                stop_reason = "transport_error_after_valid"
+            elif best_state is not None:
+                stop_reason = "transport_error_after_candidate"
+            else:
+                stop_reason = "transport_error"
+            break
+
+        # 3. Candidate assembly (M4 block patch / fallback / whole-file) + Pilot compile + M2 pre-repair
+        patch_meta: dict[str, Any] | None = None
+        if last_route_info.get("route") == "path_c_scoped_semantic" and best_state is not None:
+            plan = last_route_info.get("authorization_plan") or {}
+            extracted, patch_meta = apply_block_patch_plan(
+                original_source=best_state.source,
+                raw_content=llm_res.content,
+                plan=plan,
+                truncated=llm_res.truncated,
+                patch_protocol=cfg.patch_protocol,
+            )
+            extracted_ok = bool(patch_meta.get("ok")) and bool(extracted.strip())
+        else:
+            extracted, extracted_ok = extract_sysml_source(llm_res.content)
+            patch_meta = {
+                "ok": extracted_ok,
+                "reason": "extracted_full_source" if extracted_ok else "extraction_failed",
+                "patch_mode": "full_source",
+                "protected_bytes_verified": False,
+            }
+
+        raw_extracted_source = extracted
+        cand_snap: CandidateSnapshot
+        if extracted_ok and extracted.strip():
+            val_res = await _validate_pinned_locked(validator, val_lock, extracted, cfg.pinned_pilot_version)
+            pilot_calls_used += 1
+            cand_snap = build_candidate_snapshot(
+                round_idx=round_idx,
+                source=extracted,
+                extracted_ok=True,
+                truncated=llm_res.truncated,
+                val_result=val_res,
+            )
+
+            # M2: Two-stage zero-LLM deterministic pre-repair (zero-new-error gated)
+            if cfg.enable_deterministic_pre_repair and not cand_snap.valid:
+                is_path_c = last_route_info.get("route") == "path_c_scoped_semantic" and best_state is not None
+                cand_snap, pre_probes = await run_deterministic_pre_repair(
+                    snap=cand_snap,
+                    validator=validator,
+                    val_lock=val_lock,
+                    config=cfg,
+                    authorization_plan=(last_route_info.get("authorization_plan") if is_path_c else None),
+                    original_protected_source=(best_state.source if is_path_c and best_state is not None else None),
+                )
+                pilot_calls_used += pre_probes
+
+            if cand_snap.valid:
+                cand_snap.audit_findings = audit_valid_model(
+                    requirement_prompt=effective_prompt,
+                    source=cand_snap.source,
+                    semantic_model=cand_snap.semantic_model,
+                )
+        else:
+            cand_snap = build_candidate_snapshot(
+                round_idx=round_idx,
+                source=extracted,
+                extracted_ok=False,
+                truncated=llm_res.truncated,
+                val_result=None,
+            )
+
+        # 4. M5 Four-layer acceptance adjudication + global block audit
+        decision = evaluate_candidate_acceptance(
+            best=best_state,
+            cand=cand_snap,
+            route_info=last_route_info,
+            config=cfg,
+            patch_meta=patch_meta,
+        )
+        accepted = bool(decision["accepted"])
+        if accepted or best_state is None:
+            best_state = cand_snap
+            last_rejection = None
+        else:
+            last_rejection = {
+                "round": round_idx,
+                "reason": decision["reason"],
+                "details": decision["details"],
+                "candidate_error_count": cand_snap.error_count,
+                "candidate_syntax_errors": cand_snap.syntax_errors,
+            }
+        if best_state.valid and first_valid_state is None:
+            first_valid_state = best_state
+
+        call_meta = _call_summary(llm_res)
+        call_meta["http_attempts"] = llm_res.http_attempts
+        round_rec = {
+            "round": round_idx,
+            "extraction_success": best_state.extracted_ok,
+            "source": best_state.source,
+            "valid": best_state.valid,
+            "diagnostics": best_state.diagnostics,
+            "semantic_model": best_state.semantic_model,
+            "partial_model": best_state.partial_model,
+            "llm": call_meta,
+            "candidate_accepted": accepted,
+            "decision_reason": decision["reason"],
+            "route": last_route_info.get("route"),
+            "patch_mode": (patch_meta or {}).get("patch_mode"),
+        }
+        rounds.append(round_rec)
+        round_audits.append(
+            {
+                "round": round_idx,
+                "route": _serialize_route_for_audit(last_route_info),
+                "patch_meta": patch_meta,
+                "raw_extracted_source": raw_extracted_source,
+                "candidate_extracted_ok": cand_snap.extracted_ok,
+                "candidate_sha256": cand_snap.source_sha256,
+                "candidate_source": cand_snap.source,
+                "candidate_diagnostics": cand_snap.diagnostics,
+                "candidate_valid": cand_snap.valid,
+                "candidate_error_count": cand_snap.error_count,
+                "candidate_syntax_errors": cand_snap.syntax_errors,
+                "candidate_modeling_total": cand_snap.modeling_total,
+                "candidate_entity_count": cand_snap.entity_count,
+                "pre_repair_ops": cand_snap.pre_repair_ops,
+                "audit_findings": cand_snap.audit_findings,
+                "block_audit": decision.get("block_audit"),
+                "accepted": accepted,
+                "decision_reason": decision["reason"],
+                "decision_details": decision["details"],
+                "best_sha256": best_state.source_sha256,
+                "http_attempts": llm_res.http_attempts,
+            }
+        )
+
+        # Stopping rule
+        if best_state.valid:
+            if not cfg.enable_semantic_polish:
+                stop_reason = "compiled_valid"
+                break
+            if best_state.audit_high_count == 0:
+                stop_reason = "compiled_valid_and_audit_clean"
+                break
+            if polish_attempted:
+                stop_reason = "compiled_valid_after_polish_attempt"
+                break
+
+    usage = _accumulate_llm_usage(llm_calls)
+    last_call = llm_calls[-1] if llm_calls else None
+    final_valid = bool(best_state is not None and best_state.valid)
+    final_topo = (
+        compute_topology_metrics(best_state.semantic_model, ref_model)
+        if best_state is not None
+        else compute_topology_metrics(None, ref_model)
+    )
+    first_valid_topo = (
+        compute_topology_metrics(first_valid_state.semantic_model, ref_model)
+        if first_valid_state is not None
+        else None
+    )
+    stability = compute_repair_stability_metrics(rounds)
+
+    if transport_error is None:
+        transport_status = "ok"
+    elif final_valid:
+        transport_status = "transport_error_after_valid"
+    elif best_state is not None:
+        transport_status = "transport_error_after_candidate"
+    else:
+        transport_status = "transport_error"
+
+    return {
+        "sample_id": sample["sample_id"],
+        "model": model,
+        "baseline": "thesis_agent",
+        "metadata": sample.get("metadata") or {},
+        "relative_path": (sample.get("provenance") or {}).get("relative_path", ""),
+        "api_error": transport_error,
+        "transport_error": transport_error,
+        "transport_status": transport_status,
+        "valid": final_valid,
+        "final_retained_valid": final_valid,
+        "final_round": len(rounds),
+        "first_valid_round": first_valid_state.round_idx if first_valid_state is not None else None,
+        "extraction_success": bool(best_state is not None and best_state.extracted_ok),
+        "truncated": any(c.truncated for c in llm_calls),
+        "response_model": last_call.response_model if last_call is not None else None,
+        "has_reasoning": any(c.has_reasoning for c in llm_calls),
+        **usage,
+        "topology": final_topo,
+        "first_valid_topology": first_valid_topo,
+        "stability": stability,
+        "rounds": rounds,
+        "agent_audit": {
+            "config": cfg.to_dict(),
+            "pool0_index_version": INDEX_VERSION,
+            "initial_state_sha256": initial_state_sha256,
+            "llm_calls_used": decision_rounds_used,
+            "llm_decision_rounds_used": decision_rounds_used,
+            "llm_http_attempts_total": budget.used_attempts,
+            "llm_budget_cap": budget.max_attempts,
+            "budget_events": budget.events,
+            "pilot_calls_used": pilot_calls_used,
+            "stop_reason": stop_reason,
+            "final_source_sha256": best_state.source_sha256 if best_state is not None else None,
+            "polish_attempted": polish_attempted,
+            "round_audits": round_audits,
+        },
+    }
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run or dry-check the <=4-call ThesisAgent.")
+    parser = argparse.ArgumentParser(description="Run or dry-check the <=4-request ThesisAgent v2.")
     parser.add_argument(
         "--split",
         choices=sorted(SPLIT_PATHS),
@@ -448,7 +645,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--models", nargs="+", default=list(EVAL_MODELS))
     parser.add_argument(
         "--ablation",
-        choices=["full", "no_dynamic_pool0", "no_trunc_recovery", "no_pre_repair", "no_scope_guard", "no_semantic_polish"],
+        choices=list(ABLATION_CHOICES),
         default="full",
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RESULTS_DIR)
@@ -460,7 +657,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--temperature",
         type=float,
         default=None,
-        help="Optional temperature override; defaults to per-model protocol (hy4=1.0, others=0.0).",
+        help="Optional temperature override; defaults to per-model protocol (hy4=1.0, kimi=1.0, others=0.0).",
     )
     parser.add_argument("--max-tokens", type=int, default=65536)
     parser.add_argument("--timeout", type=float, default=900.0)
@@ -491,6 +688,7 @@ async def run_live_evaluation(
     tpm_limit: int = 500000,
     stream: bool = True,
     client: AsyncEvalLLMClient | None = None,
+    shared_initial_states: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run formal split evaluation with evaluation-side reference graph construction and split-scoped output."""
     owns_client = client is None
@@ -512,6 +710,11 @@ async def run_live_evaluation(
     split_ablation_dir.mkdir(parents=True, exist_ok=True)
     all_summaries: dict[str, Any] = {}
     ordered_ids = [str(s["sample_id"]) for s in samples]
+
+    extractor_file = REPO_ROOT / "research" / "eval" / "prompts.py"
+    extractor_sha = hashlib.sha256(extractor_file.read_bytes()).hexdigest() if extractor_file.is_file() else None
+    pool0_file = REPO_ROOT / "research" / "data" / "processed" / "pool0_syntax_cards.jsonl"
+    pool0_sha = hashlib.sha256(pool0_file.read_bytes()).hexdigest() if pool0_file.is_file() else None
 
     try:
         # Build reference semantic graphs strictly on the evaluation side (never exposed to Agent prompts/routing).
@@ -540,12 +743,14 @@ async def run_live_evaluation(
                     if not line.strip():
                         continue
                     obj = json.loads(line)
-                    obj_cfg = (obj.get("agent_audit") or {}).get("config")
+                    obj_audit = obj.get("agent_audit") or {}
+                    obj_cfg = obj_audit.get("config")
                     if (
                         obj.get("api_error") is None
+                        and obj.get("transport_error") is None
                         and obj.get("sample_id")
                         and obj.get("model") == model
-                        and (obj_cfg is None or obj_cfg == cfg.to_dict())
+                        and obj_cfg == cfg.to_dict()
                     ):
                         records_by_sid[str(obj["sample_id"])] = obj
 
@@ -561,6 +766,7 @@ async def run_live_evaluation(
             ) -> None:
                 sid = str(sample_obj["sample_id"])
                 eff_temp = resolve_model_temperature(target_model, temperature)
+                init_st = (shared_initial_states or {}).get((target_model, sid))
                 async with sem:
                     rec = await run_thesis_agent_sample(
                         sample=sample_obj,
@@ -572,6 +778,7 @@ async def run_live_evaluation(
                         config=cfg,
                         temperature=eff_temp,
                         max_tokens=max_tokens,
+                        initial_state=init_st,
                     )
                 async with target_lock:
                     target_map[sid] = rec
@@ -595,7 +802,6 @@ async def run_live_evaluation(
     summary_path = split_ablation_dir / "SUMMARY.json"
     summary_path.write_text(json.dumps(all_summaries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    extractor_file = REPO_ROOT / "research" / "eval" / "prompts.py"
     split_file = SPLIT_PATHS.get(split_name)
     run_manifest = {
         "split": split_name,
@@ -608,8 +814,10 @@ async def run_live_evaluation(
         "timeout_seconds": timeout,
         "stream": stream,
         "pilot_version": cfg.pinned_pilot_version,
+        "pool0_index_version": INDEX_VERSION,
+        "pool0_sha256": pool0_sha,
         "extractor_file": "research/eval/prompts.py",
-        "extractor_sha256": hashlib.sha256(extractor_file.read_bytes()).hexdigest() if extractor_file.is_file() else None,
+        "extractor_sha256": extractor_sha,
         "config": cfg.to_dict(),
     }
     (split_ablation_dir / "RUN_MANIFEST.json").write_text(

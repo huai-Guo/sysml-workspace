@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO_ROOT / "backend" / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
 from sysml_workspace.parser import PilotSubprocessValidator, SysMLValidatorError
-from research.eval.llm_client import AsyncEvalLLMClient, EVAL_MODELS, LLMCallResult
+from research.eval.llm_client import AsyncEvalLLMClient, EVAL_MODELS, LLMCallResult, RequestBudget
 from research.eval.prompts import (
     build_cot_messages,
     build_few_shot_messages,
@@ -83,6 +83,7 @@ def _call_summary(res: LLMCallResult) -> dict[str, Any]:
         "timestamp_utc": res.timestamp_utc,
         "request_params": res.request_params,
         "error": res.error,
+        "http_attempts": res.http_attempts,
         "reasoning_chars": len(res.reasoning_content or ""),
         "content_chars": len(res.content or ""),
     }
@@ -190,6 +191,7 @@ async def _eval_single_turn(
     temperature: float,
     max_tokens: int,
     seed: int | None,
+    budget: RequestBudget | None = None,
 ) -> dict[str, Any]:
     prompt_text = sample["input"]["requirement_prompt"]
     if baseline == "zero_shot":
@@ -207,6 +209,7 @@ async def _eval_single_turn(
         temperature=temperature,
         max_tokens=max_tokens,
         seed=seed,
+        budget=budget,
     )
     if llm_res.error is not None:
         return {
@@ -278,6 +281,7 @@ async def _eval_vanilla_gcr(
     seed: int | None,
     max_repair_rounds: int,
 ) -> dict[str, Any]:
+    budget = RequestBudget(max_attempts=max_repair_rounds + 1)
     if zero_shot_rec is None or zero_shot_rec.get("api_error") is not None:
         r1_base = await _eval_single_turn(
             sample=sample,
@@ -290,12 +294,20 @@ async def _eval_vanilla_gcr(
             temperature=temperature,
             max_tokens=max_tokens,
             seed=seed,
+            budget=budget,
         )
     else:
         r1_base = json.loads(json.dumps(zero_shot_rec))
+        r1_llm = ((r1_base.get("rounds") or [{}])[0]).get("llm") or {}
+        r1_attempts = max(1, int(r1_llm.get("http_attempts") or 1))
+        for _ in range(r1_attempts):
+            budget.consume(kind="reused_zero_shot_round1", model=model)
 
     if r1_base.get("api_error") is not None:
         r1_base["baseline"] = "vanilla_gcr"
+        r1_base["llm_budget_cap"] = budget.max_attempts
+        r1_base["llm_http_attempts_total"] = budget.used_attempts
+        r1_base["budget_events"] = budget.events
         return r1_base
 
     rounds: list[dict[str, Any]] = list(r1_base["rounds"])
@@ -308,7 +320,7 @@ async def _eval_vanilla_gcr(
     api_error: str | None = None
 
     for round_idx in range(2, max_repair_rounds + 2):
-        if current["valid"]:
+        if current["valid"] or budget.remaining <= 0:
             break
         repair_msgs = build_repair_messages(
             requirement_prompt=prompt_text,
@@ -321,6 +333,7 @@ async def _eval_vanilla_gcr(
             temperature=temperature,
             max_tokens=max_tokens,
             seed=seed,
+            budget=budget,
         )
         if llm_res.error is not None:
             api_error = llm_res.error
@@ -352,8 +365,13 @@ async def _eval_vanilla_gcr(
         "metadata": sample.get("metadata") or {},
         "relative_path": (sample.get("provenance") or {}).get("relative_path", ""),
         "api_error": api_error,
-        "valid": bool(final_r["valid"]) and api_error is None,
+        "transport_error": api_error,
+        "valid": bool(final_r["valid"]),
         "final_round": final_r["round"],
+        "llm_decision_rounds_used": len(rounds),
+        "llm_http_attempts_total": budget.used_attempts,
+        "llm_budget_cap": budget.max_attempts,
+        "budget_events": budget.events,
         "extraction_success": bool(final_r["extraction_success"]),
         "truncated": any(bool((r.get("llm") or {}).get("truncated")) for r in rounds),
         "response_model": (final_r.get("llm") or {}).get("response_model"),
@@ -391,6 +409,9 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
         if r.get("rounds") and bool(((r["rounds"][-1]).get("llm") or {}).get("truncated"))
     ]
     err_recs = [r for r in records if r.get("api_error") is not None]
+    transport_err_recs = [
+        r for r in records if r.get("transport_error") is not None or r.get("api_error") is not None
+    ]
 
     response_model_counts: dict[str, int] = defaultdict(int)
     for r in records:
@@ -406,11 +427,12 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
 
     csr = {}
     for k in range(1, max_repair_rounds + 2):
+        # Count actual observed compilation passes (never erase an already-passed round
+        # if a subsequent optional round such as Path D experienced a transport error).
         passed_k = sum(
             1
             for r in records
-            if r.get("api_error") is None
-            and any(bool(rd.get("valid")) and int(rd.get("round", 99)) <= k for rd in (r.get("rounds") or []))
+            if any(bool(rd.get("valid")) and int(rd.get("round", 99)) <= k for rd in (r.get("rounds") or []))
         )
         csr[f"csr_at_{k}"] = round(passed_k / n, 4)
 
@@ -433,6 +455,7 @@ def summarize_records(records: list[dict[str, Any]], max_repair_rounds: int = 3)
     return {
         "n": n,
         "api_error_count": len(err_recs),
+        "transport_error_count": len(transport_err_recs),
         "extraction_success_rate": round(len(ext_ok) / n, 4),
         "truncated_rate": round(len(trunc_recs) / n, 4),
         "first_round_truncated_rate": round(len(first_trunc_recs) / n, 4),

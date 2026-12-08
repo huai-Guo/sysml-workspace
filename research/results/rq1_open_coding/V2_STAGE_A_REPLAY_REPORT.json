@@ -1,0 +1,466 @@
+{
+  "split": "split1_dev_diag",
+  "pool0_index_version": "okapi_bm25_v1",
+  "input_files_hashed": 29,
+  "historical_gcr_replay": {
+    "total_predecessor_states": 1024,
+    "route_counts": {
+      "path_b_syntax_unblock": 759,
+      "path_c_scoped_semantic": 214,
+      "path_a_truncation_recovery": 51
+    },
+    "path_c_plan_status_counts": {
+      "fallback_ambiguous_scope": 110,
+      "scoped_compatible_only": 32,
+      "scoped_patch_ready": 55,
+      "fallback_unscoped": 17
+    },
+    "path_c_fallback_reasons": {
+      "unscoped_diagnostics_present": 105,
+      "parent_with_locked_descendants": 32,
+      "insufficient_unique_blocks": 10,
+      "scope_ratio_exceeded_or_no_locked_blocks": 7,
+      "error_in_duplicate_block": 5
+    },
+    "path_c_duplicate_block_states": 5,
+    "path_c_child_in_locked_parent_patchable": 9,
+    "path_c_parent_with_locked_descendant_compat": 32,
+    "source_interval_partition_invariant_failures": 0,
+    "contradictory_lock_failures": 0,
+    "path_b_raw_syntax_errors": 7197,
+    "path_b_clustered_items": 3700,
+    "path_b_compression_ratio": 1.945,
+    "path_c_raw_semantic_errors": 2613,
+    "path_c_clustered_items": 893,
+    "path_c_compression_ratio": 2.926
+  },
+  "m5_became_valid_layer_accounting": {
+    "total_transitions_becoming_valid": 238,
+    "sequential_pipeline": {
+      "rejected_layer1_count": 1,
+      "rejected_layer1_cases": [
+        {
+          "model": "zhipu/glm-5.4",
+          "sample_id": "dev_src04_004",
+          "from_round": 3,
+          "to_round": 4,
+          "reason": "truncated_output",
+          "best_modeling_total": 291,
+          "cand_modeling_total": 0
+        }
+      ],
+      "reached_layer3_content_guard": 237,
+      "rejected_layer3_content_guard_count": 0,
+      "accepted_count": 237,
+      "all_decision_reasons": {
+        "compiled_valid": 237,
+        "truncated_output": 1
+      }
+    },
+    "isolated_layer3_content_guard": {
+      "evaluated_count": 238,
+      "guard_rejected_count": 1,
+      "triggers": {
+        "extreme_statement_drop": 1
+      },
+      "cases": [
+        {
+          "model": "zhipu/glm-5.4",
+          "sample_id": "dev_src04_004",
+          "from_round": 3,
+          "to_round": 4,
+          "trigger": "extreme_statement_drop",
+          "caught_earlier_by_layer1": true,
+          "layer1_reason": "truncated_output",
+          "details": {
+            "trigger": "extreme_statement_drop",
+            "best_modeling_total": 291,
+            "cand_modeling_total": 0,
+            "drop_ratio": 1.0,
+            "best_entity_count": null,
+            "cand_entity_count": null
+          }
+        }
+      ]
+    }
+  },
+  "m1_bm25_diagnostic_audit": {
+    "verbatim_baseline_probes": {
+      "count": 9,
+      "top1_aligned": 5,
+      "top2_aligned": 6,
+      "probes": [
+        {
+          "label": "attribute_typing",
+          "message": "An attribute must be typed by attribute definitions.",
+          "verbatim_baseline_occurrences": 10247,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_03",
+            "pool0_card_04"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_04",
+              "score": 3.625247
+            },
+            {
+              "card_id": "pool0_card_08",
+              "score": 2.035358
+            },
+            {
+              "card_id": "pool0_card_15",
+              "score": 1.526972
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "usage_typing_generic",
+          "message": "A usage must be typed by definitions.",
+          "verbatim_baseline_occurrences": 5218,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_01",
+            "pool0_card_02",
+            "pool0_card_03"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_08",
+              "score": 3.065839
+            },
+            {
+              "card_id": "pool0_card_04",
+              "score": 2.108305
+            },
+            {
+              "card_id": "pool0_card_02",
+              "score": 1.994478
+            }
+          ],
+          "top1_aligned": false,
+          "top2_aligned": false
+        },
+        {
+          "label": "occurrence_part_typing",
+          "message": "An occurrence, item or part must be typed by occurrence definitions.",
+          "verbatim_baseline_occurrences": 1597,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_01",
+            "pool0_card_02",
+            "pool0_card_05"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_08",
+              "score": 10.743823
+            },
+            {
+              "card_id": "pool0_card_05",
+              "score": 8.28758
+            },
+            {
+              "card_id": "pool0_card_09",
+              "score": 6.515726
+            }
+          ],
+          "top1_aligned": false,
+          "top2_aligned": true
+        },
+        {
+          "label": "flow_end_dot_notation",
+          "message": "Cannot identify flow end (use dot notation)",
+          "verbatim_baseline_occurrences": 979,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_08",
+            "pool0_card_09"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_09",
+              "score": 3.786106
+            },
+            {
+              "card_id": "pool0_card_08",
+              "score": 3.620224
+            },
+            {
+              "card_id": "pool0_card_17",
+              "score": 1.858985
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "flow_usage_typing",
+          "message": "A flow usage must be typed by flow definitions.",
+          "verbatim_baseline_occurrences": 633,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_08",
+            "pool0_card_09"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_08",
+              "score": 10.306287
+            },
+            {
+              "card_id": "pool0_card_09",
+              "score": 7.651657
+            },
+            {
+              "card_id": "pool0_card_04",
+              "score": 2.108305
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "connection_two_related_elements",
+          "message": "Must have at least two related elements",
+          "verbatim_baseline_occurrences": 1942,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_06",
+            "pool0_card_07"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_01",
+              "score": 0.0
+            },
+            {
+              "card_id": "pool0_card_02",
+              "score": 0.0
+            },
+            {
+              "card_id": "pool0_card_03",
+              "score": 0.0
+            }
+          ],
+          "top1_aligned": false,
+          "top2_aligned": false
+        },
+        {
+          "label": "invoke_behavior_feature",
+          "message": "Must invoke a behavior or a behavioral feature",
+          "verbatim_baseline_occurrences": 660,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_09",
+            "pool0_card_11",
+            "pool0_card_12"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_03",
+              "score": 2.602862
+            },
+            {
+              "card_id": "pool0_card_01",
+              "score": 0.0
+            },
+            {
+              "card_id": "pool0_card_02",
+              "score": 0.0
+            }
+          ],
+          "top1_aligned": false,
+          "top2_aligned": false
+        },
+        {
+          "label": "binding_feature_override",
+          "message": "Cannot override a binding feature value",
+          "verbatim_baseline_occurrences": 3556,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_03",
+            "pool0_card_07",
+            "pool0_card_11"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_07",
+              "score": 3.395682
+            },
+            {
+              "card_id": "pool0_card_11",
+              "score": 2.88052
+            },
+            {
+              "card_id": "pool0_card_15",
+              "score": 2.647271
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "redefining_feature_constant",
+          "message": "Subsetting/redefining feature must be constant if subsetted/redefined feature is constant",
+          "verbatim_baseline_occurrences": 339,
+          "probe_origin": "verbatim_baseline",
+          "expected_any": [
+            "pool0_card_03"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_03",
+              "score": 5.205725
+            },
+            {
+              "card_id": "pool0_card_10",
+              "score": 1.889046
+            },
+            {
+              "card_id": "pool0_card_13",
+              "score": 1.806448
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        }
+      ]
+    },
+    "constructed_probes": {
+      "count": 3,
+      "top1_aligned": 3,
+      "top2_aligned": 3,
+      "probes": [
+        {
+          "label": "port_conjugated_interface",
+          "message": "Port conjugation mismatch on interface connection end.",
+          "verbatim_baseline_occurrences": 0,
+          "probe_origin": "constructed",
+          "expected_any": [
+            "pool0_card_05",
+            "pool0_card_06"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_06",
+              "score": 11.651913
+            },
+            {
+              "card_id": "pool0_card_07",
+              "score": 4.969124
+            },
+            {
+              "card_id": "pool0_card_17",
+              "score": 3.717969
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "state_transition_trigger",
+          "message": "Invalid state transition accept trigger or guard expression.",
+          "verbatim_baseline_occurrences": 0,
+          "probe_origin": "constructed",
+          "expected_any": [
+            "pool0_card_12",
+            "pool0_card_13"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_13",
+              "score": 11.127472
+            },
+            {
+              "card_id": "pool0_card_12",
+              "score": 8.473845
+            },
+            {
+              "card_id": "pool0_card_10",
+              "score": 1.889046
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        },
+        {
+          "label": "constraint_requirement_assertion",
+          "message": "Constraint expression inside requirement must evaluate to Boolean.",
+          "verbatim_baseline_occurrences": 0,
+          "probe_origin": "constructed",
+          "expected_any": [
+            "pool0_card_14",
+            "pool0_card_16"
+          ],
+          "top3": [
+            {
+              "card_id": "pool0_card_16",
+              "score": 6.694752
+            },
+            {
+              "card_id": "pool0_card_14",
+              "score": 5.9525
+            },
+            {
+              "card_id": "pool0_card_18",
+              "score": 5.336062
+            }
+          ],
+          "top1_aligned": true,
+          "top2_aligned": true
+        }
+      ]
+    },
+    "joint_requirement_plus_diagnostic_audit_on_misaligned": [
+      {
+        "label": "usage_typing_generic",
+        "message": "A usage must be typed by definitions.",
+        "expected_any": [
+          "pool0_card_01",
+          "pool0_card_02",
+          "pool0_card_03"
+        ],
+        "failed_round_occurrences": 622,
+        "distinct_requirements": 67,
+        "joint_top2_hits": 12,
+        "joint_top2_rate": 0.1791,
+        "joint_top3_hits": 18,
+        "joint_top3_rate": 0.2687
+      },
+      {
+        "label": "connection_two_related_elements",
+        "message": "Must have at least two related elements",
+        "expected_any": [
+          "pool0_card_06",
+          "pool0_card_07"
+        ],
+        "failed_round_occurrences": 614,
+        "distinct_requirements": 52,
+        "joint_top2_hits": 24,
+        "joint_top2_rate": 0.4615,
+        "joint_top3_hits": 28,
+        "joint_top3_rate": 0.5385
+      },
+      {
+        "label": "invoke_behavior_feature",
+        "message": "Must invoke a behavior or a behavioral feature",
+        "expected_any": [
+          "pool0_card_09",
+          "pool0_card_11",
+          "pool0_card_12"
+        ],
+        "failed_round_occurrences": 142,
+        "distinct_requirements": 21,
+        "joint_top2_hits": 5,
+        "joint_top2_rate": 0.2381,
+        "joint_top3_hits": 8,
+        "joint_top3_rate": 0.381
+      }
+    ],
+    "dev_diag_75_req_zero_score": 0,
+    "dev_diag_75_req_top3_card_coverage": 18
+  }
+}

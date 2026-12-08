@@ -62,6 +62,26 @@ def load_api_config(env_path: Path | None = None) -> tuple[str, str]:
 
 
 @dataclass(slots=True)
+class RequestBudget:
+    """Strict outbound HTTP request counter shared across generation, repair, retries, and fallbacks."""
+
+    max_attempts: int = 4
+    used_attempts: int = 0
+    events: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def remaining(self) -> int:
+        return max(0, self.max_attempts - self.used_attempts)
+
+    def consume(self, *, kind: str, model: str) -> bool:
+        if self.used_attempts >= self.max_attempts:
+            return False
+        self.used_attempts += 1
+        self.events.append({"attempt": self.used_attempts, "kind": kind, "model": model})
+        return True
+
+
+@dataclass(slots=True)
 class LLMCallResult:
     requested_model: str
     response_model: str | None
@@ -80,6 +100,7 @@ class LLMCallResult:
     timestamp_utc: str = ""
     request_params: dict[str, Any] = field(default_factory=dict)
     error: str | None = None
+    http_attempts: int = 0
 
 
 def _as_int(value: Any) -> int | None:
@@ -148,6 +169,7 @@ class AsyncEvalLLMClient:
         max_retries: int = 3,
         tpm_limit: int | None = 500_000,
         stream: bool = False,
+        retry_backoff_seconds: float = 1.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         if not base_url or not api_key:
@@ -156,6 +178,7 @@ class AsyncEvalLLMClient:
             api_key = api_key or cfg_key
         self._max_retries = max_retries
         self._stream = stream
+        self._retry_backoff_seconds = max(0.0, float(retry_backoff_seconds))
         self._tpm_limiter = SlidingWindowTPMLimiter(tpm_limit) if (tpm_limit and tpm_limit > 0) else None
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/") + "/",
@@ -256,6 +279,41 @@ class AsyncEvalLLMClient:
             request_params=request_params,
         )
 
+    def _retry_delay(self, attempt: int) -> float:
+        if self._retry_backoff_seconds <= 0.0:
+            return 0.0
+        return self._retry_backoff_seconds * ((2**attempt) + random.uniform(0.1, 0.5))
+
+    @staticmethod
+    def _error_result(
+        *,
+        model: str,
+        req_params: dict[str, Any],
+        error: str,
+        latency_ms: float,
+        ts: str,
+        http_attempts: int,
+    ) -> LLMCallResult:
+        return LLMCallResult(
+            requested_model=model,
+            response_model=None,
+            content=None,
+            reasoning_content=None,
+            has_reasoning=False,
+            finish_reason=None,
+            truncated=False,
+            prompt_tokens=None,
+            reasoning_tokens=None,
+            completion_tokens=None,
+            output_tokens=None,
+            total_tokens=None,
+            latency_ms=latency_ms,
+            timestamp_utc=ts,
+            request_params=req_params,
+            error=error,
+            http_attempts=http_attempts,
+        )
+
     async def chat(
         self,
         *,
@@ -265,6 +323,7 @@ class AsyncEvalLLMClient:
         max_tokens: int = 65536,
         seed: int | None = 42,
         stream: bool | None = None,
+        budget: RequestBudget | None = None,
     ) -> LLMCallResult:
         use_stream = self._stream if stream is None else stream
         payload: dict[str, Any] = {
@@ -286,6 +345,7 @@ class AsyncEvalLLMClient:
 
         include_stream_options = True
         last_err: str | None = None
+        http_attempts = 0
         for attempt in range(self._max_retries + 1):
             started = time.perf_counter()
             ts = datetime.now(timezone.utc).isoformat()
@@ -296,51 +356,46 @@ class AsyncEvalLLMClient:
                     resv = await self._tpm_limiter.acquire(min(max_tokens, 6000))
 
                 if not use_stream:
+                    if budget is not None and not budget.consume(
+                        kind="chat_non_stream" if http_attempts == 0 else "chat_retry",
+                        model=model,
+                    ):
+                        return self._error_result(
+                            model=model,
+                            req_params=req_params,
+                            error=last_err or "request_budget_exhausted",
+                            latency_ms=round((time.perf_counter() - started) * 1000.0, 2),
+                            ts=ts,
+                            http_attempts=http_attempts,
+                        )
+                    http_attempts += 1
                     resp = await self._client.post("chat/completions", json=payload)
                     latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
 
                     if resp.status_code in (429, 500, 502, 503, 504, 529):
                         last_err = f"HTTP {resp.status_code}: {resp.text[:300]}"
-                        if attempt < self._max_retries:
-                            await asyncio.sleep((2**attempt) + random.uniform(0.1, 0.5))
+                        if attempt < self._max_retries and (budget is None or budget.remaining > 0):
+                            delay = self._retry_delay(attempt)
+                            if delay > 0:
+                                await asyncio.sleep(delay)
                             continue
-                        return LLMCallResult(
-                            requested_model=model,
-                            response_model=None,
-                            content=None,
-                            reasoning_content=None,
-                            has_reasoning=False,
-                            finish_reason=None,
-                            truncated=False,
-                            prompt_tokens=None,
-                            reasoning_tokens=None,
-                            completion_tokens=None,
-                            output_tokens=None,
-                            total_tokens=None,
-                            latency_ms=latency_ms,
-                            timestamp_utc=ts,
-                            request_params=req_params,
+                        return self._error_result(
+                            model=model,
+                            req_params=req_params,
                             error=last_err,
+                            latency_ms=latency_ms,
+                            ts=ts,
+                            http_attempts=http_attempts,
                         )
 
                     if resp.status_code >= 400:
-                        return LLMCallResult(
-                            requested_model=model,
-                            response_model=None,
-                            content=None,
-                            reasoning_content=None,
-                            has_reasoning=False,
-                            finish_reason=None,
-                            truncated=False,
-                            prompt_tokens=None,
-                            reasoning_tokens=None,
-                            completion_tokens=None,
-                            output_tokens=None,
-                            total_tokens=None,
-                            latency_ms=latency_ms,
-                            timestamp_utc=ts,
-                            request_params=req_params,
+                        return self._error_result(
+                            model=model,
+                            req_params=req_params,
                             error=f"HTTP {resp.status_code}: {resp.text[:400]}",
+                            latency_ms=latency_ms,
+                            ts=ts,
+                            http_attempts=http_attempts,
                         )
 
                     result, settled_tokens = self._parse_non_stream_data(
@@ -350,10 +405,28 @@ class AsyncEvalLLMClient:
                         timestamp_utc=ts,
                         request_params=req_params,
                     )
+                    result.http_attempts = http_attempts
                     return result
 
                 retry_transient = False
                 for _opt_try in range(2):
+                    if budget is not None and not budget.consume(
+                        kind=(
+                            "chat_stream_fallback"
+                            if _opt_try > 0
+                            else ("chat_stream" if http_attempts == 0 else "chat_retry")
+                        ),
+                        model=model,
+                    ):
+                        return self._error_result(
+                            model=model,
+                            req_params=req_params,
+                            error=last_err or "request_budget_exhausted",
+                            latency_ms=round((time.perf_counter() - started) * 1000.0, 2),
+                            ts=ts,
+                            http_attempts=http_attempts,
+                        )
+                    http_attempts += 1
                     attempt_payload = dict(payload)
                     attempt_payload["stream"] = True
                     if include_stream_options:
@@ -364,73 +437,53 @@ class AsyncEvalLLMClient:
                             err_body = (await resp.aread()).decode("utf-8", errors="replace")[:300]
                             latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
                             last_err = f"HTTP {resp.status_code}: {err_body}"
-                            if attempt < self._max_retries:
+                            if attempt < self._max_retries and (budget is None or budget.remaining > 0):
                                 retry_transient = True
                                 break
-                            return LLMCallResult(
-                                requested_model=model,
-                                response_model=None,
-                                content=None,
-                                reasoning_content=None,
-                                has_reasoning=False,
-                                finish_reason=None,
-                                truncated=False,
-                                prompt_tokens=None,
-                                reasoning_tokens=None,
-                                completion_tokens=None,
-                                output_tokens=None,
-                                total_tokens=None,
-                                latency_ms=latency_ms,
-                                timestamp_utc=ts,
-                                request_params=req_params,
+                            return self._error_result(
+                                model=model,
+                                req_params=req_params,
                                 error=last_err,
+                                latency_ms=latency_ms,
+                                ts=ts,
+                                http_attempts=http_attempts,
                             )
 
                         if resp.status_code == 400:
                             err_body = (await resp.aread()).decode("utf-8", errors="replace")[:400]
                             if include_stream_options and "stream_options" in err_body.lower():
                                 include_stream_options = False
-                                continue
+                                last_err = f"HTTP 400: {err_body}"
+                                if budget is None or budget.remaining > 0:
+                                    continue
+                                return self._error_result(
+                                    model=model,
+                                    req_params=req_params,
+                                    error=last_err,
+                                    latency_ms=round((time.perf_counter() - started) * 1000.0, 2),
+                                    ts=ts,
+                                    http_attempts=http_attempts,
+                                )
                             latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
-                            return LLMCallResult(
-                                requested_model=model,
-                                response_model=None,
-                                content=None,
-                                reasoning_content=None,
-                                has_reasoning=False,
-                                finish_reason=None,
-                                truncated=False,
-                                prompt_tokens=None,
-                                reasoning_tokens=None,
-                                completion_tokens=None,
-                                output_tokens=None,
-                                total_tokens=None,
-                                latency_ms=latency_ms,
-                                timestamp_utc=ts,
-                                request_params=req_params,
+                            return self._error_result(
+                                model=model,
+                                req_params=req_params,
                                 error=f"HTTP 400: {err_body}",
+                                latency_ms=latency_ms,
+                                ts=ts,
+                                http_attempts=http_attempts,
                             )
 
                         if resp.status_code >= 400:
                             err_body = (await resp.aread()).decode("utf-8", errors="replace")[:400]
                             latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
-                            return LLMCallResult(
-                                requested_model=model,
-                                response_model=None,
-                                content=None,
-                                reasoning_content=None,
-                                has_reasoning=False,
-                                finish_reason=None,
-                                truncated=False,
-                                prompt_tokens=None,
-                                reasoning_tokens=None,
-                                completion_tokens=None,
-                                output_tokens=None,
-                                total_tokens=None,
-                                latency_ms=latency_ms,
-                                timestamp_utc=ts,
-                                request_params=req_params,
+                            return self._error_result(
+                                model=model,
+                                req_params=req_params,
                                 error=f"HTTP {resp.status_code}: {err_body}",
+                                latency_ms=latency_ms,
+                                ts=ts,
+                                http_attempts=http_attempts,
                             )
 
                         ctype = (resp.headers.get("content-type") or "").lower()
@@ -444,6 +497,7 @@ class AsyncEvalLLMClient:
                                 timestamp_utc=ts,
                                 request_params=req_params,
                             )
+                            result.http_attempts = http_attempts
                             return result
 
                         response_model: str | None = None
@@ -507,74 +561,50 @@ class AsyncEvalLLMClient:
                             timestamp_utc=ts,
                             request_params=req_params,
                         )
+                        result.http_attempts = http_attempts
                         return result
 
                 if retry_transient:
-                    await asyncio.sleep((2**attempt) + random.uniform(0.1, 0.5))
+                    delay = self._retry_delay(attempt)
+                    if delay > 0:
+                        await asyncio.sleep(delay)
                     continue
 
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
                 last_err = f"{type(exc).__name__}: {exc}"
-                if attempt < self._max_retries:
-                    await asyncio.sleep((2**attempt) + random.uniform(0.1, 0.5))
+                if attempt < self._max_retries and (budget is None or budget.remaining > 0):
+                    delay = self._retry_delay(attempt)
+                    if delay > 0:
+                        await asyncio.sleep(delay)
                     continue
-                return LLMCallResult(
-                    requested_model=model,
-                    response_model=None,
-                    content=None,
-                    reasoning_content=None,
-                    has_reasoning=False,
-                    finish_reason=None,
-                    truncated=False,
-                    prompt_tokens=None,
-                    reasoning_tokens=None,
-                    completion_tokens=None,
-                    output_tokens=None,
-                    total_tokens=None,
-                    latency_ms=latency_ms,
-                    timestamp_utc=ts,
-                    request_params=req_params,
+                return self._error_result(
+                    model=model,
+                    req_params=req_params,
                     error=last_err,
+                    latency_ms=latency_ms,
+                    ts=ts,
+                    http_attempts=http_attempts,
                 )
             except Exception as exc:
                 latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
-                return LLMCallResult(
-                    requested_model=model,
-                    response_model=None,
-                    content=None,
-                    reasoning_content=None,
-                    has_reasoning=False,
-                    finish_reason=None,
-                    truncated=False,
-                    prompt_tokens=None,
-                    reasoning_tokens=None,
-                    completion_tokens=None,
-                    output_tokens=None,
-                    total_tokens=None,
-                    latency_ms=latency_ms,
-                    timestamp_utc=ts,
-                    request_params=req_params,
+                return self._error_result(
+                    model=model,
+                    req_params=req_params,
                     error=f"{type(exc).__name__}: {exc}",
+                    latency_ms=latency_ms,
+                    ts=ts,
+                    http_attempts=http_attempts,
                 )
             finally:
                 if self._tpm_limiter is not None and resv is not None:
                     await self._tpm_limiter.settle(resv, settled_tokens)
 
-        return LLMCallResult(
-            requested_model=model,
-            response_model=None,
-            content=None,
-            reasoning_content=None,
-            has_reasoning=False,
-            finish_reason=None,
-            truncated=False,
-            prompt_tokens=None,
-            reasoning_tokens=None,
-            completion_tokens=None,
-            output_tokens=None,
-            total_tokens=None,
-            timestamp_utc=datetime.now(timezone.utc).isoformat(),
-            request_params=req_params,
+        return self._error_result(
+            model=model,
+            req_params=req_params,
             error=last_err or "Unknown error",
+            latency_ms=0.0,
+            ts=datetime.now(timezone.utc).isoformat(),
+            http_attempts=http_attempts,
         )
