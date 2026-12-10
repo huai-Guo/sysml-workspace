@@ -303,9 +303,12 @@ def build_path_d_polish_messages(
                 f"Current compilable SysML v2 source:\n```sysml\n{current_source.strip()}\n```\n\n"
                 f"Detected missing verifiable obligations:\n{findings_text}\n"
                 f"{covered_note}\n"
-                "Add the missing formal connections, flows, transitions, or constraints for the listed obligations "
-                "using the existing located elements, without breaking compilation, renaming/deleting existing elements, "
-                "or regressing any already-verified obligation. Return the complete SysML v2 source code."
+                "Repair ONLY the listed missing verifiable semantic obligations using formal OMG SysML v2 "
+                "constructs (e.g., formal flows/connections/transitions, `terminate`, `snapshot`/`timeslice`, "
+                "`event occurrence`, `if`/`while`/`for`/`assign`, `assert constraint`, `require`, crossing "
+                "multiplicities on `end`, or properly nested/`about`-targeted metadata) while preserving "
+                "compilation, existing element names, and all already-verified obligations. Return the complete "
+                "SysML v2 source code."
             ),
         },
     ]

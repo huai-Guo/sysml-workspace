@@ -1687,3 +1687,262 @@ def test_v2_s2_strict_obligation_acceptance_rejects_unverifiable_and_regression(
 
     asyncio.run(_verify())
 
+
+def test_m6_v2_domain_agnostic_metamodel_rules_and_s2_transitions() -> None:
+    from research.thesis_agent.static_auditor import audit_model_obligations
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        cfg = ThesisAgentConfig(enable_semantic_polish=True)
+        try:
+            async def _check_pair(prompt: str, bad_src: str, good_src: str, expected_code: str) -> None:
+                vr_bad = await pilot.validate(bad_src)
+                assert vr_bad.valid, f"bad_src must compile valid: {vr_bad.diagnostics}"
+                rep_bad = audit_model_obligations(
+                    requirement_prompt=prompt, source=bad_src, semantic_model=vr_bad.semantic_model
+                )
+                bad_codes = [f["code"] for f in rep_bad["findings"]]
+                assert expected_code in bad_codes, f"Expected {expected_code} in {bad_codes}"
+
+                vr_good = await pilot.validate(good_src)
+                assert vr_good.valid, f"good_src must compile valid: {vr_good.diagnostics}"
+                rep_good = audit_model_obligations(
+                    requirement_prompt=prompt, source=good_src, semantic_model=vr_good.semantic_model
+                )
+                good_codes = [f["code"] for f in rep_good["findings"]]
+                assert expected_code not in good_codes, f"Expected {expected_code} cleared, got {good_codes}"
+
+                snap_bad = build_candidate_snapshot(
+                    round_idx=1,
+                    source=bad_src,
+                    extracted_ok=True,
+                    truncated=False,
+                    val_result=vr_bad,
+                    audit_findings=rep_bad["findings"],
+                    obligations=rep_bad["obligations"],
+                    inspection_notes=rep_bad["inspection_notes"],
+                )
+                snap_good = build_candidate_snapshot(
+                    round_idx=2,
+                    source=good_src,
+                    extracted_ok=True,
+                    truncated=False,
+                    val_result=vr_good,
+                    audit_findings=rep_good["findings"],
+                    obligations=rep_good["obligations"],
+                    inspection_notes=rep_good["inspection_notes"],
+                )
+                dec = evaluate_candidate_acceptance(
+                    best=snap_bad,
+                    cand=snap_good,
+                    route_info={
+                        "route": "path_d_semantic_polish",
+                        "targeted_obligation_ids": snap_bad.missing_obligation_ids,
+                    },
+                    config=cfg,
+                )
+                assert dec["accepted"] is True, f"S2 rejected genuine fix for {expected_code}: {dec}"
+                assert dec["reason"] == "semantic_polish_verified_coverage_gain"
+
+            # 1a. Missing TerminateActionUsage (commented-out stub -> real terminate)
+            await _check_pair(
+                prompt="A shutdown operation forcibly terminates the processor component.",
+                bad_src=(
+                    "package TermStubPkg {\n"
+                    "    part def Node;\n"
+                    "    action def Shutdown { in target : Node; /* terminate target; */ }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package TermStubPkg {\n"
+                    "    part def Node;\n"
+                    "    action def Shutdown { in target : Node; terminate target; }\n"
+                    "}\n"
+                ),
+                expected_code="missing_terminate_action",
+            )
+
+            # 1b. Bare terminate trapped in helper action def -> terminate directly in enclosing activity
+            await _check_pair(
+                prompt="Both branches transition to a stop step configured to terminate the enclosing activity.",
+                bad_src=(
+                    "package TermScopePkg {\n"
+                    "    action def Work;\n"
+                    "    action def Wait;\n"
+                    "    action def HelperStop { terminate; }\n"
+                    "    action def Enclosing {\n"
+                    "        fork f;\n"
+                    "        action w : Work;\n"
+                    "        action t : Wait;\n"
+                    "        action stop : HelperStop;\n"
+                    "        first start then f;\n"
+                    "        first f then w;\n"
+                    "        first f then t;\n"
+                    "        first w then stop;\n"
+                    "        first t then stop;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package TermScopePkg {\n"
+                    "    action def Work;\n"
+                    "    action def Wait;\n"
+                    "    action def Enclosing {\n"
+                    "        fork f;\n"
+                    "        action w : Work;\n"
+                    "        action t : Wait;\n"
+                    "        action stop terminate;\n"
+                    "        first start then f;\n"
+                    "        first f then w;\n"
+                    "        first f then t;\n"
+                    "        first w then stop;\n"
+                    "        first t then stop;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                expected_code="terminate_wrong_enclosing_scope",
+            )
+
+            # 2a. Temporal snapshot/timeslice degraded to plain occurrence
+            await _check_pair(
+                prompt="Occurrence def Life includes snapshot s1 and timeslice t1.",
+                bad_src=(
+                    "package TempPkg {\n"
+                    "    occurrence def Life {\n"
+                    "        occurrence s1;\n"
+                    "        occurrence t1;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package TempPkg {\n"
+                    "    occurrence def Life {\n"
+                    "        snapshot s1;\n"
+                    "        timeslice t1;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                expected_code="temporal_portion_degraded_to_occurrence",
+            )
+
+            # 2b. Event occurrence degraded to plain occurrence
+            await _check_pair(
+                prompt="Define a failure event occurrence faultEv inside part Sensor.",
+                bad_src=(
+                    "package EvPkg {\n"
+                    "    occurrence def Fault;\n"
+                    "    part def Sensor { occurrence faultEv : Fault; }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package EvPkg {\n"
+                    "    occurrence def Fault;\n"
+                    "    part def Sensor { event occurrence faultEv : Fault; }\n"
+                    "}\n"
+                ),
+                expected_code="event_occurrence_degraded_to_occurrence",
+            )
+
+            # 3. Unasserted part constraint (mixed with assert constraint) + negative test for spec 'unasserted'
+            await _check_pair(
+                prompt="Component Clock sets its local clock currentTime equal to startTime plus dt.",
+                bad_src=(
+                    "package ClkPkg {\n"
+                    "    private import ScalarValues::*;\n"
+                    "    part def Clock {\n"
+                    "        attribute startTime : Real;\n"
+                    "        attribute dt : Real;\n"
+                    "        attribute currentTime : Real;\n"
+                    "        constraint clockEq { currentTime == startTime + dt }\n"
+                    "        assert constraint dtNonNeg { dt >= 0.0 }\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package ClkPkg {\n"
+                    "    private import ScalarValues::*;\n"
+                    "    part def Clock {\n"
+                    "        attribute startTime : Real;\n"
+                    "        attribute dt : Real;\n"
+                    "        attribute currentTime : Real;\n"
+                    "        assert constraint clockEq { currentTime == startTime + dt }\n"
+                    "        assert constraint dtNonNeg { dt >= 0.0 }\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                expected_code="unasserted_part_constraint",
+            )
+            # Negative control: spec explicitly asks for unasserted constraint -> 0 triggers!
+            unasserted_spec_src = (
+                "package UnassPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Box { attribute x : Real; constraint c { x > 0.0 } assert constraint a { x < 10.0 } }\n"
+                "}\n"
+            )
+            vr_un = await pilot.validate(unasserted_spec_src)
+            assert vr_un.valid
+            rep_un = audit_model_obligations(
+                requirement_prompt="Model Box with an unasserted constraint c and asserted constraint a.",
+                source=unasserted_spec_src,
+                semantic_model=vr_un.semantic_model,
+            )
+            assert not rep_un["findings"]
+
+            # 4. Requirement group `ref requirement` -> `require`
+            await _check_pair(
+                prompt="Define top-level requirement group TopSpec that mandates ReqA and ReqB by reference.",
+                bad_src=(
+                    "package ReqGrpPkg {\n"
+                    "    requirement ReqA;\n"
+                    "    requirement ReqB;\n"
+                    "    requirement TopSpec {\n"
+                    "        ref requirement a :> ReqA;\n"
+                    "        ref requirement b :> ReqB;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package ReqGrpPkg {\n"
+                    "    requirement ReqA;\n"
+                    "    requirement ReqB;\n"
+                    "    requirement TopSpec {\n"
+                    "        require ReqA;\n"
+                    "        require ReqB;\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                expected_code="requirement_group_missing_require",
+            )
+
+            # 5. Unattached package-level @Metadata without `about` -> nested metadata
+            await _check_pair(
+                prompt="Establish a link annotated with tag metadata specifying flag as true.",
+                bad_src=(
+                    "package MetaPkg {\n"
+                    "    private import ScalarValues::*;\n"
+                    "    metadata def TagMeta { attribute flag : Boolean; }\n"
+                    "    part a;\n"
+                    "    part b;\n"
+                    "    @TagMeta { flag = true; }\n"
+                    "    connection ab connect a to b;\n"
+                    "}\n"
+                ),
+                good_src=(
+                    "package MetaPkg {\n"
+                    "    private import ScalarValues::*;\n"
+                    "    metadata def TagMeta { attribute flag : Boolean; }\n"
+                    "    part a;\n"
+                    "    part b;\n"
+                    "    connection ab connect a to b {\n"
+                    "        @TagMeta { flag = true; }\n"
+                    "    }\n"
+                    "}\n"
+                ),
+                expected_code="unattached_package_metadata",
+            )
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+

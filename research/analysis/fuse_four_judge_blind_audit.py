@@ -14,8 +14,7 @@ evaluates precision/recall across all 4 strata, and produces:
 from __future__ import annotations
 
 import json
-import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -300,8 +299,7 @@ def main() -> None:
             "| :--- | :---: | :---: | :---: | :---: |",
         ]
     )
-    for k in pairwise_any:
-        pa = pairwise_any[k]
+    for k, pa in pairwise_any.items():
         ph = pairwise_high[k]
         md.append(
             f"| `{k}` | {pa['agree_n']}/{pa['total_n']} ({pa['raw_agreement']*100:.1f}%) | **{pa['cohens_kappa']:.4f}** | "
@@ -354,7 +352,7 @@ def main() -> None:
     md.extend(
         [
             "",
-            f"## 5. Verified H3-Eligible Pool (`remaining_budget >= 1`)",
+            "## 5. Verified H3-Eligible Pool (`remaining_budget >= 1`)",
             "",
             f"- **Strict (Both External Judges High Defect)**: **{len(verified_h3_strict)}** cases",
             f"- **Broad (Both External Judges Any Defect)**: **{len(verified_h3_broad)}** cases",

@@ -2275,6 +2275,790 @@ def _check_constraints_and_variations(
 
 
 # ---------------------------------------------------------------------------
+# M6 v2 Domain-Agnostic SysML v2 Metamodel Semantic Rules
+# ---------------------------------------------------------------------------
+
+_LIFECYCLE_TERM_SPEC_RE = re.compile(
+    r"\b(?:forcibly\s+terminat\w+|lifecycle\s+termination|terminate\s+the\s+enclosing|"
+    r"terminates?\s+the\s+(?:processor|referenced\s+workflow|enclosing|overall\s+workflow|activity)|"
+    r"termination\s+(?:operation|step|action))\b",
+    re.IGNORECASE,
+)
+_ENCLOSING_TERM_SPEC_RE = re.compile(
+    r"\bterminate\s+the\s+enclosing\b|\bhalts?\s+all\s+remaining\s+concurrent\s+execution\b",
+    re.IGNORECASE,
+)
+_PORTION_STOPWORDS = frozenset(
+    {
+        "at",
+        "of",
+        "with",
+        "in",
+        "to",
+        "from",
+        "for",
+        "that",
+        "and",
+        "or",
+        "the",
+        "a",
+        "an",
+        "is",
+        "are",
+        "as",
+        "by",
+        "on",
+        "spanning",
+        "values",
+        "conditions",
+        "boundary",
+        "boundaries",
+        "semantics",
+        "designation",
+    }
+)
+_CONN_DEF_RE = re.compile(rf"\bconnection\s+def\s+({_IDENT})\b[^{{;]*\{{")
+_REQ_BLOCK_RE = re.compile(rf"\brequirement(?:\s+def)?\s+(?:<[^>]+>\s*)?({_IDENT})\b[^{{;]*\{{")
+_BARE_BINARY_CONNECT_RE = re.compile(
+    rf"(?<!\w)connect\s+({_IDENT}(?:\.{_IDENT})*)\s+to\s+({_IDENT}(?:\.{_IDENT})*)\s*;",
+)
+_PART_CONSTRAINT_SPEC_RE = re.compile(
+    r"\b(?:constrained\s+evenly|sets?\s+its\s+local\s+clock|equal\s+to\s+\w+\s+plus|"
+    r"parametric\s+[\w-]+\s+constraints?|must\s+hold|enforces?\s+the\s+constraint)\b",
+    re.IGNORECASE,
+)
+
+
+def _check_lifecycle_termination(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+    graph: _PilotGraphIndex,
+) -> list[dict[str, Any]]:
+    if not _LIFECYCLE_TERM_SPEC_RE.search(requirement_prompt):
+        return []
+
+    obligations: list[dict[str, Any]] = []
+    if graph.available:
+        term_ents = [e for e in graph.entities.values() if e.get("kind") == "TerminateActionUsage"]
+    else:
+        term_ents = [
+            {"id": f"ast_term_{i}", "kind": "TerminateActionUsage", "owner_id": None}
+            for i, _ in enumerate(re.finditer(r"(?<!\w)terminate\b", clean_source))
+        ]
+
+    if not term_ents:
+        obligations.append(
+            {
+                "obligation_id": "lifecycle::terminate_action",
+                "code": "missing_terminate_action",
+                "category": "lifecycle_semantics",
+                "status": "missing",
+                "confidence": "high",
+                "requirement_sentence": "",
+                "target": "TerminateActionUsage",
+                "message": (
+                    "Specification mandates explicit lifecycle termination, but the model contains zero "
+                    "`TerminateActionUsage` (`terminate <target>;` or `terminate;`) actions; termination "
+                    "appears stubbed out in empty action definitions or comments."
+                ),
+                "details": {"terminate_count": 0},
+                "witness": None,
+            }
+        )
+        return obligations
+
+    obligations.append(
+        {
+            "obligation_id": "lifecycle::terminate_action",
+            "code": "missing_terminate_action",
+            "category": "lifecycle_semantics",
+            "status": "covered",
+            "confidence": "info",
+            "requirement_sentence": "",
+            "target": "TerminateActionUsage",
+            "message": f"Model includes {len(term_ents)} formal `TerminateActionUsage` element(s).",
+            "details": {"terminate_count": len(term_ents)},
+            "witness": {
+                "witness_type": "pilot_terminate_action",
+                "terminate_ids": [e.get("id") for e in term_ents[:5]],
+            },
+        }
+    )
+
+    # Check enclosing-activity termination scope when spec explicitly mandates terminating the enclosing activity
+    if _ENCLOSING_TERM_SPEC_RE.search(requirement_prompt) and graph.available:
+        enclosing_term_ids: list[str] = []
+        trapped_helper_names: list[str] = []
+        for te in term_ents:
+            tid = str(te.get("id") or "")
+            ow = graph.entities.get(str(te.get("owner_id") or ""))
+            # Check if `terminate` has an explicit target expression/child or sits directly in an enclosing activity
+            term_children = [
+                e for e in graph.entities.values() if str(e.get("owner_id") or "") == tid
+            ]
+            has_explicit_target = any(
+                c.get("kind") in {"FeatureReferenceExpression", "FeatureChainExpression", "ReferenceUsage"}
+                for c in term_children
+            )
+            if has_explicit_target:
+                enclosing_term_ids.append(tid)
+                continue
+            if ow and ow.get("kind") == "ActionDefinition":
+                siblings = [
+                    e
+                    for e in graph.entities.values()
+                    if str(e.get("owner_id") or "") == str(ow.get("id") or "")
+                    and str(e.get("id") or "") != tid
+                ]
+                if any(s.get("kind") in {"ForkNode", "ActionUsage", "SuccessionAsUsage"} for s in siblings):
+                    enclosing_term_ids.append(tid)
+                else:
+                    trapped_helper_names.append(str(ow.get("name") or ow.get("id") or "helper"))
+            else:
+                enclosing_term_ids.append(tid)
+
+        if not enclosing_term_ids and trapped_helper_names:
+            obligations.append(
+                {
+                    "obligation_id": "lifecycle::terminate_enclosing_scope",
+                    "code": "terminate_wrong_enclosing_scope",
+                    "category": "lifecycle_semantics",
+                    "status": "missing",
+                    "confidence": "high",
+                    "requirement_sentence": "",
+                    "target": ", ".join(dict.fromkeys(trapped_helper_names)),
+                    "message": (
+                        f"Bare `terminate;` is encapsulated inside separate helper action definition(s) "
+                        f"({', '.join(dict.fromkeys(trapped_helper_names))}), which only terminates the helper "
+                        "sub-action itself rather than the enclosing monitored activity. Place `action <name> terminate;` "
+                        "(or `terminate <target>;`) directly inside the enclosing `action def`."
+                    ),
+                    "details": {"trapped_helpers": trapped_helper_names},
+                    "witness": None,
+                }
+            )
+        else:
+            obligations.append(
+                {
+                    "obligation_id": "lifecycle::terminate_enclosing_scope",
+                    "code": "terminate_wrong_enclosing_scope",
+                    "category": "lifecycle_semantics",
+                    "status": "covered",
+                    "confidence": "info",
+                    "requirement_sentence": "",
+                    "target": "enclosing_terminate",
+                    "message": "Terminate action is properly scoped to the enclosing activity or explicit target.",
+                    "details": {"enclosing_terminate_ids": enclosing_term_ids},
+                    "witness": {
+                        "witness_type": "pilot_enclosing_terminate",
+                        "terminate_ids": enclosing_term_ids[:5],
+                    },
+                }
+            )
+
+    return obligations
+
+
+def _check_temporal_and_event_kinds(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+    graph: _PilotGraphIndex,
+) -> list[dict[str, Any]]:
+    obligations: list[dict[str, Any]] = []
+
+    # 1. Named `snapshot <name>` / `timeslice <name>` degraded to plain `occurrence <name>`
+    named_portions: list[tuple[str, str]] = []
+    seen_portions: set[tuple[str, str]] = set()
+    for kind, pattern in (
+        ("snapshot", r"\b(?:individual\s+)?snapshot\s+([A-Za-z_][A-Za-z0-9_]*)\b"),
+        ("timeslice", r"\b(?:individual\s+)?timeslice\s+(?:named\s+)?([A-Za-z_][A-Za-z0-9_]*)\b"),
+    ):
+        for m in re.finditer(pattern, requirement_prompt):
+            nm = m.group(1)
+            if nm.lower() in _PORTION_STOPWORDS:
+                continue
+            key = (kind, nm.lower())
+            if key in seen_portions:
+                continue
+            seen_portions.add(key)
+            named_portions.append((kind, nm))
+
+    for kind, nm in named_portions:
+        has_correct = bool(
+            re.search(rf"\b(?:individual\s+)?{kind}\s+(?:occurrence\s+)?{re.escape(nm)}\b", clean_source)
+        )
+        has_plain_occ = bool(
+            re.search(rf"\b(?:individual\s+)?occurrence\s+{re.escape(nm)}\b", clean_source)
+        )
+        oid = f"temporal::portion_kind::{kind}::{nm.lower()}"
+        if has_correct:
+            obligations.append(
+                {
+                    "obligation_id": oid,
+                    "code": "temporal_portion_degraded_to_occurrence",
+                    "category": "temporal_semantics",
+                    "status": "covered",
+                    "confidence": "info",
+                    "requirement_sentence": "",
+                    "target": f"{kind} {nm}",
+                    "message": f"Named temporal portion `{kind} {nm}` uses explicit `{kind}` semantics.",
+                    "details": {"kind": kind, "name": nm},
+                    "witness": {"witness_type": f"ast_{kind}_usage", "name": nm},
+                }
+            )
+        elif has_plain_occ:
+            obligations.append(
+                {
+                    "obligation_id": oid,
+                    "code": "temporal_portion_degraded_to_occurrence",
+                    "category": "temporal_semantics",
+                    "status": "missing",
+                    "confidence": "high",
+                    "requirement_sentence": "",
+                    "target": f"{kind} {nm}",
+                    "message": (
+                        f"Specification explicitly designates `{nm}` as a `{kind}`, but the model declares it as "
+                        f"a generic `occurrence {nm}` instead of `{kind} {nm}` (or `individual {kind} {nm}`)."
+                    ),
+                    "details": {"expected_kind": kind, "name": nm},
+                    "witness": None,
+                }
+            )
+
+    # 2. Explicit `event occurrence(s)` degraded to plain `OccurrenceUsage`
+    if re.search(r"\bevent\s+occurrence(?:s)?\b", requirement_prompt, re.IGNORECASE):
+        if graph.available:
+            event_occ_ids = [
+                str(e.get("id")) for e in graph.entities.values() if e.get("kind") == "EventOccurrenceUsage"
+            ]
+            plain_occ_count = sum(
+                1 for e in graph.entities.values() if e.get("kind") == "OccurrenceUsage"
+            )
+        else:
+            event_occ_ids = [
+                f"ast_ev_{i}" for i, _ in enumerate(re.finditer(r"\bevent\s+occurrence\b", clean_source))
+            ]
+            plain_occ_count = len(re.findall(r"(?<!event\s)\boccurrence\s+[A-Za-z_]", clean_source))
+
+        if event_occ_ids:
+            obligations.append(
+                {
+                    "obligation_id": "temporal::event_occurrence_kind",
+                    "code": "event_occurrence_degraded_to_occurrence",
+                    "category": "temporal_semantics",
+                    "status": "covered",
+                    "confidence": "info",
+                    "requirement_sentence": "",
+                    "target": "EventOccurrenceUsage",
+                    "message": f"Model includes {len(event_occ_ids)} formal `event occurrence` usage(s).",
+                    "details": {"event_occurrence_count": len(event_occ_ids)},
+                    "witness": {
+                        "witness_type": "pilot_event_occurrence",
+                        "event_occurrence_ids": event_occ_ids[:5],
+                    },
+                }
+            )
+        elif plain_occ_count > 0:
+            obligations.append(
+                {
+                    "obligation_id": "temporal::event_occurrence_kind",
+                    "code": "event_occurrence_degraded_to_occurrence",
+                    "category": "temporal_semantics",
+                    "status": "missing",
+                    "confidence": "high",
+                    "requirement_sentence": "",
+                    "target": "EventOccurrenceUsage",
+                    "message": (
+                        "Specification explicitly requires `event occurrence` usages, but the model declares only "
+                        "plain composite `occurrence` usages (`EventOccurrenceUsage == 0`). Use `event occurrence`."
+                    ),
+                    "details": {"plain_occurrence_count": plain_occ_count, "event_occurrence_count": 0},
+                    "witness": None,
+                }
+            )
+
+    return obligations
+
+
+def _check_structured_control_flow(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+    graph: _PilotGraphIndex,
+) -> list[dict[str, Any]]:
+    req_loop = bool(
+        re.search(
+            r"\b(?:while[\s-]loop|for[\s-]loop|unconditional\s+loop|loop\s+step)\b",
+            requirement_prompt,
+            re.IGNORECASE,
+        )
+    )
+    req_cond = bool(
+        re.search(
+            r"\b(?:multi[\s-]branch\s+conditional|if\s+.{1,40}\s+else\s+if|conditional\s+step)\b",
+            requirement_prompt,
+            re.IGNORECASE,
+        )
+    )
+    if not (req_loop or req_cond):
+        return []
+
+    if graph.available:
+        loop_ids = [
+            str(e.get("id"))
+            for e in graph.entities.values()
+            if e.get("kind") in {"WhileLoopActionUsage", "ForLoopActionUsage"}
+        ]
+        if_ids = [
+            str(e.get("id"))
+            for e in graph.entities.values()
+            if e.get("kind") in {"IfActionUsage", "DecisionNode"}
+        ]
+    else:
+        loop_ids = []
+        if_ids = []
+
+    has_loop = bool(loop_ids) or bool(
+        re.search(r"\b(?:while|loop|for)\s*(?:\(|[A-Za-z_])", clean_source)
+    )
+    has_if = bool(if_ids) or bool(re.search(r"(?<!\w)if\s+", clean_source))
+
+    missing_parts: list[str] = []
+    if req_loop and not has_loop:
+        missing_parts.append("loop/while/for action")
+    if req_cond and not has_if:
+        missing_parts.append("if/else conditional action")
+
+    if missing_parts:
+        return [
+            {
+                "obligation_id": "behavior::structured_control_flow",
+                "code": "stubbed_control_flow_action",
+                "category": "behavior_semantics",
+                "status": "missing",
+                "confidence": "high",
+                "requirement_sentence": "",
+                "target": ", ".join(missing_parts),
+                "message": (
+                    f"Specification explicitly mandates structured control flow ({', '.join(missing_parts)}), "
+                    "but the model contains zero formal SysML v2 control-flow constructs (such as `if ... else`, "
+                    "`while ...`, `loop ... until`, `for ... in`, `assign ... := ...`, and `first ... then ...`), "
+                    "leaving behavior stubbed out in comments or plain actions."
+                ),
+                "details": {"missing_constructs": missing_parts},
+                "witness": None,
+            }
+        ]
+
+    return [
+        {
+            "obligation_id": "behavior::structured_control_flow",
+            "code": "stubbed_control_flow_action",
+            "category": "behavior_semantics",
+            "status": "covered",
+            "confidence": "info",
+            "requirement_sentence": "",
+            "target": "structured_control_flow",
+            "message": "Model includes formal structured control-flow constructs matching the specification.",
+            "details": {"loop_ids": loop_ids[:5], "if_ids": if_ids[:5]},
+            "witness": {
+                "witness_type": "pilot_or_ast_control_flow",
+                "has_loop": has_loop,
+                "has_if": has_if,
+            },
+        }
+    ]
+
+
+def _check_part_constraints_and_req_groups(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+    graph: _PilotGraphIndex,
+) -> list[dict[str, Any]]:
+    obligations: list[dict[str, Any]] = []
+
+    # 1. Unasserted `ConstraintUsage` owned directly by `PartDefinition` / `PartUsage`
+    spec_allows_unasserted = bool(re.search(r"\bunasserted\b", requirement_prompt, re.IGNORECASE))
+    spec_requires_part_enforcement = bool(_PART_CONSTRAINT_SPEC_RE.search(requirement_prompt))
+
+    if not spec_allows_unasserted and graph.available:
+        by_owner: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(
+            lambda: {"unasserted": [], "asserted": []}
+        )
+        for e in graph.entities.values():
+            kd = e.get("kind")
+            if kd not in {"ConstraintUsage", "AssertConstraintUsage"}:
+                continue
+            ow = graph.entities.get(str(e.get("owner_id") or ""))
+            if not ow or ow.get("kind") not in {"PartDefinition", "PartUsage"}:
+                continue
+            ow_name = str(ow.get("name") or ow.get("id") or "")
+            if not ow_name:
+                continue
+            if kd == "AssertConstraintUsage":
+                by_owner[ow_name]["asserted"].append(e)
+            else:
+                cname = str(e.get("name") or "")
+                # Skip if asserted elsewhere by name
+                if cname and re.search(
+                    rf"\bassert\s+(?:constraint\s+)?(?:[\w:]+::)?{re.escape(cname)}\b",
+                    clean_source,
+                ):
+                    by_owner[ow_name]["asserted"].append(e)
+                else:
+                    by_owner[ow_name]["unasserted"].append(e)
+
+        for ow_name, buckets in sorted(by_owner.items()):
+            unasserted = buckets["unasserted"]
+            asserted = buckets["asserted"]
+            # High-precision trigger: either mixed (part already uses `assert constraint` elsewhere,
+            # so omitting `assert` is a clear oversight like Transport2.currentTimeEquation),
+            # OR spec explicitly states part-level enforcement (like Wheel bolt pattern constraints).
+            if not (asserted or spec_requires_part_enforcement):
+                continue
+            oid = f"constraint::asserted_part_constraints::{ow_name.lower()}"
+            if unasserted:
+                c_names = [str(e.get("name") or e.get("id")) for e in unasserted[:5]]
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "unasserted_part_constraint",
+                        "category": "constraint_semantics",
+                        "status": "missing",
+                        "confidence": "high",
+                        "requirement_sentence": "",
+                        "target": f"{ow_name}: {', '.join(c_names)}",
+                        "message": (
+                            f"`{ow_name}` declares unasserted `constraint` usage(s) ({', '.join(c_names)}) "
+                            "without `assert`. In SysML v2, bare `constraint` inside a part does not enforce "
+                            "the predicate; use `assert constraint`."
+                        ),
+                        "details": {"owner": ow_name, "unasserted_constraints": c_names},
+                        "witness": None,
+                    }
+                )
+            elif asserted:
+                c_names = [str(e.get("name") or e.get("id")) for e in asserted[:5]]
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "unasserted_part_constraint",
+                        "category": "constraint_semantics",
+                        "status": "covered",
+                        "confidence": "info",
+                        "requirement_sentence": "",
+                        "target": ow_name,
+                        "message": f"All constraint usages owned by `{ow_name}` are properly asserted.",
+                        "details": {"owner": ow_name, "asserted_constraints": c_names},
+                        "witness": {
+                            "witness_type": "pilot_assert_constraint",
+                            "owner": ow_name,
+                            "asserted_constraints": c_names,
+                        },
+                    }
+                )
+
+    # 2. Requirement group mandating sub-requirements by reference using `ref requirement` instead of `require`
+    if re.search(
+        r"\bmandates?\b.{0,140}\bby\s+reference\b|\brequirement\s+group\b.{0,140}\bmandates?\b",
+        requirement_prompt,
+        re.IGNORECASE,
+    ):
+        for m in _REQ_BLOCK_RE.finditer(clean_source):
+            rname = m.group(1)
+            body_info = _extract_brace_body(clean_source, m.end() - 1)
+            if not body_info:
+                continue
+            body, _ = body_info
+            ref_reqs = re.findall(rf"\bref\s+requirement\s+({_IDENT})\b", body)
+            req_clauses = re.findall(rf"\brequire\s+(?!constraint\b)({_IDENT})\b", body)
+            if len(ref_reqs) < 2 and len(req_clauses) < 2:
+                continue
+            oid = f"constraint::requirement_group_require::{rname.lower()}"
+            if len(ref_reqs) >= 2 and not req_clauses:
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "requirement_group_missing_require",
+                        "category": "constraint_semantics",
+                        "status": "missing",
+                        "confidence": "high",
+                        "requirement_sentence": "",
+                        "target": f"{rname} ({', '.join(ref_reqs[:5])})",
+                        "message": (
+                            f"Requirement group `{rname}` declares {len(ref_reqs)} non-composite `ref requirement` "
+                            "usages without `require`. In SysML v2, mandating referenced requirements in a "
+                            "requirement group requires `require <ReqName>;` (RequirementConstraintMembership)."
+                        ),
+                        "details": {"requirement_group": rname, "ref_requirements": ref_reqs},
+                        "witness": None,
+                    }
+                )
+            elif req_clauses:
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "requirement_group_missing_require",
+                        "category": "constraint_semantics",
+                        "status": "covered",
+                        "confidence": "info",
+                        "requirement_sentence": "",
+                        "target": rname,
+                        "message": f"Requirement group `{rname}` formally mandates referenced requirements with `require`.",
+                        "details": {"requirement_group": rname, "require_targets": req_clauses},
+                        "witness": {
+                            "witness_type": "ast_requirement_group_require",
+                            "requirement_group": rname,
+                            "require_targets": req_clauses[:6],
+                        },
+                    }
+                )
+
+    return obligations
+
+
+def _check_multicausation_and_multiplicities(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+) -> list[dict[str, Any]]:
+    obligations: list[dict[str, Any]] = []
+
+    # 1. Multi-causation split into >=2 bare untyped binary `connect A to Z; connect B to Z;`
+    if re.search(r"\bmulti[\s-]causation\b|\bjointly\s+act\s+as\s+causes\b", requirement_prompt, re.IGNORECASE):
+        has_nary_conn = False
+        for cm in _CONN_DEF_RE.finditer(clean_source):
+            binfo = _extract_brace_body(clean_source, cm.end() - 1)
+            if binfo:
+                end_cnt = len(re.findall(r"(?<!\w)end\b[^;]*;", binfo[0]))
+                if end_cnt >= 3:
+                    has_nary_conn = True
+                    break
+        has_mc_construct = has_nary_conn or bool(
+            re.search(
+                r"\b[A-Za-z_]*[Mm]ulti[Cc]ausation[A-Za-z0-9_]*\b|#multicausation\b|"
+                r"\b[A-Za-z_]*[Jj]oint[Cc]ausation[A-Za-z0-9_]*\b",
+                clean_source,
+            )
+        )
+        # Count bare untyped binary connects sharing a target
+        tgt_counts: dict[str, list[str]] = defaultdict(list)
+        for m in _BARE_BINARY_CONNECT_RE.finditer(clean_source):
+            # Exclude typed `connection foo : Type connect ...`
+            prefix = clean_source[max(0, m.start() - 80) : m.start()]
+            if re.search(r"\b(?:connection|interface|flow)\b[^;{}]*$", prefix):
+                continue
+            tgt_counts[m.group(2).lower()].append(m.group(1))
+        convergent = {t: srcs for t, srcs in tgt_counts.items() if len(srcs) >= 2}
+
+        if has_mc_construct:
+            obligations.append(
+                {
+                    "obligation_id": "relation::multicausation_connection",
+                    "code": "split_multicausation_connection",
+                    "category": "relation_semantics",
+                    "status": "covered",
+                    "confidence": "info",
+                    "requirement_sentence": "",
+                    "target": "Multicausation",
+                    "message": "Model encodes multi-causation via an n-ary or dedicated multi-causation connection.",
+                    "details": {"has_nary_conn": has_nary_conn},
+                    "witness": {"witness_type": "ast_multicausation_connection", "has_nary_conn": has_nary_conn},
+                }
+            )
+        elif convergent:
+            tgt, srcs = next(iter(convergent.items()))
+            obligations.append(
+                {
+                    "obligation_id": "relation::multicausation_connection",
+                    "code": "split_multicausation_connection",
+                    "category": "relation_semantics",
+                    "status": "missing",
+                    "confidence": "high",
+                    "requirement_sentence": "",
+                    "target": f"({', '.join(srcs)}) -> {tgt}",
+                    "message": (
+                        f"Specification requires a joint multi-causation relationship, but the model splits causes "
+                        f"({', '.join(srcs)}) into separate untyped binary `connect ... to {tgt};` statements "
+                        "with no n-ary (`>=3` ends) or `Multicausation` connection definition."
+                    ),
+                    "details": {"convergent_target": tgt, "sources": srcs},
+                    "witness": None,
+                }
+            )
+
+    # 2. Connection end multiplicity offloaded to non-`end` proxy `item`/`part` inside `connection def`
+    if re.search(r"\b(?:zero\s+or\s+one|zero\s+or\s+more|0\.\.1|0\.\.\*)\b", requirement_prompt, re.IGNORECASE):
+        for cm in _CONN_DEF_RE.finditer(clean_source):
+            cname = cm.group(1)
+            binfo = _extract_brace_body(clean_source, cm.end() - 1)
+            if not binfo:
+                continue
+            body, _ = binfo
+            ends = re.findall(r"(?<!\w)end\b[^;]*;", body)
+            if len(ends) < 2:
+                continue
+            ends_have_zero_bound = any(
+                re.search(r"\[\s*(?:0\s*\.\.\s*(?:1|\*)|\*)\s*\]", e) for e in ends
+            )
+            proxy_items = re.findall(
+                rf"\b(?:item|part)\s+({_IDENT})\s*:\s*{_IDENT}\s*\[\s*0\s*\.\.\s*(?:1|\*)\s*\]",
+                body,
+            )
+            oid = f"relation::connection_end_multiplicity::{cname.lower()}"
+            if not ends_have_zero_bound and proxy_items:
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "connection_end_multiplicity_offloaded",
+                        "category": "relation_semantics",
+                        "status": "missing",
+                        "confidence": "high",
+                        "requirement_sentence": "",
+                        "target": f"{cname} (proxy: {', '.join(proxy_items[:3])})",
+                        "message": (
+                            f"`connection def {cname}` fixes its actual `end` features without `[0..1]`/`[0..*]` "
+                            f"multiplicities while placing `[0..1]`/`[0..*]` on separate non-end feature(s) "
+                            f"({', '.join(proxy_items[:3])}). Apply crossing multiplicities directly on the `end` declarations."
+                        ),
+                        "details": {"connection_def": cname, "proxy_features": proxy_items},
+                        "witness": None,
+                    }
+                )
+            elif ends_have_zero_bound:
+                obligations.append(
+                    {
+                        "obligation_id": oid,
+                        "code": "connection_end_multiplicity_offloaded",
+                        "category": "relation_semantics",
+                        "status": "covered",
+                        "confidence": "info",
+                        "requirement_sentence": "",
+                        "target": cname,
+                        "message": f"`connection def {cname}` specifies optional/unbounded multiplicities directly on `end` features.",
+                        "details": {"connection_def": cname},
+                        "witness": {"witness_type": "ast_connection_end_multiplicity", "connection_def": cname},
+                    }
+                )
+
+    # 3. Aggregate total count mis-scoped directly onto a nested child inside a multi-valued parent `[K>=2]`
+    m_tot = re.search(
+        r"\btotal\s+count\s+of\s+([A-Za-z_]\w*)\s+across\s+all\s+\w+\s+\w+\s+to\s+(\d+)\b",
+        requirement_prompt,
+        re.IGNORECASE,
+    )
+    if m_tot:
+        tot_n = int(m_tot.group(2))
+        nested_bad = re.search(
+            rf"\[\s*([2-9]|\d{{2,}})\s*\][^{{}}]*\{{[^{{}}]*\[\s*{tot_n}\s*\]",
+            clean_source,
+        )
+        if nested_bad:
+            parent_k = int(nested_bad.group(1))
+            obligations.append(
+                {
+                    "obligation_id": "constraint::nested_aggregate_multiplicity",
+                    "code": "nested_aggregate_multiplicity_conflict",
+                    "category": "constraint_semantics",
+                    "status": "missing",
+                    "confidence": "high",
+                    "requirement_sentence": m_tot.group(0),
+                    "target": f"[{parent_k}] {{ ... [{tot_n}] }}",
+                    "message": (
+                        f"Specification constrains the aggregate total across all {parent_k} parent parts to {tot_n}, "
+                        f"but the model puts `[{tot_n}]` directly on the nested child inside a `[{parent_k}]` parent "
+                        f"(yielding {parent_k * tot_n} total instead of {tot_n}). Move the aggregate total constraint "
+                        "to the enclosing scope (e.g., an `assert constraint` or aggregate feature bound across parent.child)."
+                    ),
+                    "details": {"parent_multiplicity": parent_k, "aggregate_total": tot_n},
+                    "witness": None,
+                }
+            )
+        elif re.search(rf"\b{tot_n}\b", clean_source):
+            obligations.append(
+                {
+                    "obligation_id": "constraint::nested_aggregate_multiplicity",
+                    "code": "nested_aggregate_multiplicity_conflict",
+                    "category": "constraint_semantics",
+                    "status": "covered",
+                    "confidence": "info",
+                    "requirement_sentence": m_tot.group(0),
+                    "target": f"aggregate_total={tot_n}",
+                    "message": f"Aggregate total count ({tot_n}) is not mis-scoped onto a nested multi-valued parent.",
+                    "details": {"aggregate_total": tot_n},
+                    "witness": {"witness_type": "ast_aggregate_multiplicity_scope", "aggregate_total": tot_n},
+                }
+            )
+
+    return obligations
+
+
+def _check_metadata_attachment(
+    *,
+    requirement_prompt: str,
+    clean_source: str,
+) -> list[dict[str, Any]]:
+    if not re.search(r"\bannotated\s+with\b.{0,80}\bmetadata\b", requirement_prompt, re.IGNORECASE):
+        return []
+
+    unattached: list[str] = []
+    has_attached = False
+    depth = 0
+    for line in clean_source.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        is_at_meta = bool(re.match(r"^@[A-Za-z_][\w:]*\b", s))
+        is_kw_meta = bool(re.match(r"^metadata\s+[A-Za-z_][\w:]*\b", s))
+        if is_at_meta or is_kw_meta:
+            if depth == 1 and not re.search(r"\babout\b", s):
+                if is_at_meta:
+                    unattached.append(s[:60])
+            else:
+                has_attached = True
+        depth += s.count("{") - s.count("}")
+
+    if unattached:
+        return [
+            {
+                "obligation_id": "metadata::attached_metadata_annotation",
+                "code": "unattached_package_metadata",
+                "category": "metadata_semantics",
+                "status": "missing",
+                "confidence": "high",
+                "requirement_sentence": "",
+                "target": unattached[0],
+                "message": (
+                    f"Standalone `{unattached[0]}` is declared at package scope without an `about <target>` clause. "
+                    "In SysML v2, `@Meta { ... }` at package level annotates the enclosing package rather than the "
+                    "following declaration; nest it inside the target element's `{ ... }` body or add `about <target>`."
+                ),
+                "details": {"unattached_metadata": unattached},
+                "witness": None,
+            }
+        ]
+    if has_attached:
+        return [
+            {
+                "obligation_id": "metadata::attached_metadata_annotation",
+                "code": "unattached_package_metadata",
+                "category": "metadata_semantics",
+                "status": "covered",
+                "confidence": "info",
+                "requirement_sentence": "",
+                "target": "metadata_annotation",
+                "message": "Metadata annotation is properly attached via nesting or an explicit `about` clause.",
+                "details": {},
+                "witness": {"witness_type": "ast_attached_metadata"},
+            }
+        ]
+    return []
+
+
+# ---------------------------------------------------------------------------
 # Public Entrypoints
 # ---------------------------------------------------------------------------
 
@@ -2329,6 +3113,47 @@ def audit_model_obligations(
         _check_constraints_and_variations(
             requirement_prompt=prose,
             raw_source=source,
+            clean_source=clean,
+        )
+    )
+    # M6 v2 domain-agnostic SysML v2 metamodel semantic rules
+    obligations.extend(
+        _check_lifecycle_termination(
+            requirement_prompt=prose,
+            clean_source=clean,
+            graph=graph,
+        )
+    )
+    obligations.extend(
+        _check_temporal_and_event_kinds(
+            requirement_prompt=prose,
+            clean_source=clean,
+            graph=graph,
+        )
+    )
+    obligations.extend(
+        _check_structured_control_flow(
+            requirement_prompt=prose,
+            clean_source=clean,
+            graph=graph,
+        )
+    )
+    obligations.extend(
+        _check_part_constraints_and_req_groups(
+            requirement_prompt=prose,
+            clean_source=clean,
+            graph=graph,
+        )
+    )
+    obligations.extend(
+        _check_multicausation_and_multiplicities(
+            requirement_prompt=prose,
+            clean_source=clean,
+        )
+    )
+    obligations.extend(
+        _check_metadata_attachment(
+            requirement_prompt=prose,
             clean_source=clean,
         )
     )
