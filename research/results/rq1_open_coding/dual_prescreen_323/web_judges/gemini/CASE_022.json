@@ -1,0 +1,31 @@
+{
+  "case_id": "CASE_022",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The structural hierarchy, design-description ports, and Arrowhead Core system definitions faithfully match the specification, but the semantic metadata package does not use SysML v2 SemanticMetadata specialization/baseType bindings to link elements to structural prototypes, and the echo/service-method actions are modeled as owned ActionUsages rather than PerformActionUsages.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_semantic_metadata_prototype_binding",
+        "requirement_quote": "Provide semantic metadata definitions linking system-of-systems, cloud, system, service, and interface elements to their structural prototypes.",
+        "source_evidence": "L059-L082 (ArrowheadSemanticMetadata): SystemOfSystemsMetadata (L063-L065), CloudMetadata (L067-L069), SystemMetadata (L071-L073), ServiceMetadata (L075-L077), and InterfaceMetadata (L079-L081) are plain metadata defs declaring unbound `ref part`/`ref port structuralPrototype` features; Metaobjects::SemanticMetadata is never imported or specialized, `baseType` is never redefined/bound, and `annotatedElement` is never constrained anywhere in L001-L154.",
+        "judgment": "In OMG SysML v2, semantic metadata definitions must specialize `Metaobjects::SemanticMetadata` and redefine `baseType` (and typically constrain `annotatedElement`) so that annotating an element semantically specializes its structural prototype. Declaring plain `metadata def`s with unassigned `ref part`/`ref port structuralPrototype` properties fails to establish any semantic link between annotated elements and their structural prototypes."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "action_usage_instead_of_perform_action",
+        "requirement_quote": "Within the Arrowhead Core local cloud, model a service registry, an orchestration system, and an HTTP authorization system with a public key, together with detailed variants exposing nested HTTP and MQTT interface ports and performing an echo behavior action.",
+        "source_evidence": "L054 (`action serviceMethod : ServiceMethod[1..*];` in DesignDescriptionSystem), L112 (`action echo : EchoBehavior[1] :> serviceMethod;` in DetailedServiceRegistrySystem), L125 (`action echo : EchoBehavior[1] :> serviceMethod;` in DetailedOrchestrationSystem), and L138 (`action echo : EchoBehavior[1] :> serviceMethod;` in DetailedHTTPAuthorizationSystem); `perform` is absent throughout L001-L154.",
+        "judgment": "In OMG SysML v2, a plain `action` declaration inside a `part def` creates only a composite `ActionUsage` owned by the part and does not subset `Parts::Part::performedActions`. To formally represent the systems performing the `serviceMethod` and `echo` behaviors, these usages must be modeled as `PerformActionUsage`s (`perform action ...`)."
+      }
+    ]
+  }
+}

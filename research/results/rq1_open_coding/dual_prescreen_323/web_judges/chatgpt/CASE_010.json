@@ -1,0 +1,67 @@
+{
+  "case_id": "CASE_010",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate captures the principal structural elements, temporal hierarchy, numerical snapshot conditions, and power-level equation, but does not fully enforce the clock equation, establish output-item identity, or bind the declared snapshots to the required temporal boundaries. Additional review is necessary concerning duration-unit semantics and the compatibility of integer-valued power levels with continuous temporal evolution.",
+    "findings": [
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unasserted_clock_constraint",
+        "requirement_quote": "sets its local clock currentTime equal to startTime plus elapseTime",
+        "source_evidence": "L024-L026: constraint currentTimeEquation { currentTime == startTime + elapseTime }. No assertion, binding, or other enforcement mechanism for currentTimeEquation is present in L001-L060.",
+        "judgment": "The constraint usage defines the correct Boolean expression but does not assert that it must evaluate to true. Consequently, the required clock equality is not enforced."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unbound_output_item",
+        "requirement_quote": "while producing an output item pwrCmd of type PwrCmd.",
+        "source_evidence": "L013-L015 declare out item pwrCmd : PwrCmd within PwrCmdPort. L021-L022 separately declare item pwrCmd : PwrCmd and port pwrCmdOut : PwrCmdPort within Transport2. L031, L037, and L055 constrain pwrCmd.pwrLevel without referencing pwrCmdOut.pwrCmd. No binding, redefinition, or other relation establishes identity or value correspondence between these two item usages anywhere in L001-L060.",
+        "judgment": "The component-level item and the port-level output item are distinct feature usages. The temporal power-level constraints therefore do not establish that the externally exposed output carries the specified values. The output port is a potentially valid alternative encoding, but its payload is not coupled to the constrained item."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unbound_lifecycle_boundary_snapshots",
+        "requirement_quote": "Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1.",
+        "source_evidence": "L028 explicitly redefines Occurrence::portionOfLife. However, L029-L033 declare snapshot start and L035-L039 declare snapshot doneSnapshot without explicit redefinition of, or binding to, the timeslice's predefined boundary snapshots. No alternative boundary-establishing relation appears in L001-L060.",
+        "judgment": "The numerical conditions are correctly asserted on the declared snapshots, but their association with the actual lifecycle boundaries is not established. In particular, doneSnapshot is an additional snapshot without an explicit relationship to the predefined done snapshot. Merely belonging to portionOfLife does not establish that a snapshot occurs at its terminal boundary."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unbound_intermediate_boundary_snapshots",
+        "requirement_quote": "During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s",
+        "source_evidence": "L041-L052 declare timeslice transportPeriod containing snapshot start with elapseTime == 1 [s] and snapshot doneSnapshot with elapseTime == 1.5 [s]. Neither declaration explicitly redefines or binds the corresponding predefined temporal boundary snapshot. No alternative relation establishing the beginning and end of transportPeriod is present in L001-L060.",
+        "judgment": "The model establishes snapshots associated with the requested elapsed-time values but does not establish that they delimit transportPeriod. In particular, the existence of doneSnapshot at 1.5 s does not require the intermediate timeslice to terminate at that instant."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "duration_unit_semantics",
+        "requirement_quote": "This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration.",
+        "source_evidence": "L006-L007 define TimeInstant and Duration as specializations of Real. L018-L020 use these types for the temporal attributes. L031, L037, L044, L050, and L055 explicitly use second-valued expressions. No time-quantity specialization or declared unit association is present for Duration.",
+        "judgment": "The equations explicitly reference seconds, but Duration itself does not establish a time dimension or unit association. Whether this representation adequately satisfies the specification depends on whether Duration is intended as a scalar measured in seconds by convention or as a formally unit-aware quantity. Compilation validity alone does not resolve this semantic distinction."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "integer_dynamic_value_compatibility",
+        "requirement_quote": "pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime.",
+        "source_evidence": "L010 declares attribute pwrLevel : Integer. L044 and L050 establish the intended intermediate snapshot values of 1 s and 1.5 s. L054-L056 assert pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s]).",
+        "judgment": "The asserted equation faithfully reproduces the specified mathematical relationship, and the integer attribute faithfully reproduces the specified attribute type. However, if the relationship must hold continuously throughout transportPeriod, intermediate elapsed-time values such as 1.25 s require a non-integer power level of 2.5. The written specification does not define discrete sampling, rounding, quantization, or another mechanism resolving this incompatibility. This is a specification-level ambiguity rather than an independently established modeling defect."
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "CASE_013",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate correctly models the workflow action type, processor structure, target input, parameter bindings, and sequential shutdown ordering. However, both termination steps are represented by ordinary action definitions whose actual lifecycle termination effects are documented but not semantically implemented.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_workflow_termination",
+        "requirement_quote": "first, it forcibly terminates the referenced workflow process executing on the processor",
+        "source_evidence": "L058-L063: TerminateWorkflowProcess contains only documentation and the input parameters 'in process : WorkflowProcess;' and 'in force : Boolean;'. L094-L098: terminateReferencedProcess binds 'in process = target.activeWorkflowProcess;' and 'in force = true;'. No explicit termination behavior or equivalent lifecycle termination semantics are defined.",
+        "judgment": "The action correctly identifies the referenced workflow process and supplies a Boolean force parameter, but neither an ordinary action invocation nor setting force to true establishes forced termination semantics. The required lifecycle effect remains a documented behavioral stub."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_processor_termination",
+        "requirement_quote": "second, it terminates the processor component itself, halting all internal processing activities.",
+        "source_evidence": "L065-L073: TerminateProcessor contains only documentation and 'in processor : Processor;'. L100-L103: terminateProcessorComponent binds 'in processor = target;'. L042-L044 defines the processor's internalProcess action, but no explicit termination behavior or equivalent lifecycle mechanism terminates the processor and consequently halts its internal processing activities.",
+        "judgment": "Binding the target processor to an ordinary action does not itself terminate that processor. The required structural lifecycle termination and consequent cessation of internal processing are asserted only in documentation, leaving the second shutdown step semantically unimplemented."
+      }
+    ]
+  }
+}

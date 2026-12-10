@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE_002",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model defines the expected domain types, connection definitions, specializations, and OnlineCustomer usage bindings, but fails to encode the required association end multiplicities on the connection ends themselves, offloading them to uncoupled proxy item features across all four connection definitions.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "connection_end_multiplicities_offloaded_to_proxy_items",
+        "requirement_quote": "Specify a general product-selection connection carrying an owned selection-information attribute and linking zero or one shopping cart to zero or more nonunique selected products, alongside an equivalent named-end variant distinguishing cart and selected-product roles.",
+        "source_evidence": "L007-L011 (ProductSelection: `end shoppingCart : ShoppingCart [1];`, `end product : Product [1] nonunique;`, `item shoppingCartEndMultiplicity : ShoppingCart [0..1];`, `item selectedProductsEndMultiplicity : Product [0..*] nonunique;`) and L015-L019 (ProductSelectionWithNamedEnds: `end cart : ShoppingCart [1];`, `end selectedProduct : Product [1] nonunique;`, `item cartEndMultiplicity : ShoppingCart [0..1];`, `item selectedProductsEndMultiplicity : Product [0..*] nonunique;`)",
+        "judgment": "Both connection definitions fix their actual connection `end` features at `[1]` without specifying `[0..1]` and `[0..*]` crossing multiplicities (e.g., `end [0..1] ...` and `end [0..*] ... nonunique`), and instead place the intended multiplicities on separate, uncoupled `item` features (`shoppingCartEndMultiplicity`, `cartEndMultiplicity`, `selectedProductsEndMultiplicity`). Those `item` usages are not connection ends and do not constrain the association ends, so neither connection actually models a 0..1 cart to 0..* nonunique product relationship."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "specialized_end_multiplicity_not_restricted",
+        "requirement_quote": "Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one.",
+        "source_evidence": "L022-L026 (SingleProductSelection: `end :>> product : Product [1] nonunique;`, `item :>> selectedProductsEndMultiplicity : Product [0..1] nonunique;`) and L028-L032 (SingleProductSelectionWithNamedEnds: `end :>> selectedProduct : Product [1] nonunique;`, `item :>> selectedProductsEndMultiplicity : Product [0..1] nonunique;`)",
+        "judgment": "Neither specialized connection restricts the selected-product connection `end` multiplicity to `[0..1]`. Both leave the redefined `end` features (`product` at L024 and `selectedProduct` at L030) unchanged at `[1]` and narrow only the uncoupled proxy `item` feature `selectedProductsEndMultiplicity` (L025, L031), failing to specialize the actual connection-end multiplicity."
+      },
+      {
+        "category": "relation",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "usage_end_multiplicity_semantics",
+        "requirement_quote": "instantiate two product-selection connections linking the customer cart to the products—one uncounted and one specifying one-to-one end multiplicities—both bound to the customer selection information.",
+        "source_evidence": "L039-L043 (`uncountedProductSelection : ProductSelection` with ends inheriting L007-L008 `[1]`) and L045-L049 (`oneToOneProductSelection : SingleProductSelectionWithNamedEnds` with L046 `end :>> cart : ShoppingCart [1] references customerCart;` and L047 `end :>> selectedProduct : Product [1] references customerProducts;`)",
+        "judgment": "On `oneToOneProductSelection`, `[1]` is written in the post-type position (`: ShoppingCart [1]`, `: Product [1]`) rather than the SysML v2 crossing-multiplicity position (`end [1] :>> ...` or `connect [1] ... to [1] ...`), which repeats the per-link `[1]` own-multiplicity already declared on the parent connection definitions (L007-L008, L029-L030) and leaves no effective multiplicity distinction from `uncountedProductSelection`. Because connector-end multiplicity syntax and interpretation can vary across SysML v2 revisions, this should be reviewed once the connection-definition crossing multiplicities are corrected."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "selection_information_definition_kind_ambiguity",
+        "requirement_quote": "Define three core domain items: selection information, a shopping cart, and a product.",
+        "source_evidence": "L002 (`attribute def SelectionInformation;`), L003 (`item def ShoppingCart;`), L004 (`item def Product;`), L009/L017 (`attribute selectionInfo : SelectionInformation [1];`), L035 (`attribute customerSelectionInfo : SelectionInformation [1];`)",
+        "judgment": "The specification introduces selection information together with shopping cart and product as \"three core domain items\" (which could suggest `item def`), yet later describes it as an \"owned selection-information attribute\" and a \"selection-information record.\" Using `attribute def SelectionInformation` is necessary in SysML v2 to type the `attribute` usages at L009, L017, and L035, so this is likely appropriate but merits review against intent."
+      }
+    ]
+  }
+}

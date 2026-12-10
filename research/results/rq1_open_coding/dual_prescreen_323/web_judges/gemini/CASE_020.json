@@ -1,0 +1,12 @@
+{
+  "case_id": "CASE_020",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "clean",
+    "summary": "The candidate SysML v2 model faithfully captures the enterprise and system taxonomy, the ownership context of enterprises alpha and beta with their hosted constituent systems, and the two specialized System_c1 assemblies. Both the single-enterprise non-system-of-systems and cross-enterprise system-of-systems distinctions are accurately represented through explicit constituent bindings, ownership links, and asserted classification constraints.",
+    "findings": []
+  }
+}

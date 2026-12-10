@@ -49,6 +49,7 @@
 - [x] 修复正式入口全部阻断点（中性 `pilot_runtime.py` 脱离离线 socket 守卫、评测侧构建参考语义图、`<split>/<ablation>/<model>` 目录隔离、每模型默认温度对齐、续跑 `model`/`config` 校验），并通过真实 `split1_dev_diag` 样本端到端测试。
 - [x] 实现并修复第 8 家族外部语义裁判流水线 [gemini_web_sysmeval.py](research/eval/gemini_web_sysmeval.py)（盲化 `pack`、CDP 分批暂停 `run-cdp`、剪贴板兜底 `run-clipboard`、按 `(model, method, sample_id)` 跨裁判对齐、分离 `missing_judge_n` 与 `invalid_zero_n` + Test-Retest `ICC(A,1)` + `MANIFEST.sha256`）。
 - [ ] 审阅 [Phase 3 设计规范第四部分](research/docs/PHASE3_DESIGN_SPEC.md) 的 RQ1 证据链和 v2 模块设计。通过后实现、离线验收并做开发集小样本试跑，再冻结主实验与共享首稿的机制对照。
+- [ ] **主线二开发集内部语义诊断备注（`split1_dev_diag` 22 题盲审校准）**：采用与 Kimi/Qwen 预筛逐字一致的 `SYSTEM_PROMPT`（`single_cases/CASE_001..022.md`），由异源裁判 `chatgpt/6.2sol` 与 `gemini/neon` 网页端逐题独立执行，仅用于开发集内部语义问题核实与 M6 规则设计（不作为正式发表测试指标）。日志结构与 Kimi/Qwen 保持一致（记录 `prescreen_model`、`prompt_version`、`case_id`、`parsed` 等标准字段，不另加 `channel` 字段）；名义归类到非零采样内部校准口径，若与 API 预筛结果差异过大再单独标注网页端采样差异。
 - [ ] 在 `split1_dev_diag` 启动 7 模型 `ThesisAgent` 主对比与预注册 4 模型消融（`kimi`、`qwen4-max`、`deepseek`、`glm-5.4`），并完成代码/提示词/超参冻结（**Gate 4**）。
 
 ### Stage 5：冻结留出验证与盲测解锁 — `[ ] 严格封存待 Gate 4`

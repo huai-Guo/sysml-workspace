@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE_011",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "While the candidate model defines the foundational Enterprise and System_a/b/c/c1 types and enterprise usages alpha and beta, it fails structurally and logically to distinguish a system-of-systems from a single-enterprise aggregation. Both composite assemblies instantiate unlinked local composite parts instead of referencing or contextualizing alpha.system_a1, beta.system_a2, and beta.system_b1, reducing ownership boundaries to doc comments, free-text strings, and uncoupled boolean flags.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unlinked_constituent_systems",
+        "requirement_quote": "The first configuration combines system_a2 and system_b1 and explicitly represents a non-system-of-systems because both constituent systems operate within the same owning enterprise. Conversely, the second configuration combines system_a1 and system_a2 and constitutes a true system-of-systems because its constituent systems originate from and remain contextualized within distinct enterprises.",
+        "source_evidence": "L027-L028 declare 'part alpha : EnterpriseAlpha;' (hosting system_a1 at L017) and 'part beta : EnterpriseBeta;' (hosting system_a2 at L023 and system_b1 at L024), neither of which is referenced anywhere else in L001-L072. Instead, NonSystemOfSystemsConfiguration declares fresh local parts 'part system_a2 : System_a;' (L050) and 'part system_b1 : System_b;' (L051), and SystemOfSystemsConfiguration declares fresh local parts 'part system_a1 : System_a;' (L062) and 'part system_a2 : System_a;' (L063) with no binding, subsetting, reference, or connection to alpha.system_a1, beta.system_a2, or beta.system_b1 (nor is nonSystemOfSystemsConfiguration at L070 placed within or linked to beta).",
+        "judgment": "Neither composite configuration actually combines the constituent systems hosted by enterprises alpha and beta. Leaving alpha and beta completely unreferenced severs the structural ownership links that establish same-enterprise vs. cross-enterprise composition, relegating those relationships exclusively to doc comments (L047, L059) and uncoupled string attributes (L049, L052-L053, L061, L064-L065)."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "wrong_ownership_kind_composite_part",
+        "requirement_quote": "Conversely, the second configuration combines system_a1 and system_a2 and constitutes a true system-of-systems because its constituent systems originate from and remain contextualized within distinct enterprises.",
+        "source_evidence": "L062-L063 declare 'part system_a1 : System_a;' and 'part system_a2 : System_a;' as composite part usages inside SystemOfSystemsConfiguration (and similarly L050-L051 declare composite parts inside NonSystemOfSystemsConfiguration), rather than non-composite reference usages ('ref part') or enterprise-contextualized occurrences.",
+        "judgment": "In SysML v2, a 'part' usage without 'ref' denotes composite ownership by the enclosing assembly. Modeling constituent systems as composite parts owned directly by SystemOfSystemsConfiguration semantically contradicts the requirement that they remain owned by and contextualized within distinct enterprises."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "uncoupled_flags_and_doc_only_requirements",
+        "requirement_quote": "This enterprise architecture model distinguishes a true system-of-systems from a single-enterprise system aggregation based on organizational ownership boundaries.",
+        "source_evidence": "L035-L037 (SystemOfSystemsRequirement) and L039-L041 (NonSystemOfSystemsRequirement) contain only doc comments with no 'subject' or 'require constraint' expressions. L054 ('attribute isSystemOfSystems : ScalarValues::Boolean = false;') and L066 ('attribute isSystemOfSystems : ScalarValues::Boolean = true;') are hardcoded boolean flags uncoupled from the string attributes at L052-L053 and L064-L065 or any enterprise ownership comparison; L055 and L067 satisfy these empty requirements unconditionally.",
+        "judgment": "The logical rule distinguishing a system-of-systems (distinct owning enterprises) from a non-system-of-systems (same owning enterprise) is neither structurally enforced through enterprise references nor formally constrained in the requirements or attributes, leaving the classification as unverified comments and hardcoded booleans."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "missing_individual_qualifier",
+        "requirement_quote": "Two specific individual enterprises establish the ownership context.",
+        "source_evidence": "L014-L028 model EnterpriseAlpha (L014) and EnterpriseBeta (L020) as ordinary 'part def' specializations of Enterprise, and alpha (L027) and beta (L028) as ordinary 'part' usages without SysML v2 'individual' declarations.",
+        "judgment": "If 'individual enterprises' is intended to invoke SysML v2 individual semantics ('individual part def' / 'individual part') to enforce unique enterprise identity across contexts, those qualifiers are omitted; however, ordinary part usages may be sufficient if 'individual' is used purely in a descriptive sense."
+      }
+    ]
+  }
+}

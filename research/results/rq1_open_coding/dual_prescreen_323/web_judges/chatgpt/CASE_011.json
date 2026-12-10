@@ -1,0 +1,40 @@
+{
+  "case_id": "CASE_011",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate correctly establishes the enterprise hierarchy, generic system types, enterprise usages, and specialized System_c1 configurations. However, it fails to preserve constituent system identity across enterprise and composite contexts and does not formalize the ownership-based logical distinction between a system-of-systems and a single-enterprise aggregation.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_constituent_identity_binding",
+        "requirement_quote": "The first configuration combines system_a2 and system_b1 and explicitly represents a non-system-of-systems because both constituent systems operate within the same owning enterprise.",
+        "source_evidence": "L023-L024 declare system_a2 and system_b1 within EnterpriseBeta. L028 establishes the beta usage. L050-L051 independently declare composite part usages with the same names and types. L047 documents their intended enterprise origins, while L052-L053 assign ownership strings. No reference, binding, or equivalent relationship connects the composite constituent usages to beta.system_a2 and beta.system_b1.",
+        "judgment": "The configuration introduces independent constituent part usages rather than referencing the existing enterprise-contextualized systems. Identical names, types, and ownership strings do not establish constituent identity or preserve the specified enterprise ownership relationship."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_cross_enterprise_constituent_binding",
+        "requirement_quote": "Conversely, the second configuration combines system_a1 and system_a2 and constitutes a true system-of-systems because its constituent systems originate from and remain contextualized within distinct enterprises.",
+        "source_evidence": "L017 declares system_a1 within EnterpriseAlpha, and L023 declares system_a2 within EnterpriseBeta. L027-L028 establish the alpha and beta usages. L062-L063 independently declare new composite part usages. L059 documents their intended origins, and L064-L065 assign ownership strings. No reference, binding, or equivalent relationship connects these composite constituents to alpha.system_a1 and beta.system_a2.",
+        "judgment": "The composite does not semantically reuse the specified constituent systems or preserve their distinct enterprise contexts. Independent part declarations and descriptive ownership attributes cannot establish the required cross-enterprise composition."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unformalized_ownership_classification_rule",
+        "requirement_quote": "The first configuration combines system_a2 and system_b1 and explicitly represents a non-system-of-systems because both constituent systems operate within the same owning enterprise. Conversely, the second configuration combines system_a1 and system_a2 and constitutes a true system-of-systems because its constituent systems originate from and remain contextualized within distinct enterprises.",
+        "source_evidence": "L035-L041 express the classification criteria exclusively through documentation. L052-L054 assign identical ownership strings and a constant false classification. L064-L066 assign distinct ownership strings and a constant true classification. L055 and L067 establish satisfaction relationships, but no formal constraint, Boolean expression, or equivalent logical relationship binds either classification to the actual constituent enterprise ownership contexts.",
+        "judgment": "Although the assigned Boolean values match the expected classifications, they are not logically derived from or constrained by constituent ownership. The model therefore does not enforce the specified same-enterprise versus distinct-enterprise classification criteria. Satisfaction relationships alone do not formalize these criteria."
+      }
+    ]
+  }
+}

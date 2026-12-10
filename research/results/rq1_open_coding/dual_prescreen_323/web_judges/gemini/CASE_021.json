@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE_021",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model accurately captures the design-level hierarchy, attributes, ports, and detailed system actions, but omits the detailed service port on DetailedLocalCloud and implements semantic metadata as passive, unlinked metadata definitions pointing to empty stub part prototypes rather than true SysML v2 semantic metadata classification.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_detailed_cloud_service_port",
+        "requirement_quote": "At the detailed level, refine clouds and systems to expose a detailed service port containing zero or more nested protocol interface description ports with an encoding kind attribute, and assign detailed systems one or more general service method actions.",
+        "source_evidence": "L128-L137 (DetailedLocalCloud :> DesignLevel::LocalCloud) only declares part detailedSystem : DetailedSystem[1..*] subsets DesignLevel::LocalCloud::system (L129-L130) and metadata DetailedLocalCloudTag (L132-L136). Neither DesignLevel::LocalCloud (L076-L084) nor DetailedLocalCloud (L128-L137) declares any port of type DetailedServicePort; only DetailedSystem (L140-L141) declares port detailedServicePort : DetailedServicePort[1..*].",
+        "judgment": "DetailedLocalCloud fails to expose a DetailedServicePort, omitting the required detailed service port on refined clouds even though the specification requires refining both clouds and systems to expose it while restricting general service method actions to detailed systems."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "non_semantic_metadata_classification",
+        "requirement_quote": "Complement the hierarchy with eight semantic metadata tags classifying system of systems, cloud, system, service, and interface elements against global prototypes.",
+        "source_evidence": "L024-L060 declares a custom package SemanticMetadata with eight plain metadata def declarations (L027-L059) that do not specialize Metaobjects::SemanticMetadata and do not bind baseType. Each tag only declares an unbound ref globalPrototype and attribute classification : String, and L057-L059 are empty specializations. Furthermore, GlobalPrototypes (L003-L022) has no typing or specialization link to any DesignLevel (L062-L111) or DetailedLevel (L113-L168) definitions.",
+        "judgment": "Because the metadata definitions neither specialize Metaobjects::SemanticMetadata with baseType bindings nor bind prototype references to global usages typed by the profile definitions, applying these tags does not semantically classify annotated elements against global Arrowhead prototypes in SysML v2."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "stubbed_and_wrong_kind_global_prototypes",
+        "requirement_quote": "Complement the hierarchy with eight semantic metadata tags classifying system of systems, cloud, system, service, and interface elements against global prototypes.",
+        "source_evidence": "L003-L022 defines GlobalPrototype (L004) and five empty stub specializations as part def (L006-L010) instantiated as part usages (L012-L021), including part def GlobalServicePrototype (L009) / part globalServicePrototypeInstance (L018-L019) and part def GlobalInterfacePrototype (L010) / part globalInterfacePrototypeInstance (L020-L021), whereas services and interfaces are modeled as port def (L100, L152, L157).",
+        "judgment": "All global prototypes are modeled as empty stub part definitions disconnected from the Arrowhead hierarchy, and the service and interface prototypes use the wrong element kind (part def/part instead of port def/port) for port-based service and interface elements."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "detailed_service_tag_allocation_mismatch",
+        "requirement_quote": "Complement the hierarchy with eight semantic metadata tags classifying system of systems, cloud, system, service, and interface elements against global prototypes.",
+        "source_evidence": "L027-L059 defines five base tags plus DetailedSystemOfSystemsTag (L057), DetailedLocalCloudTag (L058), and DetailedSystemTag (L059), while DetailedServicePort (L152-L155) has no dedicated detailed-level metadata tag (no DetailedServiceTag exists). Conversely, the candidate adds an unspecified DetailedSystemOfSystems (L117-L126) to hold DetailedSystemOfSystemsTag, and L121-L149 bind all three detailed tags to the same design-level prototype instances.",
+        "judgment": "The eight specified elements across both levels naturally map to four design-level elements (system of systems, cloud, system, service) and four detailed-level elements (cloud, system, detailed service, protocol interface), leaving DetailedServicePort without a distinct detailed-level tag in favor of an unspecified DetailedSystemOfSystemsTag; because the specification does not explicitly enumerate the eight tag names, this requires review."
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case_id": "CASE_006",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "Core component types and the baseline vehicle decomposition faithfully match the specification, but both constrained variants contain major semantic defects: variant 1 mis-scopes the total lug bolt count of 24 as 24 per wheel (contradicting the 6..10 per-wheel baseline), and both variants use subsetting (:>) instead of redefinition (:>>) on nested features, failing to enforce narrowed types and tightened upper multiplicity bounds.",
+    "findings": [
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "misscoped_aggregate_multiplicity",
+        "requirement_quote": "constrains the total count of lugBolts across all four wheels to 24.",
+        "source_evidence": "L024-L026 (`part w : Wheel [4] { part lb : LugBolt [6..10]; }`); L035 (comment: `// total count of lug bolts across the 4 wheels constrained to 24.`); L039-L041 (`part w : Wheel [4] :> vehicle::chs::w { part lb : LugBolt [24] :> vehicle::chs::w::lb; }`)",
+        "judgment": "Placing multiplicity `[24]` on `lb` nested inside `w : Wheel [4]` constrains each individual wheel to 24 lug bolts (96 lug bolts total across all four wheels) rather than constraining the aggregate total across all four wheels to 24. Moreover, 24 lug bolts per wheel contradicts the inherited baseline upper bound `[6..10]` on `vehicle::chs::w::lb` (L025), making `vehicleModel1` unsatisfiable. The total-count constraint must be formalized at the `chs` or `vehicleModel1` scope across `w.lb` (e.g., via a feature bound to `w.lb` with multiplicity `[24]` or an `assert constraint` over the aggregate count)."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "subsetting_instead_of_redefinition",
+        "requirement_quote": "Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24.",
+        "source_evidence": "L037-L045 (`part chs : ChassisAssembly :> vehicle::chs`, L038 `part rb : LightRollBar [0..1] :> vehicle::chs::rb;`, L039 `part w : Wheel [4] :> vehicle::chs::w`, L043 `part eng : Engine :> vehicle::eng`, L044 `part cyl : Cylinder [4] :> vehicle::eng::cyl;`)",
+        "judgment": "In SysML v2, subsetting (`:>`) only constrains the declared feature's values to be a subset of the inherited feature and does not tighten upper bounds or restrict the inherited feature's type. Consequently, `rb : LightRollBar [0..1] :> vehicle::chs::rb` (L038) still allows `vehicle::chs::rb` to hold a `HeavyRollBar` (with the subset `rb` empty), and `cyl : Cylinder [4] :> vehicle::eng::cyl` (L044) still permits `vehicle::eng::cyl` to have 5 to 8 cylinders. Redefinition (`:>>`) is required on the nested inherited features (`chs`, `rb`, `w`, `eng`, `cyl`) to enforce these refinements."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "subsetting_instead_of_redefinition",
+        "requirement_quote": "Variant vehicle model 2 omits the roll bar (multiplicity 0 for rb), restricts each wheel to 6 to 7 lug bolts lb, and configures eng with 6 to 8 cylinders.",
+        "source_evidence": "L052-L060 (`part chs : ChassisAssembly :> vehicle::chs`, L053 `part rb : RollBar [0] :> vehicle::chs::rb;`, L054 `part w : Wheel [4] :> vehicle::chs::w`, L055 `part lb : LugBolt [6..7] :> vehicle::chs::w::lb;`, L058 `part eng : Engine :> vehicle::eng`, L059 `part cyl : Cylinder [6..8] :> vehicle::eng::cyl;`)",
+        "judgment": "Because nested features use subsetting (`:>`) instead of redefinition (`:>>`), the tightened upper bounds are not enforced on the inherited baseline parts. Specifically, `rb : RollBar [0] :> vehicle::chs::rb` (L053) is vacuously satisfied even when `vehicle::chs::rb` contains 1 `RollBar` (failing to omit the roll bar), and `lb : LugBolt [6..7] :> vehicle::chs::w::lb` (L055) only requires a 6..7-element subset while still allowing 8 to 10 lug bolts per wheel. Redefinition (`:>>`) is required on the nested inherited features (`chs`, `rb`, `w`, `lb`, `eng`, `cyl`) to tighten the baseline multiplicities."
+      }
+    ]
+  }
+}

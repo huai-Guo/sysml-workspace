@@ -1,0 +1,12 @@
+{
+  "case_id": "CASE_022",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "clean",
+    "summary": "The candidate model faithfully covers the explicitly specified structural hierarchy, multiplicities, attributes, detailed service ports, semantic metadata prototype references, mandatory core systems, nested HTTP and MQTT interfaces, and echo action usages. No additional echo execution semantics, payload exchanges, or formal constraints are explicitly specified, so their absence does not constitute a semantic defect.",
+    "findings": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "case_id": "CASE_020",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "clean",
+    "summary": "The candidate model faithfully represents the specified enterprise ownership structure, generic system types, and both specialized System_c1 configurations. Explicit ownership bindings, constituent reference bindings, and asserted classification constraints correctly distinguish the single-enterprise aggregation from the cross-enterprise system-of-systems while preserving the constituents' original enterprise contexts.",
+    "findings": []
+  }
+}

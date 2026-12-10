@@ -1,0 +1,58 @@
+{
+  "case_id": "CASE_010",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model captures the basic structure and numeric expressions for Transport2 and PwrCmd, but has major semantic defects: currentTimeEquation is not asserted, the output port item pwrCmdOut.pwrCmd is completely uncoupled from the constrained internal item pwrCmd, boundary snapshots lack startShot/endShot redefinition and temporal ordering, and Duration/TimeInstant are typed as dimensionless Real values incompatible with SI [s] quantity literals.",
+    "findings": [
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unasserted_current_time_constraint",
+        "requirement_quote": "Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.",
+        "source_evidence": "L020 (`attribute currentTime : TimeInstant;`) and L024-L026 (`constraint currentTimeEquation { currentTime == startTime + elapseTime }`), contrasted with `assert constraint` usages at L030, L036, L043, L049, and L054.",
+        "judgment": "In SysML v2, a bare `constraint` usage (L024-L026) only declares a constraint feature and does not assert that it holds, nor does `currentTime` (L020) have a value binding (`= startTime + elapseTime`). Without `assert constraint` or a binding expression, the equality `currentTime == startTime + elapseTime` is never enforced on `Transport2`."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "uncoupled_output_item_and_port",
+        "requirement_quote": "Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.",
+        "source_evidence": "L013-L015 (`port def PwrCmdPort { out item pwrCmd : PwrCmd; }`), L021 (`item pwrCmd : PwrCmd;`), L022 (`port pwrCmdOut : PwrCmdPort;`), and L031, L037, L055 (referencing `pwrCmd.pwrLevel`); no `bind` or `flow` linking `Transport2::pwrCmd` to `pwrCmdOut.pwrCmd` exists anywhere in L017-L059.",
+        "judgment": "`Transport2` declares an undirected internal `item pwrCmd` (L021) separately from the port output `pwrCmdOut.pwrCmd` (L014, L022) with no binding or flow connecting them. All temporal constraints (L031, L037, L055) constrain only the internal undirected `pwrCmd`, leaving the produced output item `pwrCmdOut.pwrCmd` completely uncoupled and unconstrained."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "unbound_boundary_snapshots_and_missing_temporal_ordering",
+        "requirement_quote": "Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1. During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s, pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime.",
+        "source_evidence": "L028-L058: L029 (`snapshot start`), L035 (`snapshot doneSnapshot`), L041 (`timeslice transportPeriod`), L042 (`snapshot start`), and L048 (`snapshot doneSnapshot`); none redefine `Occurrence::startShot` or `Occurrence::endShot` (unlike L028 `:>> Occurrence::portionOfLife`), and no `succession` (`first ... then ...`) ordering is declared in L028-L058.",
+        "judgment": "Declaring plain `snapshot start` and `snapshot doneSnapshot` usages without redefining the occurrence boundary snapshots (`startShot`/`endShot`) or specifying temporal `succession` ordering leaves them as arbitrary unanchored snapshots inside each timeslice. Consequently, the model fails to formalize that `start` initializes and `doneSnapshot` concludes `portionOfLife`, or that `transportPeriod` is an intermediate timeslice spanning from its start boundary (1 s) to its concluding boundary (1.5 s)."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "dimensionless_duration_and_time_type_mismatch",
+        "requirement_quote": "This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration.",
+        "source_evidence": "L006-L007 (`attribute def TimeInstant :> Real;`, `attribute def Duration :> Real;`), L018-L020 (`startTime : TimeInstant`, `elapseTime : Duration`, `currentTime : TimeInstant`), and SI quantity expressions at L031 (`0 [s]`), L037 (`2 [s]`), L044 (`1 [s]`), L050 (`1.5 [s]`), and L055 (`elapseTime / 1 [s]`).",
+        "judgment": "`Duration` and `TimeInstant` are modeled as dimensionless subtypes of `ScalarValues::Real` rather than dimensioned SysML v2 quantity/time types (such as `ISQ::DurationValue` and `Time::TimeInstantValue`). In SysML v2, `ScalarValues::Real` is incompatible with quantity values constructed with `[s]`, creating a type/unit mismatch in all `elapseTime == ... [s]` constraints and causing `elapseTime / 1 [s]` (L055) to divide a dimensionless `Real` by a duration quantity rather than extracting a scalar value in seconds."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "unlinked_local_clock_current_time",
+        "requirement_quote": "Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.",
+        "source_evidence": "L002-L004 (imports `ScalarValues::*`, `SI::*`, `Occurrences::*`; `Time::*` is not imported) and L020 (`attribute currentTime : TimeInstant;`), with no reference to or redefinition of `Occurrence::localClock` or `Clock::currentTime` in L017-L059.",
+        "judgment": "`currentTime` is modeled as a standalone attribute directly on `Transport2` rather than referencing or binding the standard SysML v2 `Occurrence::localClock.currentTime`. Because the specification refers to 'its local clock currentTime' in prose without explicitly requiring the `Time::Clock` library feature, review is needed to confirm whether a standalone attribute satisfies the intended convention."
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "case_id": "CASE_001",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model declares the top-level action definition and attributes i and b, but stubs out all structured control-flow semantics—including sequential ordering, conditional branching, loops, and assignments to i—using comments, plain nested actions, and uncoupled attributes.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_control_flow_successions",
+        "requirement_quote": "Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true.",
+        "source_evidence": "L008-L010 describe the step order only in comments ('MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop'); no 'first', 'then', or 'succession' statements exist anywhere in L004-L098 to sequence the six actions (L015, L034, L044, L055, L064, L073).",
+        "judgment": "Sequential execution order across all six behavioral steps is omitted from the formal model and left purely in comments, leaving the child actions unordered."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_attribute_assignment_actions",
+        "requirement_quote": "First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.",
+        "source_evidence": "L020-L030 (iAssigned0, iAssigned1, iAfterIncrementBy1), L036-L040 (iAfterConditionalIncrement, iIncrementedBy1), L049-L051 (iAfterDecrementBy1), L058-L060 (iAfterDecrementBy1), L067-L069 (iAfterDecrementBy1), and L078-L096 (iAfterMultiplicationByN, iAfterMultiplicationByN1..3) declare local read-only attributes; no SysML v2 'assign i := ...' action appears anywhere in L004-L098.",
+        "judgment": "Every required update to attribute i (L005) is stubbed out as an inert local attribute computation rather than a SysML v2 assignment action, so i is never mutated by any step."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "uncoupled_multi_branch_conditional_guards",
+        "requirement_quote": "First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.",
+        "source_evidence": "L012-L031: MultiBranchConditionalUpdate places the 'if / else if / else' structure only in comments (L012-L014) and uncoupled boolean attributes (L016-L018: condition_i_less_than_0, condition_i_equals_0, condition_otherwise_i_greater_than_0), while nesting three plain unconditional actions (L020-L030).",
+        "judgment": "The mutually exclusive branch conditions (i < 0, i == 0, otherwise) are left as uncoupled boolean flags rather than bound to a SysML v2 'if ... else' action or guarded decision control flow."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "uncoupled_conditional_guard",
+        "requirement_quote": "A second conditional operation then increments i by 1 whenever i exceeds 0.",
+        "source_evidence": "L033-L041: SecondConditionalIncrement states 'if (i > 0)' only in a comment (L033) and an uncoupled boolean attribute 'condition_i_exceeds_0 : Boolean = i > 0' (L035), with no 'if' action or guarded transition controlling 'increment_i_by_1' (L038-L040).",
+        "judgment": "The guard condition (i > 0) is not formally bound to gate the increment action, so the conditional behavior is absent."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_while_until_loop",
+        "requirement_quote": "Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true.",
+        "source_evidence": "L043-L052: 'aLoop' is modeled as a plain 'action aLoop' (L044) with uncoupled boolean attributes (L045-L047: loopWhileGuard_i_greater_than_0, loopUntilGuard_b, bBecomesTrue) and one nested action (L049-L051), while the actual 'while (i > 0) until (b)' loop appears only in comment L043.",
+        "judgment": "The named loop aLoop is modeled with the wrong behavioral kind (a plain non-iterative action) instead of a SysML v2 while-loop with an until termination guard, omitting both repetition and bound guard evaluation."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_while_and_until_loops",
+        "requirement_quote": "Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds.",
+        "source_evidence": "L054-L061 (action SequentialWhileLoop) and L063-L070 (action UnconditionalLoopUntilB) are plain actions containing only uncoupled boolean guard attributes (L056 whileGuard_i_greater_than_0, L065 untilGuard_b_holds) and single nested actions (L058-L060, L067-L069), with loop constructs appearing only in comments (L054, L063).",
+        "judgment": "Both the sequential while-loop and the unconditional loop-until construct are stubbed out as plain non-iterative actions with uncoupled boolean flags instead of SysML v2 'while' and 'loop ... until' control-flow actions."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_for_loop_iteration",
+        "requirement_quote": "Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step.",
+        "source_evidence": "L072-L097: FinalForLoop is a plain action with 'for n : Integer in (1, 2, 3)' only in comment L072, uncoupled attributes (L074-L078: n, nValue1..3, iAfterMultiplicationByN), and three unsequenced nested actions (L080-L096: iteration_n_1, iteration_n_2, iteration_n_3) that read 'i' independently using local 'nAtStep' attributes without updating 'i' or binding 'n'.",
+        "judgment": "The for-loop is stubbed out as a plain action with manually unrolled, unordered sub-actions rather than a SysML v2 'for' loop iterating n over (1, 2, 3), and it fails to sequentially multiply and accumulate results into i."
+      }
+    ]
+  }
+}

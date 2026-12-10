@@ -1,0 +1,2791 @@
+{
+  "total_cases": 22,
+  "judges": {
+    "kimi": "moonshot/kimi-k3.1-pro",
+    "qwen": "qwen4-max",
+    "chatgpt": "chatgpt/6.2sol",
+    "gemini": "gemini/neon"
+  },
+  "judge_totals": {
+    "kimi": {
+      "any_defect": 15,
+      "high_defect": 15,
+      "clean": 7,
+      "needs_review_only": 0
+    },
+    "qwen": {
+      "any_defect": 9,
+      "high_defect": 8,
+      "clean": 8,
+      "needs_review_only": 5
+    },
+    "chatgpt": {
+      "any_defect": 15,
+      "high_defect": 14,
+      "clean": 4,
+      "needs_review_only": 3
+    },
+    "gemini": {
+      "any_defect": 20,
+      "high_defect": 17,
+      "clean": 1,
+      "needs_review_only": 1
+    }
+  },
+  "pairwise_any_defect": {
+    "kimi_vs_qwen": {
+      "raw_agreement": 0.6364,
+      "agree_n": 14,
+      "total_n": 22,
+      "cohens_kappa": 0.3178
+    },
+    "kimi_vs_chatgpt": {
+      "raw_agreement": 0.9091,
+      "agree_n": 20,
+      "total_n": 22,
+      "cohens_kappa": 0.7905
+    },
+    "kimi_vs_gemini": {
+      "raw_agreement": 0.7727,
+      "agree_n": 17,
+      "total_n": 22,
+      "cohens_kappa": 0.3529
+    },
+    "qwen_vs_chatgpt": {
+      "raw_agreement": 0.6364,
+      "agree_n": 14,
+      "total_n": 22,
+      "cohens_kappa": 0.3178
+    },
+    "qwen_vs_gemini": {
+      "raw_agreement": 0.5,
+      "agree_n": 11,
+      "total_n": 22,
+      "cohens_kappa": 0.1295
+    },
+    "chatgpt_vs_gemini": {
+      "raw_agreement": 0.7727,
+      "agree_n": 17,
+      "total_n": 22,
+      "cohens_kappa": 0.3529
+    }
+  },
+  "pairwise_high_defect": {
+    "kimi_vs_qwen": {
+      "raw_agreement": 0.5909,
+      "agree_n": 13,
+      "total_n": 22,
+      "cohens_kappa": 0.2556
+    },
+    "kimi_vs_chatgpt": {
+      "raw_agreement": 0.9545,
+      "agree_n": 21,
+      "total_n": 22,
+      "cohens_kappa": 0.8991
+    },
+    "kimi_vs_gemini": {
+      "raw_agreement": 0.8182,
+      "agree_n": 18,
+      "total_n": 22,
+      "cohens_kappa": 0.5464
+    },
+    "qwen_vs_chatgpt": {
+      "raw_agreement": 0.6364,
+      "agree_n": 14,
+      "total_n": 22,
+      "cohens_kappa": 0.3231
+    },
+    "qwen_vs_gemini": {
+      "raw_agreement": 0.5909,
+      "agree_n": 13,
+      "total_n": 22,
+      "cohens_kappa": 0.2878
+    },
+    "chatgpt_vs_gemini": {
+      "raw_agreement": 0.7727,
+      "agree_n": 17,
+      "total_n": 22,
+      "cohens_kappa": 0.466
+    }
+  },
+  "by_stratum": {
+    "consensus_both_high_h3": {
+      "count": 7,
+      "chatgpt_any_defect": 7,
+      "chatgpt_high_defect": 7,
+      "gemini_any_defect": 7,
+      "gemini_high_defect": 7,
+      "ext_both_any_defect": 7,
+      "ext_both_high_defect": 7,
+      "ext_either_any_defect": 7,
+      "ext_either_high_defect": 7,
+      "all_four_any_defect": 7,
+      "all_four_high_defect": 7,
+      "cases": [
+        "CASE_001",
+        "CASE_002",
+        "CASE_003",
+        "CASE_004",
+        "CASE_005",
+        "CASE_006",
+        "CASE_007"
+      ]
+    },
+    "disagree_kimi_only_high": {
+      "count": 8,
+      "chatgpt_any_defect": 7,
+      "chatgpt_high_defect": 7,
+      "gemini_any_defect": 8,
+      "gemini_high_defect": 7,
+      "ext_both_any_defect": 7,
+      "ext_both_high_defect": 6,
+      "ext_either_any_defect": 8,
+      "ext_either_high_defect": 8,
+      "all_four_any_defect": 1,
+      "all_four_high_defect": 0,
+      "cases": [
+        "CASE_008",
+        "CASE_009",
+        "CASE_010",
+        "CASE_011",
+        "CASE_012",
+        "CASE_013",
+        "CASE_014",
+        "CASE_015"
+      ]
+    },
+    "disagree_qwen_only_high": {
+      "count": 1,
+      "chatgpt_any_defect": 0,
+      "chatgpt_high_defect": 0,
+      "gemini_any_defect": 1,
+      "gemini_high_defect": 1,
+      "ext_both_any_defect": 0,
+      "ext_both_high_defect": 0,
+      "ext_either_any_defect": 1,
+      "ext_either_high_defect": 1,
+      "all_four_any_defect": 0,
+      "all_four_high_defect": 0,
+      "cases": [
+        "CASE_016"
+      ]
+    },
+    "both_clean_miss_probe": {
+      "count": 6,
+      "chatgpt_any_defect": 1,
+      "chatgpt_high_defect": 0,
+      "gemini_any_defect": 4,
+      "gemini_high_defect": 2,
+      "ext_both_any_defect": 1,
+      "ext_both_high_defect": 0,
+      "ext_either_any_defect": 4,
+      "ext_either_high_defect": 2,
+      "all_four_any_defect": 0,
+      "all_four_high_defect": 0,
+      "cases": [
+        "CASE_017",
+        "CASE_018",
+        "CASE_019",
+        "CASE_020",
+        "CASE_021",
+        "CASE_022"
+      ]
+    }
+  },
+  "verified_h3_strict_ext_both_high_count": 13,
+  "verified_h3_strict_cases": [
+    {
+      "case_id": "CASE_001",
+      "item_key": "hy4::dev_src04_065",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "relation::missing_control_flow_succession",
+        "constraint::unbound_multi_branch_conditions",
+        "element::missing_shared_attribute_assignment",
+        "constraint::unbound_second_conditional_guard",
+        "element::stubbed_named_loop",
+        "element::stubbed_sequential_while_loop",
+        "element::stubbed_unconditional_until_loop",
+        "element::missing_for_loop_iteration_semantics"
+      ],
+      "gemini_high_issues": [
+        "relation::missing_control_flow_successions",
+        "element::missing_attribute_assignment_actions",
+        "constraint::uncoupled_multi_branch_conditional_guards",
+        "constraint::uncoupled_conditional_guard",
+        "element::stubbed_while_until_loop",
+        "element::stubbed_while_and_until_loops",
+        "element::stubbed_for_loop_iteration"
+      ]
+    },
+    {
+      "case_id": "CASE_002",
+      "item_key": "hy4::dev_src04_007",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 2,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "relation::incorrect_general_connection_end_multiplicities",
+        "relation::incorrect_specialized_connection_end_multiplicities"
+      ],
+      "gemini_high_issues": [
+        "relation::connection_end_multiplicities_offloaded_to_proxy_items",
+        "relation::specialized_end_multiplicity_not_restricted"
+      ]
+    },
+    {
+      "case_id": "CASE_003",
+      "item_key": "hy4::dev_src04_084",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "element::workflow_termination_behavior_missing",
+        "element::processor_termination_behavior_missing",
+        "relation::termination_target_binding_missing"
+      ],
+      "gemini_high_issues": [
+        "element::stubbed_workflow_termination_action",
+        "element::stubbed_processor_termination_action",
+        "relation::unbound_input_parameter"
+      ]
+    },
+    {
+      "case_id": "CASE_004",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_018",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "constraint::missing_bolt_position_constraints",
+        "relation::missing_bolt_frame_association",
+        "constraint::unbound_bolt_cardinality"
+      ],
+      "gemini_high_issues": [
+        "constraint::uncoupled_and_unformalized_bolt_pattern_transforms",
+        "relation::unlinked_coordinate_frames_and_geometry"
+      ]
+    },
+    {
+      "case_id": "CASE_005",
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_011",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 2,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "relation::missing_joint_multi_causation",
+        "relation::missing_direct_causation_semantics"
+      ],
+      "gemini_high_issues": [
+        "relation::split_multicausation_relationship",
+        "relation::missing_causation_semantics"
+      ]
+    },
+    {
+      "case_id": "CASE_006",
+      "item_key": "zhipu/glm-5.4::dev_src04_076",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 3,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "constraint::aggregate_constraint_wrong_scope"
+      ],
+      "gemini_high_issues": [
+        "constraint::misscoped_aggregate_multiplicity",
+        "constraint::subsetting_instead_of_redefinition",
+        "constraint::subsetting_instead_of_redefinition"
+      ]
+    },
+    {
+      "case_id": "CASE_007",
+      "item_key": "qwen4-max::dev_src04_083",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_high_votes": 4,
+      "chatgpt_high_issues": [
+        "element::missing_termination_action",
+        "relation::incorrect_parallel_branch_convergence"
+      ],
+      "gemini_high_issues": [
+        "element::missing_terminate_action_semantics"
+      ]
+    },
+    {
+      "case_id": "CASE_008",
+      "item_key": "zhipu/glm-5.4::dev_src04_059",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 3,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics"
+      ],
+      "gemini_high_issues": [
+        "element::wrong_occurrence_portion_kind",
+        "element::wrong_occurrence_portion_kind",
+        "element::wrong_occurrence_portion_kind"
+      ]
+    },
+    {
+      "case_id": "CASE_009",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_067",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "constraint::unformalized_maximization_objective",
+        "relation::missing_candidate_evaluation_binding",
+        "relation::hardcoded_selection_result"
+      ],
+      "gemini_high_issues": [
+        "element::wrong_element_kind_objective",
+        "constraint::unformalized_maximization_constraint",
+        "relation::unbound_evaluation_pipeline"
+      ]
+    },
+    {
+      "case_id": "CASE_010",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_074",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "constraint::unasserted_clock_constraint",
+        "relation::unbound_output_item",
+        "relation::unbound_lifecycle_boundary_snapshots",
+        "relation::unbound_intermediate_boundary_snapshots"
+      ],
+      "gemini_high_issues": [
+        "constraint::unasserted_current_time_constraint",
+        "relation::uncoupled_output_item_and_port"
+      ]
+    },
+    {
+      "case_id": "CASE_011",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src05_090",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 2,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "relation::missing_constituent_identity_binding",
+        "relation::missing_cross_enterprise_constituent_binding",
+        "constraint::unformalized_ownership_classification_rule"
+      ],
+      "gemini_high_issues": [
+        "relation::unlinked_constituent_systems",
+        "element::wrong_ownership_kind_composite_part"
+      ]
+    },
+    {
+      "case_id": "CASE_013",
+      "item_key": "qwen4-max::dev_src04_084",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 2,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "element::stubbed_workflow_termination",
+        "element::stubbed_processor_termination"
+      ],
+      "gemini_high_issues": [
+        "element::stubbed_terminate_actions"
+      ]
+    },
+    {
+      "case_id": "CASE_014",
+      "item_key": "hy4::dev_src04_083",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_high_votes": 3,
+      "chatgpt_high_issues": [
+        "relation::incorrect_termination_target"
+      ],
+      "gemini_high_issues": [
+        "element::terminate_wrong_enclosing_scope"
+      ]
+    }
+  ],
+  "verified_h3_broad_ext_both_any_count": 15,
+  "verified_h3_broad_cases": [
+    {
+      "case_id": "CASE_001",
+      "item_key": "hy4::dev_src04_065",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "relation::missing_control_flow_succession",
+        "constraint::unbound_multi_branch_conditions",
+        "element::missing_shared_attribute_assignment",
+        "constraint::unbound_second_conditional_guard",
+        "element::stubbed_named_loop",
+        "element::stubbed_sequential_while_loop",
+        "element::stubbed_unconditional_until_loop",
+        "element::missing_for_loop_iteration_semantics"
+      ],
+      "gemini_defects": [
+        "relation::missing_control_flow_successions",
+        "element::missing_attribute_assignment_actions",
+        "constraint::uncoupled_multi_branch_conditional_guards",
+        "constraint::uncoupled_conditional_guard",
+        "element::stubbed_while_until_loop",
+        "element::stubbed_while_and_until_loops",
+        "element::stubbed_for_loop_iteration"
+      ]
+    },
+    {
+      "case_id": "CASE_002",
+      "item_key": "hy4::dev_src04_007",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 2,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "relation::incorrect_general_connection_end_multiplicities",
+        "relation::incorrect_specialized_connection_end_multiplicities"
+      ],
+      "gemini_defects": [
+        "relation::connection_end_multiplicities_offloaded_to_proxy_items",
+        "relation::specialized_end_multiplicity_not_restricted"
+      ]
+    },
+    {
+      "case_id": "CASE_003",
+      "item_key": "hy4::dev_src04_084",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "element::workflow_termination_behavior_missing",
+        "element::processor_termination_behavior_missing",
+        "relation::termination_target_binding_missing"
+      ],
+      "gemini_defects": [
+        "element::stubbed_workflow_termination_action",
+        "element::stubbed_processor_termination_action",
+        "relation::unbound_input_parameter"
+      ]
+    },
+    {
+      "case_id": "CASE_004",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_018",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "element::missing_vehicle_instance",
+        "constraint::missing_bolt_position_constraints",
+        "relation::missing_bolt_frame_association",
+        "constraint::unbound_bolt_cardinality"
+      ],
+      "gemini_defects": [
+        "constraint::uncoupled_and_unformalized_bolt_pattern_transforms",
+        "relation::unlinked_coordinate_frames_and_geometry",
+        "element::missing_vehicle_instantiation",
+        "constraint::conflicting_angular_spacing_rule"
+      ]
+    },
+    {
+      "case_id": "CASE_005",
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_011",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 2,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "relation::missing_joint_multi_causation",
+        "relation::missing_direct_causation_semantics"
+      ],
+      "gemini_defects": [
+        "relation::split_multicausation_relationship",
+        "relation::missing_causation_semantics",
+        "element::wrong_occurrence_kind"
+      ]
+    },
+    {
+      "case_id": "CASE_006",
+      "item_key": "zhipu/glm-5.4::dev_src04_076",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 3,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "constraint::aggregate_constraint_wrong_scope"
+      ],
+      "gemini_defects": [
+        "constraint::misscoped_aggregate_multiplicity",
+        "constraint::subsetting_instead_of_redefinition",
+        "constraint::subsetting_instead_of_redefinition"
+      ]
+    },
+    {
+      "case_id": "CASE_007",
+      "item_key": "qwen4-max::dev_src04_083",
+      "web_stratum": "consensus_both_high_h3",
+      "remaining_budget": 1,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "element::missing_termination_action",
+        "relation::incorrect_parallel_branch_convergence"
+      ],
+      "gemini_defects": [
+        "element::missing_terminate_action_semantics"
+      ]
+    },
+    {
+      "case_id": "CASE_008",
+      "item_key": "zhipu/glm-5.4::dev_src04_059",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 3,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics",
+        "element::missing_timeslice_semantics",
+        "element::missing_snapshot_semantics"
+      ],
+      "gemini_defects": [
+        "element::wrong_occurrence_portion_kind",
+        "element::wrong_occurrence_portion_kind",
+        "element::wrong_occurrence_portion_kind"
+      ]
+    },
+    {
+      "case_id": "CASE_009",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_067",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "constraint::unformalized_maximization_objective",
+        "relation::missing_candidate_evaluation_binding",
+        "relation::hardcoded_selection_result"
+      ],
+      "gemini_defects": [
+        "element::wrong_element_kind_objective",
+        "constraint::unformalized_maximization_constraint",
+        "relation::unbound_evaluation_pipeline"
+      ]
+    },
+    {
+      "case_id": "CASE_010",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_074",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "constraint::unasserted_clock_constraint",
+        "relation::unbound_output_item",
+        "relation::unbound_lifecycle_boundary_snapshots",
+        "relation::unbound_intermediate_boundary_snapshots"
+      ],
+      "gemini_defects": [
+        "constraint::unasserted_current_time_constraint",
+        "relation::uncoupled_output_item_and_port",
+        "relation::unbound_boundary_snapshots_and_missing_temporal_ordering",
+        "element::dimensionless_duration_and_time_type_mismatch"
+      ]
+    },
+    {
+      "case_id": "CASE_011",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src05_090",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 2,
+      "total_any_votes": 4,
+      "chatgpt_defects": [
+        "relation::missing_constituent_identity_binding",
+        "relation::missing_cross_enterprise_constituent_binding",
+        "constraint::unformalized_ownership_classification_rule"
+      ],
+      "gemini_defects": [
+        "relation::unlinked_constituent_systems",
+        "element::wrong_ownership_kind_composite_part",
+        "constraint::uncoupled_flags_and_doc_only_requirements"
+      ]
+    },
+    {
+      "case_id": "CASE_013",
+      "item_key": "qwen4-max::dev_src04_084",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 2,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "element::stubbed_workflow_termination",
+        "element::stubbed_processor_termination"
+      ],
+      "gemini_defects": [
+        "element::stubbed_terminate_actions"
+      ]
+    },
+    {
+      "case_id": "CASE_014",
+      "item_key": "hy4::dev_src04_083",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "relation::incorrect_termination_target"
+      ],
+      "gemini_defects": [
+        "element::terminate_wrong_enclosing_scope",
+        "element::extraneous_initial_action"
+      ]
+    },
+    {
+      "case_id": "CASE_015",
+      "item_key": "hy4::dev_src05_090",
+      "web_stratum": "disagree_kimi_only_high",
+      "remaining_budget": 1,
+      "total_any_votes": 3,
+      "chatgpt_defects": [
+        "relation::unbound_constituent_collection",
+        "constraint::unenforced_ownership_classification_rule"
+      ],
+      "gemini_defects": [
+        "relation::unlinked_constituent_systems_feature",
+        "relation::unlinked_hosted_systems_feature"
+      ]
+    },
+    {
+      "case_id": "CASE_019",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_010",
+      "web_stratum": "both_clean_miss_probe",
+      "remaining_budget": 1,
+      "total_any_votes": 2,
+      "chatgpt_defects": [
+        "relation::incorrect_metadata_attachment"
+      ],
+      "gemini_defects": [
+        "relation::misattached_metadata_annotation"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "CASE_001",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "hy4::dev_src04_065",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_065",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.4464,
+      "relation_f1": 0.1696,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 6,
+          "high_defect_count": 6,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_action_succession",
+            "relation::missing_conditional_branching_and_assignment",
+            "relation::unguarded_conditional_increment",
+            "element::named_loop_step_stubbed",
+            "element::while_and_until_loops_stubbed",
+            "element::for_loop_iteration_not_formalized"
+          ],
+          "high_issue_types": [
+            "relation::missing_action_succession",
+            "relation::missing_conditional_branching_and_assignment",
+            "relation::unguarded_conditional_increment",
+            "element::named_loop_step_stubbed",
+            "element::while_and_until_loops_stubbed",
+            "element::for_loop_iteration_not_formalized"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate captures the requested attributes, step names, and some arithmetic expressions, but not the specified process behavior. Ordered execution, conditional branch selection, loop iteration and termination, and updates to i are absent; most behavior exists only in comments or uncoupled local value attributes."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 8,
+          "high_defect_count": 7,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_control_flow_succession",
+            "relation::conditional_guards_not_bound",
+            "element::assignment_to_i_stubbed_by_local_attributes",
+            "relation::second_conditional_guard_unbound_and_unconditional_effect",
+            "element::loop_construct_missing_aloop",
+            "element::while_loop_not_formalized",
+            "element::for_loop_iteration_not_formalized",
+            "constraint::multiplication_rule_not_bound_to_i"
+          ],
+          "high_issue_types": [
+            "relation::missing_control_flow_succession",
+            "relation::conditional_guards_not_bound",
+            "element::assignment_to_i_stubbed_by_local_attributes",
+            "relation::second_conditional_guard_unbound_and_unconditional_effect",
+            "element::loop_construct_missing_aloop",
+            "element::while_loop_not_formalized",
+            "element::for_loop_iteration_not_formalized"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate only declares named action shells with descriptive Boolean 'guard' attributes and locally shadowing result attributes; none of the specified control flow (succession, guarded multi-branch selection, while/until loops, for-loop iteration) or any actual update of the shared attribute i is formalized. All behavioral semantics reside in comments, so the model does not execute or constrain the specified process."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 8,
+          "high_defect_count": 8,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_control_flow_succession",
+            "constraint::unbound_multi_branch_conditions",
+            "element::missing_shared_attribute_assignment",
+            "constraint::unbound_second_conditional_guard",
+            "element::stubbed_named_loop",
+            "element::stubbed_sequential_while_loop",
+            "element::stubbed_unconditional_until_loop",
+            "element::missing_for_loop_iteration_semantics"
+          ],
+          "high_issue_types": [
+            "relation::missing_control_flow_succession",
+            "constraint::unbound_multi_branch_conditions",
+            "element::missing_shared_attribute_assignment",
+            "constraint::unbound_second_conditional_guard",
+            "element::stubbed_named_loop",
+            "element::stubbed_sequential_while_loop",
+            "element::stubbed_unconditional_until_loop",
+            "element::missing_for_loop_iteration_semantics"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate represents the specified attributes, named behavioral stages, guard expressions, and arithmetic expressions, but does not implement the required executable control-flow semantics. Explicit behavioral sequencing, conditional execution, loop repetition and termination, ordered iteration, and assignments to the shared attribute i are missing."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 7,
+          "high_defect_count": 7,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_control_flow_successions",
+            "element::missing_attribute_assignment_actions",
+            "constraint::uncoupled_multi_branch_conditional_guards",
+            "constraint::uncoupled_conditional_guard",
+            "element::stubbed_while_until_loop",
+            "element::stubbed_while_and_until_loops",
+            "element::stubbed_for_loop_iteration"
+          ],
+          "high_issue_types": [
+            "relation::missing_control_flow_successions",
+            "element::missing_attribute_assignment_actions",
+            "constraint::uncoupled_multi_branch_conditional_guards",
+            "constraint::uncoupled_conditional_guard",
+            "element::stubbed_while_until_loop",
+            "element::stubbed_while_and_until_loops",
+            "element::stubbed_for_loop_iteration"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate model declares the top-level action definition and attributes i and b, but stubs out all structured control-flow semantics—including sequential ordering, conditional branching, loops, and assignments to i—using comments, plain nested actions, and uncoupled attributes."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_002",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "hy4::dev_src04_007",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_007",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.7049,
+      "relation_f1": 0.5433,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::general_connection_end_multiplicity_mismatch",
+            "relation::single_product_end_not_redefined"
+          ],
+          "high_issue_types": [
+            "relation::general_connection_end_multiplicity_mismatch",
+            "relation::single_product_end_not_redefined"
+          ],
+          "review_issue_types": [],
+          "summary": "The customer features and selection-information bindings are present, but the specified end multiplicities are placed on auxiliary item features rather than on the actual connection ends. Both general connection variants and both single-product specializations therefore have incorrect endpoint semantics."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 5,
+          "high_defect_count": 4,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::wrong_end_multiplicity_general_connection",
+            "relation::wrong_end_multiplicity_named_end_variant",
+            "relation::specialization_fails_to_restrict_product_end",
+            "relation::specialization_fails_to_restrict_named_product_end",
+            "element::multiplicity_modeled_as_stub_item"
+          ],
+          "high_issue_types": [
+            "relation::wrong_end_multiplicity_general_connection",
+            "relation::wrong_end_multiplicity_named_end_variant",
+            "relation::specialization_fails_to_restrict_product_end",
+            "relation::specialization_fails_to_restrict_named_product_end"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate reproduces the intended element inventory (selection info, cart, product, two general and two single-product connection defs, customer with two bound connection usages), but every connection end multiplicity is wrong: all ends are declared [1] while the specified 0..1 / 0..* / 0..1 bounds are instead attached to invented, semantically inert `item ...EndMultiplicity` features that are not ends."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::incorrect_general_connection_end_multiplicities",
+            "relation::incorrect_specialized_connection_end_multiplicities"
+          ],
+          "high_issue_types": [
+            "relation::incorrect_general_connection_end_multiplicities",
+            "relation::incorrect_specialized_connection_end_multiplicities"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the core domain concepts, owned selection-information attributes, connection specializations, customer-owned features, endpoint references, and selection-information bindings. However, both general connections and their specialized variants incorrectly encode the required endpoint multiplicities as separate item usages rather than applying them to the actual connection ends."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "relation::connection_end_multiplicities_offloaded_to_proxy_items",
+            "relation::specialized_end_multiplicity_not_restricted"
+          ],
+          "high_issue_types": [
+            "relation::connection_end_multiplicities_offloaded_to_proxy_items",
+            "relation::specialized_end_multiplicity_not_restricted"
+          ],
+          "review_issue_types": [
+            "relation::usage_end_multiplicity_semantics",
+            "element::selection_information_definition_kind_ambiguity"
+          ],
+          "summary": "The candidate model defines the expected domain types, connection definitions, specializations, and OnlineCustomer usage bindings, but fails to encode the required association end multiplicities on the connection ends themselves, offloading them to uncoupled proxy item features across all four connection definitions."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_003",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "hy4::dev_src04_084",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_084",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.3415,
+      "relation_f1": 0.25,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::termination_behavior_stubbed_out",
+            "relation::missing_target_processor_bindings"
+          ],
+          "high_issue_types": [
+            "element::termination_behavior_stubbed_out",
+            "relation::missing_target_processor_bindings"
+          ],
+          "review_issue_types": [],
+          "summary": "The structural declarations and first/then succession are present, but both required termination effects exist only in comments. The nested steps also lack bindings from terminateProcessing's caller-supplied targetProcessor, so the operation does not implement the specified shutdown behavior."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 1,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::termination_behavior_stubbed_as_comment",
+            "relation::missing_parameter_binding_to_subactions"
+          ],
+          "high_issue_types": [
+            "element::termination_behavior_stubbed_as_comment"
+          ],
+          "review_issue_types": [],
+          "summary": "The structural elements (WorkflowProcess action type, Processor with internal and referenced process actions) and the two-step succession are present, but the actual termination semantics exist only as commented-out text, and the sub-action target parameters are never bound to the terminateProcessing input, so the specified shutdown behavior is not formalized."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::workflow_termination_behavior_missing",
+            "element::processor_termination_behavior_missing",
+            "relation::termination_target_binding_missing"
+          ],
+          "high_issue_types": [
+            "element::workflow_termination_behavior_missing",
+            "element::processor_termination_behavior_missing",
+            "relation::termination_target_binding_missing"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the workflow action type, processor component, owned internal action, referenced active workflow action, termination operation input, and sequential ordering. However, both termination steps are behavioral stubs containing only comments, and neither step is bound to the target processor supplied to terminateProcessing."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::stubbed_workflow_termination_action",
+            "element::stubbed_processor_termination_action",
+            "relation::unbound_input_parameter"
+          ],
+          "high_issue_types": [
+            "element::stubbed_workflow_termination_action",
+            "element::stubbed_processor_termination_action",
+            "relation::unbound_input_parameter"
+          ],
+          "review_issue_types": [],
+          "summary": "The model captures the structural types and sequential ordering of shutdown steps, but completely stubs out the actual SysML v2 lifecycle termination actions in comments and fails to bind terminateProcessing's targetProcessor input parameter to either sub-action."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_004",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_018",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_018",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.5572,
+      "relation_f1": 0.2626,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_lug_bolt_placement_transforms",
+            "constraint::pattern_constraints_uncoupled_from_bolt_objects"
+          ],
+          "high_issue_types": [
+            "relation::missing_lug_bolt_placement_transforms",
+            "constraint::pattern_constraints_uncoupled_from_bolt_objects"
+          ],
+          "review_issue_types": [],
+          "summary": "The chassis, wheel and lug-bolt primitives, datum, chassis-centering values, and four wheel mounting transforms match the specified values. The lug-bolt pattern is not geometrically realized: its parameters and constraints are not coupled to actual bolt cardinalities or per-bolt placement transforms."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 1,
+          "medium_defect_count": 2,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "constraint::bolt_pattern_not_bound_to_geometry",
+            "relation::bolt_frames_not_associated_to_bolts",
+            "element::missing_vehicle_instance"
+          ],
+          "high_issue_types": [
+            "constraint::bolt_pattern_not_bound_to_geometry"
+          ],
+          "review_issue_types": [
+            "constraint::bolt_count_not_coupled_to_multiplicity",
+            "constraint::placement_circle_diameter_interpretation"
+          ],
+          "summary": "Dimensional definitions (chassis box, lug bolt, wheel radius/width), the datum/chassis centering frames, and the four wheel mounting transforms match the specification, but the parametric bolt pattern is only captured as loose scalar attributes: the per-bolt coordinate frames are empty stubs with no circle/angular/axial placement binding, and no vehicle instance (or requirement usage) is ever created despite the explicit 'instantiate a vehicle' directive."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 4,
+          "high_defect_count": 3,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 3,
+          "defect_issue_types": [
+            "element::missing_vehicle_instance",
+            "constraint::missing_bolt_position_constraints",
+            "relation::missing_bolt_frame_association",
+            "constraint::unbound_bolt_cardinality"
+          ],
+          "high_issue_types": [
+            "constraint::missing_bolt_position_constraints",
+            "relation::missing_bolt_frame_association",
+            "constraint::unbound_bolt_cardinality"
+          ],
+          "review_issue_types": [
+            "constraint::ambiguous_variable_count_spacing",
+            "relation::implicit_geometry_frame_association",
+            "constraint::ambiguous_placement_circle_dimension"
+          ],
+          "summary": "The candidate correctly represents the primitive geometries, nominal dimensions, chassis translation, wheel mounting coordinates, and wheel rotation angles. However, it does not instantiate a vehicle or establish the geometric and cardinality relationships necessary to realize the parametric lug-bolt pattern."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 4,
+          "high_defect_count": 2,
+          "medium_defect_count": 2,
+          "low_defect_count": 0,
+          "needs_review_count": 3,
+          "defect_issue_types": [
+            "constraint::uncoupled_and_unformalized_bolt_pattern_transforms",
+            "relation::unlinked_coordinate_frames_and_geometry",
+            "element::missing_vehicle_instantiation",
+            "constraint::conflicting_angular_spacing_rule"
+          ],
+          "high_issue_types": [
+            "constraint::uncoupled_and_unformalized_bolt_pattern_transforms",
+            "relation::unlinked_coordinate_frames_and_geometry"
+          ],
+          "review_issue_types": [
+            "constraint::hardcoded_chassis_centering_offsets",
+            "constraint::placement_circle_diameter_vs_radius_ambiguity",
+            "element::untyped_units_and_comment_only_datum_axes"
+          ],
+          "summary": "The candidate model accurately captures basic chassis, wheel, and lug-bolt dimensions as well as wheel mounting coordinates, but fails to formalize the parametric lug-bolt spatial placements, leaves coordinate frames disconnected from geometric parts (especially lugBolts vs. boltFrames), and defines Vehicle only as a part def without instantiating it."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_005",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_011",
+      "generator_model": "MiniMax-M3.1-Flash",
+      "sample_id": "dev_src04_011",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.7619,
+      "relation_f1": 0.2727,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::joint_multicausation_split_into_binary_connections"
+          ],
+          "high_issue_types": [
+            "relation::joint_multicausation_split_into_binary_connections"
+          ],
+          "review_issue_types": [],
+          "summary": "The requested occurrences, battery containment, patient reference, and device-to-patient link are present. However, the central joint multi-causation relationship is split into separate binary connections, so the joint-cause semantics are not faithfully modeled."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::multi_causation_split_into_independent_binary_links"
+          ],
+          "high_issue_types": [
+            "relation::multi_causation_split_into_independent_binary_links"
+          ],
+          "review_issue_types": [
+            "relation::causation_semantics_not_typed"
+          ],
+          "summary": "All specified structural elements (battery part, referenced patient, and the four event occurrences) are present and correctly scoped, but the required single multi-causation relationship is decomposed into two independent binary connections, losing the joint-cause (AND) semantics; causation typing/directionality is also only implicit."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_joint_multi_causation",
+            "relation::missing_direct_causation_semantics"
+          ],
+          "high_issue_types": [
+            "relation::missing_joint_multi_causation",
+            "relation::missing_direct_causation_semantics"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the medical device assembly, battery component, referenced patient, and all four failure event occurrences. However, its generic binary connections fail to formalize the specified joint multi-causation relationship and direct causation semantics."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 2,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::split_multicausation_relationship",
+            "relation::missing_causation_semantics",
+            "element::wrong_occurrence_kind"
+          ],
+          "high_issue_types": [
+            "relation::split_multicausation_relationship",
+            "relation::missing_causation_semantics"
+          ],
+          "review_issue_types": [],
+          "summary": "The structural hierarchy of the medical device, internal battery, and referenced patient is captured, but the core fault-propagation semantics are defective: the joint multi-causation link is split into two separate binary connections, all causal links are untyped generic connections without cause/effect semantics, and all four failure events are declared as plain composite occurrences rather than event occurrences."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_006",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "zhipu/glm-5.4::dev_src04_076",
+      "generator_model": "zhipu/glm-5.4",
+      "sample_id": "dev_src04_076",
+      "first_valid_round": 1,
+      "remaining_budget": 3,
+      "entity_f1": 0.7668,
+      "relation_f1": 0.6178,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::aggregate_multiplicity_modeled_per_wheel"
+          ],
+          "high_issue_types": [
+            "constraint::aggregate_multiplicity_modeled_per_wheel"
+          ],
+          "review_issue_types": [],
+          "summary": "The baseline decomposition and most variant refinements are represented, but variant 1's aggregate lug-bolt constraint is modeled at the wrong scope. The candidate requires 24 lug bolts per wheel rather than 24 across all four wheels."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::aggregate_count_modeled_as_per_instance_multiplicity"
+          ],
+          "high_issue_types": [
+            "constraint::aggregate_count_modeled_as_per_instance_multiplicity"
+          ],
+          "review_issue_types": [],
+          "summary": "The baseline decomposition and variant 2 refinements match the specification exactly, but variant 1's lug-bolt rule is mis-scoped: the model asserts 24 LugBolts per wheel instead of a total of 24 across the four wheels, and no aggregate constraint is formalized."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "constraint::aggregate_constraint_wrong_scope"
+          ],
+          "high_issue_types": [
+            "constraint::aggregate_constraint_wrong_scope"
+          ],
+          "review_issue_types": [
+            "relation::subsetting_vs_redefinition"
+          ],
+          "summary": "The candidate correctly represents the core component types and baseline structural decomposition, but incorrectly models Variant 1's aggregate lug bolt count as a per-wheel multiplicity, contradicting the inherited bounds. Additionally, the use of subsetting rather than explicit redefinition warrants semantic review to establish whether the variant restrictions constrain the complete inherited features."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::misscoped_aggregate_multiplicity",
+            "constraint::subsetting_instead_of_redefinition",
+            "constraint::subsetting_instead_of_redefinition"
+          ],
+          "high_issue_types": [
+            "constraint::misscoped_aggregate_multiplicity",
+            "constraint::subsetting_instead_of_redefinition",
+            "constraint::subsetting_instead_of_redefinition"
+          ],
+          "review_issue_types": [],
+          "summary": "Core component types and the baseline vehicle decomposition faithfully match the specification, but both constrained variants contain major semantic defects: variant 1 mis-scopes the total lug bolt count of 24 as 24 per wheel (contradicting the 6..10 per-wheel baseline), and both variants use subsetting (:>) instead of redefinition (:>>) on nested features, failing to enforce narrowed types and tightened upper multiplicity bounds."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_007",
+      "web_stratum": "consensus_both_high_h3",
+      "item_key": "qwen4-max::dev_src04_083",
+      "generator_model": "qwen4-max",
+      "sample_id": "dev_src04_083",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.4615,
+      "relation_f1": 0.2773,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::stop_step_lacks_termination_semantics"
+          ],
+          "high_issue_types": [
+            "element::stop_step_lacks_termination_semantics"
+          ],
+          "review_issue_types": [],
+          "summary": "The reusable operations, immediate fork, and branch successions are represented, but the shared stop step lacks executable termination semantics. Consequently, the model does not enforce the specified halting of the enclosing activity and its remaining concurrent execution."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::terminate_step_modeled_as_plain_action",
+            "relation::termination_effect_not_bound_to_enclosing_activity"
+          ],
+          "high_issue_types": [
+            "element::terminate_step_modeled_as_plain_action",
+            "relation::termination_effect_not_bound_to_enclosing_activity"
+          ],
+          "review_issue_types": [],
+          "summary": "The fork/branch structure, the three reusable action definitions, and the succession flows to the shared stop step match the specification, but the critical forced-termination semantics are not formalized: the shared 'stop' step is an empty generic action rather than a terminate action usage, so nothing in the model actually halts the enclosing monitored activity or its remaining concurrent branch."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::missing_termination_action",
+            "relation::incorrect_parallel_branch_convergence"
+          ],
+          "high_issue_types": [
+            "element::missing_termination_action",
+            "relation::incorrect_parallel_branch_convergence"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the three reusable operations, the initial fork, and the execution ordering within both parallel branches. However, the shared stop step is an ordinary action without termination semantics, and its incoming successions do not implement the required first-completing-branch termination behavior."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "element::missing_terminate_action_semantics"
+          ],
+          "high_issue_types": [
+            "element::missing_terminate_action_semantics"
+          ],
+          "review_issue_types": [
+            "relation::missing_merge_for_concurrent_race"
+          ],
+          "summary": "The candidate model captures the three reusable action definitions, the enclosing monitored activity, and the immediate fork into two concurrent branches, but fails to formalize forced termination because 'stop' is modeled as a plain empty action with termination described only in comments. Additionally, the two direct incoming successions into 'stop' without a merge node warrant review for first-to-finish concurrency semantics."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 4
+    },
+    {
+      "case_id": "CASE_008",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "zhipu/glm-5.4::dev_src04_059",
+      "generator_model": "zhipu/glm-5.4",
+      "sample_id": "dev_src04_059",
+      "first_valid_round": 1,
+      "remaining_budget": 3,
+      "entity_f1": 0.9842,
+      "relation_f1": 0.9123,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::missing_snapshot_and_timeslice_kinds",
+            "element::individual_lifetime_portions_genericized",
+            "element::instance_temporal_portions_wrong_kind"
+          ],
+          "high_issue_types": [
+            "element::missing_snapshot_and_timeslice_kinds",
+            "element::individual_lifetime_portions_genericized",
+            "element::instance_temporal_portions_wrong_kind"
+          ],
+          "review_issue_types": [],
+          "summary": "The ownership, references, typing, and nesting are generally represented correctly, but every specified snapshot and timeslice is modeled as a generic occurrence. This systematically omits the specification's core temporal portion semantics."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "Every structural element, typing, reference/ownership distinction, multiplicity-free nesting, and the subsetting-based derivation of t3 from ind in the specification is present in the candidate model with matching kinds and endpoints. No quantitative or logical rules are stated in the specification, so no constraint formalization is required."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 7,
+          "high_defect_count": 7,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics"
+          ],
+          "high_issue_types": [
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics",
+            "element::missing_timeslice_semantics",
+            "element::missing_snapshot_semantics"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the general occurrence hierarchy, individual occurrence definitions, typing, ownership, references, and nested elements. However, all seven explicitly specified snapshots and timeslices are modeled as ordinary occurrence usages without their required temporal semantics, undermining the architecture's primary purpose."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::wrong_occurrence_portion_kind",
+            "element::wrong_occurrence_portion_kind",
+            "element::wrong_occurrence_portion_kind"
+          ],
+          "high_issue_types": [
+            "element::wrong_occurrence_portion_kind",
+            "element::wrong_occurrence_portion_kind",
+            "element::wrong_occurrence_portion_kind"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate model captures the occurrence hierarchy, ownership/reference distinctions, typing, and subsetting, but systematically replaces every specified discrete snapshot and continuous timeslice with generic occurrence usages. This omits SysML v2 temporal portion semantics (snapshot and timeslice) across Occ, Ind, and ind."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_009",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_067",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_067",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.4107,
+      "relation_f1": 0.2182,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::maximization_rule_not_formalized",
+            "relation::candidate_evaluation_and_selection_unlinked"
+          ],
+          "high_issue_types": [
+            "constraint::maximization_rule_not_formalized",
+            "relation::candidate_evaluation_and_selection_unlinked"
+          ],
+          "review_issue_types": [],
+          "summary": "The model correctly defines the Engine candidates, binds the subject collection to engine1 and engine2, and specializes a calculation that returns a Real score for one Engine. However, it does not model evaluation across the alternatives or a maximization-based selection rule; the objective is descriptive and the final result is hard-coded."
+        },
+        "qwen": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "element::objective_modeled_as_plain_part",
+            "constraint::maximization_rule_not_formalized"
+          ],
+          "summary": "The candidate model faithfully captures the Engine type, the two candidate parts, the TradeStudy subject collection bound to (engine1, engine2), the evaluationFunction override returning a Real score, and the Engine-typed return result. The only uncertainties concern the MaximizeObjective: it is encoded as a plain part with descriptive String flags rather than an analysis objective/goal, and the 'highest-scoring option is chosen' rule is not formalized (the result is a literal binding to engine2)."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::unformalized_maximization_objective",
+            "relation::missing_candidate_evaluation_binding",
+            "relation::hardcoded_selection_result"
+          ],
+          "high_issue_types": [
+            "constraint::unformalized_maximization_objective",
+            "relation::missing_candidate_evaluation_binding",
+            "relation::hardcoded_selection_result"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the Engine alternatives, trade study instantiation, subject collection binding, evaluation function specialization, and Engine-typed return. However, it does not formalize the maximization objective, establish evaluation across all candidates, or derive the selected Engine from the evaluation results."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "element::wrong_element_kind_objective",
+            "constraint::unformalized_maximization_constraint",
+            "relation::unbound_evaluation_pipeline"
+          ],
+          "high_issue_types": [
+            "element::wrong_element_kind_objective",
+            "constraint::unformalized_maximization_constraint",
+            "relation::unbound_evaluation_pipeline"
+          ],
+          "review_issue_types": [
+            "element::calc_out_instead_of_return"
+          ],
+          "summary": "While the candidate model defines Engine, its two candidate instances, and a TradeStudy analysis structure bound to (engine1, engine2), it models MaximizeObjective with the wrong SysML v2 element kind (a part instead of an analysis objective/requirement), leaves the evaluation calculation completely unbound to the candidates and output, and hardcodes the selected result instead of formalizing the maximization requirement."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_010",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_074",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_074",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.5125,
+      "relation_f1": 0.3164,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 4,
+          "high_defect_count": 2,
+          "medium_defect_count": 2,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::clock_equation_not_asserted",
+            "relation::output_pwr_cmd_unbound",
+            "relation::overall_done_snapshot_not_bound",
+            "relation::transport_done_snapshot_not_bound"
+          ],
+          "high_issue_types": [
+            "relation::output_pwr_cmd_unbound",
+            "relation::overall_done_snapshot_not_bound"
+          ],
+          "review_issue_types": [],
+          "summary": "Most numeric values and the dynamic power equation are present, but the clock equation is not asserted and the terminal conditions are not attached to semantic done snapshots. Additionally, the constrained pwrCmd is distinct from the item exposed through the output port."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate models PwrCmd/pwrLevel, Transport2's startTime/elapseTime/currentTime with the clock equation, the output pwrCmd item/port, and all three timeslice/snapshot boundary conditions plus the dynamic pwrLevel = 2 × elapseTime rule with correct second-based units. No semantic omissions, misdirected relations, or unformalized constraints were found."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 4,
+          "high_defect_count": 4,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "constraint::unasserted_clock_constraint",
+            "relation::unbound_output_item",
+            "relation::unbound_lifecycle_boundary_snapshots",
+            "relation::unbound_intermediate_boundary_snapshots"
+          ],
+          "high_issue_types": [
+            "constraint::unasserted_clock_constraint",
+            "relation::unbound_output_item",
+            "relation::unbound_lifecycle_boundary_snapshots",
+            "relation::unbound_intermediate_boundary_snapshots"
+          ],
+          "review_issue_types": [
+            "constraint::duration_unit_semantics",
+            "constraint::integer_dynamic_value_compatibility"
+          ],
+          "summary": "The candidate captures the principal structural elements, temporal hierarchy, numerical snapshot conditions, and power-level equation, but does not fully enforce the clock equation, establish output-item identity, or bind the declared snapshots to the required temporal boundaries. Additional review is necessary concerning duration-unit semantics and the compatibility of integer-valued power levels with continuous temporal evolution."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 4,
+          "high_defect_count": 2,
+          "medium_defect_count": 2,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "constraint::unasserted_current_time_constraint",
+            "relation::uncoupled_output_item_and_port",
+            "relation::unbound_boundary_snapshots_and_missing_temporal_ordering",
+            "element::dimensionless_duration_and_time_type_mismatch"
+          ],
+          "high_issue_types": [
+            "constraint::unasserted_current_time_constraint",
+            "relation::uncoupled_output_item_and_port"
+          ],
+          "review_issue_types": [
+            "element::unlinked_local_clock_current_time"
+          ],
+          "summary": "The candidate model captures the basic structure and numeric expressions for Transport2 and PwrCmd, but has major semantic defects: currentTimeEquation is not asserted, the output port item pwrCmdOut.pwrCmd is completely uncoupled from the constrained internal item pwrCmd, boundary snapshots lack startShot/endShot redefinition and temporal ordering, and Duration/TimeInstant are typed as dimensionless Real values incompatible with SI [s] quantity literals."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_011",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src05_090",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src05_090",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.5399,
+      "relation_f1": 0.2982,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::unbound_constituent_system_usages",
+            "constraint::ownership_classification_rule_not_formalized"
+          ],
+          "high_issue_types": [
+            "relation::unbound_constituent_system_usages",
+            "constraint::ownership_classification_rule_not_formalized"
+          ],
+          "review_issue_types": [],
+          "summary": "The requested types and configurations are present, but the configurations declare new same-named constituents rather than formally combining the systems hosted by alpha and beta. The ownership-based classification is asserted through documentation and independent attribute values rather than a rule bound to those constituents."
+        },
+        "qwen": {
+          "overall_verdict": "minor_issues",
+          "any_defect": true,
+          "high_defect": false,
+          "defect_count": 1,
+          "high_defect_count": 0,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::constituent_identity_not_linked_to_owning_enterprise"
+          ],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "constraint::ownership_classification_rule_not_formalized"
+          ],
+          "summary": "The candidate covers all named structural elements (Enterprise, System_a/b/c, System_c1, alpha/beta with their hosted systems, and the two contrasting configurations) with correct types and specialization, but the composite assemblies re-declare their constituents instead of referencing the enterprise-hosted individuals, and the same-vs-distinct-ownership classification rule is carried only by documentation and hardcoded boolean/string attributes."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 3,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_constituent_identity_binding",
+            "relation::missing_cross_enterprise_constituent_binding",
+            "constraint::unformalized_ownership_classification_rule"
+          ],
+          "high_issue_types": [
+            "relation::missing_constituent_identity_binding",
+            "relation::missing_cross_enterprise_constituent_binding",
+            "constraint::unformalized_ownership_classification_rule"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly establishes the enterprise hierarchy, generic system types, enterprise usages, and specialized System_c1 configurations. However, it fails to preserve constituent system identity across enterprise and composite contexts and does not formalize the ownership-based logical distinction between a system-of-systems and a single-enterprise aggregation."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 2,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::unlinked_constituent_systems",
+            "element::wrong_ownership_kind_composite_part",
+            "constraint::uncoupled_flags_and_doc_only_requirements"
+          ],
+          "high_issue_types": [
+            "relation::unlinked_constituent_systems",
+            "element::wrong_ownership_kind_composite_part"
+          ],
+          "review_issue_types": [
+            "element::missing_individual_qualifier"
+          ],
+          "summary": "While the candidate model defines the foundational Enterprise and System_a/b/c/c1 types and enterprise usages alpha and beta, it fails structurally and logically to distinguish a system-of-systems from a single-enterprise aggregation. Both composite assemblies instantiate unlinked local composite parts instead of referencing or contextualizing alpha.system_a1, beta.system_a2, and beta.system_b1, reducing ownership boundaries to doc comments, free-text strings, and uncoupled boolean flags."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 4,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_012",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_083",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_083",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.2408,
+      "relation_f1": 0.1,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::shared_stop_implicit_join"
+          ],
+          "high_issue_types": [
+            "relation::shared_stop_implicit_join"
+          ],
+          "review_issue_types": [],
+          "summary": "The required operations and forked sequences are present, but the shared stop action synchronizes its two incoming successions rather than executing when the first branch arrives. This defeats the specified early forced-termination behavior."
+        },
+        "qwen": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "element::nested_terminate_scope_ambiguity"
+          ],
+          "summary": "The candidate faithfully models the three reusable operations, the initial fork into two concurrent branches, the branch action sequences, and the shared terminate stop step with a satisfaction link; the only uncertainty is an extra nested terminate action inside the internal termination step, whose scope the specification leaves ambiguous."
+        },
+        "chatgpt": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::implicit_termination_target",
+            "relation::first_completion_termination_semantics"
+          ],
+          "summary": "The candidate covers the three reusable operations, initial fork, parallel branches, internal termination step, and shared stop step with the specified structural and behavioral relationships. However, the effective termination target and first-completing-branch termination semantics cannot be established unambiguously from the candidate model alone."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "element::unconfigured_terminate_action"
+          ],
+          "high_issue_types": [
+            "element::unconfigured_terminate_action"
+          ],
+          "review_issue_types": [
+            "relation::direct_dual_successions_without_merge"
+          ],
+          "summary": "The model captures the three reusable operations, initial fork, and two branch sequences, but fails to configure the shared stopStep to actually terminate the enclosing MonitoredActivity. Additionally, connecting both parallel branches directly to stopStep via default successions without a merge node introduces potential implicit-join semantics that warrant review against the first-to-finish termination requirement."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 2,
+      "total_high_votes": 2
+    },
+    {
+      "case_id": "CASE_013",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "qwen4-max::dev_src04_084",
+      "generator_model": "qwen4-max",
+      "sample_id": "dev_src04_084",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.2827,
+      "relation_f1": 0.1053,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::termination_steps_stubbed"
+          ],
+          "high_issue_types": [
+            "element::termination_steps_stubbed"
+          ],
+          "review_issue_types": [],
+          "summary": "The processor structure, input bindings, and step ordering are represented, but the central termination behavior is only documented and invoked through empty action definitions. The model therefore does not semantically enact termination of either the referenced workflow process or the processor."
+        },
+        "qwen": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::satisfaction_target_mismatch"
+          ],
+          "summary": "The candidate faithfully models the workflow process action type, the processor with its owned internal process and referenced active workflow process, and the terminateProcessing control step with the correct input parameter, forced-termination flag, and the specified two-step ordering. The only questionable point is the target/binding of the added satisfaction link, which attributes the shutdown behavior to the processor rather than to the control action that actually performs it."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::stubbed_workflow_termination",
+            "element::stubbed_processor_termination"
+          ],
+          "high_issue_types": [
+            "element::stubbed_workflow_termination",
+            "element::stubbed_processor_termination"
+          ],
+          "review_issue_types": [],
+          "summary": "The candidate correctly models the workflow action type, processor structure, target input, parameter bindings, and sequential shutdown ordering. However, both termination steps are represented by ordinary action definitions whose actual lifecycle termination effects are documented but not semantically implemented."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "element::stubbed_terminate_actions"
+          ],
+          "high_issue_types": [
+            "element::stubbed_terminate_actions"
+          ],
+          "review_issue_types": [],
+          "summary": "The model captures the structural elements, references, and sequential ordering, but completely stubs out the core explicit lifecycle termination behavior using empty custom action definitions instead of SysML v2 terminate actions."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_014",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "hy4::dev_src04_083",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_083",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.3111,
+      "relation_f1": 0.1568,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::incorrect_termination_scope"
+          ],
+          "high_issue_types": [
+            "relation::incorrect_termination_scope"
+          ],
+          "review_issue_types": [],
+          "summary": "The reusable operations, parallel branches, and shared-stop successions are present, but the stop action's termination is scoped to the stop definition itself rather than to MonitoredActivity. Consequently, the model does not ensure that either branch's arrival aborts the remaining concurrent execution."
+        },
+        "qwen": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::terminate_target_scope_uncertain"
+          ],
+          "summary": "The candidate faithfully reproduces the three reusable operation definitions, the initial fork into two concurrent branches, the branch action sequences, and the shared stop step with direct successions from both branches. The only semantic uncertainty is the scope of the forced-termination behavior: the `terminate;` nodes are nested inside separate action definitions, so their termination target may be the nested action itself rather than the enclosing monitored activity."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::incorrect_termination_target"
+          ],
+          "high_issue_types": [
+            "relation::incorrect_termination_target"
+          ],
+          "review_issue_types": [
+            "relation::first_completion_convergence_uncertainty"
+          ],
+          "summary": "The candidate correctly represents the three reusable operations, concurrent branching, and specified action sequencing. However, the shared stop action does not target the enclosing monitored activity, and the first-completing-branch termination semantics require further review."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 1,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "element::terminate_wrong_enclosing_scope",
+            "element::extraneous_initial_action"
+          ],
+          "high_issue_types": [
+            "element::terminate_wrong_enclosing_scope"
+          ],
+          "review_issue_types": [
+            "relation::missing_merge_implicit_join",
+            "element::ambiguous_internal_termination_scope"
+          ],
+          "summary": "The candidate model captures the three reusable operations and overall two-branch fork topology, but its shared stop step fails to terminate the enclosing MonitoredActivity because bare terminate; is encapsulated inside a separate action definition. Additionally, direct convergence of both parallel branches onto stop without a merge node risks implicit join semantics rather than first-arrival termination, and minor structural discrepancies exist at startup and the internal termination step."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": true,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 3
+    },
+    {
+      "case_id": "CASE_015",
+      "web_stratum": "disagree_kimi_only_high",
+      "item_key": "hy4::dev_src05_090",
+      "generator_model": "hy4",
+      "sample_id": "dev_src05_090",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.3716,
+      "relation_f1": 0.2142,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "constraint::ownership_classification_not_formalized"
+          ],
+          "high_issue_types": [
+            "constraint::ownership_classification_not_formalized"
+          ],
+          "review_issue_types": [],
+          "summary": "The specified enterprises, systems, specialized configurations, and constituent references are present and correctly structured. However, the central ownership-based classification rule is only hard-coded through attributes rather than formally derived or enforced."
+        },
+        "qwen": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 3,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "constraint::classification_rule_not_formalized",
+            "relation::generic_collection_not_redefined",
+            "relation::hosting_relation_not_bound_to_generic_feature"
+          ],
+          "summary": "The candidate covers all specified structural elements (Enterprise, System_a/b/c, the two enterprise individuals with correct hosted systems, and the two System_c1 configurations with correct constituent references and ownership context). Remaining uncertainties concern the ownership-based classification rule being encoded only as hard-coded descriptive attributes/flags, and generic collection features (constituentSystems, hostedSystems) that are never redefined or bound by the specific usages."
+        },
+        "chatgpt": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 2,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::unbound_constituent_collection",
+            "constraint::unenforced_ownership_classification_rule"
+          ],
+          "high_issue_types": [
+            "relation::unbound_constituent_collection",
+            "constraint::unenforced_ownership_classification_rule"
+          ],
+          "review_issue_types": [
+            "relation::unlinked_hosted_system_collection"
+          ],
+          "summary": "The model correctly defines the foundational system types, individual enterprises, specialized composite configurations, and enterprise-contextualized constituent references. However, the named constituents are not formally linked to the inherited constituent collection, and the ownership-based classification criterion is not enforced against that collection."
+        },
+        "gemini": {
+          "overall_verdict": "minor_issues",
+          "any_defect": true,
+          "high_defect": false,
+          "defect_count": 2,
+          "high_defect_count": 0,
+          "medium_defect_count": 1,
+          "low_defect_count": 1,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "relation::unlinked_constituent_systems_feature",
+            "relation::unlinked_hosted_systems_feature"
+          ],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "constraint::uncoupled_classification_flags",
+            "element::missing_individual_enterprise_semantics"
+          ],
+          "summary": "The candidate model captures the core enterprise, generic system, hosting, and System_c1 assembly structures along with the same-enterprise vs. cross-enterprise reference bindings, but has minor semantic gaps where inherited constituent and hosted system features are never subsetted/bound in specializations. Additionally, ownership-boundary classification is represented only through uncoupled hardcoded attributes and enterprise individuality is not formalized with the SysML v2 individual construct, warranting review."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 3,
+      "total_high_votes": 2
+    },
+    {
+      "case_id": "CASE_016",
+      "web_stratum": "disagree_qwen_only_high",
+      "item_key": "qwen4-max::dev_src04_035",
+      "generator_model": "qwen4-max",
+      "sample_id": "dev_src04_035",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.2348,
+      "relation_f1": 0.2018,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models the complete HSUVRequirements hierarchy, including requirement kinds, composite decompositions, identifiers, and the four referential mandates in HybridSUVSpec. The emissions and fuel-economy rules are formalized as subject-bound inequalities with appropriately parameterized external limits and thresholds; the specification supplies no numerical data requiring further derivation."
+        },
+        "qwen": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "relation::referenced_not_required_requirement"
+          ],
+          "high_issue_types": [
+            "relation::referenced_not_required_requirement"
+          ],
+          "review_issue_types": [
+            "element::local_redefinition_of_standard_check_types",
+            "constraint::benchmark_parameters_unbound_to_threshold"
+          ],
+          "summary": "The requirement hierarchy, naming/IDs, decomposition and the emissions/fuel-economy inequality constraints are faithfully modeled, but the top-level HybridSUVSpec group only *references* the four stakeholder requirements (`ref requirement`) instead of *requiring* them, so the mandated-satisfaction semantics is lost; the grounding in 'standard' requirement check types is done via locally re-declared definitions rather than library imports."
+        },
+        "chatgpt": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 4,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "element::standard_type_grounding_unverified",
+            "constraint::regulatory_limit_provenance_unverified",
+            "constraint::benchmark_threshold_provenance_unverified",
+            "relation::mandatory_requirement_reference_semantics"
+          ],
+          "summary": "The candidate covers the specified requirement hierarchy, identifiers, decomposition structure, and quantitative comparison operators. However, grounding in standard requirement check types, provenance of the regulatory and fuel economy thresholds, and the mandatory semantics of the top-level requirement references require further verification."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 1,
+          "high_defect_count": 1,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::missing_require_in_requirement_group"
+          ],
+          "high_issue_types": [
+            "relation::missing_require_in_requirement_group"
+          ],
+          "review_issue_types": [
+            "element::local_redeclaration_of_standard_check_types"
+          ],
+          "summary": "The model accurately defines the HSUVRequirements hierarchy, requirement IDs, composite sub-requirements, and formalized emissions and fuel-economy constraints, but HybridSUVSpec fails to formally mandate the four top-level requirements because it uses plain 'ref requirement' usages instead of 'require' constraint memberships."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 2,
+      "total_high_votes": 2
+    },
+    {
+      "case_id": "CASE_017",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "moonshot/kimi-k3.1-pro::dev_src04_010",
+      "generator_model": "moonshot/kimi-k3.1-pro",
+      "sample_id": "dev_src04_010",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.3792,
+      "relation_f1": 0.0223,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models all specified component types, typed and untyped multicausation connections, inline and named-role cause/effect connections, and both direct causation links. The item-to-action link is correctly annotated with necessity = true and probability = 0.1."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model covers every specified element and relation: four cause/effect part definitions, a four-way Multicausation specialization with two cause and two effect ends, one part per type bound by both a typed and a base-typed multi-causation connection, the occurrence/item/part/action usages linked by two multi-causation connections with correct cause/effect role assignment, and both pairwise Causation links with the required necessity/probability metadata on the item→action link. No semantic gaps were found; the inline-vs-named connection distinction is realized by two equivalently typed named connection usages with correct endpoints and roles."
+        },
+        "chatgpt": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully covers all specified structural and behavioral elements, multi-causation relationships, direct pairwise causation links, and causation metadata values. The explicit end-redefinition and reference-based encodings are accepted as semantically equivalent representations of the specified connections; no independent mathematical or logical constraints beyond the metadata assignments are required."
+        },
+        "gemini": {
+          "overall_verdict": "minor_issues",
+          "any_defect": true,
+          "high_defect": false,
+          "defect_count": 1,
+          "high_defect_count": 0,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::multi_end_redefines_instead_of_subsets"
+          ],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::identical_idiom_for_inline_and_named_role"
+          ],
+          "summary": "The model covers all specified structural, behavioral, connection, and metadata elements with accurate endpoints, roles, and values. However, all multi-causation definitions and usages improperly use `redefines` instead of `subsets` across sibling `[1]` cause and effect ends targeting the same inherited `Multicausation::causes` and `Multicausation::effects` features, and the inline vs. named-role multi-causation connections use identical block-body syntax."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": false,
+      "total_any_votes": 1,
+      "total_high_votes": 0
+    },
+    {
+      "case_id": "CASE_018",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_010",
+      "generator_model": "MiniMax-M3.1-Flash",
+      "sample_id": "dev_src04_010",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.5606,
+      "relation_f1": 0.0291,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully covers all specified structural and behavioral elements, typed and untyped four-way causation connections, inline and named behavioral connections, and both pairwise links. The item-to-action link carries the required causation metadata with necessity set to true and probability set to 0.1."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully realizes every element, relation, and annotation called for by the specification: the four component types, the four-way typed/untyped multi-causation connections over one part of each type, the occurrence/item/part/action declarations with inline and named cause-and-effect connections, and both pairwise causation links including the causation metadata (necessity = true, probability = 0.1) on the item-to-action link. No semantic omissions, endpoint/directionality mismatches, or unformalized rules were found."
+        },
+        "chatgpt": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::causation_semantics_uncertain"
+          ],
+          "summary": "The candidate covers all explicitly specified elements, connection endpoints, cause-and-effect role assignments, and causation metadata values. The only semantic uncertainty is whether ordinary connection definitions with named causal roles provide the intended causation semantics."
+        },
+        "gemini": {
+          "overall_verdict": "needs_review",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::inline_vs_named_role_connection_idiom"
+          ],
+          "summary": "The candidate model declares all specified structural, behavioral, connection, and metadata elements and accurately captures the required cause-and-effect endpoints and metadata values. One relation encoding warrants review because the inline behavioral multi-causation connection uses the same named connection-block idiom as the named role-reference connection."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": false,
+      "ext_high_either": false,
+      "total_any_votes": 0,
+      "total_high_votes": 0
+    },
+    {
+      "case_id": "CASE_019",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_010",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_010",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.5583,
+      "relation_f1": 0.0516,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models the required component types, typed and untyped four-way causation bindings, operational causes and effects, and both pairwise causation links. The item-to-action link carries the specified necessity and probability metadata, and no semantic omissions or endpoint/direction mismatches were found."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model covers every specified element and relation: the four component types, the four-end MultiCausation definition, one part per type bound by both a typed and an untyped multi-causation connection, the occurrence/item/part/action declarations with their two four-way cause-effect connections, and both pairwise causation links including the metadata-annotated item-to-action link. The only spec wording not literally mirrored is 'inline' versus 'named role' connection form, which the model encodes with semantically equivalent named connection usages whose ends reference the declared roles, so no semantic gap exists."
+        },
+        "chatgpt": {
+          "overall_verdict": "minor_issues",
+          "any_defect": true,
+          "high_defect": false,
+          "defect_count": 1,
+          "high_defect_count": 0,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "relation::incorrect_metadata_attachment"
+          ],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::indistinguishable_connection_encodings"
+          ],
+          "summary": "The candidate correctly models the specified component types, operational elements, multi-causation endpoints, and pairwise causation links. However, the causation metadata is not attached to the intended item-to-action connection, and the distinction between inline multi-causation and named role-reference modeling requires clarification."
+        },
+        "gemini": {
+          "overall_verdict": "minor_issues",
+          "any_defect": true,
+          "high_defect": false,
+          "defect_count": 1,
+          "high_defect_count": 0,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 2,
+          "defect_issue_types": [
+            "relation::misattached_metadata_annotation"
+          ],
+          "high_issue_types": [],
+          "review_issue_types": [
+            "relation::untyped_connection_lacks_causation_semantics",
+            "relation::duplicate_connection_idioms"
+          ],
+          "summary": "The candidate model defines the required component types, operational elements, and causation connections with matching endpoints, but contains a SysML v2 metadata attachment defect on the item-to-action link and two idiom-level ambiguities requiring review."
+        }
+      },
+      "ext_any_both": true,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": false,
+      "total_any_votes": 2,
+      "total_high_votes": 0
+    },
+    {
+      "case_id": "CASE_020",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "doubao-seed-2.1-pro::dev_src05_090",
+      "generator_model": "doubao-seed-2.1-pro",
+      "sample_id": "dev_src05_090",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.336,
+      "relation_f1": 0.1044,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models the enterprise ownership structure, both System_c1 assembly configurations, and their exact constituent-system bindings. Formal classification assertions and contextual owner bindings enforce same-enterprise ownership for the non-system-of-systems and distinct-enterprise ownership for the true system-of-systems."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully realizes the enterprise/SoS specification: the Enterprise concept, the three generic system types, the two individual enterprises with their hosted systems, and both System_c1 configurations are present, with ownership identity and the same-enterprise vs. distinct-enterprise classification rules formally asserted and bound to the actual constituent instances. No semantic omissions, mis-typed elements, or unformalized rules were found."
+        },
+        "chatgpt": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully represents the specified enterprise ownership structure, generic system types, and both specialized System_c1 configurations. Explicit ownership bindings, constituent reference bindings, and asserted classification constraints correctly distinguish the single-enterprise aggregation from the cross-enterprise system-of-systems while preserving the constituents' original enterprise contexts."
+        },
+        "gemini": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate SysML v2 model faithfully captures the enterprise and system taxonomy, the ownership context of enterprises alpha and beta with their hosted constituent systems, and the two specialized System_c1 assemblies. Both the single-enterprise non-system-of-systems and cross-enterprise system-of-systems distinctions are accurately represented through explicit constituent bindings, ownership links, and asserted classification constraints."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": false,
+      "ext_high_either": false,
+      "total_any_votes": 0,
+      "total_high_votes": 0
+    },
+    {
+      "case_id": "CASE_021",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_005",
+      "generator_model": "MiniMax-M3.1-Flash",
+      "sample_id": "dev_src04_005",
+      "first_valid_round": 3,
+      "remaining_budget": 1,
+      "entity_f1": 0.4945,
+      "relation_f1": 0.1121,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models the design and detailed hierarchies, required attributes and multiplicities, detailed service ports and service-method actions, and all eight semantic metadata tags with bindings to the corresponding global prototypes."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully realizes both the design-level SoS/cloud/system/service-port hierarchy with the specified attributes and multiplicities and the detailed-level refinements (nested protocol interface description ports with encoding kind, general service method actions), plus exactly eight semantic metadata tags bound to global prototype instances. No omitted elements, misdirected relations, or unformalized quantitative rules were found."
+        },
+        "chatgpt": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate SysML v2 model faithfully covers the specified design-level and detailed-level hierarchies, attributes, ports, actions, multiplicities, and all eight semantic metadata tags with their corresponding global prototype references. The specialization and subsetting relationships adequately represent the required refinements, and no explicitly specified structural elements, semantic relationships, or formal constraints are missing."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 3,
+          "high_defect_count": 2,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 1,
+          "defect_issue_types": [
+            "element::missing_detailed_cloud_service_port",
+            "relation::non_semantic_metadata_classification",
+            "element::stubbed_and_wrong_kind_global_prototypes"
+          ],
+          "high_issue_types": [
+            "element::missing_detailed_cloud_service_port",
+            "relation::non_semantic_metadata_classification"
+          ],
+          "review_issue_types": [
+            "element::detailed_service_tag_allocation_mismatch"
+          ],
+          "summary": "The candidate model accurately captures the design-level hierarchy, attributes, ports, and detailed system actions, but omits the detailed service port on DetailedLocalCloud and implements semantic metadata as passive, unlinked metadata definitions pointing to empty stub part prototypes rather than true SysML v2 semantic metadata classification."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 1,
+      "total_high_votes": 1
+    },
+    {
+      "case_id": "CASE_022",
+      "web_stratum": "both_clean_miss_probe",
+      "item_key": "moonshot/kimi-k3.1-pro::dev_src04_003",
+      "generator_model": "moonshot/kimi-k3.1-pro",
+      "sample_id": "dev_src04_003",
+      "first_valid_round": 2,
+      "remaining_budget": 2,
+      "entity_f1": 0.4968,
+      "relation_f1": 0.1194,
+      "judges": {
+        "kimi": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully covers the specified hierarchy, attributes, multiplicities, design-description extensions, and semantic metadata prototype references. The Arrowhead Core local cloud includes all three mandatory systems, and each detailed variant exposes nested HTTP and MQTT interfaces and subsets the required service-method feature with an echo behavior action."
+        },
+        "qwen": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate faithfully models the three-layer Arrowhead structure (SoS → local clouds → systems with name/address/port and service ports carrying serviceDefinition/URL/protocol), the detailed design-description extensions (nested protocol interface ports with encodingKind, one-or-more service method actions), the five semantic metadata definitions referencing their structural prototypes, and the Arrowhead Core cloud with registry, orchestration, and HTTP authorization (publicKey) plus detailed variants with nested HTTP/MQTT ports and echo actions. No specified structural, relational, or quantitative rule is omitted or mis-encoded; unspecified details (e.g., encoding values, service-port cardinality) are left open in the specification and are not treated as gaps."
+        },
+        "chatgpt": {
+          "overall_verdict": "clean",
+          "any_defect": false,
+          "high_defect": false,
+          "defect_count": 0,
+          "high_defect_count": 0,
+          "medium_defect_count": 0,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [],
+          "high_issue_types": [],
+          "review_issue_types": [],
+          "summary": "The candidate model faithfully covers the explicitly specified structural hierarchy, multiplicities, attributes, detailed service ports, semantic metadata prototype references, mandatory core systems, nested HTTP and MQTT interfaces, and echo action usages. No additional echo execution semantics, payload exchanges, or formal constraints are explicitly specified, so their absence does not constitute a semantic defect."
+        },
+        "gemini": {
+          "overall_verdict": "major_defects",
+          "any_defect": true,
+          "high_defect": true,
+          "defect_count": 2,
+          "high_defect_count": 1,
+          "medium_defect_count": 1,
+          "low_defect_count": 0,
+          "needs_review_count": 0,
+          "defect_issue_types": [
+            "relation::missing_semantic_metadata_prototype_binding",
+            "element::action_usage_instead_of_perform_action"
+          ],
+          "high_issue_types": [
+            "relation::missing_semantic_metadata_prototype_binding"
+          ],
+          "review_issue_types": [],
+          "summary": "The structural hierarchy, design-description ports, and Arrowhead Core system definitions faithfully match the specification, but the semantic metadata package does not use SysML v2 SemanticMetadata specialization/baseType bindings to link elements to structural prototypes, and the echo/service-method actions are modeled as owned ActionUsages rather than PerformActionUsages."
+        }
+      },
+      "ext_any_both": false,
+      "ext_high_both": false,
+      "ext_any_either": true,
+      "ext_high_either": true,
+      "total_any_votes": 1,
+      "total_high_votes": 1
+    }
+  ]
+}

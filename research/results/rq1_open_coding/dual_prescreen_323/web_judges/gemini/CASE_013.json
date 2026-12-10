@@ -1,0 +1,22 @@
+{
+  "case_id": "CASE_013",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The model captures the structural elements, references, and sequential ordering, but completely stubs out the core explicit lifecycle termination behavior using empty custom action definitions instead of SysML v2 terminate actions.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_terminate_actions",
+        "requirement_quote": "When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.",
+        "source_evidence": "L058-L063 (`action def TerminateWorkflowProcess` contains only a doc comment, `in process : WorkflowProcess;`, and `in force : Boolean;`), L065-L073 (`action def TerminateProcessor` contains only a doc comment and `in processor : Processor;`), and L094-L103 (`terminateReferencedProcess` and `terminateProcessorComponent` inside `TerminateProcessing` are plain action usages typed by those empty definitions, with `in force = true;` at L097). Checked L001-L159: no SysML v2 `terminate` action (`TerminateActionUsage`) is used anywhere in the model.",
+        "judgment": "Both termination steps are stubbed out as empty generic `action def`s and modeled with the wrong behavioral kind rather than using SysML v2's first-class `terminate` action (`TerminateActionUsage`, e.g., `terminate target.activeWorkflowProcess;` and `terminate target;`, or `terminate process;` / `terminate processor;` inside the helper actions). As written, explicit lifecycle termination and halting of internal processing exist only in documentation comments and an uncoupled `force : Boolean` parameter."
+      }
+    ]
+  }
+}

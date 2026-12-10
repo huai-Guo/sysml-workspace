@@ -1,0 +1,76 @@
+{
+  "case_id": "CASE_008",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate correctly models the general occurrence hierarchy, individual occurrence definitions, typing, ownership, references, and nested elements. However, all seven explicitly specified snapshots and timeslices are modeled as ordinary occurrence usages without their required temporal semantics, undermining the architecture's primary purpose.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_snapshot_semantics",
+        "requirement_quote": "an individual snapshot s of type Ind",
+        "source_evidence": "L007: individual occurrence s : Ind;",
+        "judgment": "The individuality and typing of s are correctly represented, but the occurrence lacks snapshot semantics. An ordinary individual occurrence does not establish the required snapshot designation."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_timeslice_semantics",
+        "requirement_quote": "a timeslice t.",
+        "source_evidence": "L008: occurrence t;",
+        "judgment": "The element t exists as an ordinary occurrence usage without the required timeslice semantics."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_snapshot_semantics",
+        "requirement_quote": "an individual occurrence type Ind encapsulates a snapshot s2",
+        "source_evidence": "L011-L014: individual occurrence def Ind contains occurrence s2; at L012.",
+        "judgment": "The occurrence s2 is correctly nested within Ind but is not designated as a snapshot. The individuality of its containing definition does not establish snapshot semantics."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_timeslice_semantics",
+        "requirement_quote": "a timeslice t2.",
+        "source_evidence": "L013: occurrence t2;",
+        "judgment": "The occurrence t2 is correctly owned by Ind but lacks the required timeslice designation."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_snapshot_semantics",
+        "requirement_quote": "An individual instance ind conforms to both Ind and Occ, incorporating a snapshot s3",
+        "source_evidence": "L022-L023: individual occurrence ind : Ind, Occ { occurrence s3;",
+        "judgment": "The multiple typing of ind and the nesting of s3 are correctly represented, but s3 is an ordinary occurrence rather than a snapshot."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_timeslice_semantics",
+        "requirement_quote": "an individual timeslice t3 derived from ind itself",
+        "source_evidence": "L024: individual occurrence t3 :> ind;",
+        "judgment": "The candidate preserves individuality and explicitly relates t3 to ind through subsetting. However, subsetting alone does not establish timeslice semantics, and the required temporal designation is absent."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_snapshot_semantics",
+        "requirement_quote": "an individual snapshot s4 of type Ind.",
+        "source_evidence": "L025: individual occurrence s4 : Ind;",
+        "judgment": "The individuality and typing of s4 are correctly modeled, but the required snapshot semantics are absent."
+      }
+    ]
+  }
+}

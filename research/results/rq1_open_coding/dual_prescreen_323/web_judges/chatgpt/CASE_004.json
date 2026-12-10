@@ -1,0 +1,76 @@
+{
+  "case_id": "CASE_004",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate correctly represents the primitive geometries, nominal dimensions, chassis translation, wheel mounting coordinates, and wheel rotation angles. However, it does not instantiate a vehicle or establish the geometric and cardinality relationships necessary to realize the parametric lug-bolt pattern.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "missing_vehicle_instance",
+        "requirement_quote": "Instantiate a vehicle with a millimeter datum at the chassis bottom center",
+        "source_evidence": "L090-L183 define `part def Vehicle`. L185-L325 contain requirement definitions. No concrete part usage typed by Vehicle is declared anywhere in L001-L326.",
+        "judgment": "The model defines a vehicle assembly type but omits the explicitly requested vehicle instantiation."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_bolt_position_constraints",
+        "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+        "source_evidence": "L045-L058 constrain scalar bolt-pattern parameters. L080-L087 bind those parameters to wheel attributes. L134-L136, L149-L151, L164-L166, and L179-L181 declare boltFrames with only their parent references assigned. L253-L273 constrain configuration attributes but not individual bolt positions.",
+        "judgment": "No constraint determines individual bolt-frame coordinates or angular positions from the placement-circle radius, angular spacing, and axial offset. Consequently, the actual bolt geometry is not constrained to the specified circular pattern."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "missing_bolt_frame_association",
+        "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+        "source_evidence": "L037-L043 define LugBolt and its cylindrical body. L073 declares `part lugBolts : LugBolt[1..5];`. L134-L136, L149-L151, L164-L166, and L179-L181 separately declare boltFrames. No reference, binding, ownership relationship, or other explicit association pairs individual lugBolts with individual boltFrames.",
+        "judgment": "The lug-bolt geometries and their intended coordinate frames are modeled as independent collections. Even if the frame coordinates were constrained correctly, the model does not establish that the corresponding lug-bolt bodies occupy those frames."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unbound_bolt_cardinality",
+        "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals",
+        "source_evidence": "L067 sets `configuredBoltCount = 5`. L073 independently declares lugBolts with multiplicity [1..5]. L075-L087 constrain configuredBoltCount without relating it to the actual number of lugBolts. The boltFrames collections at L134-L136, L149-L151, L164-L166, and L179-L181 also have independent multiplicities of [1..5].",
+        "judgment": "The configured bolt count, actual lug-bolt cardinality, and bolt-frame cardinality are not constrained to agree. The bolt-pattern calculation therefore need not describe the actual number of bolts present in the assembly."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "ambiguous_variable_count_spacing",
+        "requirement_quote": "one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals",
+        "source_evidence": "L056 defines `angularSpacing == 360 / boltCount`. L067-L068 fix configuredBoltCount to 5 and configuredAngularSpacing to 72. L255-L263 specify a permitted count range of one through five while requiring angular spacing of 72.",
+        "judgment": "Uniform spacing over a complete revolution at exactly 72-degree intervals implies five positions. The specification does not establish whether smaller bolt counts should occupy a subset of five fixed positions or be redistributed evenly around the circle. The candidate satisfies the nominal five-position configuration but does not resolve this ambiguity for smaller configurations."
+      },
+      {
+        "category": "relation",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "implicit_geometry_frame_association",
+        "requirement_quote": "center the chassis via negative half-length and half-width translation, and mount four wheels—front at x=1670, rear at x=-1820, y=±720, and z=80 mm—oriented via 90-degree X-axis rotations.",
+        "source_evidence": "L029-L035 define chassis.geometry. L102-L122 introduce chassisFrame and boxFrame. L062-L065 define the wheel body. L124-L182 introduce the four wheel localFrame usages. The geometry primitives do not explicitly reference their corresponding coordinate frames.",
+        "judgment": "All specified translation and rotation values are represented correctly, and the parent-frame hierarchy is present. However, it is unclear whether an implicit geometry-to-frame convention is intended, because the model does not explicitly associate the chassis box or wheel cylinders with the frames that determine their geometric placement."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "ambiguous_placement_circle_dimension",
+        "requirement_quote": "along a 60 mm placement circle",
+        "source_evidence": "L055 defines the placement-circle radius as half its diameter. L069-L070 assign a diameter of 60 and a radius of 30. L264-L269 repeat these values as requirement constraints.",
+        "judgment": "The candidate interprets the specified 60 mm placement circle as a diameter. This is a plausible bolt-pattern convention, but the written specification does not explicitly distinguish diameter from radius. The interpretation cannot be classified as a definite defect."
+      }
+    ]
+  }
+}

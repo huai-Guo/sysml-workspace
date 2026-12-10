@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE_015",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "minor_issues",
+    "summary": "The candidate model captures the core enterprise, generic system, hosting, and System_c1 assembly structures along with the same-enterprise vs. cross-enterprise reference bindings, but has minor semantic gaps where inherited constituent and hosted system features are never subsetted/bound in specializations. Additionally, ownership-boundary classification is represented only through uncoupled hardcoded attributes and enterprise individuality is not formalized with the SysML v2 individual construct, warranting review.",
+    "findings": [
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "unlinked_constituent_systems_feature",
+        "requirement_quote": "The first configuration combines system_a2 and system_b1 and explicitly represents a non-system-of-systems because both constituent systems operate within the same owning enterprise. Conversely, the second configuration combines system_a1 and system_a2 and constitutes a true system-of-systems because its constituent systems originate from and remain contextualized within distinct enterprises.",
+        "source_evidence": "L013-L016 defines `ref part constituentSystems : System [2];` on `System_c`, whereas L071-L072 (`ref part system_a2`, `ref part system_b1` in `System_c1_NonSystemOfSystems`) and L087-L088 (`ref part system_a1`, `ref part system_a2` in `System_c1_SystemOfSystems`) declare standalone `ref part` features without subsetting `:> constituentSystems`.",
+        "judgment": "Because the specific constituent references do not subset `System_c::constituentSystems`, both specialized configurations inherit two unbound `constituentSystems` slots completely disconnected from the actual combined systems (`system_a2`/`system_b1` and `system_a1`/`system_a2`)."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "low",
+        "issue_type": "unlinked_hosted_systems_feature",
+        "requirement_quote": "Enterprise alpha hosts one constituent system, system_a1, whereas enterprise beta hosts two constituent systems, system_a2 and system_b1.",
+        "source_evidence": "L018-L020 defines `part hostedSystems : System [*];` on `Enterprise`, whereas L041 (`part system_a1 : System_a1 [1];` in `Enterprise_alpha`) and L048-L049 (`part system_a2 : System_a2 [1];`, `part system_b1 : System_b1 [1];` in `Enterprise_beta`) do not subset `:> hostedSystems` and leave `hostedSystems [*]` unconstrained.",
+        "judgment": "Although `Enterprise_alpha` and `Enterprise_beta` compositely own their named systems, those parts are not linked to the inherited `hostedSystems` feature, leaving `hostedSystems` empty of the declared systems and unconstrained in multiplicity despite the specified counts of one and two."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "medium",
+        "issue_type": "uncoupled_classification_flags",
+        "requirement_quote": "This enterprise architecture model distinguishes a true system-of-systems from a single-enterprise system aggregation based on organizational ownership boundaries.",
+        "source_evidence": "L024, L029, L034 hardcode `owningEnterpriseName` strings; L062-L069 (`aggregationClassification`, `isSystemOfSystems = false`, `distinctOwningEnterpriseCount = 1`, `crossesOrganizationalOwnershipBoundaries = false`, `constituent1OwningEnterpriseName`, `constituent2OwningEnterpriseName`) and L078-L085 (analogous hardcoded literals) are all literal attribute assignments. Checked L001-L093: no `constraint` block or derived expression couples these flags to the owning enterprises of the referenced constituent parts.",
+        "judgment": "While L071-L072 and L087-L088 structurally reflect same-enterprise vs. distinct-enterprise ownership via `enterprise_beta.*` and `enterprise_alpha.*` references, all explicit classification attributes are uncoupled hardcoded values; whether a formal ownership-boundary constraint or derivation is required depends on intended specification strictness."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "missing_individual_enterprise_semantics",
+        "requirement_quote": "Two specific individual enterprises establish the ownership context.",
+        "source_evidence": "L037-L053 models `Enterprise_alpha` and `Enterprise_beta` as ordinary `part def` specializations with regular usages `part enterprise_alpha : Enterprise_alpha;` (L052) and `part enterprise_beta : Enterprise_beta;` (L053); checked L001-L093 and confirmed the SysML v2 `individual` keyword (`individual def` / `individual part`) is absent.",
+        "judgment": "Using ordinary `part def` and `part` usages does not enforce SysML v2 singleton individuality semantics for `enterprise_alpha` and `enterprise_beta`. Because the prose may either intend the formal SysML v2 `individual` construct or simply two concrete enterprise instances, this requires review."
+      }
+    ]
+  }
+}

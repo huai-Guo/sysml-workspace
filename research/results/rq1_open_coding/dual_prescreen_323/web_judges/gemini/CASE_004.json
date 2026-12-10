@@ -1,0 +1,76 @@
+{
+  "case_id": "CASE_004",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model accurately captures basic chassis, wheel, and lug-bolt dimensions as well as wheel mounting coordinates, but fails to formalize the parametric lug-bolt spatial placements, leaves coordinate frames disconnected from geometric parts (especially lugBolts vs. boltFrames), and defines Vehicle only as a part def without instantiating it.",
+    "findings": [
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "uncoupled_and_unformalized_bolt_pattern_transforms",
+        "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+        "source_evidence": "L045-L058 (BoltPatternConstraint), L067-L087 (Wheel.configured* attributes, lugBolts[1..5], unasserted constraint boltCountRange and constraint boltPattern), and L134-L136, L149-L151, L164-L166, L179-L181 (wheel*.boltFrames only setting parent = localFrame)",
+        "judgment": "BoltPatternConstraint and Wheel's boltPattern/boltCountRange constraints only constrain standalone hardcoded scalar attributes (configuredBoltCount, configuredAngularSpacing, configuredPlacementCircleDiameter, configuredPlacementCircleRadius, configuredAxialOffset) and are declared as unasserted constraint usages rather than assert constraints. Neither the actual lugBolts[1..5] cardinality nor any boltFrames[1..5] transform attributes (x, y, z, rx, ry, rz) are constrained, so no bolt is actually positioned along the 60 mm placement circle at 72-degree intervals or at the -8 mm axial offset."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unlinked_coordinate_frames_and_geometry",
+        "requirement_quote": "Model a three-dimensional vehicle geometric assembly with nested coordinate-frame transformations and parametric bolt-pattern constraints.",
+        "source_evidence": "L029-L035 (Chassis.geometry : Box), L060-L073 (Wheel.body : Cylinder, Wheel.lugBolts : LugBolt[1..5]), L102-L122 (chassisFrame, boxFrame), and L124-L182 (wheel*.localFrame, wheel*.boltFrames : CoordinateFrame[1..5])",
+        "judgment": "Coordinate frames are not bound or linked to the geometric elements they are intended to locate. Most critically, lugBolts : LugBolt[1..5] is declared in Wheel (L073) while boltFrames : CoordinateFrame[1..5] is declared separately on each wheel usage in Vehicle (L134, L149, L164, L179) with no reference, containment, or cardinality binding pairing each LugBolt to a CoordinateFrame. Similarly, Chassis.geometry : Box has no explicit link binding it to boxFrame rather than chassisFrame, and Wheel.body : Cylinder is not explicitly bound to localFrame."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "missing_vehicle_instantiation",
+        "requirement_quote": "Instantiate a vehicle with a millimeter datum at the chassis bottom center (+X forward, +Z upward), center the chassis via negative half-length and half-width translation, and mount four wheels—front at x=1670, rear at x=-1820, y=±720, and z=80 mm—oriented via 90-degree X-axis rotations.",
+        "source_evidence": "L090-L183 defines part def Vehicle; checked L001-L326 and confirmed no part usage instantiating Vehicle (e.g., part vehicle : Vehicle) exists anywhere in VehicleGeometricAssembly, and no requirement defs (L185-L325) are instantiated or bound via satisfy.",
+        "judgment": "The specification explicitly distinguishes defining component types ('Define a chassis... a lug bolt... a wheel') from instantiating the assembly ('Instantiate a vehicle...'), but the model only provides a part def Vehicle with no instantiated vehicle part usage."
+      },
+      {
+        "category": "constraint",
+        "verdict": "defect",
+        "severity": "medium",
+        "issue_type": "conflicting_angular_spacing_rule",
+        "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+        "source_evidence": "L052-L056 (boltCount >= 1 and boltCount <= maxBoltCount and maxBoltCount == 5 ... angularSpacing == 360 / boltCount), L067-L068 (configuredBoltCount = 5; configuredAngularSpacing = 72), and L255-L263 (BoltPatternRequirement requiring 1 <= configuredBoltCount <= 5 and configuredAngularSpacing == 72)",
+        "judgment": "Defining angularSpacing == 360 / boltCount (L056) produces 360, 180, 120, or 90 degrees for bolt counts 1 through 4 rather than 72-degree intervals (360 / maxBoltCount), directly conflicting with BoltPatternRequirement's angularSpacing == 72 (L262) whenever boltCount is less than 5. Furthermore, Wheel hardcodes configuredBoltCount = 5 (L067) rather than allowing 1..5 variation."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "hardcoded_chassis_centering_offsets",
+        "requirement_quote": "center the chassis via negative half-length and half-width translation",
+        "source_evidence": "L031-L032 (length = 4800, width = 1840), L113-L117 (boxFrame :>> x = -2400; :>> y = -920; :>> z = 0), and L220-L231 (ChassisCenteringRequirement checking boxFrame.x == -2400 and boxFrame.y == -920)",
+        "judgment": "Although -2400 and -920 numerically match -4800/2 and -1840/2, they are hardcoded numeric literals rather than parametric expressions bound to -chassis.geometry.length / 2 and -chassis.geometry.width / 2, which breaks centering if chassis dimensions change."
+      },
+      {
+        "category": "constraint",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "placement_circle_diameter_vs_radius_ambiguity",
+        "requirement_quote": "along a 60 mm placement circle at -8 mm axial offset.",
+        "source_evidence": "L048-L055 (placementCircleRadius == placementCircleDiameter / 2), L069-L070 (configuredPlacementCircleDiameter = 60; configuredPlacementCircleRadius = 30), and L264-L269 (BoltPatternRequirement)",
+        "judgment": "The specification does not explicitly state whether '60 mm placement circle' denotes a 60 mm diameter (pitch circle diameter) or a 60 mm radius. The model interprets 60 mm as the diameter (radius = 30 mm), which is standard bolt-circle convention but requires confirmation against design intent."
+      },
+      {
+        "category": "element",
+        "verdict": "needs_review",
+        "severity": "low",
+        "issue_type": "untyped_units_and_comment_only_datum_axes",
+        "requirement_quote": "Instantiate a vehicle with a millimeter datum at the chassis bottom center (+X forward, +Z upward)",
+        "source_evidence": "L005 (attribute inch = 25.4), L007-L016 (CoordinateFrame with untyped x, y, z, rx, ry, rz and doc comment for mm/deg/+X/+Y/+Z), and L091-L100 (Vehicle.datum with millimeter and +X/+Z only in doc comment)",
+        "judgment": "All geometric dimensions, coordinates, and rotations are untyped scalars with millimeter/degree units and axis orientation (+X forward, +Z upward) recorded only in doc comments rather than formal SI/ISQ quantity types or explicit coordinate basis structures. While unitless scalar conventions are a common lightweight SysML v2 idiom, formal unit enforcement is absent."
+      }
+    ]
+  }
+}

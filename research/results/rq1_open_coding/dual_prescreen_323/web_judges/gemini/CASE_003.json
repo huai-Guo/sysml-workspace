@@ -1,0 +1,40 @@
+{
+  "case_id": "CASE_003",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The model captures the structural types and sequential ordering of shutdown steps, but completely stubs out the actual SysML v2 lifecycle termination actions in comments and fails to bind terminateProcessing's targetProcessor input parameter to either sub-action.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_workflow_termination_action",
+        "requirement_quote": "first, it forcibly terminates the referenced workflow process executing on the processor",
+        "source_evidence": "L010-L014 (`action def ForceTerminateWorkflowProcess`) contains only an input parameter (`L011: in part targetProcessor : Processor;`) and comments; the actual termination action is commented out at L013 (`// terminate targetProcessor.activeWorkflowProcess;`). No active `terminate` action usage exists anywhere in the model.",
+        "judgment": "The first termination step is stubbed out with no formal behavioral body. Leaving the SysML v2 `terminate` statement commented out fails to model explicit lifecycle termination of `activeWorkflowProcess`."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "stubbed_processor_termination_action",
+        "requirement_quote": "second, it terminates the processor component itself, halting all internal processing activities.",
+        "source_evidence": "L016-L020 (`action def TerminateProcessorComponent`) contains only an input parameter (`L017: in part targetProcessor : Processor;`) and comments; the actual termination action is commented out at L019 (`// terminate targetProcessor;`). No active `terminate` action usage exists anywhere in the model.",
+        "judgment": "The second termination step is stubbed out with no formal behavioral body. Leaving the SysML v2 `terminate` statement commented out fails to model explicit lifecycle termination of the `Processor` component."
+      },
+      {
+        "category": "relation",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "unbound_input_parameter",
+        "requirement_quote": "a dedicated termination operation named terminateProcessing accepts a target processor instance as an input parameter. When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.",
+        "source_evidence": "In `action def terminateProcessing` (L022-L032), `L023: in part targetProcessor : Processor;` is never bound or connected to `L026: action forceTerminateWorkflowProcess : ForceTerminateWorkflowProcess;` or `L029: action terminateProcessorComponent : TerminateProcessorComponent;`. Checked L022-L032: no parameter binding (`in targetProcessor = ...`), `bind`, or `flow` statement links L023 to the `targetProcessor` inputs declared at L011 and L017.",
+        "judgment": "In SysML v2, identically named parameters on an enclosing action and its sub-actions are not implicitly bound. Because `terminateProcessing.targetProcessor` is never routed to either sub-action, the target processor input is disconnected from both termination steps."
+      }
+    ]
+  }
+}

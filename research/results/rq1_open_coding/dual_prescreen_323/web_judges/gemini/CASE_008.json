@@ -1,0 +1,40 @@
+{
+  "case_id": "CASE_008",
+  "prescreen_model": "gemini/neon",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "major_defects",
+    "summary": "The candidate model captures the occurrence hierarchy, ownership/reference distinctions, typing, and subsetting, but systematically replaces every specified discrete snapshot and continuous timeslice with generic occurrence usages. This omits SysML v2 temporal portion semantics (snapshot and timeslice) across Occ, Ind, and ind.",
+    "findings": [
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "wrong_occurrence_portion_kind",
+        "requirement_quote": "A general occurrence type Occ contains an attribute a, a referenced occurrence occ1 of type Occ, an owned occurrence occ2 of type Occ, an item x, a part y, an individual snapshot s of type Ind, and a timeslice t.",
+        "source_evidence": "L007: `individual occurrence s : Ind;` and L008: `occurrence t;` (inside L001-L009 `occurrence def Occ`).",
+        "judgment": "Both temporal portions in Occ are modeled with the generic `occurrence` keyword instead of `snapshot` and `timeslice`. In SysML v2, generic `occurrence` usages are sub-occurrences rather than temporal portions (`isPortion = true`), so L007 must be `individual snapshot s : Ind;` and L008 must be `timeslice t;`."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "wrong_occurrence_portion_kind",
+        "requirement_quote": "To capture unique entity lifetimes, an individual occurrence type Ind encapsulates a snapshot s2 and a timeslice t2.",
+        "source_evidence": "L012: `occurrence s2;` and L013: `occurrence t2;` (inside L011-L014 `individual occurrence def Ind`).",
+        "judgment": "Neither `s2` nor `t2` is declared with its required SysML v2 portion kind. Declaring them as generic `occurrence` usages loses the instantaneous snapshot and continuous timeslice semantics; L012 must be `snapshot s2;` and L013 must be `timeslice t2;`."
+      },
+      {
+        "category": "element",
+        "verdict": "defect",
+        "severity": "high",
+        "issue_type": "wrong_occurrence_portion_kind",
+        "requirement_quote": "An individual instance ind conforms to both Ind and Occ, incorporating a snapshot s3, an individual timeslice t3 derived from ind itself, and an individual snapshot s4 of type Ind.",
+        "source_evidence": "L023: `occurrence s3;`, L024: `individual occurrence t3 :> ind;`, and L025: `individual occurrence s4 : Ind;` (inside L022-L026 `individual occurrence ind : Ind, Occ`).",
+        "judgment": "While `ind`'s typing (`: Ind, Occ`), `t3`'s subsetting (`:> ind`), and `s4`'s typing (`: Ind`) are present, all three nested elements use generic `occurrence` instead of temporal portion keywords. They must be modeled as `snapshot s3;` (L023), `individual timeslice t3 :> ind;` (L024), and `individual snapshot s4 : Ind;` (L025)."
+      }
+    ]
+  }
+}

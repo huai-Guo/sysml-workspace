@@ -1,0 +1,12 @@
+{
+  "case_id": "CASE_021",
+  "prescreen_model": "chatgpt/6.2sol",
+  "prompt_version": "kimi_prescreen_v1",
+  "parse_ok": true,
+  "error": null,
+  "parsed": {
+    "overall_verdict": "clean",
+    "summary": "The candidate SysML v2 model faithfully covers the specified design-level and detailed-level hierarchies, attributes, ports, actions, multiplicities, and all eight semantic metadata tags with their corresponding global prototype references. The specialization and subsetting relationships adequately represent the required refinements, and no explicitly specified structural elements, semantic relationships, or formal constraints are missing.",
+    "findings": []
+  }
+}
