@@ -1,0 +1,323 @@
+[
+  {
+    "pair_id": "H3_PAIR_001",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_010",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_010",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unattached_package_metadata"
+    ],
+    "newly_covered_obligations": [
+      "metadata::attached_metadata_annotation"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_002",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_018",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_018",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::wheel"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_003",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_035",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_035",
+    "model_a_role": "before_valid",
+    "model_b_role": "after_d4",
+    "after_is": "B",
+    "m6_missing_codes": [
+      "requirement_group_missing_require"
+    ],
+    "newly_covered_obligations": [
+      "constraint::requirement_group_require::hybridsuvspec"
+    ],
+    "delta_entity_f1": 0.0409,
+    "delta_relation_f1": 0.0531
+  },
+  {
+    "pair_id": "H3_PAIR_004",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_074",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_074",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::transport2"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_005",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_083",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_083",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "terminate_wrong_enclosing_scope"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_enclosing_scope"
+    ],
+    "delta_entity_f1": -0.0144,
+    "delta_relation_f1": 0.0017
+  },
+  {
+    "pair_id": "H3_PAIR_006",
+    "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_084",
+    "generator_model": "dashscope/deepseek-v4.1-flash",
+    "sample_id": "dev_src04_084",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "missing_terminate_action"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_action"
+    ],
+    "delta_entity_f1": 0.0139,
+    "delta_relation_f1": 0.1269
+  },
+  {
+    "pair_id": "H3_PAIR_007",
+    "item_key": "doubao-seed-2.1-pro::dev_src04_074",
+    "generator_model": "doubao-seed-2.1-pro",
+    "sample_id": "dev_src04_074",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::transport2"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_008",
+    "item_key": "hy4::dev_src04_007",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_007",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "connection_end_multiplicity_offloaded"
+    ],
+    "newly_covered_obligations": [
+      "relation::connection_end_multiplicity::productselection",
+      "relation::connection_end_multiplicity::productselectionwithnamedends"
+    ],
+    "delta_entity_f1": -0.0032,
+    "delta_relation_f1": -0.0007
+  },
+  {
+    "pair_id": "H3_PAIR_009",
+    "item_key": "hy4::dev_src04_010",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_010",
+    "model_a_role": "before_valid",
+    "model_b_role": "after_d4",
+    "after_is": "B",
+    "m6_missing_codes": [
+      "unattached_package_metadata"
+    ],
+    "newly_covered_obligations": [
+      "metadata::attached_metadata_annotation"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": -0.0057
+  },
+  {
+    "pair_id": "H3_PAIR_010",
+    "item_key": "hy4::dev_src04_018",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_018",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::boxgeometry",
+      "constraint::asserted_part_constraints::chassis",
+      "constraint::asserted_part_constraints::coordinateframe",
+      "constraint::asserted_part_constraints::cylindergeometry",
+      "constraint::asserted_part_constraints::frametransform",
+      "constraint::asserted_part_constraints::lugbolt",
+      "constraint::asserted_part_constraints::vehicle",
+      "constraint::asserted_part_constraints::wheel"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_011",
+    "item_key": "hy4::dev_src04_074",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_074",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::transport2"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_012",
+    "item_key": "hy4::dev_src04_083",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_083",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "terminate_wrong_enclosing_scope"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_enclosing_scope"
+    ],
+    "delta_entity_f1": -0.0087,
+    "delta_relation_f1": 0.0065
+  },
+  {
+    "pair_id": "H3_PAIR_013",
+    "item_key": "hy4::dev_src04_084",
+    "generator_model": "hy4",
+    "sample_id": "dev_src04_084",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "missing_terminate_action"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_action"
+    ],
+    "delta_entity_f1": 0.2418,
+    "delta_relation_f1": 0.1755
+  },
+  {
+    "pair_id": "H3_PAIR_014",
+    "item_key": "qwen4-max::dev_src04_035",
+    "generator_model": "qwen4-max",
+    "sample_id": "dev_src04_035",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "requirement_group_missing_require"
+    ],
+    "newly_covered_obligations": [
+      "constraint::requirement_group_require::hybridsuvspec"
+    ],
+    "delta_entity_f1": -0.008,
+    "delta_relation_f1": 0.0271
+  },
+  {
+    "pair_id": "H3_PAIR_015",
+    "item_key": "qwen4-max::dev_src04_083",
+    "generator_model": "qwen4-max",
+    "sample_id": "dev_src04_083",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "missing_terminate_action"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_action"
+    ],
+    "delta_entity_f1": 0.0117,
+    "delta_relation_f1": -0.0054
+  },
+  {
+    "pair_id": "H3_PAIR_016",
+    "item_key": "qwen4-max::dev_src04_084",
+    "generator_model": "qwen4-max",
+    "sample_id": "dev_src04_084",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "missing_terminate_action"
+    ],
+    "newly_covered_obligations": [
+      "lifecycle::terminate_action"
+    ],
+    "delta_entity_f1": 0.003,
+    "delta_relation_f1": 0.0614
+  },
+  {
+    "pair_id": "H3_PAIR_017",
+    "item_key": "qwen4-max::dev_src05_092",
+    "generator_model": "qwen4-max",
+    "sample_id": "dev_src05_092",
+    "model_a_role": "before_valid",
+    "model_b_role": "after_d4",
+    "after_is": "B",
+    "m6_missing_codes": [
+      "unasserted_part_constraint"
+    ],
+    "newly_covered_obligations": [
+      "constraint::asserted_part_constraints::engine",
+      "constraint::asserted_part_constraints::lawnmower"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  },
+  {
+    "pair_id": "H3_PAIR_018",
+    "item_key": "zhipu/glm-5.4::dev_src04_059",
+    "generator_model": "zhipu/glm-5.4",
+    "sample_id": "dev_src04_059",
+    "model_a_role": "after_d4",
+    "model_b_role": "before_valid",
+    "after_is": "A",
+    "m6_missing_codes": [
+      "temporal_portion_degraded_to_occurrence"
+    ],
+    "newly_covered_obligations": [
+      "temporal::portion_kind::snapshot::s",
+      "temporal::portion_kind::snapshot::s2",
+      "temporal::portion_kind::snapshot::s3",
+      "temporal::portion_kind::snapshot::s4",
+      "temporal::portion_kind::timeslice::t",
+      "temporal::portion_kind::timeslice::t2",
+      "temporal::portion_kind::timeslice::t3"
+    ],
+    "delta_entity_f1": 0.0,
+    "delta_relation_f1": 0.0
+  }
+]

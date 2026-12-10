@@ -72,5 +72,15 @@
     "members": [
       "research/results/rq1_open_coding/qwen_prescreen_323/qwen_prescreen_323.jsonl"
     ]
+  },
+  "h3_semantic_polish_raw.tar.xz": {
+    "archive": "h3_semantic_polish_raw.tar.xz",
+    "sha256": "f85d543e0cf38639427cd0cf4524f31d2c4070501929bfe8b6abbeea216c145a",
+    "compressed_bytes": 214476,
+    "raw_bytes": 12596069,
+    "files": [
+      "h3_d4_off.jsonl",
+      "h3_d4_on.jsonl"
+    ]
   }
 }
