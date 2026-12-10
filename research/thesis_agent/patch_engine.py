@@ -27,7 +27,11 @@ from sysml_workspace.parser.contracts import SysMLValidationResult
 
 from research.eval.prompts import extract_sysml_source
 from research.thesis_agent.config import ThesisAgentConfig
-from research.thesis_agent.diagnostics import scoped_errors
+from research.thesis_agent.diagnostics import (
+    map_diagnostic_scopes,
+    scoped_errors,
+    utf16_to_char_offset,
+)
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 _MARKER_DETECT_RE = re.compile(r"<<<\s*(?:BLOCK|IMPORTS|END)\b", re.IGNORECASE)
@@ -143,6 +147,75 @@ def find_package_import_slots(source: str) -> dict[str, int]:
     return slots
 
 
+def scan_package_import_statements(source: str) -> list[dict[str, Any]]:
+    """
+    Locate exact package-level `import ...;` statements inside uniquely-named `Package` spans
+    (outside any non-Package block, comment/string-safe).
+    """
+    all_spans = scan_sysml_blocks(source)
+    pkg_spans = [s for s in all_spans if s.kind == "Package" and s.is_block]
+    pkg_counts = Counter(s.qualified_name for s in pkg_spans)
+    unique_pkgs = [s for s in pkg_spans if pkg_counts[s.qualified_name] == 1]
+    non_pkg_blocks = [s for s in all_spans if s.kind != "Package" and s.is_block]
+
+    masked = _strip_comments_and_strings(source)
+    # Precompute 1-based line starts
+    line_starts = [0]
+    for idx, ch in enumerate(source):
+        if ch == "\n":
+            line_starts.append(idx + 1)
+
+    def _line_of(off: int) -> int:
+        lo, hi = 0, len(line_starts) - 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if line_starts[mid] <= off:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        return max(1, hi + 1)
+
+    raw_imports: list[dict[str, Any]] = []
+    imp_pat = re.compile(r"(?:(?:private|public)\s+)?import\s+[^;{}\r\n]+;")
+    for m in imp_pat.finditer(masked):
+        s_off, e_off = m.start(), m.end()
+        # Exclude imports inside any non-Package block
+        if any(b.start_offset <= s_off and e_off <= b.end_offset for b in non_pkg_blocks):
+            continue
+        enclosing_pkgs = [p for p in unique_pkgs if p.start_offset <= s_off and e_off <= p.end_offset]
+        if not enclosing_pkgs:
+            continue
+        deepest_pkg = max(enclosing_pkgs, key=lambda p: p.depth)
+        ln = _line_of(s_off)
+        raw_imports.append(
+            {
+                "qualified_name": f"{deepest_pkg.qualified_name}::__import_L{ln}",
+                "package_qname": deepest_pkg.qualified_name,
+                "kind": "ImportStatement",
+                "name": f"__import_L{ln}",
+                "start_offset": s_off,
+                "end_offset": e_off,
+                "start_line": ln,
+                "end_line": _line_of(max(s_off, e_off - 1)),
+                "text": source[s_off:e_off],
+            }
+        )
+
+    # Keep only uniquely keyed import statements (skip multiple imports on the same line conservatively)
+    q_counts = Counter(item["qualified_name"] for item in raw_imports)
+    return [item for item in raw_imports if q_counts[item["qualified_name"]] == 1]
+
+
+def _is_valid_import_replacement(replacement: str) -> tuple[bool, str | None]:
+    """Validate that an import-statement replacement contains only valid import lines (or empty removal)."""
+    cleaned = _strip_comments_and_strings(replacement)
+    lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+    for ln in lines:
+        if not _IMPORT_STMT_RE.match(ln):
+            return False, "unauthorized_import_patch"
+    return True, None
+
+
 def _is_balanced_single_block(replacement: str, expected_name: str, expected_kind: str) -> tuple[bool, str | None]:
     """
     Verify replacement text contains a single brace-balanced declaration matching the authorized
@@ -204,8 +277,35 @@ def build_authorization_plan(
     block_errors: dict[str, int] = snap["block_errors"]
     block_hashes: dict[str, str] = snap["block_sha256"]
     errored_blocks = sorted(q for q, cnt in block_errors.items() if cnt > 0)
-    unscoped_errors = int(snap["unscoped_errors"])
     dup_block_errors = int(snap["duplicate_block_errors"])
+
+    # Locate exact package-level `import ...;` statements that own diagnostics outside non-Package blocks
+    pkg_imports = scan_package_import_statements(source)
+    unique_non_pkg_set = set(span_by_qname)
+    unique_pkg_set = set(pkg_slots_all)
+    errored_import_spans: dict[str, dict[str, Any]] = {}
+    truly_unscoped_errors = 0
+    for d in val_result.diagnostics:
+        if d.severity != "error":
+            continue
+        bq, _, in_dup = map_diagnostic_scopes(source, d, all_spans, unique_non_pkg_set, unique_pkg_set)
+        if bq is not None:
+            continue
+        if in_dup:
+            truly_unscoped_errors += 1
+            continue
+        char_off = utf16_to_char_offset(source, d.offset if isinstance(d.offset, int) else None)
+        matched_imp = None
+        if char_off is not None:
+            for imp in pkg_imports:
+                if imp["start_offset"] <= char_off < imp["end_offset"]:
+                    matched_imp = imp
+                    break
+        if matched_imp is not None:
+            errored_import_spans[matched_imp["qualified_name"]] = matched_imp
+        else:
+            truly_unscoped_errors += 1
+    unscoped_errors = truly_unscoped_errors
 
     def _fallback(status: str, reason: str) -> dict[str, Any]:
         return {
@@ -214,6 +314,7 @@ def build_authorization_plan(
             "scope_enforced": False,
             "block_patch_compatible": False,
             "errored_blocks": errored_blocks,
+            "errored_import_statements": sorted(errored_import_spans),
             "expanded_blocks": [],
             "expansion_reasons": {},
             "allowed_blocks": errored_blocks,
@@ -236,9 +337,9 @@ def build_authorization_plan(
         return _fallback("fallback_ambiguous_scope", "error_in_duplicate_block")
     if unscoped_errors > 0:
         return _fallback("fallback_ambiguous_scope", "unscoped_diagnostics_present")
-    if not errored_blocks:
+    if not errored_blocks and not errored_import_spans:
         return _fallback("fallback_unscoped", "no_errored_blocks")
-    if len(unique_spans) <= 1:
+    if len(unique_spans) <= 1 and not errored_import_spans:
         return _fallback("fallback_unscoped", "insufficient_unique_blocks")
 
     clean_slices = {
@@ -280,7 +381,7 @@ def build_authorization_plan(
                 expanded.add(other_q)
                 expansion_reasons[other_q].append(f"references:{eq}")
 
-    total_blocks = len(unique_spans)
+    total_blocks = max(1, len(unique_spans))
     allowed_set = set(errored_blocks) | expanded
     if len(allowed_set) / total_blocks > config.max_scope_block_ratio:
         allowed_set = set(errored_blocks)
@@ -288,7 +389,9 @@ def build_authorization_plan(
         expansion_reasons = defaultdict(list)
 
     locked_set = set(span_by_qname) - allowed_set
-    if not locked_set or (len(allowed_set) / total_blocks > config.max_scope_block_ratio):
+    if (not locked_set or (len(allowed_set) / total_blocks > config.max_scope_block_ratio)) and (
+        not errored_import_spans or not locked_set
+    ):
         return _fallback("fallback_unscoped", "scope_ratio_exceeded_or_no_locked_blocks")
 
     # Resolve parent-child relationships strictly per M4 spec:
@@ -320,7 +423,11 @@ def build_authorization_plan(
                 locked_ancestors_of_allowed.add(lq)
                 break
 
-    raw_allowed_intervals = [(span_by_qname[q].start_offset, span_by_qname[q].end_offset) for q in sorted(allowed_set)]
+    raw_allowed_intervals = [
+        (span_by_qname[q].start_offset, span_by_qname[q].end_offset) for q in sorted(allowed_set)
+    ] + [
+        (int(imp["start_offset"]), int(imp["end_offset"])) for _, imp in sorted(errored_import_spans.items())
+    ]
     merged_allowed = _merge_intervals(raw_allowed_intervals)
     writable_intervals = _subtract_intervals(merged_allowed, locked_descendant_spans)
     protected_intervals = _complement_intervals(len(source), writable_intervals)
@@ -341,7 +448,7 @@ def build_authorization_plan(
         if not enclosed_by_allowed:
             outer_allowed.append(aq)
 
-    # Determine authorized package import slots (packages enclosing any allowed block)
+    # Determine authorized package import slots (packages enclosing any allowed block or errored import)
     authorized_import_slots: dict[str, int] = {}
     pkg_spans = [s for s in all_spans if s.kind == "Package" and s.is_block and s.qualified_name in pkg_slots_all]
     for aq in allowed_set:
@@ -352,6 +459,10 @@ def build_authorization_plan(
         if enclosing_pkgs:
             deepest_pkg = max(enclosing_pkgs, key=lambda p: p.depth)
             authorized_import_slots[deepest_pkg.qualified_name] = pkg_slots_all[deepest_pkg.qualified_name]
+    for imp in errored_import_spans.values():
+        pq = imp["package_qname"]
+        if pq in pkg_slots_all:
+            authorized_import_slots[pq] = pkg_slots_all[pq]
 
     has_locked_descendants = bool(locked_descendants)
     if has_locked_descendants:
@@ -374,6 +485,8 @@ def build_authorization_plan(
             }
             for q in outer_allowed
         }
+        for imp_q, imp in sorted(errored_import_spans.items()):
+            target_spans[imp_q] = dict(imp)
 
     # Strict locked_hashes for non-ancestor locked blocks (locked ancestors are protected via complement segments)
     strict_locked_blocks = sorted(locked_set - locked_ancestors_of_allowed)
@@ -385,6 +498,7 @@ def build_authorization_plan(
         "scope_enforced": True,
         "block_patch_compatible": block_patch_compatible,
         "errored_blocks": errored_blocks,
+        "errored_import_statements": sorted(errored_import_spans),
         "expanded_blocks": sorted(expanded),
         "expansion_reasons": {k: sorted(v) for k, v in sorted(expansion_reasons.items())},
         "allowed_blocks": sorted(allowed_set),
@@ -546,6 +660,15 @@ def verify_candidate_boundaries(
                 {"expected_gaps": len(ordered_targets), "observed_gaps": len(gaps)},
             )
         for sp, gap_text in zip(ordered_targets, gaps, strict=True):
+            if sp.get("kind") == "ImportStatement":
+                ok_imp, imp_err = _is_valid_import_replacement(gap_text)
+                if not ok_imp:
+                    return (
+                        False,
+                        imp_err or "unauthorized_import_patch",
+                        {"block": sp["qualified_name"]},
+                    )
+                continue
             ok_blk, err_code = _is_balanced_single_block(gap_text, sp["name"], sp["kind"])
             if not ok_blk:
                 return (
@@ -669,7 +792,8 @@ def parse_block_patches(raw_content: str | None) -> dict[str, Any]:
                             "imports": {},
                             "error": f"duplicate_block_target:{target}",
                         }
-                    if not body.strip():
+                    # Allow empty body ONLY for deleting a broken package-level import statement (`::__import_L...`)
+                    if not body.strip() and "::__import_L" not in target:
                         return {
                             "status": "malformed_patch",
                             "blocks": {},
@@ -877,6 +1001,17 @@ def apply_block_patch_plan(
         # Validate each block replacement is complete, balanced, and adds no unauthorized siblings
         for qname, repl in blocks_in.items():
             sp = target_spans[qname]
+            if sp.get("kind") == "ImportStatement":
+                ok_imp, err_code = _is_valid_import_replacement(repl)
+                if not ok_imp:
+                    return "", {
+                        "ok": False,
+                        "reason": err_code or "unauthorized_import_patch",
+                        "details": {"block": qname},
+                        "patch_mode": "explicit_block_patch",
+                        "protected_bytes_verified": False,
+                    }
+                continue
             ok_blk, err_code = _is_balanced_single_block(repl, sp["name"], sp["kind"])
             if not ok_blk:
                 return "", {

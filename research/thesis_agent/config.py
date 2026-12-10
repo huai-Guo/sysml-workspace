@@ -27,6 +27,7 @@ class ThesisAgentConfig:
     enable_truncation_recovery: bool = True
     enable_deterministic_pre_repair: bool = True
     enable_scoped_repair_and_rollback: bool = True
+    enable_content_guard: bool = True
     enable_semantic_polish: bool = True
     diagnostic_mode: str = "staged_clustered"
     patch_protocol: str = "block_patch"
@@ -61,6 +62,8 @@ class ThesisAgentConfig:
             return cls(enable_deterministic_pre_repair=False)
         if key == "no_scope_guard":
             return cls(enable_scoped_repair_and_rollback=False)
+        if key == "no_content_guard":
+            return cls(enable_content_guard=False)
         if key == "no_semantic_polish":
             return cls(enable_semantic_polish=False)
         if key == "raw_flat_diag":

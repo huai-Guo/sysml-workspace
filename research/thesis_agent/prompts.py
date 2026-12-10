@@ -18,11 +18,15 @@ _COMPACT_RECOVERY_SYSTEM_PROMPT = (
 )
 
 _BLOCK_PATCH_SYSTEM_PROMPT = (
-    "Output ONLY authorized OMG SysML v2 block patches using exact markers:\n"
-    "<<<BLOCK Qualified::BlockName>>>\n"
-    "<complete updated declaration for that block>\n"
+    "Output ONLY authorized OMG SysML v2 patches using exact markers:\n"
+    "<<<BLOCK Qualified::TargetName>>>\n"
+    "<complete updated declaration (or updated/empty import line for __import_L* targets)>\n"
     "<<<END>>>\n"
-    "Emit one block section per modified authorized block. Do NOT output commentary or unrelated blocks."
+    "If you need to add new package-level import statements to an authorized package, optionally emit:\n"
+    "<<<IMPORTS PackageName>>>\n"
+    "private import LibraryOrPackage::*;\n"
+    "<<<END>>>\n"
+    "Emit sections ONLY for modified authorized targets. Do NOT output commentary or unrelated blocks."
 )
 
 _WHOLE_FILE_SCOPED_SYSTEM_PROMPT = (
@@ -207,8 +211,14 @@ def build_path_c_scoped_messages(
     if block_patch_ready:
         target_spans: dict[str, dict[str, Any]] = plan.get("target_spans") or {}
         targets_text = "\n\n".join(
-            f"Target `{q}` (lines {sp['start_line']}-{sp['end_line']}):\n```sysml\n{sp['text']}\n```"
+            f"Target `{q}` ({sp.get('kind')}, lines {sp['start_line']}-{sp['end_line']}):\n```sysml\n{sp['text']}\n```"
             for q, sp in target_spans.items()
+        )
+        auth_import_pkgs = sorted((plan.get("authorized_import_slots") or {}).keys())
+        import_note = (
+            f"\nAuthorized packages for optional `<<<IMPORTS PackageName>>>` additions: {', '.join(auth_import_pkgs)}\n"
+            if auth_import_pkgs
+            else ""
         )
         return [
             {"role": "system", "content": _BLOCK_PATCH_SYSTEM_PROMPT},
@@ -219,9 +229,10 @@ def build_path_c_scoped_messages(
                     f"Specification:\n{requirement_prompt.strip()}\n\n"
                     f"Current SysML v2 source (read-only context):\n```sysml\n{current_source.strip()}\n```\n\n"
                     f"Semantic/contract diagnostics:\n{diags_text}\n\n"
-                    f"Authorized editable blocks:\n{targets_text}\n\n"
+                    f"Authorized editable targets:\n{targets_text}\n"
+                    f"{import_note}\n"
                     f"{lib_guide}{cards_section}\n\n"
-                    "Output ONLY <<<BLOCK Qualified::Name>>> ... <<<END>>> sections for the authorized block(s) you modify."
+                    "Output ONLY <<<BLOCK Qualified::TargetName>>> ... <<<END>>> (and optional <<<IMPORTS PackageName>>> ... <<<END>>>) for modified authorized targets."
                 ),
             },
         ]
@@ -258,12 +269,31 @@ def build_path_d_polish_messages(
     requirement_prompt: str,
     current_source: str,
     high_findings: list[dict[str, Any]],
+    obligations: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str]]:
-    """Path D: targeted 1-round completion of high-confidence internal static findings (D4)."""
-    findings_text = "\n".join(
-        f"{idx}. [{f.get('code')}] ({f.get('target')}): {f.get('message')}"
-        for idx, f in enumerate(high_findings, start=1)
-    )
+    """Path D: targeted 1-round completion of evidence-grounded missing obligations (M6)."""
+    findings_lines: list[str] = []
+    for idx, f in enumerate(high_findings, start=1):
+        sent = str(f.get("requirement_sentence") or "").strip()
+        sent_note = f' | Spec sentence: "{sent}"' if sent else ""
+        findings_lines.append(
+            f"{idx}. [{f.get('code')}] ({f.get('target')}): {f.get('message')}{sent_note}"
+        )
+    findings_text = "\n".join(findings_lines)
+
+    covered_obs = [
+        ob for ob in (obligations or []) if ob.get("status") == "covered"
+    ]
+    covered_note = ""
+    if covered_obs:
+        covered_items = "\n".join(
+            f"- [{ob.get('code')}] {ob.get('target')}"
+            for ob in covered_obs[:12]
+        )
+        covered_note = (
+            f"\nAlready-verified obligations (MUST remain satisfied and intact):\n{covered_items}\n"
+        )
+
     return [
         {"role": "system", "content": REPAIR_SYSTEM_PROMPT},
         {
@@ -271,9 +301,11 @@ def build_path_d_polish_messages(
             "content": (
                 f"Specification:\n{requirement_prompt.strip()}\n\n"
                 f"Current compilable SysML v2 source:\n```sysml\n{current_source.strip()}\n```\n\n"
-                f"Detected explicit omissions:\n{findings_text}\n\n"
-                "Add the missing formal constructs without breaking compilation or deleting existing elements. "
-                "Return the complete SysML v2 source code."
+                f"Detected missing verifiable obligations:\n{findings_text}\n"
+                f"{covered_note}\n"
+                "Add the missing formal connections, flows, transitions, or constraints for the listed obligations "
+                "using the existing located elements, without breaking compilation, renaming/deleting existing elements, "
+                "or regressing any already-verified obligation. Return the complete SysML v2 source code."
             ),
         },
     ]

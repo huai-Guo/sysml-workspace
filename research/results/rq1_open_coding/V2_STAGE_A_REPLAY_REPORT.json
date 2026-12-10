@@ -10,29 +10,29 @@
       "path_a_truncation_recovery": 51
     },
     "path_c_plan_status_counts": {
-      "fallback_ambiguous_scope": 110,
-      "scoped_compatible_only": 32,
-      "scoped_patch_ready": 55,
-      "fallback_unscoped": 17
+      "fallback_unscoped": 18,
+      "scoped_patch_ready": 110,
+      "scoped_compatible_only": 46,
+      "fallback_ambiguous_scope": 40
     },
     "path_c_fallback_reasons": {
-      "unscoped_diagnostics_present": 105,
-      "parent_with_locked_descendants": 32,
-      "insufficient_unique_blocks": 10,
-      "scope_ratio_exceeded_or_no_locked_blocks": 7,
+      "scope_ratio_exceeded_or_no_locked_blocks": 11,
+      "parent_with_locked_descendants": 46,
+      "unscoped_diagnostics_present": 35,
+      "insufficient_unique_blocks": 7,
       "error_in_duplicate_block": 5
     },
-    "path_c_duplicate_block_states": 5,
-    "path_c_child_in_locked_parent_patchable": 9,
-    "path_c_parent_with_locked_descendant_compat": 32,
+    "path_c_duplicate_block_states": 6,
+    "path_c_child_in_locked_parent_patchable": 18,
+    "path_c_parent_with_locked_descendant_compat": 46,
     "source_interval_partition_invariant_failures": 0,
     "contradictory_lock_failures": 0,
     "path_b_raw_syntax_errors": 7197,
-    "path_b_clustered_items": 3700,
-    "path_b_compression_ratio": 1.945,
+    "path_b_clustered_items": 3795,
+    "path_b_compression_ratio": 1.896,
     "path_c_raw_semantic_errors": 2613,
-    "path_c_clustered_items": 893,
-    "path_c_compression_ratio": 2.926
+    "path_c_clustered_items": 961,
+    "path_c_compression_ratio": 2.719
   },
   "m5_became_valid_layer_accounting": {
     "total_transitions_becoming_valid": 238,

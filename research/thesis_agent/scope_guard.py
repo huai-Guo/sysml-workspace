@@ -14,6 +14,7 @@ from typing import Any
 
 from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
 from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
+from sysml_workspace.parser.validator import SysMLValidatorTimeoutError
 
 from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.diagnostics import (
@@ -507,11 +508,21 @@ class CandidateSnapshot:
     semantic_model: dict[str, Any] | None = None
     partial_model: dict[str, Any] | None = None
     audit_findings: list[dict[str, Any]] = field(default_factory=list)
+    obligations: list[dict[str, Any]] = field(default_factory=list)
+    inspection_notes: list[dict[str, Any]] = field(default_factory=list)
     pre_repair_ops: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def audit_high_count(self) -> int:
         return sum(1 for f in self.audit_findings if f.get("confidence") == "high")
+
+    @property
+    def missing_obligation_ids(self) -> list[str]:
+        return [
+            str(ob["obligation_id"])
+            for ob in self.obligations
+            if ob.get("status") == "missing" and ob.get("confidence") == "high" and ob.get("obligation_id")
+        ]
 
 
 def build_candidate_snapshot(
@@ -522,6 +533,8 @@ def build_candidate_snapshot(
     truncated: bool,
     val_result: SysMLValidationResult | None,
     audit_findings: list[dict[str, Any]] | None = None,
+    obligations: list[dict[str, Any]] | None = None,
+    inspection_notes: list[dict[str, Any]] | None = None,
     pre_repair_ops: list[dict[str, Any]] | None = None,
 ) -> CandidateSnapshot:
     stmt_info = count_extended_statements(source)
@@ -545,6 +558,8 @@ def build_candidate_snapshot(
             semantic_model=None,
             partial_model=None,
             audit_findings=audit_findings or [],
+            obligations=obligations or [],
+            inspection_notes=inspection_notes or [],
             pre_repair_ops=pre_repair_ops or [],
         )
 
@@ -571,6 +586,8 @@ def build_candidate_snapshot(
         semantic_model=val_result.semantic_model,
         partial_model=val_result.partial_model,
         audit_findings=audit_findings or [],
+        obligations=obligations or [],
+        inspection_notes=inspection_notes or [],
         pre_repair_ops=pre_repair_ops or [],
     )
 
@@ -605,7 +622,21 @@ async def _validate_locked(
     expected_version: str,
 ) -> SysMLValidationResult:
     async with val_lock:
-        res = await validator.validate(source)
+        try:
+            res = await validator.validate(source)
+        except SysMLValidatorTimeoutError as exc:
+            return SysMLValidationResult(
+                valid=False,
+                validator_version=expected_version,
+                diagnostics=(
+                    SysMLDiagnostic(
+                        severity="error",
+                        kind="syntax",
+                        message=f"OMG Pilot validator timed out during pre-repair probe: {exc}",
+                    ),
+                ),
+                source_sha256=sha256(source.encode("utf-8")).hexdigest(),
+            )
     if res.validator_version != expected_version:
         raise RuntimeError(f"Expected Pilot {expected_version}, received {res.validator_version!r}")
     return res
@@ -924,8 +955,8 @@ def evaluate_candidate_acceptance(
     if best is None:
         return {"accepted": True, "reason": "initial_candidate", "details": {}, "block_audit": None}
 
-    # Layer 3: Three-trigger Content-Retention Guard (M5 / P4)
-    if config.enable_scoped_repair_and_rollback and best.modeling_total > 0:
+    # Layer 3: Three-trigger Content-Retention Guard (M5 / P4 / H2b)
+    if config.enable_scoped_repair_and_rollback and config.enable_content_guard and best.modeling_total > 0:
         drop_ratio = (best.modeling_total - cand.modeling_total) / best.modeling_total
 
         # Trigger 1: Extreme source-statement collapse (independent of partial AST entity_count!)
@@ -999,10 +1030,103 @@ def evaluate_candidate_acceptance(
             return {"accepted": False, "reason": "broke_valid_compilation", "details": {}, "block_audit": block_audit}
         return {"accepted": True, "reason": "ablation_unscoped_replace", "details": {}, "block_audit": block_audit}
 
-    # Layer 2: Staged Compile Progress + Semantic Polish Progress + Edited-Block Regression Check
+    # Layer 2: Staged Compile Progress + Strict S2 Obligation Progress + Edited-Block Regression Check
     if best.valid:
         if not cand.valid:
             return {"accepted": False, "reason": "broke_valid_compilation", "details": {}, "block_audit": block_audit}
+
+        if best.obligations:
+            best_by_id = {
+                str(ob["obligation_id"]): ob
+                for ob in best.obligations
+                if ob.get("obligation_id")
+            }
+            cand_by_id = {
+                str(ob["obligation_id"]): ob
+                for ob in cand.obligations
+                if ob.get("obligation_id")
+            }
+
+            # S2 Rule 1: Every previously covered obligation MUST remain covered (zero regression)
+            regressed_covered = sorted(
+                oid
+                for oid, ob in best_by_id.items()
+                if ob.get("status") == "covered"
+                and (
+                    cand_by_id.get(oid, {}).get("status") != "covered"
+                    or not cand_by_id.get(oid, {}).get("witness")
+                )
+            )
+            if regressed_covered:
+                return {
+                    "accepted": False,
+                    "reason": "semantic_polish_regressed_covered_obligation",
+                    "details": {
+                        "regressed_covered_obligations": regressed_covered,
+                        "before_covered": sum(1 for ob in best_by_id.values() if ob.get("status") == "covered"),
+                        "after_covered": sum(1 for ob in cand_by_id.values() if ob.get("status") == "covered"),
+                    },
+                    "block_audit": block_audit,
+                }
+
+            # S2 Rule 2: At least one targeted `missing` obligation MUST become `covered` with witness
+            # (`missing -> unverifiable` or disappearance does NOT count as improvement!)
+            targeted_ids = list(
+                route_info.get("targeted_obligation_ids")
+                or [
+                    oid
+                    for oid, ob in best_by_id.items()
+                    if ob.get("status") == "missing" and ob.get("confidence") == "high"
+                ]
+            )
+            newly_covered = sorted(
+                oid
+                for oid in targeted_ids
+                if best_by_id.get(oid, {}).get("status") == "missing"
+                and cand_by_id.get(oid, {}).get("status") == "covered"
+                and bool(cand_by_id.get(oid, {}).get("witness"))
+            )
+            turned_unverifiable = sorted(
+                oid
+                for oid in targeted_ids
+                if best_by_id.get(oid, {}).get("status") == "missing"
+                and cand_by_id.get(oid, {}).get("status") in {"unverifiable", None}
+            )
+            still_missing = sorted(
+                oid
+                for oid in targeted_ids
+                if best_by_id.get(oid, {}).get("status") == "missing"
+                and cand_by_id.get(oid, {}).get("status") == "missing"
+            )
+            if newly_covered:
+                return {
+                    "accepted": True,
+                    "reason": "semantic_polish_verified_coverage_gain",
+                    "details": {
+                        "targeted_obligations": targeted_ids,
+                        "newly_covered_obligations": newly_covered,
+                        "still_missing_obligations": still_missing,
+                        "turned_unverifiable_obligations": turned_unverifiable,
+                        "before_high_findings": best.audit_high_count,
+                        "after_high_findings": cand.audit_high_count,
+                    },
+                    "block_audit": block_audit,
+                }
+            return {
+                "accepted": False,
+                "reason": "semantic_polish_no_verified_coverage_gain",
+                "details": {
+                    "targeted_obligations": targeted_ids,
+                    "newly_covered_obligations": [],
+                    "still_missing_obligations": still_missing,
+                    "turned_unverifiable_obligations": turned_unverifiable,
+                    "before_high_findings": best.audit_high_count,
+                    "after_high_findings": cand.audit_high_count,
+                },
+                "block_audit": block_audit,
+            }
+
+        # Backward-compatible fallback only when synthetic snapshots omit `obligations`
         if cand.audit_high_count < best.audit_high_count:
             return {
                 "accepted": True,

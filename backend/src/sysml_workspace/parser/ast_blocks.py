@@ -7,9 +7,10 @@ available to locate the minimum enclosing scope for scoped repair.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
-from typing import Any, Iterable
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
 
 from .contracts import SysMLDiagnostic
 
@@ -34,30 +35,67 @@ class SysMLBlockSpan:
 
 
 _REJECT_PREFIX_RE = re.compile(
-    r"^(?:connection|connect|flow|transition|first|then|satisfy|verify|import|alias|comment|doc|entry|do|exit|bind|succession)\b"
+    r"^(?:connection(?!\s+def\b)|connect|flow(?!\s+def\b)|transition|first|then|satisfy|verify|"
+    r"import|alias|comment|doc|entry|do|exit|bind|succession|end)\b"
 )
 _MODIFIER_RE = re.compile(
-    r"^(?:(?:public|private|protected|abstract|variation|individual|ref|readonly|derived|in|out|inout)\s+)+"
+    r"^(?:(?:public|private|protected|abstract|variation|variant|individual|ref|"
+    r"readonly|derived|in|out|inout|constant|ordered|nonunique|standard|library)\s+)+"
 )
 
+_ID = r"([A-Za-z_][A-Za-z0-9_]*)"
+_OPT_SHORT = r"(?:<[^>]+>\s*)?"
+
 _HEADER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"^package\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "Package"),
-    (re.compile(r"^part\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "PartDefinition"),
-    (re.compile(r"^port\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "PortDefinition"),
-    (re.compile(r"^item\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "ItemDefinition"),
-    (re.compile(r"^attribute\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "AttributeDefinition"),
-    (re.compile(r"^state\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "StateDefinition"),
-    (re.compile(r"^action\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "ActionDefinition"),
-    (re.compile(r"^constraint\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "ConstraintDefinition"),
-    (re.compile(r"^requirement\s+def\s+(?:<[^>]+>\s*)?([A-Za-z_][A-Za-z0-9_]*)\b"), "RequirementDefinition"),
-    (re.compile(r"^verification\s+def\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "VerificationCaseDefinition"),
-    (re.compile(r"^part\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "PartUsage"),
-    (re.compile(r"^port\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "PortUsage"),
-    (re.compile(r"^(?:exhibit\s+)?state\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "StateUsage"),
-    (re.compile(r"^(?:perform\s+)?action\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "ActionUsage"),
-    (re.compile(r"^constraint\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "ConstraintUsage"),
-    (re.compile(r"^requirement\s+(?:<[^>]+>\s*)?([A-Za-z_][A-Za-z0-9_]*)\b"), "RequirementUsage"),
-    (re.compile(r"^verification\s+([A-Za-z_][A-Za-z0-9_]*)\b"), "VerificationCaseUsage"),
+    (re.compile(rf"^package\s+{_ID}\b"), "Package"),
+    (re.compile(rf"^part\s+def\s+{_OPT_SHORT}{_ID}\b"), "PartDefinition"),
+    (re.compile(rf"^port\s+def\s+{_OPT_SHORT}{_ID}\b"), "PortDefinition"),
+    (re.compile(rf"^item\s+def\s+{_OPT_SHORT}{_ID}\b"), "ItemDefinition"),
+    (re.compile(rf"^attribute\s+def\s+{_OPT_SHORT}{_ID}\b"), "AttributeDefinition"),
+    (re.compile(rf"^(?:enum|enumeration)\s+def\s+{_OPT_SHORT}{_ID}\b"), "EnumerationDefinition"),
+    (re.compile(rf"^occurrence\s+def\s+{_OPT_SHORT}{_ID}\b"), "OccurrenceDefinition"),
+    (re.compile(rf"^metadata\s+def\s+{_OPT_SHORT}{_ID}\b"), "MetadataDefinition"),
+    (re.compile(rf"^connection\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConnectionDefinition"),
+    (re.compile(rf"^interface\s+def\s+{_OPT_SHORT}{_ID}\b"), "InterfaceDefinition"),
+    (re.compile(rf"^allocation\s+def\s+{_OPT_SHORT}{_ID}\b"), "AllocationDefinition"),
+    (re.compile(rf"^flow\s+def\s+{_OPT_SHORT}{_ID}\b"), "FlowDefinition"),
+    (re.compile(rf"^state\s+def\s+{_OPT_SHORT}{_ID}\b"), "StateDefinition"),
+    (re.compile(rf"^action\s+def\s+{_OPT_SHORT}{_ID}\b"), "ActionDefinition"),
+    (re.compile(rf"^(?:calc|calculation)\s+def\s+{_OPT_SHORT}{_ID}\b"), "CalculationDefinition"),
+    (re.compile(rf"^constraint\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConstraintDefinition"),
+    (re.compile(rf"^requirement\s+def\s+{_OPT_SHORT}{_ID}\b"), "RequirementDefinition"),
+    (re.compile(rf"^concern\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConcernDefinition"),
+    (re.compile(rf"^use\s+case\s+def\s+{_OPT_SHORT}{_ID}\b"), "UseCaseDefinition"),
+    (re.compile(rf"^analysis\s+def\s+{_OPT_SHORT}{_ID}\b"), "AnalysisCaseDefinition"),
+    (re.compile(rf"^verification\s+def\s+{_OPT_SHORT}{_ID}\b"), "VerificationCaseDefinition"),
+    (re.compile(rf"^case\s+def\s+{_OPT_SHORT}{_ID}\b"), "CaseDefinition"),
+    (re.compile(rf"^view\s+def\s+{_OPT_SHORT}{_ID}\b"), "ViewDefinition"),
+    (re.compile(rf"^viewpoint\s+def\s+{_OPT_SHORT}{_ID}\b"), "ViewpointDefinition"),
+    (re.compile(rf"^rendering\s+def\s+{_OPT_SHORT}{_ID}\b"), "RenderingDefinition"),
+    (re.compile(rf"^(?:assoc|association)\s+(?:def\s+)?{_OPT_SHORT}{_ID}\b"), "AssociationDefinition"),
+    (re.compile(rf"^(?:struct|datatype|class|classifier|metaclass|behavior|function|predicate)\s+{_OPT_SHORT}{_ID}\b"), "KerMLDefinition"),
+    (re.compile(rf"^part\s+{_OPT_SHORT}{_ID}\b"), "PartUsage"),
+    (re.compile(rf"^port\s+{_OPT_SHORT}{_ID}\b"), "PortUsage"),
+    (re.compile(rf"^item\s+{_OPT_SHORT}{_ID}\b"), "ItemUsage"),
+    (re.compile(rf"^attribute\s+{_OPT_SHORT}{_ID}\b"), "AttributeUsage"),
+    (re.compile(rf"^enum\s+{_OPT_SHORT}{_ID}\b"), "EnumerationUsage"),
+    (re.compile(rf"^occurrence\s+{_OPT_SHORT}{_ID}\b"), "OccurrenceUsage"),
+    (re.compile(rf"^metadata\s+{_OPT_SHORT}{_ID}\b"), "MetadataUsage"),
+    (re.compile(rf"^interface\s+{_OPT_SHORT}{_ID}\b"), "InterfaceUsage"),
+    (re.compile(rf"^allocation\s+{_OPT_SHORT}{_ID}\b"), "AllocationUsage"),
+    (re.compile(rf"^(?:exhibit\s+)?state\s+{_OPT_SHORT}{_ID}\b"), "StateUsage"),
+    (re.compile(rf"^(?:perform\s+)?action\s+{_OPT_SHORT}{_ID}\b"), "ActionUsage"),
+    (re.compile(rf"^(?:calc|calculation)\s+{_OPT_SHORT}{_ID}\b"), "CalculationUsage"),
+    (re.compile(rf"^(?:(?:assert|require|assume)\s+)?constraint\s+{_OPT_SHORT}{_ID}\b"), "ConstraintUsage"),
+    (re.compile(rf"^requirement\s+{_OPT_SHORT}{_ID}\b"), "RequirementUsage"),
+    (re.compile(rf"^concern\s+{_OPT_SHORT}{_ID}\b"), "ConcernUsage"),
+    (re.compile(rf"^use\s+case\s+{_OPT_SHORT}{_ID}\b"), "UseCaseUsage"),
+    (re.compile(rf"^analysis\s+{_OPT_SHORT}{_ID}\b"), "AnalysisCaseUsage"),
+    (re.compile(rf"^verification\s+{_OPT_SHORT}{_ID}\b"), "VerificationCaseUsage"),
+    (re.compile(rf"^case\s+{_OPT_SHORT}{_ID}\b"), "CaseUsage"),
+    (re.compile(rf"^view\s+{_OPT_SHORT}{_ID}\b"), "ViewUsage"),
+    (re.compile(rf"^viewpoint\s+{_OPT_SHORT}{_ID}\b"), "ViewpointUsage"),
+    (re.compile(rf"^rendering\s+{_OPT_SHORT}{_ID}\b"), "RenderingUsage"),
 )
 
 

@@ -1,0 +1,361 @@
+{
+  "split": "split1_dev_diag",
+  "num_samples": 75,
+  "models": [
+    "dashscope/deepseek-v4.1-flash",
+    "qwen4-max",
+    "zhipu/glm-5.4",
+    "moonshot/kimi-k3.1-pro"
+  ],
+  "d4_enabled": false,
+  "c0_r1_strata": {
+    "dashscope/deepseek-v4.1-flash": {
+      "valid_at_r1": 36,
+      "syntax_blocked": 23,
+      "syntax_clear_semantic": 16
+    },
+    "qwen4-max": {
+      "syntax_clear_semantic": 22,
+      "syntax_blocked": 22,
+      "valid_at_r1": 31
+    },
+    "zhipu/glm-5.4": {
+      "valid_at_r1": 28,
+      "syntax_blocked": 30,
+      "syntax_clear_semantic": 16,
+      "truncation_or_extract_fail": 1
+    },
+    "moonshot/kimi-k3.1-pro": {
+      "valid_at_r1": 36,
+      "syntax_blocked": 25,
+      "syntax_clear_semantic": 14
+    }
+  },
+  "h1_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "staged_clustered": {
+        "full_csr_at_4": 0.8533,
+        "repaired_from_failed_r1": "28/39",
+        "r2_syntax_clear_on_syn_blocked": "16/23",
+        "regression_rate": 0.0533,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.651,
+        "avg_http_requests": 1.893,
+        "avg_latency_s": 88.9
+      },
+      "staged_unclustered": {
+        "full_csr_at_4": 0.8667,
+        "repaired_from_failed_r1": "29/39",
+        "r2_syntax_clear_on_syn_blocked": "16/23",
+        "regression_rate": 0.0667,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.6509,
+        "avg_http_requests": 1.853,
+        "avg_latency_s": 100.2
+      },
+      "raw_flat": {
+        "full_csr_at_4": 0.8933,
+        "repaired_from_failed_r1": "31/39",
+        "r2_syntax_clear_on_syn_blocked": "13/23",
+        "regression_rate": 0.04,
+        "delete_to_pass_rate": 0.0933,
+        "valid_only_entity_f1": 0.6515,
+        "avg_http_requests": 1.853,
+        "avg_latency_s": 91.8
+      }
+    },
+    "qwen4-max": {
+      "staged_clustered": {
+        "full_csr_at_4": 0.8133,
+        "repaired_from_failed_r1": "30/44",
+        "r2_syntax_clear_on_syn_blocked": "18/22",
+        "regression_rate": 0.0533,
+        "delete_to_pass_rate": 0.2267,
+        "valid_only_entity_f1": 0.6273,
+        "avg_http_requests": 1.973,
+        "avg_latency_s": 155.5
+      },
+      "staged_unclustered": {
+        "full_csr_at_4": 0.7467,
+        "repaired_from_failed_r1": "25/44",
+        "r2_syntax_clear_on_syn_blocked": "18/22",
+        "regression_rate": 0.0667,
+        "delete_to_pass_rate": 0.1467,
+        "valid_only_entity_f1": 0.6425,
+        "avg_http_requests": 1.973,
+        "avg_latency_s": 166.1
+      },
+      "raw_flat": {
+        "full_csr_at_4": 0.8133,
+        "repaired_from_failed_r1": "30/44",
+        "r2_syntax_clear_on_syn_blocked": "16/22",
+        "regression_rate": 0.04,
+        "delete_to_pass_rate": 0.1867,
+        "valid_only_entity_f1": 0.6373,
+        "avg_http_requests": 1.867,
+        "avg_latency_s": 139.4
+      }
+    },
+    "zhipu/glm-5.4": {
+      "staged_clustered": {
+        "full_csr_at_4": 0.76,
+        "repaired_from_failed_r1": "29/47",
+        "r2_syntax_clear_on_syn_blocked": "17/30",
+        "regression_rate": 0.0667,
+        "delete_to_pass_rate": 0.08,
+        "valid_only_entity_f1": 0.6686,
+        "avg_http_requests": 2.2,
+        "avg_latency_s": 283.4
+      },
+      "staged_unclustered": {
+        "full_csr_at_4": 0.7467,
+        "repaired_from_failed_r1": "28/47",
+        "r2_syntax_clear_on_syn_blocked": "15/30",
+        "regression_rate": 0.0933,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.6716,
+        "avg_http_requests": 2.293,
+        "avg_latency_s": 358.4
+      },
+      "raw_flat": {
+        "full_csr_at_4": 0.7333,
+        "repaired_from_failed_r1": "27/47",
+        "r2_syntax_clear_on_syn_blocked": "15/30",
+        "regression_rate": 0.08,
+        "delete_to_pass_rate": 0.08,
+        "valid_only_entity_f1": 0.6786,
+        "avg_http_requests": 2.267,
+        "avg_latency_s": 386.0
+      }
+    },
+    "moonshot/kimi-k3.1-pro": {
+      "staged_clustered": {
+        "full_csr_at_4": 0.7867,
+        "repaired_from_failed_r1": "23/39",
+        "r2_syntax_clear_on_syn_blocked": "16/25",
+        "regression_rate": 0.04,
+        "delete_to_pass_rate": 0.16,
+        "valid_only_entity_f1": 0.7048,
+        "avg_http_requests": 2.0,
+        "avg_latency_s": 271.7
+      },
+      "staged_unclustered": {
+        "full_csr_at_4": 0.8133,
+        "repaired_from_failed_r1": "25/39",
+        "r2_syntax_clear_on_syn_blocked": "17/25",
+        "regression_rate": 0.04,
+        "delete_to_pass_rate": 0.1333,
+        "valid_only_entity_f1": 0.7135,
+        "avg_http_requests": 1.973,
+        "avg_latency_s": 267.8
+      },
+      "raw_flat": {
+        "full_csr_at_4": 0.8,
+        "repaired_from_failed_r1": "24/39",
+        "r2_syntax_clear_on_syn_blocked": "16/25",
+        "regression_rate": 0.0533,
+        "delete_to_pass_rate": 0.0933,
+        "valid_only_entity_f1": 0.7086,
+        "avg_http_requests": 1.987,
+        "avg_latency_s": 288.2
+      }
+    }
+  },
+  "h2a_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "observed_path_c_plan_statuses": {
+        "fallback_unscoped": 2,
+        "scoped_patch_ready": 28,
+        "fallback_ambiguous_scope": 2,
+        "scoped_compatible_only": 3
+      },
+      "block_patch": {
+        "n": 18,
+        "next_step_accepted": 14,
+        "next_step_valid": 12,
+        "final_valid": 12,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 235.4
+      },
+      "whole_file": {
+        "n": 18,
+        "next_step_accepted": 11,
+        "next_step_valid": 9,
+        "final_valid": 11,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 851.3
+      }
+    },
+    "qwen4-max": {
+      "observed_path_c_plan_statuses": {
+        "scoped_compatible_only": 19,
+        "fallback_ambiguous_scope": 6,
+        "fallback_unscoped": 2,
+        "scoped_patch_ready": 19
+      },
+      "block_patch": {
+        "n": 15,
+        "next_step_accepted": 12,
+        "next_step_valid": 9,
+        "final_valid": 13,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 262.1
+      },
+      "whole_file": {
+        "n": 15,
+        "next_step_accepted": 11,
+        "next_step_valid": 8,
+        "final_valid": 10,
+        "protocol_or_scope_reject": 3,
+        "truncated": 0,
+        "avg_output_tokens": 879.8
+      }
+    },
+    "zhipu/glm-5.4": {
+      "observed_path_c_plan_statuses": {
+        "scoped_patch_ready": 22,
+        "fallback_unscoped": 1,
+        "scoped_compatible_only": 12,
+        "fallback_ambiguous_scope": 3
+      },
+      "block_patch": {
+        "n": 17,
+        "next_step_accepted": 9,
+        "next_step_valid": 8,
+        "final_valid": 12,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 257.5
+      },
+      "whole_file": {
+        "n": 17,
+        "next_step_accepted": 7,
+        "next_step_valid": 6,
+        "final_valid": 13,
+        "protocol_or_scope_reject": 2,
+        "truncated": 0,
+        "avg_output_tokens": 867.8
+      }
+    },
+    "moonshot/kimi-k3.1-pro": {
+      "observed_path_c_plan_statuses": {
+        "fallback_unscoped": 3,
+        "scoped_patch_ready": 21,
+        "fallback_ambiguous_scope": 3,
+        "scoped_compatible_only": 11
+      },
+      "block_patch": {
+        "n": 16,
+        "next_step_accepted": 12,
+        "next_step_valid": 9,
+        "final_valid": 13,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 187.0
+      },
+      "whole_file": {
+        "n": 16,
+        "next_step_accepted": 8,
+        "next_step_valid": 5,
+        "final_valid": 7,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 721.3
+      }
+    }
+  },
+  "h2b_offline": {
+    "total_stage_c_candidate_pairs": 1357,
+    "content_guard_rejected_count": 2,
+    "decision_flip_count": 1,
+    "triggers": {
+      "extreme_statement_drop": 1,
+      "joint_statement_and_entity_drop": 1
+    },
+    "flips": [
+      {
+        "file": "h2a_patch_protocol\\whole_file\\zhipu__glm-5.4\\thesis_agent.jsonl",
+        "model": "zhipu/glm-5.4",
+        "sample_id": "dev_src04_010",
+        "round": 2,
+        "route": "path_c_scoped_semantic",
+        "on_accepted": false,
+        "on_reason": "content_deletion_guard",
+        "on_details": {
+          "trigger": "joint_statement_and_entity_drop",
+          "best_modeling_total": 53,
+          "cand_modeling_total": 37,
+          "drop_ratio": 0.3019,
+          "best_entity_count": 121,
+          "cand_entity_count": 108
+        },
+        "off_accepted": true,
+        "off_reason": "semantic_errors_reduced",
+        "cand_valid": false,
+        "best_modeling_total": 53,
+        "cand_modeling_total": 37
+      }
+    ]
+  },
+  "h2b_live_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "guard_on (h1_clustered)": {
+        "repaired": "28/39",
+        "full_csr_at_4": 0.8533,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.651
+      },
+      "guard_off (no_content_guard)": {
+        "repaired": "25/39",
+        "full_csr_at_4": 0.8133,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.6528
+      }
+    },
+    "qwen4-max": {
+      "guard_on (h1_clustered)": {
+        "repaired": "30/44",
+        "full_csr_at_4": 0.8133,
+        "delete_to_pass_rate": 0.2267,
+        "valid_only_entity_f1": 0.6273
+      },
+      "guard_off (no_content_guard)": {
+        "repaired": "30/44",
+        "full_csr_at_4": 0.8133,
+        "delete_to_pass_rate": 0.1733,
+        "valid_only_entity_f1": 0.6338
+      }
+    },
+    "zhipu/glm-5.4": {
+      "guard_on (h1_clustered)": {
+        "repaired": "29/47",
+        "full_csr_at_4": 0.76,
+        "delete_to_pass_rate": 0.08,
+        "valid_only_entity_f1": 0.6686
+      },
+      "guard_off (no_content_guard)": {
+        "repaired": "27/47",
+        "full_csr_at_4": 0.7333,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.6733
+      }
+    },
+    "moonshot/kimi-k3.1-pro": {
+      "guard_on (h1_clustered)": {
+        "repaired": "23/39",
+        "full_csr_at_4": 0.7867,
+        "delete_to_pass_rate": 0.16,
+        "valid_only_entity_f1": 0.7048
+      },
+      "guard_off (no_content_guard)": {
+        "repaired": "26/39",
+        "full_csr_at_4": 0.8267,
+        "delete_to_pass_rate": 0.16,
+        "valid_only_entity_f1": 0.7079
+      }
+    }
+  }
+}

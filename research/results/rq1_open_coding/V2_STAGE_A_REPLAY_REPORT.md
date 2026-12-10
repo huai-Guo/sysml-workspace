@@ -7,11 +7,11 @@
 
 - 总回放前态数：**`1024`**
 - 路由分布：`{'path_b_syntax_unblock': 759, 'path_c_scoped_semantic': 214, 'path_a_truncation_recovery': 51}`
-- Path C 授权计划分布：`{'fallback_ambiguous_scope': 110, 'scoped_compatible_only': 32, 'scoped_patch_ready': 55, 'fallback_unscoped': 17}`（注：`fallback_ambiguous_scope = 110` 在启用守卫时严格保留上一状态，不再接受改写健康块的全文候选；仅 `scoped_compatible_only = 32` 在可靠授权前提下走经候选边界与保护字节校验的兼容全文路径）
-- Path C 降级/兼容原因：`{'unscoped_diagnostics_present': 105, 'parent_with_locked_descendants': 32, 'insufficient_unique_blocks': 10, 'scope_ratio_exceeded_or_no_locked_blocks': 7, 'error_in_duplicate_block': 5}`
+- Path C 授权计划分布：`{'fallback_unscoped': 18, 'scoped_patch_ready': 110, 'scoped_compatible_only': 46, 'fallback_ambiguous_scope': 40}`（注：`fallback_ambiguous_scope = 40` 在启用守卫时严格保留上一状态，不再接受改写健康块的全文候选；仅 `scoped_compatible_only = 46` 在可靠授权前提下走经候选边界与保护字节校验的兼容全文路径）
+- Path C 降级/兼容原因：`{'scope_ratio_exceeded_or_no_locked_blocks': 11, 'parent_with_locked_descendants': 46, 'unscoped_diagnostics_present': 35, 'insufficient_unique_blocks': 7, 'error_in_duplicate_block': 5}`
 - **原文区间划分不变量失败数**：**`0`**；**矛盾锁定失败数**：**`0`**（注：候选边界与未授权同级声明拦截另由 `test_v2_gate_counterexamples_ambiguous_scope_and_injected_unrequested_sibling` 等离线单测门禁验证）
-- 父子嵌套解耦统计：子块可写+父壳互补锁定（`scoped_patch_ready`）= **`9`**；父块可写含锁定后代（`scoped_compatible_only`）= **`32`**
-- 诊断聚类压缩比：Path B 语法错 `7197 -> 3700`（**1.945×**）；Path C 语义错 `2613 -> 893`（**2.926×**）
+- 父子嵌套解耦统计：子块可写+父壳互补锁定（`scoped_patch_ready`）= **`18`**；父块可写含锁定后代（`scoped_compatible_only`）= **`46`**
+- 诊断聚类压缩比：Path B 语法错 `7197 -> 3795`（**1.896×**）；Path C 语义错 `2613 -> 961`（**2.719×**）
 
 ## 2. 238 个转正轮次的分层到达与拒绝计数（M5）
 

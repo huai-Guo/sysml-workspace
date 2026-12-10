@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from sysml_workspace.parser import PilotSubprocessValidator
+from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
+from sysml_workspace.parser.validator import SysMLValidatorTimeoutError
 
 from research.eval.llm_client import (
     EVAL_MODELS,
@@ -60,7 +62,7 @@ from research.thesis_agent.scope_guard import (
     evaluate_candidate_acceptance,
     run_deterministic_pre_repair,
 )
-from research.thesis_agent.static_auditor import audit_valid_model
+from research.thesis_agent.static_auditor import audit_model_obligations
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PROCESSED_DIR = REPO_ROOT / "research" / "data" / "processed"
@@ -104,7 +106,25 @@ async def _validate_pinned_locked(
     expected_version: str,
 ) -> Any:
     async with val_lock:
-        res = await compile_pinned(validator, source)
+        try:
+            res = await compile_pinned(validator, source)
+        except SysMLValidatorTimeoutError:
+            # Daemon was already terminated by PilotSubprocessValidator; retry once on a fresh JVM.
+            try:
+                res = await compile_pinned(validator, source)
+            except SysMLValidatorTimeoutError as exc:
+                return SysMLValidationResult(
+                    valid=False,
+                    validator_version=expected_version,
+                    diagnostics=(
+                        SysMLDiagnostic(
+                            severity="error",
+                            kind="syntax",
+                            message=f"OMG Pilot validator timed out on candidate: {exc}",
+                        ),
+                    ),
+                    source_sha256=hashlib.sha256(source.encode("utf-8")).hexdigest(),
+                )
     if res.validator_version != expected_version:
         raise RuntimeError(f"Expected Pilot {expected_version}, received {res.validator_version!r}")
     return res
@@ -237,11 +257,14 @@ async def run_thesis_agent_sample(
                 val_result=init_val,
             )
             if best_state.valid:
-                best_state.audit_findings = audit_valid_model(
+                audit_rep = audit_model_obligations(
                     requirement_prompt=effective_prompt,
                     source=best_state.source,
                     semantic_model=best_state.semantic_model,
                 )
+                best_state.audit_findings = audit_rep["findings"]
+                best_state.obligations = audit_rep["obligations"]
+                best_state.inspection_notes = audit_rep["inspection_notes"]
                 first_valid_state = best_state
         else:
             best_state = build_candidate_snapshot(
@@ -315,15 +338,20 @@ async def run_thesis_agent_sample(
             assert best_state is not None
             if best_state.valid and cfg.enable_semantic_polish and not polish_attempted:
                 high_findings = [f for f in best_state.audit_findings if f.get("confidence") == "high"]
+                targeted_ids = [
+                    str(f["obligation_id"]) for f in high_findings if f.get("obligation_id")
+                ]
                 polish_attempted = True
                 last_route_info = {
                     "route": "path_d_semantic_polish",
                     "finding_codes": [f.get("code") for f in high_findings],
+                    "targeted_obligation_ids": targeted_ids,
                 }
                 messages = build_path_d_polish_messages(
                     requirement_prompt=effective_prompt,
                     current_source=best_state.source,
                     high_findings=high_findings,
+                    obligations=best_state.obligations,
                 )
             else:
                 route_mode = _route_from_snapshot(best_state, cfg)
@@ -479,11 +507,14 @@ async def run_thesis_agent_sample(
                 pilot_calls_used += pre_probes
 
             if cand_snap.valid:
-                cand_snap.audit_findings = audit_valid_model(
+                audit_rep = audit_model_obligations(
                     requirement_prompt=effective_prompt,
                     source=cand_snap.source,
                     semantic_model=cand_snap.semantic_model,
                 )
+                cand_snap.audit_findings = audit_rep["findings"]
+                cand_snap.obligations = audit_rep["obligations"]
+                cand_snap.inspection_notes = audit_rep["inspection_notes"]
         else:
             cand_snap = build_candidate_snapshot(
                 round_idx=round_idx,
@@ -550,6 +581,8 @@ async def run_thesis_agent_sample(
                 "candidate_entity_count": cand_snap.entity_count,
                 "pre_repair_ops": cand_snap.pre_repair_ops,
                 "audit_findings": cand_snap.audit_findings,
+                "obligations": cand_snap.obligations,
+                "inspection_notes_count": len(cand_snap.inspection_notes),
                 "block_audit": decision.get("block_audit"),
                 "accepted": accepted,
                 "decision_reason": decision["reason"],
@@ -703,7 +736,7 @@ async def run_live_evaluation(
         )
 
     sem = asyncio.Semaphore(max(1, concurrency))
-    validator = PilotSubprocessValidator(tooling_dir=TOOLING, use_daemon=True, timeout_seconds=45)
+    validator = PilotSubprocessValidator(tooling_dir=TOOLING, use_daemon=True, timeout_seconds=90)
     await validator.warmup()
     val_lock = asyncio.Lock()
     split_ablation_dir = output_dir / split_name / ablation

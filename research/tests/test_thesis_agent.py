@@ -1295,7 +1295,395 @@ def test_v2_gate_counterexamples_ambiguous_scope_and_injected_unrequested_siblin
             )
             assert inj_p_meta["ok"] is False
             assert inj_p_meta["reason"] == "unauthorized_sibling_declaration"
+
+            # Verify extended OMG SysML v2 block kinds (connection def, metadata def, enum def, calc def) are scoped cleanly
+            ext_blocks_src = (
+                "package ExtPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Healthy { attribute ok : Real = 1.0; }\n"
+                "    enum def Priority { enum low; enum high; }\n"
+                "    metadata def TagMeta { attribute label : MissingMetaType; }\n"
+                "    connection def LinkDef { end a : Healthy; end b : Healthy; }\n"
+                "    calc def AddOne { in x : Real; return y : Real = x + 1.0; }\n"
+                "}\n"
+            )
+            res_ext = await pilot.validate(ext_blocks_src)
+            plan_ext = build_authorization_plan(source=ext_blocks_src, val_result=res_ext, config=cfg)
+            assert plan_ext["plan_status"] == "scoped_patch_ready"
+            assert "ExtPkg::TagMeta" in plan_ext["target_spans"]
+            assert "ExtPkg::LinkDef" in plan_ext["locked_blocks"]
+            assert "ExtPkg::Priority" in plan_ext["locked_blocks"]
+            assert "ExtPkg::AddOne" in plan_ext["locked_blocks"]
         finally:
             await pilot.aclose()
 
     asyncio.run(_verify())
+
+
+def test_v2_package_import_scoping_and_additions() -> None:
+    from research.thesis_agent.patch_engine import (
+        apply_block_patch_plan,
+        build_authorization_plan,
+    )
+    from research.thesis_agent.prompts import build_path_c_scoped_messages
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        cfg = ThesisAgentConfig(enable_semantic_polish=False)
+        try:
+            # 1. GLM/030 pattern: broken package-level import statement is scoped as Pkg::__import_L<line>
+            bad_import_src = (
+                "package ImportFixPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    private import NonExistentMetadataLib::*;\n"
+                "    part def HealthyA { attribute x : Real = 1.0; }\n"
+                "    part def HealthyB { attribute y : Real = 2.0; }\n"
+                "}\n"
+            )
+            res_bad = await pilot.validate(bad_import_src)
+            assert not res_bad.valid
+            plan_bad = build_authorization_plan(source=bad_import_src, val_result=res_bad, config=cfg)
+            assert plan_bad["plan_status"] == "scoped_patch_ready"
+            assert "ImportFixPkg::__import_L3" in plan_bad["target_spans"]
+            assert "ImportFixPkg::HealthyA" in plan_bad["locked_blocks"]
+            assert "ImportFixPkg::HealthyB" in plan_bad["locked_blocks"]
+
+            # Removing the broken import via explicit block patch compiles valid & verifies protected bytes
+            patch_del = "<<<BLOCK ImportFixPkg::__import_L3>>>\n\n<<<END>>>"
+            patched_src, meta_del = apply_block_patch_plan(
+                original_source=bad_import_src,
+                raw_content=patch_del,
+                plan=plan_bad,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert meta_del["ok"] is True
+            assert meta_del["protected_bytes_verified"] is True
+            assert (await pilot.validate(patched_src)).valid is True
+
+            # Smuggling a non-import declaration into the import slot MUST be rejected!
+            smuggle_patch = (
+                "<<<BLOCK ImportFixPkg::__import_L3>>>\n"
+                "part def Sneaky { attribute z : Real = 9.0; }\n"
+                "<<<END>>>"
+            )
+            _, meta_smug = apply_block_patch_plan(
+                original_source=bad_import_src,
+                raw_content=smuggle_patch,
+                plan=plan_bad,
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert meta_smug["ok"] is False
+            assert meta_smug["reason"] == "unauthorized_import_patch"
+
+            # Whole-file smuggling into import gap MUST also be rejected!
+            smuggle_full = bad_import_src.replace(
+                "private import NonExistentMetadataLib::*;",
+                "part def Sneaky { attribute z : Real = 9.0; }",
+            )
+            _, meta_smug_full = apply_block_patch_plan(
+                original_source=bad_import_src,
+                raw_content=f"```sysml\n{smuggle_full}\n```",
+                plan=plan_bad,
+                truncated=False,
+                patch_protocol="whole_file",
+            )
+            assert meta_smug_full["ok"] is False
+            assert meta_smug_full["reason"] == "unauthorized_import_patch"
+
+            # 2. DeepSeek/030 pattern: <<<IMPORTS PkgName>>> advertised in prompt & repairs cross-package import
+            cross_pkg_src = (
+                "package LibPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def SharedUnit { attribute v : Real = 1.0; }\n"
+                "}\n"
+                "package UserPkg {\n"
+                "    private import ScalarValues::*;\n"
+                "    part def Healthy { attribute ok : Real = 2.0; }\n"
+                "    part def Consumer { part u : SharedUnit; }\n"
+                "}\n"
+            )
+            res_cp = await pilot.validate(cross_pkg_src)
+            assert not res_cp.valid
+            route_cp = compute_repair_route_and_scope(
+                source=cross_pkg_src, extracted_ok=True, truncated=False, val_result=res_cp, config=cfg
+            )
+            msgs = build_path_c_scoped_messages(
+                requirement_prompt="Model LibPkg and UserPkg.",
+                current_source=cross_pkg_src,
+                route_info=route_cp,
+                patch_protocol="block_patch",
+            )
+            assert "<<<IMPORTS PackageName>>>" in msgs[0]["content"]
+            assert "UserPkg" in msgs[1]["content"]
+
+            import_add_patch = "<<<IMPORTS UserPkg>>>\nprivate import LibPkg::*;\n<<<END>>>"
+            fixed_cp, meta_cp = apply_block_patch_plan(
+                original_source=cross_pkg_src,
+                raw_content=import_add_patch,
+                plan=route_cp["authorization_plan"],
+                truncated=False,
+                patch_protocol="block_patch",
+            )
+            assert meta_cp["ok"] is True
+            assert meta_cp["protected_bytes_verified"] is True
+            assert (await pilot.validate(fixed_cp)).valid is True
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_m6_evidence_grounded_obligations_connection_flow_and_state_transition() -> None:
+    from research.thesis_agent.static_auditor import audit_model_obligations
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        try:
+            # 1. Explicit connection/flow: endpoints located, edge absent -> missing;
+            #    bare unconnected port MUST stay in inspection_notes (NEVER missing!)
+            flow_prompt = (
+                "Define a torque transfer architecture where an explicit torque flow transfers rotational torque "
+                "from axle to wheelHub. Also expose an external telemetry port on axle."
+            )
+            missing_flow_src = (
+                "package AxlePkg {\n"
+                "    item def Torque;\n"
+                "    port def TorqueOutPort { out item t : Torque; }\n"
+                "    port def TorqueInPort { in item t : Torque; }\n"
+                "    port def TelemetryPort { out item t : Torque; }\n"
+                "    part def Axle {\n"
+                "        port mountPort : TorqueOutPort;\n"
+                "        port telemetryPort : TelemetryPort;\n"
+                "    }\n"
+                "    part def WheelHub { port hubPort : TorqueInPort; }\n"
+                "    part def Assembly {\n"
+                "        part axle : Axle;\n"
+                "        part wheelHub : WheelHub;\n"
+                "    }\n"
+                "}\n"
+            )
+            res_mf = await pilot.validate(missing_flow_src)
+            assert res_mf.valid and res_mf.semantic_model is not None
+            rep_mf = audit_model_obligations(
+                requirement_prompt=flow_prompt,
+                source=missing_flow_src,
+                semantic_model=res_mf.semantic_model,
+            )
+            flow_obs = [ob for ob in rep_mf["obligations"] if ob["code"] == "explicit_connection_or_flow"]
+            assert len(flow_obs) == 1
+            assert flow_obs[0]["status"] == "missing"
+            assert flow_obs[0]["confidence"] == "high"
+            # Unconnected ports MUST NOT appear as missing findings!
+            assert all(f["code"] != "unconnected_port_inspection_note" for f in rep_mf["findings"])
+            assert any(n["code"] == "unconnected_port_inspection_note" and n["status"] == "unverifiable" for n in rep_mf["inspection_notes"])
+
+            # Bare structural `connect` WITHOUT a flow MUST NOT satisfy an explicit torque transfer/flow obligation!
+            bare_connect_src = missing_flow_src.replace(
+                "        part wheelHub : WheelHub;\n    }",
+                "        part wheelHub : WheelHub;\n        connection axleToHub connect axle.mountPort to wheelHub.hubPort;\n    }",
+            )
+            res_bc = await pilot.validate(bare_connect_src)
+            assert res_bc.valid and res_bc.semantic_model is not None
+            rep_bc = audit_model_obligations(
+                requirement_prompt=flow_prompt,
+                source=bare_connect_src,
+                semantic_model=res_bc.semantic_model,
+            )
+            bc_obs = [ob for ob in rep_bc["obligations"] if ob["code"] == "explicit_connection_or_flow"]
+            assert len(bc_obs) == 1
+            assert bc_obs[0]["status"] == "missing"
+
+            # Legitimate equivalent encoding: InterfaceDefinition owning an internal FlowUsage + InterfaceUsage -> covered!
+            equiv_iface_src = missing_flow_src.replace(
+                "    part def Assembly {",
+                "    interface def MountingInterface {\n"
+                "        end axlePort : TorqueOutPort;\n"
+                "        end hubPort : TorqueInPort;\n"
+                "        flow of Torque from axlePort.t to hubPort.t;\n"
+                "    }\n"
+                "    part def Assembly {",
+            ).replace(
+                "        part wheelHub : WheelHub;\n    }",
+                "        part wheelHub : WheelHub;\n"
+                "        interface mount : MountingInterface connect axle.mountPort to wheelHub.hubPort;\n    }",
+            )
+            res_eq = await pilot.validate(equiv_iface_src)
+            assert res_eq.valid and res_eq.semantic_model is not None
+            rep_eq = audit_model_obligations(
+                requirement_prompt=flow_prompt,
+                source=equiv_iface_src,
+                semantic_model=res_eq.semantic_model,
+            )
+            eq_obs = [ob for ob in rep_eq["obligations"] if ob["code"] == "explicit_connection_or_flow"]
+            assert len(eq_obs) == 1
+            assert eq_obs[0]["status"] == "covered"
+            assert eq_obs[0]["witness"] is not None
+
+            # Adding the Pilot FlowUsage turns the exact same obligation_id from missing -> covered!
+            covered_flow_src = missing_flow_src.replace(
+                "        part wheelHub : WheelHub;\n    }",
+                "        part wheelHub : WheelHub;\n        flow of Torque from axle.mountPort.t to wheelHub.hubPort.t;\n    }",
+            )
+            res_cf = await pilot.validate(covered_flow_src)
+            assert res_cf.valid and res_cf.semantic_model is not None
+            rep_cf = audit_model_obligations(
+                requirement_prompt=flow_prompt,
+                source=covered_flow_src,
+                semantic_model=res_cf.semantic_model,
+            )
+            flow_obs_after = [ob for ob in rep_cf["obligations"] if ob["code"] == "explicit_connection_or_flow"]
+            assert len(flow_obs_after) == 1
+            assert flow_obs_after[0]["obligation_id"] == flow_obs[0]["obligation_id"]
+            assert flow_obs_after[0]["status"] == "covered"
+            assert flow_obs_after[0]["witness"] is not None
+            assert flow_obs_after[0]["witness"]["relation_kind"] == "FlowUsage"
+
+            # Unlocated endpoint -> unverifiable (NEVER missing!)
+            unloc_prompt = "An explicit flow transfers cooling fluid from pump to nonexistentRadiator."
+            rep_unloc = audit_model_obligations(
+                requirement_prompt=unloc_prompt,
+                source=missing_flow_src,
+                semantic_model=res_mf.semantic_model,
+            )
+            unloc_obs = [ob for ob in rep_unloc["obligations"] if ob["code"] == "explicit_connection_or_flow"]
+            assert len(unloc_obs) == 1
+            assert unloc_obs[0]["status"] == "unverifiable"
+            assert rep_unloc["findings"] == []
+
+            # 2. Explicit state transition: having OTHER transitions does NOT satisfy missing `paused -> stopped`!
+            state_prompt = (
+                "The controller transitions from ready to running on startSig. "
+                "It transitions from running to paused on pauseSig. "
+                "It transitions from paused to stopped on stopSig."
+            )
+            missing_trans_src = (
+                "package CtrlPkg {\n"
+                "    attribute def StartSig;\n"
+                "    attribute def PauseSig;\n"
+                "    attribute def StopSig;\n"
+                "    state def ControllerSM {\n"
+                "        entry; then ready;\n"
+                "        state ready;\n"
+                "        state running;\n"
+                "        state paused;\n"
+                "        state stopped;\n"
+                "        transition t1 first ready accept startSig : StartSig then running;\n"
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n"
+                "    }\n"
+                "}\n"
+            )
+            res_mt = await pilot.validate(missing_trans_src)
+            assert res_mt.valid and res_mt.semantic_model is not None
+            rep_mt = audit_model_obligations(
+                requirement_prompt=state_prompt,
+                source=missing_trans_src,
+                semantic_model=res_mt.semantic_model,
+            )
+            trans_obs = [ob for ob in rep_mt["obligations"] if ob["code"] == "explicit_state_transition"]
+            by_target = {ob["obligation_id"]: ob for ob in trans_obs}
+            assert len(trans_obs) == 3
+            covered_ids = [oid for oid, ob in by_target.items() if ob["status"] == "covered"]
+            missing_ids = [oid for oid, ob in by_target.items() if ob["status"] == "missing"]
+            assert len(covered_ids) == 2
+            assert len(missing_ids) == 1
+            assert "paused::stopped" in missing_ids[0]
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+
+
+def test_v2_s2_strict_obligation_acceptance_rejects_unverifiable_and_regression() -> None:
+    from research.thesis_agent.static_auditor import audit_model_obligations
+
+    async def _verify() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        cfg = ThesisAgentConfig(enable_semantic_polish=True)
+        try:
+            state_prompt = (
+                "The controller transitions from ready to running on startSig. "
+                "It transitions from running to paused on pauseSig. "
+                "It transitions from paused to stopped on stopSig."
+            )
+            base_src = (
+                "package CtrlPkg {\n"
+                "    attribute def StartSig;\n"
+                "    attribute def PauseSig;\n"
+                "    attribute def StopSig;\n"
+                "    state def ControllerSM {\n"
+                "        entry; then ready;\n"
+                "        state ready;\n"
+                "        state running;\n"
+                "        state paused;\n"
+                "        state stopped;\n"
+                "        transition t1 first ready accept startSig : StartSig then running;\n"
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n"
+                "    }\n"
+                "}\n"
+            )
+
+            async def _snap(round_idx: int, src: str) -> object:
+                vr = await pilot.validate(src)
+                assert vr.valid
+                rep = audit_model_obligations(
+                    requirement_prompt=state_prompt, source=src, semantic_model=vr.semantic_model
+                )
+                return build_candidate_snapshot(
+                    round_idx=round_idx,
+                    source=src,
+                    extracted_ok=True,
+                    truncated=False,
+                    val_result=vr,
+                    audit_findings=rep["findings"],
+                    obligations=rep["obligations"],
+                    inspection_notes=rep["inspection_notes"],
+                )
+
+            snap_best = await _snap(1, base_src)
+            targeted = snap_best.missing_obligation_ids
+            assert len(targeted) == 1
+            route_d = {"route": "path_d_semantic_polish", "targeted_obligation_ids": targeted}
+
+            # Case A: Cheat by renaming `stopped` -> `halted` so `paused -> stopped` turns `missing -> unverifiable`!
+            # MUST be REJECTED (`missing -> unverifiable` is NOT improvement!)
+            cheat_src = base_src.replace("state stopped;", "state halted;")
+            snap_cheat = await _snap(2, cheat_src)
+            dec_cheat = evaluate_candidate_acceptance(best=snap_best, cand=snap_cheat, route_info=route_d, config=cfg)
+            assert dec_cheat["accepted"] is False
+            assert dec_cheat["reason"] == "semantic_polish_no_verified_coverage_gain"
+            assert dec_cheat["details"]["turned_unverifiable_obligations"] == targeted
+
+            # Case B: Add `paused -> stopped` BUT drop previously covered `ready -> running`!
+            # MUST be REJECTED (zero regression on covered obligations!)
+            reg_src = base_src.replace(
+                "        transition t1 first ready accept startSig : StartSig then running;\n",
+                "",
+            ).replace(
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n",
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n"
+                "        transition t3 first paused accept stopSig : StopSig then stopped;\n",
+            )
+            snap_reg = await _snap(2, reg_src)
+            dec_reg = evaluate_candidate_acceptance(best=snap_best, cand=snap_reg, route_info=route_d, config=cfg)
+            assert dec_reg["accepted"] is False
+            assert dec_reg["reason"] == "semantic_polish_regressed_covered_obligation"
+            assert any("ready::running" in oid for oid in dec_reg["details"]["regressed_covered_obligations"])
+
+            # Case C: Genuine completion adds `paused -> stopped` while preserving all previously covered obligations!
+            good_src = base_src.replace(
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n",
+                "        transition t2 first running accept pauseSig : PauseSig then paused;\n"
+                "        transition t3 first paused accept stopSig : StopSig then stopped;\n",
+            )
+            snap_good = await _snap(2, good_src)
+            dec_good = evaluate_candidate_acceptance(best=snap_best, cand=snap_good, route_info=route_d, config=cfg)
+            assert dec_good["accepted"] is True
+            assert dec_good["reason"] == "semantic_polish_verified_coverage_gain"
+            assert dec_good["details"]["newly_covered_obligations"] == targeted
+        finally:
+            await pilot.aclose()
+
+    asyncio.run(_verify())
+

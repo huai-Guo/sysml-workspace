@@ -1,0 +1,37 @@
+{
+  "stage": "Stage B - 12-sample development smoke run",
+  "split": "split1_dev_diag",
+  "models": [
+    "dashscope/deepseek-v4.1-flash",
+    "zhipu/glm-5.4"
+  ],
+  "ablation": "full",
+  "sample_ids": [
+    "dev_src04_004",
+    "dev_src04_007",
+    "dev_src04_013",
+    "dev_src04_017",
+    "dev_src04_030",
+    "dev_src04_035",
+    "dev_src04_043",
+    "dev_src04_046",
+    "dev_src04_053",
+    "dev_src04_064",
+    "dev_src04_084",
+    "dev_src05_094"
+  ],
+  "selection_rationale": {
+    "dev_src04_004": "complex | extreme deletion (d=-290) + GLM truncation + cross-block regression",
+    "dev_src04_007": "complex | Path C fallback_ambiguous_scope on both models + GLM truncation",
+    "dev_src04_013": "complex | Path C scoped_patch_ready (GLM) + legitimate refactor (d=+3)",
+    "dev_src04_017": "complex | Path C scoped_compatible_only (DeepSeek) + Path B syntax blockers (both failed GCR)",
+    "dev_src04_030": "medium  | Path A truncation recovery (GLM) + Path B syntax unblock + regression",
+    "dev_src04_035": "medium  | legitimate equivalent refactoring (del2pass d=0/+5) + Path B syntax blockers",
+    "dev_src04_043": "complex | Path C scoped_compatible_only (GLM) + DeepSeek regression (both failed GCR)",
+    "dev_src04_046": "medium  | Path C scoped_patch_ready (DeepSeek failed GCR, GLM passed)",
+    "dev_src04_053": "complex | Path C scoped_patch_ready on both DeepSeek and GLM + GLM regression",
+    "dev_src04_064": "complex | single-letter SI collision (A, s) + Path B syntax blockers + regression",
+    "dev_src04_084": "simple  | clear net deletion (d=-9) + GLM truncation",
+    "dev_src05_094": "medium  | S1.2 behavior branch linearization / D4 target + Path B syntax blockers (both failed GCR)"
+  }
+}

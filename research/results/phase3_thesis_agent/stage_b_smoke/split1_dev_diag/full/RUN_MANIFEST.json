@@ -1,0 +1,45 @@
+{
+  "split": "split1_dev_diag",
+  "split_sha256": "dd802fc200b6665e026059058145f08b95e847d6213e98c58ef7c66a9ad1454d",
+  "ablation": "full",
+  "sample_count": 12,
+  "models": [
+    "dashscope/deepseek-v4.1-flash",
+    "zhipu/glm-5.4"
+  ],
+  "temperatures_by_model": {
+    "dashscope/deepseek-v4.1-flash": 0.0,
+    "zhipu/glm-5.4": 0.0
+  },
+  "max_tokens": 65536,
+  "timeout_seconds": 900.0,
+  "stream": true,
+  "pilot_version": "0.63.1",
+  "pool0_index_version": "okapi_bm25_v1",
+  "pool0_sha256": "5fb0e4057234df81b1e7c7dd57a3bc96158e2ca6847ee04ab71f4fa028798a23",
+  "extractor_file": "research/eval/prompts.py",
+  "extractor_sha256": "6e28c227f1a3ab85da8f5fd26047e5b7692554307e917701f74c65f38254a753",
+  "config": {
+    "max_llm_calls": 4,
+    "enable_dynamic_pool0": true,
+    "enable_truncation_recovery": true,
+    "enable_deterministic_pre_repair": true,
+    "enable_scoped_repair_and_rollback": true,
+    "enable_semantic_polish": true,
+    "diagnostic_mode": "staged_clustered",
+    "patch_protocol": "block_patch",
+    "max_pool0_cards": 3,
+    "max_path_a_cards": 2,
+    "max_path_bc_cards": 2,
+    "max_syntax_diagnostics_in_prompt": 12,
+    "max_semantic_diagnostics_in_prompt": 15,
+    "max_pre_repair_pilot_probes": 6,
+    "max_scope_block_ratio": 0.7,
+    "max_statement_drop_ratio": 0.25,
+    "min_modeling_statements_for_drop_guard": 5,
+    "extreme_statement_drop_ratio": 0.4,
+    "min_modeling_statements_for_extreme_drop": 8,
+    "critical_family_wipeout_drop_ratio": 0.15,
+    "pinned_pilot_version": "0.63.1"
+  }
+}

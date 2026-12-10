@@ -1,0 +1,33 @@
+{
+  "total_stage_c_candidate_pairs": 1357,
+  "content_guard_rejected_count": 2,
+  "decision_flip_count": 1,
+  "triggers": {
+    "extreme_statement_drop": 1,
+    "joint_statement_and_entity_drop": 1
+  },
+  "flips": [
+    {
+      "file": "h2a_patch_protocol\\whole_file\\zhipu__glm-5.4\\thesis_agent.jsonl",
+      "model": "zhipu/glm-5.4",
+      "sample_id": "dev_src04_010",
+      "round": 2,
+      "route": "path_c_scoped_semantic",
+      "on_accepted": false,
+      "on_reason": "content_deletion_guard",
+      "on_details": {
+        "trigger": "joint_statement_and_entity_drop",
+        "best_modeling_total": 53,
+        "cand_modeling_total": 37,
+        "drop_ratio": 0.3019,
+        "best_entity_count": 121,
+        "cand_entity_count": 108
+      },
+      "off_accepted": true,
+      "off_reason": "semantic_errors_reduced",
+      "cand_valid": false,
+      "best_modeling_total": 53,
+      "cand_modeling_total": 37
+    }
+  ]
+}
