@@ -1,0 +1,67 @@
+{
+  "kimi_prescreen_323_raw.tar.xz": {
+    "file_count": 1,
+    "raw_mb": 0.47,
+    "compressed_mb": 0.07,
+    "sha256": "fe2fb129a6881377e61d500e0fd53c98412ba19c82d386383aae680843b77b51",
+    "members": [
+      "research/results/rq1_open_coding/kimi_prescreen_323/kimi_prescreen_323.jsonl"
+    ]
+  },
+  "stage_b_smoke_raw.tar.xz": {
+    "file_count": 4,
+    "raw_mb": 7.05,
+    "compressed_mb": 0.18,
+    "sha256": "cfdc4d37fb0cce2676cb72f93a8d676c10fa7009549ffc82f37bf7b11b0cd14e",
+    "members": [
+      "research/results/phase3_thesis_agent/stage_b_smoke/split1_dev_diag/full/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_b_smoke/split1_dev_diag/full/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_b_smoke_rev1/split1_dev_diag/full/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_b_smoke_rev1/split1_dev_diag/full/zhipu__glm-5.4/thesis_agent.jsonl"
+    ]
+  },
+  "stage_c_controls_raw.tar.xz": {
+    "file_count": 36,
+    "raw_mb": 316.59,
+    "compressed_mb": 9.37,
+    "sha256": "f9795ea13d76ea9e6037b2415d38fd7601b94ffca436c1f9882a7e8b3878c7ba",
+    "members": [
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/dashscope__deepseek-v4.1-flash/r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/dashscope__deepseek-v4.1-flash/shared_failed_r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/moonshot__kimi-k3.1-pro/r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/moonshot__kimi-k3.1-pro/shared_failed_r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/qwen4-max/r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/qwen4-max/shared_failed_r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/zhipu__glm-5.4/r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/c0_r1_states/zhipu__glm-5.4/shared_failed_r1_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/raw_flat/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/raw_flat/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/raw_flat/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/raw_flat/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_clustered/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_clustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_clustered/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_clustered/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_unclustered/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_unclustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_unclustered/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h1_staged_diagnostics/staged_unclustered/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/block_patch/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/block_patch/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/block_patch/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/block_patch/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/dashscope__deepseek-v4.1-flash/shared_path_c_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/moonshot__kimi-k3.1-pro/shared_path_c_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/qwen4-max/shared_path_c_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/whole_file/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/whole_file/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/whole_file/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/whole_file/zhipu__glm-5.4/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2a_patch_protocol/zhipu__glm-5.4/shared_path_c_states.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/qwen4-max/thesis_agent.jsonl",
+      "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/zhipu__glm-5.4/thesis_agent.jsonl"
+    ]
+  }
+}
