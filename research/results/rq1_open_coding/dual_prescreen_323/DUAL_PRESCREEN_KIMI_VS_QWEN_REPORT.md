@@ -1,0 +1,46 @@
+# Dual-Family Blind Semantic Prescreen Fusion (`Kimi` x `Qwen`, 323 Valid Outputs)
+
+- **Paired valid outputs audited by BOTH `moonshot/kimi-k3.1-pro` and `qwen4-max`**: `323 / 323`
+- **Inter-prescreener agreement (Cohen's kappa)**:
+  - Any defect: **`0.4942`** (`{'both_clean_or_review': 251, 'both_any_defect': 28, 'kimi_only_any': 42, 'qwen_only_any': 2}`)
+  - High-severity defect (all 323): **`0.3824`** (`{'neither_high_defect': 265, 'both_high_defect': 16, 'kimi_only_high_defect': 41, 'qwen_only_high_defect': 1}`)
+  - High-severity defect (strictly cross-model for both judges, N=197): **`0.4259`**
+- **Consensus high-severity non-stub H3 candidates (`both_high_defect`, `rem_budget >= 1`, `Ent-F1 >= 0.20`)**: **`7`**
+- **Anonymized Web ChatGPT / Web Gemini Blind Packet**: `22` cases (`{'consensus_both_high_h3': 7, 'disagree_kimi_only_high': 8, 'disagree_qwen_only_high': 1, 'both_clean_miss_probe': 6}`) saved to `WEB_JUDGE_BLIND_PACKET.md` (mapping in `WEB_JUDGE_BLIND_KEY.json`).
+
+## Consensus High-Severity Non-Stub H3 Candidates (Both Kimi & Qwen Agreed)
+
+### C-1. `hy4` / `dev_src04_065` (first_valid_r=3, rem_budget=1, Ent-F1=0.4464, Rel-F1=0.1696, both_cross=True)
+- **[Kimi: relation / missing_action_succession]** The model does not enforce the specified order MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop. Nested action declarations and a descriptive comment do not establish that sequence.
+- **[Kimi: relation / missing_conditional_branching_and_assignment]** The predicates do not select among the three nested actions, and the local result attributes do not write 0, 1, or i + 1 back to i. Thus the named step is a stub rather than the specified mutually exclusive multi-branch update.
+- **[Qwen: relation / missing_control_flow_succession]** The specified ordered sequence of six steps is not encoded by any succession/transition; the six sub-actions are unordered siblings, so the prescribed control flow is absent (comment-only).
+- **[Qwen: relation / conditional_guards_not_bound]** The multi-branch selection is not formalized: the guard expressions are uncoupled flags and all three branch bodies are unguarded and unordered, so neither the branch conditions nor the else-if precedence is captured.
+
+### C-2. `hy4` / `dev_src04_007` (first_valid_r=2, rem_budget=2, Ent-F1=0.7049, Rel-F1=0.5433, both_cross=True)
+- **[Kimi: relation / general_connection_end_multiplicity_mismatch]** The actual connection ends require exactly one cart and exactly one product instead of permitting `[0..1]` carts and `[0..*]` products. Multiplicities on unrelated owned item features do not constrain connection-end multiplicity, so neither general variant implements the specified links.
+- **[Kimi: relation / single_product_end_not_redefined]** Neither specialization redefines its selected-product connection end to `[0..1]`; both still require exactly one selected product. The `[0..1]` restrictions apply to auxiliary items and therefore do not provide the specified optional single-product connection semantics.
+- **[Qwen: relation / wrong_end_multiplicity_general_connection]** The actual association ends are mandatory-single (1..1) for both cart and product, contradicting the required 0..1 cart and 0..* nonunique product ends. The 0..1 / 0..* bounds are carried by ordinary item features that participate in no end/link semantics, so the specified cardinality of the connection is not formalized.
+- **[Qwen: relation / wrong_end_multiplicity_named_end_variant]** The named-end variant is not equivalent to the specified general connection: its cart and selectedProduct ends are 1..1 rather than 0..1 and 0..* nonunique. Role names are correct, but the end cardinalities (the defining semantics of the association) are wrong and are only mimicked by unrelated item features.
+
+### C-3. `hy4` / `dev_src04_084` (first_valid_r=3, rem_budget=1, Ent-F1=0.3415, Rel-F1=0.25, both_cross=True)
+- **[Kimi: element / termination_behavior_stubbed_out]** Comments and descriptive action names have no termination semantics. The succession merely orders two behavioral stubs, so neither activeWorkflowProcess nor the processor itself is actually terminated.
+- **[Kimi: relation / missing_target_processor_bindings]** The caller-supplied processor is not propagated to either termination step. Even if executable termination statements were added to the step definitions, the model would not establish that they act on the required target processor and its referenced activeWorkflowProcess.
+- **[Qwen: element / termination_behavior_stubbed_as_comment]** Both termination steps are declared as empty action definitions whose only termination semantics are commented out; the model therefore sequences two no-op actions rather than actually terminating activeWorkflowProcess and the Processor. The core specified behavior is unmodeled, not merely an equivalent encoding.
+
+### C-4. `dashscope/deepseek-v4.1-flash` / `dev_src04_018` (first_valid_r=3, rem_budget=1, Ent-F1=0.5572, Rel-F1=0.2626, both_cross=True)
+- **[Kimi: relation / missing_lug_bolt_placement_transforms]** The bolt frames are stubs and the lug bolts are not located by them. Consequently, no actual bolt is constrained to an angular position, placement-circle location, or the specified -8 mm axial offset.
+- **[Kimi: constraint / pattern_constraints_uncoupled_from_bolt_objects]** All configured scalar constraints can evaluate true without enforcing even angular spacing, circular placement, axial offset, or correspondence between the configured count and actual bolts. The specified parametric pattern is therefore not formalized against the intended geometric objects.
+- **[Qwen: constraint / bolt_pattern_not_bound_to_geometry]** The 72-degree distribution, 60 mm circle and -8 mm axial offset are formalized only as uncoupled configuration numbers; they never constrain the geometric placement of any bolt frame, so the specified parametric pattern is not actually realized in the nested transform chain.
+
+### C-5. `MiniMax-M3.1-Flash` / `dev_src04_011` (first_valid_r=2, rem_budget=2, Ent-F1=0.7619, Rel-F1=0.2727, both_cross=True)
+- **[Kimi: relation / joint_multicausation_split_into_binary_connections]** Two separate binary connections do not preserve the required grouping of both battery events as joint causes. Together with L026, the model contains three pairwise connections rather than the specified multi-causation relationship plus one direct causation link, and it never formalizes the joint-cause condition.
+- **[Qwen: relation / multi_causation_split_into_independent_binary_links]** Two independent binary links assert that each battery event alone produces the device failure (OR/independent causation), whereas the specification requires one multi-causation relationship in which both events jointly act as causes. The joint-cause arity/semantics of the specified relationship is not represented.
+
+### C-6. `zhipu/glm-5.4` / `dev_src04_076` (first_valid_r=1, rem_budget=3, Ent-F1=0.7668, Rel-F1=0.6178, both_cross=True)
+- **[Kimi: constraint / aggregate_multiplicity_modeled_per_wheel]** The nested `[24]` multiplicity applies to `lb` for each `w`, producing 24 lug bolts per wheel (96 across four wheels), not a total of 24. It also fails to narrow the baseline per-wheel range of 6..10; an aggregate equality constraint or semantically equivalent structure is required.
+- **[Qwen: constraint / aggregate_count_modeled_as_per_instance_multiplicity]** The specified rule is an aggregate cardinality over all four wheels (total = 24, i.e., 6 per wheel given the baseline 6..10 bound), but the candidate encodes it as a per-wheel multiplicity of 24. This both over-counts by a factor of four and is not a valid tightening of the redefined baseline `lb [6..10]` (L025), since 24 lies outside 6..10. The total-count constraint is left only in a comment and is not bound to any modeled quantity.
+
+### C-7. `qwen4-max` / `dev_src04_083` (first_valid_r=3, rem_budget=1, Ent-F1=0.4615, Rel-F1=0.2773, both_cross=False)
+- **[Kimi: element / stop_step_lacks_termination_semantics]** Naming and documenting an empty action as a termination step does not make it terminate its enclosing action. Reaching `stop` therefore performs no forced termination, so the model does not guarantee that either branch completing will halt the other still-executing branch as required.
+- **[Qwen: element / terminate_step_modeled_as_plain_action]** Termination is only asserted in comments. In SysML v2 the forced-termination behavior requires a terminate action usage (Actions::TerminateAction), whose no-referent form ends the containing action's performance. As written, `stop` is a no-op action, so reaching it does not terminate MonitoredActivity nor cancel the other still-running branch; the central behavioral rule of the specification is unmodeled.
+- **[Qwen: relation / termination_effect_not_bound_to_enclosing_activity]** The successions are correct, but the specified causal effect (arrival at the shared step cancels the sibling concurrent branch and ends the enclosing activity) is not realized by any semantic relation in the model; with a plain action the fork's other branch would continue to run, contradicting the specified forced-termination behavior.

@@ -65,5 +65,6 @@ research/results/smoke/
 research/results/phase2_split1_diag/*/*.jsonl
 research/results/phase3_thesis_agent/**/*.jsonl
 research/results/rq1_open_coding/kimi_prescreen_323/kimi_prescreen_323.jsonl
+research/results/rq1_open_coding/qwen_prescreen_323/qwen_prescreen_323.jsonl
 research/results/rq1_open_coding/gemini_audit/gemini_audit_results.jsonl
 

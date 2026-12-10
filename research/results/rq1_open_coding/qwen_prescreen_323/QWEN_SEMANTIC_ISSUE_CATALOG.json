@@ -1,0 +1,753 @@
+{
+  "prescreen_model": "qwen4-max",
+  "prompt_version": "qwen_prescreen_v1",
+  "total_items": 323,
+  "parsed_ok": 323,
+  "errors": 0,
+  "all_summary": {
+    "count": 323,
+    "overall_verdicts": {
+      "clean": 212,
+      "major_defects": 17,
+      "needs_review": 81,
+      "minor_issues": 13
+    },
+    "outputs_with_any_defect": 30,
+    "outputs_with_high_defect": 17,
+    "outputs_with_needs_review": 95,
+    "defect_findings_by_category": {
+      "relation": 37,
+      "constraint": 13,
+      "element": 33
+    },
+    "needs_review_findings_by_category": {
+      "relation": 81,
+      "element": 38,
+      "constraint": 47
+    },
+    "top_defect_issue_types": [
+      [
+        "relation::non_mating_subscribe_direction",
+        1
+      ],
+      [
+        "relation::non_mating_registry_ports",
+        1
+      ],
+      [
+        "constraint::bolt_pattern_not_bound_to_geometry",
+        1
+      ],
+      [
+        "relation::bolt_frames_not_associated_to_bolts",
+        1
+      ],
+      [
+        "element::missing_vehicle_instance",
+        1
+      ],
+      [
+        "relation::wrong_derivation_target_for_timeslice",
+        1
+      ],
+      [
+        "relation::asserted_vs_declared_negated_satisfaction",
+        1
+      ],
+      [
+        "element::missing_standalone_use_case_uc2",
+        1
+      ],
+      [
+        "relation::missing_include_from_system_to_uc2",
+        1
+      ],
+      [
+        "relation::objective_targets_instance_not_type",
+        1
+      ],
+      [
+        "constraint::stubbed_cardinality_constraint",
+        1
+      ],
+      [
+        "constraint::unbound_dimension_constraint_parameters",
+        1
+      ],
+      [
+        "relation::constituent_identity_not_linked_to_owning_enterprise",
+        1
+      ],
+      [
+        "relation::missing_action_performer_allocation",
+        1
+      ],
+      [
+        "relation::wrong_end_multiplicity_general_connection",
+        1
+      ],
+      [
+        "relation::wrong_end_multiplicity_named_end_variant",
+        1
+      ],
+      [
+        "relation::specialization_fails_to_restrict_product_end",
+        1
+      ],
+      [
+        "relation::specialization_fails_to_restrict_named_product_end",
+        1
+      ],
+      [
+        "element::multiplicity_modeled_as_stub_item",
+        1
+      ],
+      [
+        "relation::missing_control_flow_succession",
+        1
+      ],
+      [
+        "relation::conditional_guards_not_bound",
+        1
+      ],
+      [
+        "element::assignment_to_i_stubbed_by_local_attributes",
+        1
+      ],
+      [
+        "relation::second_conditional_guard_unbound_and_unconditional_effect",
+        1
+      ],
+      [
+        "element::loop_construct_missing_aloop",
+        1
+      ],
+      [
+        "element::while_loop_not_formalized",
+        1
+      ]
+    ]
+  },
+  "cross_model_summary": {
+    "count": 261,
+    "overall_verdicts": {
+      "clean": 169,
+      "major_defects": 15,
+      "needs_review": 65,
+      "minor_issues": 12
+    },
+    "outputs_with_any_defect": 27,
+    "outputs_with_high_defect": 15,
+    "outputs_with_needs_review": 77,
+    "defect_findings_by_category": {
+      "relation": 35,
+      "constraint": 12,
+      "element": 32
+    },
+    "needs_review_findings_by_category": {
+      "relation": 65,
+      "element": 34,
+      "constraint": 36
+    },
+    "top_defect_issue_types": [
+      [
+        "relation::non_mating_subscribe_direction",
+        1
+      ],
+      [
+        "relation::non_mating_registry_ports",
+        1
+      ],
+      [
+        "constraint::bolt_pattern_not_bound_to_geometry",
+        1
+      ],
+      [
+        "relation::bolt_frames_not_associated_to_bolts",
+        1
+      ],
+      [
+        "element::missing_vehicle_instance",
+        1
+      ],
+      [
+        "relation::wrong_derivation_target_for_timeslice",
+        1
+      ],
+      [
+        "relation::asserted_vs_declared_negated_satisfaction",
+        1
+      ],
+      [
+        "element::missing_standalone_use_case_uc2",
+        1
+      ],
+      [
+        "relation::missing_include_from_system_to_uc2",
+        1
+      ],
+      [
+        "relation::objective_targets_instance_not_type",
+        1
+      ],
+      [
+        "constraint::stubbed_cardinality_constraint",
+        1
+      ],
+      [
+        "constraint::unbound_dimension_constraint_parameters",
+        1
+      ],
+      [
+        "relation::constituent_identity_not_linked_to_owning_enterprise",
+        1
+      ],
+      [
+        "relation::missing_action_performer_allocation",
+        1
+      ],
+      [
+        "relation::wrong_end_multiplicity_general_connection",
+        1
+      ],
+      [
+        "relation::wrong_end_multiplicity_named_end_variant",
+        1
+      ],
+      [
+        "relation::specialization_fails_to_restrict_product_end",
+        1
+      ],
+      [
+        "relation::specialization_fails_to_restrict_named_product_end",
+        1
+      ],
+      [
+        "element::multiplicity_modeled_as_stub_item",
+        1
+      ],
+      [
+        "relation::missing_control_flow_succession",
+        1
+      ],
+      [
+        "relation::conditional_guards_not_bound",
+        1
+      ],
+      [
+        "element::assignment_to_i_stubbed_by_local_attributes",
+        1
+      ],
+      [
+        "relation::second_conditional_guard_unbound_and_unconditional_effect",
+        1
+      ],
+      [
+        "element::loop_construct_missing_aloop",
+        1
+      ],
+      [
+        "element::while_loop_not_formalized",
+        1
+      ]
+    ]
+  },
+  "qwen_self_review_summary": {
+    "count": 62,
+    "overall_verdicts": {
+      "needs_review": 16,
+      "clean": 43,
+      "major_defects": 2,
+      "minor_issues": 1
+    },
+    "outputs_with_any_defect": 3,
+    "outputs_with_high_defect": 2,
+    "outputs_with_needs_review": 18,
+    "defect_findings_by_category": {
+      "relation": 2,
+      "constraint": 1,
+      "element": 1
+    },
+    "needs_review_findings_by_category": {
+      "constraint": 11,
+      "relation": 16,
+      "element": 4
+    },
+    "top_defect_issue_types": [
+      [
+        "relation::referenced_not_required_requirement",
+        1
+      ],
+      [
+        "constraint::uncoupled_requirement_constraint",
+        1
+      ],
+      [
+        "element::terminate_step_modeled_as_plain_action",
+        1
+      ],
+      [
+        "relation::termination_effect_not_bound_to_enclosing_activity",
+        1
+      ]
+    ]
+  },
+  "by_generator_model": {
+    "MiniMax-M3.1-Flash": {
+      "count": 27,
+      "overall_verdicts": {
+        "clean": 14,
+        "needs_review": 5,
+        "major_defects": 6,
+        "minor_issues": 2
+      },
+      "outputs_with_any_defect": 8,
+      "outputs_with_high_defect": 6,
+      "outputs_with_needs_review": 9,
+      "defect_findings_by_category": {
+        "relation": 12,
+        "constraint": 3,
+        "element": 18
+      },
+      "needs_review_findings_by_category": {
+        "constraint": 4,
+        "relation": 8,
+        "element": 4
+      },
+      "top_defect_issue_types": [
+        [
+          "relation::multi_causation_split_into_independent_binary_links",
+          1
+        ],
+        [
+          "constraint::constraint_defs_never_bound_or_asserted",
+          1
+        ],
+        [
+          "element::duplicate_wheel_instances_instead_of_four",
+          1
+        ],
+        [
+          "relation::rotation_math_not_coupled_to_wheel_orientation",
+          1
+        ],
+        [
+          "relation::subsetting_instead_of_redefinition",
+          1
+        ],
+        [
+          "element::missing_attribute_with_initial_value",
+          1
+        ],
+        [
+          "element::missing_workflow_container_and_actions",
+          1
+        ],
+        [
+          "element::missing_decision_node_test_x",
+          1
+        ],
+        [
+          "constraint::missing_decision_guard_expressions",
+          1
+        ],
+        [
+          "element::missing_boolean_decision_node_d",
+          1
+        ],
+        [
+          "relation::missing_public_guarded_transition_s",
+          1
+        ],
+        [
+          "relation::missing_private_guarded_transition_from_a3",
+          1
+        ],
+        [
+          "element::missing_individual_occurrences",
+          1
+        ],
+        [
+          "element::missing_item_definitions_and_individuals",
+          1
+        ],
+        [
+          "element::missing_component_definitions_and_individuals",
+          1
+        ],
+        [
+          "element::missing_action_definitions_and_individuals",
+          1
+        ],
+        [
+          "relation::missing_nesting_and_recursive_containment",
+          1
+        ],
+        [
+          "relation::missing_specialization_and_redefinition",
+          1
+        ],
+        [
+          "element::individual_vs_type_semantics_absent",
+          1
+        ],
+        [
+          "relation::missing_action_succession_ordering",
+          1
+        ],
+        [
+          "element::missing_namespace_and_visibility_members",
+          1
+        ],
+        [
+          "element::missing_stakeholder_concern_viewpoint_rendering_definitions",
+          1
+        ],
+        [
+          "relation::missing_support_and_frame_relations",
+          1
+        ],
+        [
+          "element::missing_view_definition_and_members",
+          1
+        ],
+        [
+          "constraint::missing_multiplicity_bounds",
+          1
+        ]
+      ]
+    },
+    "dashscope/deepseek-v4.1-flash": {
+      "count": 54,
+      "overall_verdicts": {
+        "clean": 27,
+        "major_defects": 3,
+        "needs_review": 19,
+        "minor_issues": 5
+      },
+      "outputs_with_any_defect": 8,
+      "outputs_with_high_defect": 3,
+      "outputs_with_needs_review": 24,
+      "defect_findings_by_category": {
+        "relation": 8,
+        "constraint": 3,
+        "element": 2
+      },
+      "needs_review_findings_by_category": {
+        "relation": 18,
+        "element": 14,
+        "constraint": 14
+      },
+      "top_defect_issue_types": [
+        [
+          "relation::non_mating_subscribe_direction",
+          1
+        ],
+        [
+          "relation::non_mating_registry_ports",
+          1
+        ],
+        [
+          "constraint::bolt_pattern_not_bound_to_geometry",
+          1
+        ],
+        [
+          "relation::bolt_frames_not_associated_to_bolts",
+          1
+        ],
+        [
+          "element::missing_vehicle_instance",
+          1
+        ],
+        [
+          "relation::wrong_derivation_target_for_timeslice",
+          1
+        ],
+        [
+          "relation::asserted_vs_declared_negated_satisfaction",
+          1
+        ],
+        [
+          "element::missing_standalone_use_case_uc2",
+          1
+        ],
+        [
+          "relation::missing_include_from_system_to_uc2",
+          1
+        ],
+        [
+          "relation::objective_targets_instance_not_type",
+          1
+        ],
+        [
+          "constraint::stubbed_cardinality_constraint",
+          1
+        ],
+        [
+          "constraint::unbound_dimension_constraint_parameters",
+          1
+        ],
+        [
+          "relation::constituent_identity_not_linked_to_owning_enterprise",
+          1
+        ]
+      ]
+    },
+    "doubao-seed-2.1-pro": {
+      "count": 24,
+      "overall_verdicts": {
+        "clean": 21,
+        "minor_issues": 1,
+        "needs_review": 2
+      },
+      "outputs_with_any_defect": 1,
+      "outputs_with_high_defect": 0,
+      "outputs_with_needs_review": 3,
+      "defect_findings_by_category": {
+        "relation": 1
+      },
+      "needs_review_findings_by_category": {
+        "element": 2,
+        "relation": 2
+      },
+      "top_defect_issue_types": [
+        [
+          "relation::missing_action_performer_allocation",
+          1
+        ]
+      ]
+    },
+    "hy4": {
+      "count": 49,
+      "overall_verdicts": {
+        "clean": 31,
+        "needs_review": 15,
+        "major_defects": 3
+      },
+      "outputs_with_any_defect": 3,
+      "outputs_with_high_defect": 3,
+      "outputs_with_needs_review": 15,
+      "defect_findings_by_category": {
+        "relation": 8,
+        "element": 6,
+        "constraint": 1
+      },
+      "needs_review_findings_by_category": {
+        "relation": 13,
+        "constraint": 9,
+        "element": 9
+      },
+      "top_defect_issue_types": [
+        [
+          "relation::wrong_end_multiplicity_general_connection",
+          1
+        ],
+        [
+          "relation::wrong_end_multiplicity_named_end_variant",
+          1
+        ],
+        [
+          "relation::specialization_fails_to_restrict_product_end",
+          1
+        ],
+        [
+          "relation::specialization_fails_to_restrict_named_product_end",
+          1
+        ],
+        [
+          "element::multiplicity_modeled_as_stub_item",
+          1
+        ],
+        [
+          "relation::missing_control_flow_succession",
+          1
+        ],
+        [
+          "relation::conditional_guards_not_bound",
+          1
+        ],
+        [
+          "element::assignment_to_i_stubbed_by_local_attributes",
+          1
+        ],
+        [
+          "relation::second_conditional_guard_unbound_and_unconditional_effect",
+          1
+        ],
+        [
+          "element::loop_construct_missing_aloop",
+          1
+        ],
+        [
+          "element::while_loop_not_formalized",
+          1
+        ],
+        [
+          "element::for_loop_iteration_not_formalized",
+          1
+        ],
+        [
+          "constraint::multiplication_rule_not_bound_to_i",
+          1
+        ],
+        [
+          "element::termination_behavior_stubbed_as_comment",
+          1
+        ],
+        [
+          "relation::missing_parameter_binding_to_subactions",
+          1
+        ]
+      ]
+    },
+    "moonshot/kimi-k3.1-pro": {
+      "count": 64,
+      "overall_verdicts": {
+        "clean": 51,
+        "needs_review": 13
+      },
+      "outputs_with_any_defect": 0,
+      "outputs_with_high_defect": 0,
+      "outputs_with_needs_review": 13,
+      "defect_findings_by_category": {},
+      "needs_review_findings_by_category": {
+        "relation": 13,
+        "constraint": 4,
+        "element": 1
+      },
+      "top_defect_issue_types": []
+    },
+    "qwen4-max": {
+      "count": 62,
+      "overall_verdicts": {
+        "needs_review": 16,
+        "clean": 43,
+        "major_defects": 2,
+        "minor_issues": 1
+      },
+      "outputs_with_any_defect": 3,
+      "outputs_with_high_defect": 2,
+      "outputs_with_needs_review": 18,
+      "defect_findings_by_category": {
+        "relation": 2,
+        "constraint": 1,
+        "element": 1
+      },
+      "needs_review_findings_by_category": {
+        "constraint": 11,
+        "relation": 16,
+        "element": 4
+      },
+      "top_defect_issue_types": [
+        [
+          "relation::referenced_not_required_requirement",
+          1
+        ],
+        [
+          "constraint::uncoupled_requirement_constraint",
+          1
+        ],
+        [
+          "element::terminate_step_modeled_as_plain_action",
+          1
+        ],
+        [
+          "relation::termination_effect_not_bound_to_enclosing_activity",
+          1
+        ]
+      ]
+    },
+    "zhipu/glm-5.4": {
+      "count": 43,
+      "overall_verdicts": {
+        "needs_review": 11,
+        "major_defects": 3,
+        "clean": 25,
+        "minor_issues": 4
+      },
+      "outputs_with_any_defect": 7,
+      "outputs_with_high_defect": 3,
+      "outputs_with_needs_review": 13,
+      "defect_findings_by_category": {
+        "element": 6,
+        "relation": 6,
+        "constraint": 5
+      },
+      "needs_review_findings_by_category": {
+        "element": 4,
+        "relation": 11,
+        "constraint": 5
+      },
+      "top_defect_issue_types": [
+        [
+          "element::missing_profile_metadata_and_core_library",
+          1
+        ],
+        [
+          "element::missing_sos_local_cloud_system_definitions",
+          1
+        ],
+        [
+          "element::missing_core_registry_authorization_orchestration",
+          1
+        ],
+        [
+          "element::missing_json_pull_service_and_directional_ports",
+          1
+        ],
+        [
+          "relation::missing_mating_port_connections",
+          1
+        ],
+        [
+          "relation::missing_signal_flows",
+          1
+        ],
+        [
+          "element::missing_node_state_machines",
+          1
+        ],
+        [
+          "relation::missing_state_transitions_and_triggers",
+          1
+        ],
+        [
+          "constraint::unbound_port_number_values",
+          1
+        ],
+        [
+          "element::semantic_metadata_basetype_not_bound",
+          1
+        ],
+        [
+          "relation::equivalence_binding_modeled_as_duplicate_connection",
+          1
+        ],
+        [
+          "relation::framed_concern_vs_declared_concern_conflated",
+          1
+        ],
+        [
+          "relation::view_rendering_relationship_not_bound",
+          1
+        ],
+        [
+          "constraint::aggregate_count_modeled_as_per_instance_multiplicity",
+          1
+        ],
+        [
+          "constraint::wrong_quantity_dimension_binding",
+          1
+        ],
+        [
+          "constraint::unit_not_bound_to_attribute",
+          1
+        ],
+        [
+          "constraint::electrical_units_not_bound",
+          1
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "paired_valid_outputs": 323,
+  "cohens_kappa_any_defect": 0.4942,
+  "cohens_kappa_high_defect": 0.3824,
+  "cohens_kappa_high_defect_both_cross_only": 0.4259,
+  "high_defect_agreement_cells": {
+    "neither_high_defect": 265,
+    "both_high_defect": 16,
+    "kimi_only_high_defect": 41,
+    "qwen_only_high_defect": 1
+  },
+  "any_defect_agreement_cells": {
+    "both_clean_or_review": 251,
+    "both_any_defect": 28,
+    "kimi_only_any": 42,
+    "qwen_only_any": 2
+  },
+  "consensus_both_high_nonstub_h3_count": 7,
+  "web_judge_blind_packet_count": 22,
+  "web_judge_packet_strata": {
+    "consensus_both_high_h3": 7,
+    "disagree_kimi_only_high": 8,
+    "disagree_qwen_only_high": 1,
+    "both_clean_miss_probe": 6
+  },
+  "consensus_h3_list": [
+    {
+      "item_key": "hy4::dev_src04_065",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_065",
+      "first_valid_round": 3,
+      "remaining_budget_after_first_valid": 1,
+      "entity_f1": 0.4464,
+      "relation_f1": 0.1696,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "missing_action_succession",
+          "requirement_quote": "Following these branches, the sequence proceeds into a named loop step aLoop",
+          "source_evidence": "L008-L010 states the intended succession only in comments. The actual action usages at L015-L097 have no successions, guarded flows, or other ordering relationships between them; inspection of L001-L099 finds no formal control-flow chain.",
+          "judgment": "The model does not enforce the specified order MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop. Nested action declarations and a descriptive comment do not establish that sequence."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "missing_conditional_branching_and_assignment",
+          "requirement_quote": "First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.",
+          "source_evidence": "L015-L031 declares three Boolean value attributes and three generic nested actions. Their bodies contain only the local attributes iAssigned0, iAssigned1, and iAfterIncrementBy1 at L021, L025, and L029. There is no conditional/decision control relationship, no guarded branch succession, and no assignment to the outer i declared at L005.",
+          "judgment": "The predicates do not select among the three nested actions, and the local result attributes do not write 0, 1, or i + 1 back to i. Thus the named step is a stub rather than the specified mutually exclusive multi-branch update."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "unguarded_conditional_increment",
+          "requirement_quote": "A second conditional operation then increments i by 1 whenever i exceeds 0.",
+          "source_evidence": "L034-L041 computes condition_i_exceeds_0 and two local i + 1 values, but contains no guard binding, conditional execution relationship, or assignment to i. The nested action increment_i_by_1 at L038-L040 only declares iIncrementedBy1.",
+          "judgment": "Neither the i > 0 condition nor the increment is operational: the condition does not control execution, and the computed product-independent increment value never updates i. The required conditional state change is therefore absent."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "named_loop_step_stubbed",
+          "requirement_quote": "Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true.",
+          "source_evidence": "L044-L052 defines aLoop as a generic action containing Boolean value attributes at L045-L047 and one nested action whose only body feature is the local value iAfterDecrementBy1 = i - 1 at L050. There is no iterative control structure or feedback succession, no binding of the predicates to iteration/termination, and no assignment to i.",
+          "judgment": "The correct name and arithmetic expression do not supply loop semantics. aLoop neither repeatedly decrements i nor uses i > 0 and b as while/until controls; those predicates are uncoupled Boolean attributes."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "while_and_until_loops_stubbed",
+          "requirement_quote": "Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds.",
+          "source_evidence": "L055-L061 and L064-L070 each contain only a generic action, a local guard/result attribute declaration, and a nested action with no behavioral body beyond iAfterDecrementBy1 = i - 1. No repetition, while continuation, until termination, or write to i is formalized anywhere in these lines.",
+          "judgment": "SequentialWhileLoop and UnconditionalLoopUntilB are named placeholders, not behavioral loops. Their respective i > 0 and b expressions do not govern execution, and neither loop performs the specified repeated state update."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "for_loop_iteration_not_formalized",
+          "requirement_quote": "Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step.",
+          "source_evidence": "L073-L097 declares n, three separate numeric value attributes, and three generic iteration-named actions. The actions only compute local products at L083, L089, and L095. There is no ordered loop or succession binding n successively to 1, 2, and 3, and no assignment of any product to i.",
+          "judgment": "The three actions are not a semantically equivalent unrolled loop because they are neither ordered nor connected by updates to i. Consequently, the required iteration and cumulative multiplication i := i * n are not represented."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "missing_control_flow_succession",
+          "requirement_quote": "Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true.",
+          "source_evidence": "L008-L010 contain only the comment '// Control-flow succession: // MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop // -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop.' Checked L015-L097: no `first ... then ...`, `succession`, `then`, or `transition` statements exist anywhere in the action def.",
+          "judgment": "The specified ordered sequence of six steps is not encoded by any succession/transition; the six sub-actions are unordered siblings, so the prescribed control flow is absent (comment-only)."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "conditional_guards_not_bound",
+          "requirement_quote": "First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.",
+          "source_evidence": "L016-L018 declare `condition_i_less_than_0`, `condition_i_equals_0`, `condition_otherwise_i_greater_than_0` as standalone Boolean attributes; L020-L030 declare the three branch actions with no `if`/`decide`/guard/`transition ... if ... then` construct and no mutual-exclusion or else-ordering relation.",
+          "judgment": "The multi-branch selection is not formalized: the guard expressions are uncoupled flags and all three branch bodies are unguarded and unordered, so neither the branch conditions nor the else-if precedence is captured."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "assignment_to_i_stubbed_by_local_attributes",
+          "requirement_quote": "if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.",
+          "source_evidence": "L021 `attribute iAssigned0 : Integer = 0;`, L025 `attribute iAssigned1 : Integer = 1;`, L029 `attribute iAfterIncrementBy1 : Integer = i + 1;`. Checked whole model (L005-L097): no `assign`, `assignment`, `binding`, or `=` redefinition targeting the outer attribute `i` declared at L005.",
+          "judgment": "Every specified update of i is modeled as a new local result attribute rather than an assignment/bind to the shared attribute i; the state of i never changes, so the specified data effect is stubbed out."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "second_conditional_guard_unbound_and_unconditional_effect",
+          "requirement_quote": "A second conditional operation then increments i by 1 whenever i exceeds 0.",
+          "source_evidence": "L035 `attribute condition_i_exceeds_0 : Boolean = i > 0;` is unreferenced; L036 `attribute iAfterConditionalIncrement : Integer = i + 1;` is declared unconditionally at the action level; L038-L040 `increment_i_by_1` has no guard and no succession from the condition.",
+          "judgment": "The 'whenever i > 0' trigger is not bound to the increment action, and an unconditional i+1 expression is asserted at the enclosing scope, contradicting the conditional semantics."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "loop_construct_missing_aloop",
+          "requirement_quote": "a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true",
+          "source_evidence": "L044-L052: `action aLoop` contains only flags L045 `loopWhileGuard_i_greater_than_0`, L046 `loopUntilGuard_b`, L047 `bBecomesTrue` and a single body action L049-L051 with L050 `iAfterDecrementBy1 : Integer = i - 1;`. No `loop`, `while`, `until`, `first ... then` self-succession, or terminate/exit condition is present.",
+          "judgment": "aLoop is an ordinary action, not a loop: neither the while-guard (i > 0), the until-termination (b), nor repetition of the decrement is formalized; the guards are inert Boolean attributes."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "while_loop_not_formalized",
+          "requirement_quote": "Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds.",
+          "source_evidence": "L055-L061 `SequentialWhileLoop` has only L056 `whileGuard_i_greater_than_0 : Boolean = i > 0;` and one body action L058-L060; L064-L070 `UnconditionalLoopUntilB` has only L065 `untilGuard_b_holds : Boolean = b;` and one body action L067-L069. No `while`/`until`/loop-back succession or `then` repetition in either.",
+          "judgment": "Both loops are modeled as single-pass plain actions with descriptive flags; the repetition semantics, the i > 0 continuation condition, the b termination condition, and the 'followed by' ordering between them are all missing."
+        },
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "for_loop_iteration_not_formalized",
+          "requirement_quote": "Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step.",
+          "source_evidence": "L073-L097: `attribute n : Integer;` (L074) has no value or binding; L075-L077 declare nValue1/2/3 as unrelated constants; L080-L096 declare three independent actions `iteration_n_1/2/3` each with its own local `nAtStep`, with no `for`/iteration construct, no sequence/collection binding for n, and no succession ordering the three steps.",
+          "judgment": "The for-loop is unrolled into three unordered, unguarded actions with per-action shadow copies of n; the iteration variable n is never bound to the sequence (1,2,3) and no ordered iteration is expressed."
+        }
+      ]
+    },
+    {
+      "item_key": "hy4::dev_src04_007",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_007",
+      "first_valid_round": 2,
+      "remaining_budget_after_first_valid": 2,
+      "entity_f1": 0.7049,
+      "relation_f1": 0.5433,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "general_connection_end_multiplicity_mismatch",
+          "requirement_quote": "Specify a general product-selection connection carrying an owned selection-information attribute and linking zero or one shopping cart to zero or more nonunique selected products, alongside an equivalent named-end variant distinguishing cart and selected-product roles.",
+          "source_evidence": "L007-L011 declare the actual ends as `shoppingCart : ShoppingCart [1]` and `product : Product [1] nonunique`, while `[0..1]` and `[0..*]` appear only on the separate `item` features at L010-L011. L015-L019 repeat the same pattern for the named-end variant, with both actual ends fixed at `[1]`.",
+          "judgment": "The actual connection ends require exactly one cart and exactly one product instead of permitting `[0..1]` carts and `[0..*]` products. Multiplicities on unrelated owned item features do not constrain connection-end multiplicity, so neither general variant implements the specified links."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "single_product_end_not_redefined",
+          "requirement_quote": "Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one.",
+          "source_evidence": "In `SingleProductSelection`, L024 keeps the `product` end at `[1] nonunique`, while L025 narrows only `selectedProductsEndMultiplicity` to `[0..1]`. In `SingleProductSelectionWithNamedEnds`, L030 likewise keeps `selectedProduct` at `[1] nonunique`, while L031 applies `[0..1]` only to the auxiliary item feature.",
+          "judgment": "Neither specialization redefines its selected-product connection end to `[0..1]`; both still require exactly one selected product. The `[0..1]` restrictions apply to auxiliary items and therefore do not provide the specified optional single-product connection semantics."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "wrong_end_multiplicity_general_connection",
+          "requirement_quote": "linking zero or one shopping cart to zero or more nonunique selected products",
+          "source_evidence": "L007-L008: `end shoppingCart : ShoppingCart [1];` / `end product : Product [1] nonunique;`. The specified bounds appear only on non-end features L010-L011: `item shoppingCartEndMultiplicity : ShoppingCart [0..1];` / `item selectedProductsEndMultiplicity : Product [0..*] nonunique;`.",
+          "judgment": "The actual association ends are mandatory-single (1..1) for both cart and product, contradicting the required 0..1 cart and 0..* nonunique product ends. The 0..1 / 0..* bounds are carried by ordinary item features that participate in no end/link semantics, so the specified cardinality of the connection is not formalized."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "wrong_end_multiplicity_named_end_variant",
+          "requirement_quote": "alongside an equivalent named-end variant distinguishing cart and selected-product roles",
+          "source_evidence": "L015-L016: `end cart : ShoppingCart [1];` / `end selectedProduct : Product [1] nonunique;`; bounds only on L018-L019 `item cartEndMultiplicity : ShoppingCart [0..1];` / `item selectedProductsEndMultiplicity : Product [0..*] nonunique;`.",
+          "judgment": "The named-end variant is not equivalent to the specified general connection: its cart and selectedProduct ends are 1..1 rather than 0..1 and 0..* nonunique. Role names are correct, but the end cardinalities (the defining semantics of the association) are wrong and are only mimicked by unrelated item features."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "specialization_fails_to_restrict_product_end",
+          "requirement_quote": "Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one.",
+          "source_evidence": "L022-L026: `connection def SingleProductSelection :> ProductSelection { end :>> shoppingCart : ShoppingCart [1]; end :>> product : Product [1] nonunique; item :>> selectedProductsEndMultiplicity : Product [0..1] nonunique; }` — the redefined `product` end is [1], and [0..1] is applied only to the redefined item feature (L025).",
+          "judgment": "The single-product restriction is not applied to the selected-product end: the end is exactly-one (1..1), which neither matches 0..1 nor restricts the inherited end (the inherited end is itself 1..1). The 0..1 bound is bound to a non-end item, so the specialization adds no cardinality restriction on the association."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "specialization_fails_to_restrict_named_product_end",
+          "requirement_quote": "Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one.",
+          "source_evidence": "L028-L032: `end :>> cart : ShoppingCart [1]; end :>> selectedProduct : Product [1] nonunique; item :>> selectedProductsEndMultiplicity : Product [0..1] nonunique;` (L029-L031).",
+          "judgment": "Same defect in the named-end specialization: the `selectedProduct` end is redefined as 1..1 instead of 0..1, and the intended 0..1 bound is placed on an item feature that is not an end, leaving the required single-product cardinality unformalized."
+        }
+      ]
+    },
+    {
+      "item_key": "hy4::dev_src04_084",
+      "generator_model": "hy4",
+      "sample_id": "dev_src04_084",
+      "first_valid_round": 3,
+      "remaining_budget_after_first_valid": 1,
+      "entity_f1": 0.3415,
+      "relation_f1": 0.25,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "termination_behavior_stubbed_out",
+          "requirement_quote": "When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.",
+          "source_evidence": "L010-L020 define ForceTerminateWorkflowProcess and TerminateProcessorComponent with only input parameters and comments; the prospective terminate statements at L013 and L019 are commented out. L026-L031 instantiate and sequence these definitions without adding any executable termination behavior.",
+          "judgment": "Comments and descriptive action names have no termination semantics. The succession merely orders two behavioral stubs, so neither activeWorkflowProcess nor the processor itself is actually terminated."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "missing_target_processor_bindings",
+          "requirement_quote": "To support external shutdown control, a dedicated termination operation named terminateProcessing accepts a target processor instance as an input parameter. When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.",
+          "source_evidence": "L023 declares terminateProcessing.targetProcessor, while the nested step types declare separate targetProcessor inputs at L011 and L017. Within L022-L032, the usages at L026 and L029 have no binding, assignment, or parameter redefinition supplying those inputs from the outer targetProcessor; L031 provides only succession.",
+          "judgment": "The caller-supplied processor is not propagated to either termination step. Even if executable termination statements were added to the step definitions, the model would not establish that they act on the required target processor and its referenced activeWorkflowProcess."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "termination_behavior_stubbed_as_comment",
+          "requirement_quote": "When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.",
+          "source_evidence": "L010-L014: ForceTerminateWorkflowProcess contains only `in part targetProcessor : Processor;` plus comments `// Forcibly terminates ...` and `// terminate targetProcessor.activeWorkflowProcess;`. L016-L020: TerminateProcessorComponent likewise contains only the input parameter and `// terminate targetProcessor;`. No `terminate` action usage (or any other executable termination behavior/body) appears anywhere in L001-L033.",
+          "judgment": "Both termination steps are declared as empty action definitions whose only termination semantics are commented out; the model therefore sequences two no-op actions rather than actually terminating activeWorkflowProcess and the Processor. The core specified behavior is unmodeled, not merely an equivalent encoding."
+        }
+      ]
+    },
+    {
+      "item_key": "dashscope/deepseek-v4.1-flash::dev_src04_018",
+      "generator_model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_018",
+      "first_valid_round": 3,
+      "remaining_budget_after_first_valid": 1,
+      "entity_f1": 0.5572,
+      "relation_f1": 0.2626,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "missing_lug_bolt_placement_transforms",
+          "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+          "source_evidence": "L073 declares part lugBolts : LugBolt[1..5]. The boltFrames declarations at L134-L136, L149-L151, L164-L166, and L179-L181 assign only parent = localFrame; none assigns x, y, z, rz, or another per-bolt placement feature. No association between individual lugBolts and boltFrames appears anywhere in L001-L326.",
+          "judgment": "The bolt frames are stubs and the lug bolts are not located by them. Consequently, no actual bolt is constrained to an angular position, placement-circle location, or the specified -8 mm axial offset."
+        },
+        {
+          "category": "constraint",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "pattern_constraints_uncoupled_from_bolt_objects",
+          "requirement_quote": "Model a three-dimensional vehicle geometric assembly with nested coordinate-frame transformations and parametric bolt-pattern constraints.",
+          "source_evidence": "L045-L058 and L080-L087 constrain only scalar pattern parameters, while L075-L078 and L253-L273 likewise check only configured values. These constraints never reference lugBolts (L073), boltFrames, a bolt index, or any frame coordinate, and no expression binds configuredBoltCount to the actual cardinality of either collection.",
+          "judgment": "All configured scalar constraints can evaluate true without enforcing even angular spacing, circular placement, axial offset, or correspondence between the configured count and actual bolts. The specified parametric pattern is therefore not formalized against the intended geometric objects."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "constraint",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "bolt_pattern_not_bound_to_geometry",
+          "requirement_quote": "Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.",
+          "source_evidence": "L067-L087 declare only scalar attributes (configuredBoltCount/AngularSpacing/PlacementCircleDiameter/PlacementCircleRadius/AxialOffset) and a BoltPatternConstraint over those scalars; the actual per-bolt frames L134-L136, L149-L151, L164-L166, L179-L181 contain ONLY ':>> parent = localFrame;' with no x/y/z/rz values or expressions. No constraint anywhere binds bolt-frame position to placementCircleRadius*cos/sin(i*angularSpacing) or z/rx to axialOffset = -8.",
+          "judgment": "The 72-degree distribution, 60 mm circle and -8 mm axial offset are formalized only as uncoupled configuration numbers; they never constrain the geometric placement of any bolt frame, so the specified parametric pattern is not actually realized in the nested transform chain."
+        }
+      ]
+    },
+    {
+      "item_key": "MiniMax-M3.1-Flash::dev_src04_011",
+      "generator_model": "MiniMax-M3.1-Flash",
+      "sample_id": "dev_src04_011",
+      "first_valid_round": 2,
+      "remaining_budget_after_first_valid": 2,
+      "entity_f1": 0.7619,
+      "relation_f1": 0.2727,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "joint_multicausation_split_into_binary_connections",
+          "requirement_quote": "First, establish a multi-causation relationship in which both the battery depletion event and the battery cannot-be-charged event jointly act as causes producing the device-failure effect.",
+          "source_evidence": "L023-L024 declare two separate connection usages: `connect battery.batteryDepletion to deviceFailure;` and `connect battery.batteryCannotBeCharged to deviceFailure;`. No n-ary/joint-cause connection or conjunctive causation formalization appears anywhere in L001-L028; L026 is the separate device-to-patient connection.",
+          "judgment": "Two separate binary connections do not preserve the required grouping of both battery events as joint causes. Together with L026, the model contains three pairwise connections rather than the specified multi-causation relationship plus one direct causation link, and it never formalizes the joint-cause condition."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "multi_causation_split_into_independent_binary_links",
+          "requirement_quote": "First, establish a multi-causation relationship in which both the battery depletion event and the battery cannot-be-charged event jointly act as causes producing the device-failure effect.",
+          "source_evidence": "L23-L24: `connect battery.batteryDepletion to deviceFailure;` and `connect battery.batteryCannotBeCharged to deviceFailure;` — two separate binary connections. No single n-ary connection (e.g. `connect (battery.batteryDepletion, battery.batteryCannotBeCharged) to deviceFailure;` or a connection def with two `cause` ends and one `effect` end) exists anywhere in L001-L028; the model contains three connections total instead of the specified two causal connections.",
+          "judgment": "Two independent binary links assert that each battery event alone produces the device failure (OR/independent causation), whereas the specification requires one multi-causation relationship in which both events jointly act as causes. The joint-cause arity/semantics of the specified relationship is not represented."
+        }
+      ]
+    },
+    {
+      "item_key": "zhipu/glm-5.4::dev_src04_076",
+      "generator_model": "zhipu/glm-5.4",
+      "sample_id": "dev_src04_076",
+      "first_valid_round": 1,
+      "remaining_budget_after_first_valid": 3,
+      "entity_f1": 0.7668,
+      "relation_f1": 0.6178,
+      "both_cross_review": true,
+      "kimi_self_review": false,
+      "qwen_self_review": false,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "constraint",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "aggregate_multiplicity_modeled_per_wheel",
+          "requirement_quote": "Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24.",
+          "source_evidence": "L039-L041 declare `part w : Wheel [4]` containing `part lb : LugBolt [24]`. No assertion or constraint summing the lug-bolt counts across the four wheels appears anywhere in L001-L062.",
+          "judgment": "The nested `[24]` multiplicity applies to `lb` for each `w`, producing 24 lug bolts per wheel (96 across four wheels), not a total of 24. It also fails to narrow the baseline per-wheel range of 6..10; an aggregate equality constraint or semantically equivalent structure is required."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "constraint",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "aggregate_count_modeled_as_per_instance_multiplicity",
+          "requirement_quote": "Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24.",
+          "source_evidence": "L039-L041: `part w : Wheel [4] :> vehicle::chs::w { part lb : LugBolt [24] :> vehicle::chs::w::lb; }` — the multiplicity [24] is declared on `lb` nested inside the 4-valued `w`, so it applies per wheel (4 × 24 = 96 bolts). No `attribute`/`require constraint`/`calc` or any other aggregate expression summing lb over the wheels appears anywhere in L001-L062 (checked; only comments at L034-L035 mention the total of 24).",
+          "judgment": "The specified rule is an aggregate cardinality over all four wheels (total = 24, i.e., 6 per wheel given the baseline 6..10 bound), but the candidate encodes it as a per-wheel multiplicity of 24. This both over-counts by a factor of four and is not a valid tightening of the redefined baseline `lb [6..10]` (L025), since 24 lies outside 6..10. The total-count constraint is left only in a comment and is not bound to any modeled quantity."
+        }
+      ]
+    },
+    {
+      "item_key": "qwen4-max::dev_src04_083",
+      "generator_model": "qwen4-max",
+      "sample_id": "dev_src04_083",
+      "first_valid_round": 3,
+      "remaining_budget_after_first_valid": 1,
+      "entity_f1": 0.4615,
+      "relation_f1": 0.2773,
+      "both_cross_review": false,
+      "kimi_self_review": false,
+      "qwen_self_review": true,
+      "high_agreement_bucket": "both_high_defect",
+      "any_agreement_bucket": "both_any_defect",
+      "kimi_verdict": "major_defects",
+      "qwen_verdict": "major_defects",
+      "kimi_high_defects": [
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "stop_step_lacks_termination_semantics",
+          "requirement_quote": "Both parallel paths transition directly to a shared stop step configured to terminate the enclosing monitored activity.",
+          "source_evidence": "L065-L072 declares `action stop` as an ordinary empty action usage containing only documentation. L075-L081 provide successions into that action, but no executable terminate action or equivalent termination semantics appears anywhere in L001-L091; assertions that it terminates the containing action occur only in comments at L059-L071.",
+          "judgment": "Naming and documenting an empty action as a termination step does not make it terminate its enclosing action. Reaching `stop` therefore performs no forced termination, so the model does not guarantee that either branch completing will halt the other still-executing branch as required."
+        }
+      ],
+      "qwen_high_defects": [
+        {
+          "category": "element",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "terminate_step_modeled_as_plain_action",
+          "requirement_quote": "Both parallel paths transition directly to a shared stop step configured to terminate the enclosing monitored activity.",
+          "source_evidence": "L065-L072: `action stop { doc /* Termination (terminate) step ... */ }` — a plain, empty ActionUsage with only documentation; no `terminate` action usage (e.g. `terminate stop;` / `action stop : TerminateAction`) and no referent/`Actions::TerminateAction` specialization anywhere in L001-L091 (checked all action usages: L053, L054, L057, L065, L088).",
+          "judgment": "Termination is only asserted in comments. In SysML v2 the forced-termination behavior requires a terminate action usage (Actions::TerminateAction), whose no-referent form ends the containing action's performance. As written, `stop` is a no-op action, so reaching it does not terminate MonitoredActivity nor cancel the other still-running branch; the central behavioral rule of the specification is unmodeled."
+        },
+        {
+          "category": "relation",
+          "verdict": "defect",
+          "severity": "high",
+          "issue_type": "termination_effect_not_bound_to_enclosing_activity",
+          "requirement_quote": "Consequently, whether the critical task sequence finishes normally or the timeout branch elapses first, reaching the termination action halts all remaining concurrent execution within the overall workflow.",
+          "source_evidence": "L077 `first executeCritical then stop;` and L081 `first waitTimeout then stop;` route both branches to `stop`, but `stop` (L065-L072) has no terminate semantics and no binding (referent or otherwise) to the enclosing `MonitoredActivity` (L037) / `monitoredActivity` usage (L088); no `done`/termination linkage exists in L048-L082.",
+          "judgment": "The successions are correct, but the specified causal effect (arrival at the shared step cancels the sibling concurrent branch and ends the enclosing activity) is not realized by any semantic relation in the model; with a plain action the fork's other branch would continue to run, contradicting the specified forced-termination behavior."
+        }
+      ]
+    }
+  ]
+}

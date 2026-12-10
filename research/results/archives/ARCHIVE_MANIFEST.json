@@ -63,5 +63,14 @@
       "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/qwen4-max/thesis_agent.jsonl",
       "research/results/phase3_thesis_agent/stage_c_controls/h2b_content_guard/no_content_guard/zhipu__glm-5.4/thesis_agent.jsonl"
     ]
+  },
+  "qwen_prescreen_323_raw.tar.xz": {
+    "file_count": 1,
+    "raw_mb": 0.65,
+    "compressed_mb": 0.11,
+    "sha256": "99a55165e0410d057b64a82205274ac4d715fa75de0c5b08b885ed4931e50e33",
+    "members": [
+      "research/results/rq1_open_coding/qwen_prescreen_323/qwen_prescreen_323.jsonl"
+    ]
   }
 }
