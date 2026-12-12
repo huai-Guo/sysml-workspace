@@ -1,0 +1,359 @@
+{
+  "pilot": "0.63.1",
+  "unique_sources": 23,
+  "contrasts": 29,
+  "expected_events": {
+    "preserved": 6,
+    "loss": 13,
+    "gain": 4,
+    "at_risk": 3,
+    "unknown_after": 3
+  },
+  "count_flags_on_loss": 0,
+  "rows": [
+    {
+      "domain": "Tank",
+      "edit": "equivalent",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "59088bfa411586f43bdf639b6fef1a1b7ecca3ef70660836c8930fb69115b989"
+    },
+    {
+      "domain": "Tank",
+      "edit": "reverse",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "10ecff2edfdea63c99c11afc2d2ee8a7c9eaeb1d5affe70643f3c8cab3c74677"
+    },
+    {
+      "domain": "Tank",
+      "edit": "weaken",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "082b351f84e1c40d7efa385785fe04ac5fe20cdd4aad34cb8be1df43182322a8"
+    },
+    {
+      "domain": "Tank",
+      "edit": "remove",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "25375f4bbe14b01522d6005850a8d6e85bf86a7d83e87bf787a5dae245ebfba1"
+    },
+    {
+      "domain": "Tank",
+      "edit": "restore",
+      "expected": "gain",
+      "observed": "gain",
+      "projections": [
+        "gain"
+      ],
+      "count_guard_fired": false,
+      "before": "25375f4bbe14b01522d6005850a8d6e85bf86a7d83e87bf787a5dae245ebfba1",
+      "after": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341"
+    },
+    {
+      "domain": "Tank",
+      "edit": "comment",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "1f20a71dc30f1cf1a14de8573c69f6fe73d8f00e01eb5a7a496b1de2d47c3b41"
+    },
+    {
+      "domain": "Tank",
+      "edit": "move_owner",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "25375f4bbe14b01522d6005850a8d6e85bf86a7d83e87bf787a5dae245ebfba1",
+      "after": "86d848107285f728050388184e09f23791dcff016bfbf3034e089440f3173319"
+    },
+    {
+      "domain": "Tank",
+      "edit": "noop",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "25375f4bbe14b01522d6005850a8d6e85bf86a7d83e87bf787a5dae245ebfba1",
+      "after": "25375f4bbe14b01522d6005850a8d6e85bf86a7d83e87bf787a5dae245ebfba1"
+    },
+    {
+      "domain": "Tank",
+      "edit": "unsupported",
+      "expected": "unknown_after",
+      "observed": "unknown_after",
+      "projections": [],
+      "count_guard_fired": false,
+      "before": "43a2d69506a010371689628aa712b048198a1312025e627c0998f6d356432341",
+      "after": "10ecff2edfdea63c99c11afc2d2ee8a7c9eaeb1d5affe70643f3c8cab3c74677"
+    },
+    {
+      "domain": "Battery",
+      "edit": "equivalent",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "3ab6b90211026a12fd3ab32c9d502c14049b8cfca084e86d5611dada44e6e6ca"
+    },
+    {
+      "domain": "Battery",
+      "edit": "reverse",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "701158e94e7ed492c38cade60be5845a8a4a28b2bea78908e710ced14b86d90d"
+    },
+    {
+      "domain": "Battery",
+      "edit": "weaken",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "f85ba5581053f712f13ed5b3b291c1c3d5e95228ece4ea79ccbf49a1f1bf2c36"
+    },
+    {
+      "domain": "Battery",
+      "edit": "remove",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "a68f74de3b86ea64265cf30fab8848e648566155561a8d27846e4ccd0367272b"
+    },
+    {
+      "domain": "Battery",
+      "edit": "restore",
+      "expected": "gain",
+      "observed": "gain",
+      "projections": [
+        "gain"
+      ],
+      "count_guard_fired": false,
+      "before": "a68f74de3b86ea64265cf30fab8848e648566155561a8d27846e4ccd0367272b",
+      "after": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e"
+    },
+    {
+      "domain": "Battery",
+      "edit": "comment",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "7f1dd1bb608313ccbed67d0d9ec4bc7a84e9b7e158692067a91f3164a032fecc"
+    },
+    {
+      "domain": "Battery",
+      "edit": "move_owner",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "a68f74de3b86ea64265cf30fab8848e648566155561a8d27846e4ccd0367272b",
+      "after": "70810d086e828f1a6c34ce35ed31bed306a67b070cb7b1d9c3bc588841c33ce0"
+    },
+    {
+      "domain": "Battery",
+      "edit": "noop",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "a68f74de3b86ea64265cf30fab8848e648566155561a8d27846e4ccd0367272b",
+      "after": "a68f74de3b86ea64265cf30fab8848e648566155561a8d27846e4ccd0367272b"
+    },
+    {
+      "domain": "Battery",
+      "edit": "unsupported",
+      "expected": "unknown_after",
+      "observed": "unknown_after",
+      "projections": [],
+      "count_guard_fired": false,
+      "before": "9b0fd848e167e85b9c3b90048b0b00150f4ee491cd8a1bd72d9d2b1bd5365b8e",
+      "after": "701158e94e7ed492c38cade60be5845a8a4a28b2bea78908e710ced14b86d90d"
+    },
+    {
+      "domain": "Queue",
+      "edit": "equivalent",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "0609863b6d2428789b40195bd89d85b04b6fdef1d34d00fe5158ea301a2866ad"
+    },
+    {
+      "domain": "Queue",
+      "edit": "reverse",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "570a0c88ad988553e88bed61e90edaf5aa0739b51f44c0b422518b07aa39456d"
+    },
+    {
+      "domain": "Queue",
+      "edit": "weaken",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "cdf38ab9c43582bc9afd88bd1015d608e5423b38c53298b66676bc8ceb8aa931"
+    },
+    {
+      "domain": "Queue",
+      "edit": "remove",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "d89917ace9fc6797f2e3c5c01c0fa01efe47a2feb38b45f0e30d132494b1182a"
+    },
+    {
+      "domain": "Queue",
+      "edit": "restore",
+      "expected": "gain",
+      "observed": "gain",
+      "projections": [
+        "gain"
+      ],
+      "count_guard_fired": false,
+      "before": "d89917ace9fc6797f2e3c5c01c0fa01efe47a2feb38b45f0e30d132494b1182a",
+      "after": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873"
+    },
+    {
+      "domain": "Queue",
+      "edit": "comment",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "08f397256f7360cba4e627f0c7b0764dfb223af60b6e228f6fc2fbce2720423a"
+    },
+    {
+      "domain": "Queue",
+      "edit": "move_owner",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "d89917ace9fc6797f2e3c5c01c0fa01efe47a2feb38b45f0e30d132494b1182a",
+      "after": "9c3cf676ec6e924fe66e9ebf7944a4d2db1de28ede36431eda2c69367c8812b7"
+    },
+    {
+      "domain": "Queue",
+      "edit": "noop",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "d89917ace9fc6797f2e3c5c01c0fa01efe47a2feb38b45f0e30d132494b1182a",
+      "after": "d89917ace9fc6797f2e3c5c01c0fa01efe47a2feb38b45f0e30d132494b1182a"
+    },
+    {
+      "domain": "Queue",
+      "edit": "unsupported",
+      "expected": "unknown_after",
+      "observed": "unknown_after",
+      "projections": [],
+      "count_guard_fired": false,
+      "before": "7cd16631d823f91127d1b62bd5ace4b92e80c91fb8a5144ffebbcb96b7e6b873",
+      "after": "570a0c88ad988553e88bed61e90edaf5aa0739b51f44c0b422518b07aa39456d"
+    },
+    {
+      "domain": "Cycle",
+      "edit": "remove_option",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss",
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "1613641ec78963c0cc5d323407480b788c1550020981263a20fc26a6f28bd6ae",
+      "after": "b28dbea87cf3b6cd06daf5b701163768446c54bd17c85dd28e32341bcab839ca"
+    },
+    {
+      "domain": "Cycle",
+      "edit": "restore_option",
+      "expected": "gain",
+      "observed": "gain",
+      "projections": [
+        "gain",
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "b28dbea87cf3b6cd06daf5b701163768446c54bd17c85dd28e32341bcab839ca",
+      "after": "1613641ec78963c0cc5d323407480b788c1550020981263a20fc26a6f28bd6ae"
+    }
+  ]
+}

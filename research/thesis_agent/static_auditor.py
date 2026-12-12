@@ -3158,8 +3158,13 @@ def audit_model_obligations(
         )
     )
 
+    from research.thesis_agent.retention import evidence_tier
+    for ob in obligations:
+        ob["evidence_tier"] = evidence_tier(requirement_prompt, ob)
+
     findings = [
         {
+            "evidence_tier": ob["evidence_tier"],
             "obligation_id": ob["obligation_id"],
             "code": ob["code"],
             "category": ob["category"],

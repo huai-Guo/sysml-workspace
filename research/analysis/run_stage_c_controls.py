@@ -800,20 +800,11 @@ async def run_stage_c(args: argparse.Namespace) -> None:
             raise FileNotFoundError("No Stage C trajectories to replay")
         _run_h2b_offline_counterfactual(out_dir)
         return
-    # Refuse stale split, arm or code reuse across protocol changes.
-    signature = {"models": models, "samples": list(sample_by_id), "max_tokens": args.max_tokens,
-                 "sources": {str(f.relative_to(REPO_ROOT)): hashlib.sha256(f.read_bytes()).hexdigest()
-                             for f in [Path(__file__).resolve(), DEV_DIAG_PATH, DEV_DIAG_PATH.with_name("pool0_syntax_cards.jsonl"),
-                                       *sorted((REPO_ROOT/"research/eval").glob("*.py")),
-                                       *sorted((REPO_ROOT/"research/thesis_agent").glob("*.py"))]}}
-    manifest = out_dir / "CONTROL_PROTOCOL.json"
-    if manifest.exists():
-        if json.loads(manifest.read_text(encoding="utf-8")) != signature:
-            raise ValueError("Stage C protocol mismatch. Choose a fresh directory.")
-    elif any(out_dir.rglob("*.jsonl")):
-        raise ValueError("Unversioned Stage C data. Choose a fresh directory.")
-    else:
-        manifest.write_text(json.dumps(signature, indent=2), encoding="utf-8")
+    from research.thesis_agent.protocol import assert_protocol
+    assert_protocol(out_dir, models=models, data=samples, settings=dict(
+        stage="stage_c", max_tokens=args.max_tokens, seed=42, stream=True,
+        timeout=args.timeout, tpm=args.tpm_limit, concurrency=args.concurrency,
+        temperature={m: resolve_model_temperature(m) for m in models}))
 
     base_url, api_key = load_api_config()
     client = AsyncEvalLLMClient(

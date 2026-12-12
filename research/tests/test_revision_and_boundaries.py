@@ -76,3 +76,19 @@ def test_controlled_arms_enforce_output_and_share_boundary_checks():
     for protocol, raw in [("block_patch", patch), ("whole_file", whole)]:
         source, meta = attempt(protocol, raw)
         assert meta["ok"] and source == whole
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_same_leaf_name_and_nested_blocks(newline):
+    src = ("package P {\n  part def A {\n    part def Device {\n      part x;\n    }\n  }\n"
+           "  part def B {\n    part def Device {\n      part y;\n    }\n  }\n}").replace("\n", newline)
+    a, b = [s for s in scan_sysml_blocks(src) if s.name == "Device"]
+    assert a.qualified_name != b.qualified_name
+    plan = dict(plan_status="scoped_patch_ready",
+                protected_intervals=[(0, a.start_offset), (a.end_offset, b.start_offset), (b.end_offset, len(src))],
+                target_spans={s.qualified_name: vars_for_span(s) for s in [a, b]})
+    assert verify_candidate_boundaries(src, src, plan)[0]
+    assert verify_candidate_boundaries(src, src.replace("part y;", "part z;"), plan)[0]
+    assert not verify_candidate_boundaries(src, src.replace("def B", "def C"), plan)[0]
+    if newline == "\r\n":
+        assert not verify_candidate_boundaries(src, src.replace("\r\n", "\n"), plan)[0]

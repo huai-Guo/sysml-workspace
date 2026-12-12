@@ -5,10 +5,10 @@ on `split1_dev_diag` using upgraded M6 v2 (`static_auditor.py`).
 Cohort:
   All compiled-valid baseline outputs on `split1_dev_diag` where:
     1. M6 v2 flags >= 1 high-confidence `missing` semantic obligation; AND
-    2. `remaining_budget = 4 - first_valid_round >= 1` (strictly respects `RequestBudget(4)`).
+    2. `remaining_budget = 4 - verified_http_attempts >= 1` (strictly respects `RequestBudget(4)`).
 
 Protocol (single-variable isolation):
-  - Start from the EXACT SAME frozen `first_valid_source` and `requests_used = first_valid_round`.
+  - Start from the EXACT SAME frozen `first_valid_source` and `requests_used = verified_http_attempts`.
   - Control (`d4_off`): `ThesisAgentConfig(enable_semantic_polish=False)` (0 additional requests).
   - Treatment (`d4_on`): `ThesisAgentConfig(enable_semantic_polish=True)` (1 Path D request + strict S2 gate).
   - Exports:
@@ -38,7 +38,7 @@ from sysml_workspace.parser import PilotSubprocessValidator
 
 from research.analysis.run_kimi_semantic_prescreen_323 import (
     _number_source_lines,
-    load_323_valid_items,
+    BASELINE_DIR,
 )
 from research.eval.llm_client import AsyncEvalLLMClient, load_api_config
 from research.thesis_agent.agent import (
@@ -50,7 +50,9 @@ from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
 
 DEV_DIAG_PATH = REPO_ROOT / "research" / "data" / "processed" / "split1_dev_diag.jsonl"
 M6_AUDIT_PATH = REPO_ROOT / "research" / "results" / "rq1_open_coding" / "M6_OFFLINE_AUDIT_323.json"
-DEFAULT_OUT_DIR = REPO_ROOT / "research" / "results" / "phase3_thesis_agent" / "h3_semantic_polish"
+HISTORICAL_OUT_DIR = REPO_ROOT / "research" / "results" / "phase3_thesis_agent" / "h3_semantic_polish"
+
+DEFAULT_OUT_DIR = HISTORICAL_OUT_DIR.with_name("h3_controlled_v2")
 
 PAIRWISE_BLIND_SYSTEM_PROMPT = """STRICT CLOSED-BOOK CONSTRAINT: Do NOT use web search, browsing, or any external tools/references. Audit strictly and exclusively from the written specification and two candidate OMG SysML v2 models provided below.
 
@@ -87,7 +89,7 @@ Return ONLY a single valid JSON object inside ```json ... ``` with this exact sc
 ```"""
 
 
-def _load_h3_cohort() -> list[dict[str, Any]]:
+def _load_h3_cohort(exclusions=None) -> list[dict[str, Any]]:
     dev_samples = {
         str(row["sample_id"]): row
         for row in (
@@ -96,32 +98,47 @@ def _load_h3_cohort() -> list[dict[str, Any]]:
             if ln.strip()
         )
     }
-    items_by_key = {it["item_key"]: it for it in load_323_valid_items()}
-    m6_rep = json.loads(M6_AUDIT_PATH.read_text(encoding="utf-8"))
-
-    cohort: list[dict[str, Any]] = []
-    for row in m6_rep.get("per_output") or []:
-        if not row.get("triggered"):
+    from research.analysis.check_baseline_inputs import check
+    from research.thesis_agent.protocol import first_valid_usage
+    if not check()["ready"]:
+        raise ValueError("Historical baseline inputs not verified")
+    if exclusions is None:
+        exclusions = []
+    records = {}
+    for path in sorted(BASELINE_DIR.glob("*/vanilla_gcr.jsonl")):
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if rec["valid"]:
+                key = (rec["model"], rec["sample_id"])
+                if key in records:
+                    raise ValueError("Duplicate valid baseline")
+                records[key] = rec
+    audit = json.loads(M6_AUDIT_PATH.read_text(encoding="utf-8"))["per_output"]
+    if len(records) != len(audit) or set(records) != {(r["model"], r["sample_id"]) for r in audit}:
+        raise ValueError("M6 cohort differs from verified baseline")
+    cohort = []
+    for row in audit:
+        model, sid = row["model"], row["sample_id"]
+        key = f"{model}::{sid}"
+        src, rnd, used = first_valid_usage(records[model, sid])
+        reason = None
+        if not row["triggered"]:
+            reason = "not_triggered"
+        elif row["valid_round"] != rnd:
+            reason = "different_audit_round"
+        elif used is None:
+            reason = "unknown_http_attempts"
+        elif used >= 4:
+            reason = "budget_exhausted" if used == 4 else "over_budget"
+        if reason:
+            exclusions.append(dict(item_key=key, reason=reason, requests_used=used))
             continue
-        ikey = f"{row['model']}::{row['sample_id']}"
-        it = items_by_key.get(ikey)
-        if not it:
-            continue
-        rem = int(it["remaining_budget_after_first_valid"])
-        if rem < 1:
-            continue
-        cohort.append(
-            {
-                "item_key": ikey,
-                "model": str(row["model"]),
-                "sample_id": str(row["sample_id"]),
-                "sample": dev_samples[str(row["sample_id"])],
-                "first_valid_round": int(it["first_valid_round"]),
-                "remaining_budget": rem,
-                "first_valid_source": str(it["source"]),
-                "m6_missing_codes": sorted({str(f["code"]) for f in (row.get("findings") or [])}),
-            }
-        )
+        cohort.append(dict(item_key=key, model=model, sample_id=sid, sample=dev_samples[sid],
+                           first_valid_round=rnd, requests_used=used, remaining_budget=4-used,
+                           first_valid_source=src,
+                           m6_missing_codes=sorted({f["code"] for f in row.get("findings", [])})))
     cohort.sort(key=lambda x: (x["model"], x["sample_id"]))
     return cohort
 
@@ -423,7 +440,19 @@ def _generate_reports_and_blind_packets(
 async def main_async(args: argparse.Namespace) -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    cohort = _load_h3_cohort()
+    if out_dir.resolve() == HISTORICAL_OUT_DIR.resolve():
+        raise ValueError("Preserve historical H3 reports")
+    from research.thesis_agent.protocol import assert_protocol
+    exclusions = []
+    cohort = _load_h3_cohort(exclusions)
+    models = sorted({c["model"] for c in cohort})
+    assert_protocol(out_dir, models=models, data=[cohort, exclusions], settings=dict(
+        stage="h3", seed=42, max_tokens=65536, stream=True, concurrency=args.concurrency,
+        timeout=args.timeout, tpm=args.tpm_limit, temperature={m: resolve_model_temperature(m) for m in models}))
+    (out_dir / "eligibility.json").write_text(json.dumps(dict(excluded=exclusions, eligible=len(cohort)),
+                                                      indent=2), encoding="utf-8")
+    if not cohort:
+        raise ValueError("No verified H3 budget remains. See eligibility.json.")
     print(f"Loaded H3 cohort: {len(cohort)} triggered outputs with remaining_budget >= 1.", flush=True)
 
     off_jsonl = out_dir / "h3_d4_off.jsonl"
@@ -437,8 +466,8 @@ async def main_async(args: argparse.Namespace) -> None:
     val_lock = asyncio.Lock()
     ckpt_lock = asyncio.Lock()
 
-    cfg_off = ThesisAgentConfig(enable_semantic_polish=False, max_llm_calls=4)
-    cfg_on = ThesisAgentConfig(enable_semantic_polish=True, max_llm_calls=4)
+    cfg_off = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False, max_llm_calls=4)
+    cfg_on = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=True, max_llm_calls=4)
 
     client = AsyncEvalLLMClient(
         base_url=base_url,
@@ -459,7 +488,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 "source": entry["first_valid_source"],
                 "extracted_ok": True,
                 "truncated": False,
-                "requests_used": entry["first_valid_round"],
+                "requests_used": entry["requests_used"],
             }
             temp = resolve_model_temperature(entry["model"])
             ref_m = ref_models.get(entry["sample_id"])
@@ -511,6 +540,19 @@ async def main_async(args: argparse.Namespace) -> None:
         await client.aclose()
         await validator.aclose()
 
+    import hashlib
+    for c in cohort:
+        for arm, cfg in ((off_map, cfg_off), (on_map, cfg_on)):
+            row = arm[c["item_key"]]
+            audit = row["agent_audit"]
+            steps = audit["round_audits"]
+            if (row["model"] != c["model"] or row["sample_id"] != c["sample_id"]
+                    or audit["initial_state_sha256"] != hashlib.sha256(c["first_valid_source"].encode()).hexdigest()
+                    or audit["config"] != cfg.to_dict() or steps[0]["http_attempts"] != c["requests_used"]
+                    or audit["llm_http_attempts_total"] != sum(step["http_attempts"] for step in steps)
+                    or audit["llm_http_attempts_total"] > 4
+                    or (arm is off_map and audit["llm_http_attempts_total"] != c["requests_used"])):
+                raise ValueError("Invalid H3 pair")
     summary = _generate_reports_and_blind_packets(cohort, off_map, on_map, out_dir)
     print("\n=== H3 SUMMARY ===")
     print(

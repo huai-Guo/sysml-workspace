@@ -1,0 +1,14 @@
+{
+  "outputs": 21,
+  "requirements": 12,
+  "counts": {
+    "rejected": 3,
+    "additional_attempts": 21,
+    "candidate_valid": 18,
+    "accepted": 18
+  },
+  "accepted_gain_tiers": {
+    "rule_only": 33
+  },
+  "historical_prior_http_counts_verified": false
+}

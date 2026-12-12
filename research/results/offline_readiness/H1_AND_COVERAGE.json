@@ -1,0 +1,235 @@
+{
+  "historical_holm": {
+    "cluster/dashscope/deepseek-v4.1-flash": 1.0,
+    "cluster/moonshot/kimi-k3.1-pro": 1.0,
+    "cluster/qwen4-max": 1.0,
+    "cluster/zhipu/glm-5.4": 1.0,
+    "filter/dashscope/deepseek-v4.1-flash": 1.0,
+    "filter/moonshot/kimi-k3.1-pro": 1.0,
+    "filter/qwen4-max": 1.0,
+    "filter/zhipu/glm-5.4": 1.0
+  },
+  "historical_only": {
+    "cluster": {
+      "dashscope/deepseek-v4.1-flash": {
+        "cells": {
+          "00": 4,
+          "01": 3,
+          "10": 3,
+          "11": 13
+        },
+        "delta": 0.0,
+        "interval": [
+          -0.21739130434782608,
+          0.21739130434782608
+        ],
+        "leave_one_requirement_out": [
+          -0.045454545454545456,
+          0.045454545454545456
+        ],
+        "p_exact": 1.0,
+        "pairs": 23,
+        "requirements": 23
+      },
+      "moonshot/kimi-k3.1-pro": {
+        "cells": {
+          "00": 6,
+          "01": 2,
+          "10": 3,
+          "11": 14
+        },
+        "delta": -0.04,
+        "interval": [
+          -0.2,
+          0.12
+        ],
+        "leave_one_requirement_out": [
+          -0.08333333333333333,
+          0.0
+        ],
+        "p_exact": 1.0,
+        "pairs": 25,
+        "requirements": 25
+      },
+      "pooled": {
+        "cells": {
+          "00": 24,
+          "01": 10,
+          "10": 9,
+          "11": 57
+        },
+        "delta": -0.011904761904761904,
+        "interval": [
+          -0.09920634920634921,
+          0.06746031746031746
+        ],
+        "leave_one_requirement_out": [
+          -0.028455284552845524,
+          0.012195121951219513
+        ],
+        "pairs": 100,
+        "requirements": 42
+      },
+      "qwen4-max": {
+        "cells": {
+          "00": 3,
+          "01": 1,
+          "10": 1,
+          "11": 17
+        },
+        "delta": 0.0,
+        "interval": [
+          -0.13636363636363635,
+          0.13636363636363635
+        ],
+        "leave_one_requirement_out": [
+          -0.047619047619047616,
+          0.047619047619047616
+        ],
+        "p_exact": 1.0,
+        "pairs": 22,
+        "requirements": 22
+      },
+      "zhipu/glm-5.4": {
+        "cells": {
+          "00": 11,
+          "01": 4,
+          "10": 2,
+          "11": 13
+        },
+        "delta": 0.06666666666666667,
+        "interval": [
+          -0.1,
+          0.23333333333333334
+        ],
+        "leave_one_requirement_out": [
+          0.034482758620689655,
+          0.10344827586206896
+        ],
+        "p_exact": 0.6875,
+        "pairs": 30,
+        "requirements": 30
+      }
+    },
+    "filter": {
+      "dashscope/deepseek-v4.1-flash": {
+        "cells": {
+          "00": 5,
+          "01": 5,
+          "10": 2,
+          "11": 11
+        },
+        "delta": 0.13043478260869565,
+        "interval": [
+          -0.08695652173913043,
+          0.34782608695652173
+        ],
+        "leave_one_requirement_out": [
+          0.09090909090909091,
+          0.18181818181818182
+        ],
+        "p_exact": 0.453125,
+        "pairs": 23,
+        "requirements": 23
+      },
+      "moonshot/kimi-k3.1-pro": {
+        "cells": {
+          "00": 7,
+          "01": 2,
+          "10": 1,
+          "11": 15
+        },
+        "delta": 0.04,
+        "interval": [
+          -0.08,
+          0.2
+        ],
+        "leave_one_requirement_out": [
+          0.0,
+          0.08333333333333333
+        ],
+        "p_exact": 1.0,
+        "pairs": 25,
+        "requirements": 25
+      },
+      "pooled": {
+        "cells": {
+          "00": 28,
+          "01": 12,
+          "10": 6,
+          "11": 54
+        },
+        "delta": 0.09722222222222221,
+        "interval": [
+          0.007936507936507936,
+          0.19642857142857142
+        ],
+        "leave_one_requirement_out": [
+          0.07520325203252032,
+          0.11178861788617886
+        ],
+        "pairs": 100,
+        "requirements": 42
+      },
+      "qwen4-max": {
+        "cells": {
+          "00": 3,
+          "01": 3,
+          "10": 1,
+          "11": 15
+        },
+        "delta": 0.09090909090909091,
+        "interval": [
+          -0.09090909090909091,
+          0.2727272727272727
+        ],
+        "leave_one_requirement_out": [
+          0.047619047619047616,
+          0.14285714285714285
+        ],
+        "p_exact": 0.625,
+        "pairs": 22,
+        "requirements": 22
+      },
+      "zhipu/glm-5.4": {
+        "cells": {
+          "00": 13,
+          "01": 2,
+          "10": 2,
+          "11": 13
+        },
+        "delta": 0.0,
+        "interval": [
+          -0.13333333333333333,
+          0.13333333333333333
+        ],
+        "leave_one_requirement_out": [
+          -0.034482758620689655,
+          0.034482758620689655
+        ],
+        "p_exact": 1.0,
+        "pairs": 30,
+        "requirements": 30
+      }
+    }
+  },
+  "m6_323_tiers": {
+    "covered/rule_only": 211,
+    "covered/verbatim_span": 84,
+    "missing/rule_only": 39,
+    "missing/verbatim_span": 1,
+    "unverifiable/verbatim_span": 67
+  },
+  "offline": {
+    "compiled_outputs": 131,
+    "covered": 3,
+    "matched_triplets": 100,
+    "outputs_with_any_evidence": 3,
+    "outputs_with_named_lead": 128,
+    "syntax_starts": 100,
+    "unverifiable": 755,
+    "usable_graphs": 131
+  },
+  "requirements_with_any_evidence": 2,
+  "requirements_with_named_lead": 53
+}

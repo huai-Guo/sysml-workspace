@@ -1,6 +1,6 @@
 # SysML Workbench 硕士论文科研复现与分阶段实施计划 (`RESEARCH_PLAN.md`)
 
-> **后续工作入口**　先读 [SysML v2 硕士论文研究与实施总指导](THESIS_GUIDE.md)。H2a 原对照发现边界误拒，暂停采用旧提升结论。新版底模与对照输入已离线预检。见[算法与验收规范](research/docs/THESIS_AGENT_ALGORITHM.md)。待核 28 份原件、独立评审及正式续跑指纹。
+> **后续工作入口**　先读 [SysML v2 硕士论文研究与实施总指导](THESIS_GUIDE.md)。H2a 原对照发现边界误拒，暂停采用旧提升结论。新版底模与对照输入已离线预检。见[算法与验收规范](research/docs/THESIS_AGENT_ALGORITHM.md)。[开发交接](research/docs/OFFLINE_HANDOFF.md)列有复现命令、指纹和评审规则。待核 28 份原件与独立评审。
 >
 > **2026-12-12 更新**　研究按语法与编译修复、工程语义保真两条主线组织。H1 检验诊断反馈，H2a 和 H2b 检验修复过程的编辑范围与内容保留，H3 检验需求补全。耗时只供运行审计。详见[两条主线与实验复核](research/docs/TWO_TRACK_AUDIT.md)。
 >

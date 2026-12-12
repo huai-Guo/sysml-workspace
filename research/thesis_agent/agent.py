@@ -63,6 +63,7 @@ from research.thesis_agent.scope_guard import (
     content_evidence,
     run_deterministic_pre_repair,
 )
+from research.thesis_agent.retention import compare_evidence, anchor_change
 from research.thesis_agent.static_auditor import audit_model_obligations
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -540,6 +541,12 @@ async def run_thesis_agent_sample(
             patch_meta=patch_meta,
         )
         evidence = content_evidence(best_state, cand_snap) if best_state and cand_snap.extracted_ok else None
+        # Shadow audit only. Keep both runs on the same acceptance policy.
+        if cfg.controlled_v2 and evidence is not None:
+            evidence["named_anchor_audit"] = anchor_change(req_prompt, best_state, cand_snap)
+        shadow = None
+        if cfg.controlled_v2 and best_state and best_state.valid and cand_snap.valid:
+            shadow = compare_evidence(req_prompt, best_state, cand_snap)
         accepted = bool(decision["accepted"])
         if accepted or best_state is None:
             best_state = cand_snap
@@ -588,6 +595,7 @@ async def run_thesis_agent_sample(
                 "candidate_modeling_total": cand_snap.modeling_total,
                 "candidate_truncated": cand_snap.truncated,
                 "content_evidence": evidence,
+                "clause_change_audit": shadow,
                 "candidate_entity_count": cand_snap.entity_count,
                 "pre_repair_ops": cand_snap.pre_repair_ops,
                 "audit_findings": cand_snap.audit_findings,
@@ -734,6 +742,14 @@ async def run_live_evaluation(
     shared_initial_states: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run formal split evaluation with evaluation-side reference graph construction and split-scoped output."""
+    split_ablation_dir = output_dir / split_name / ablation
+    split_ablation_dir.mkdir(parents=True, exist_ok=True)
+    from research.thesis_agent.protocol import assert_protocol
+    starts = [[m, sid, v] for (m, sid), v in sorted((shared_initial_states or {}).items())]
+    assert_protocol(split_ablation_dir, models=models, data=[samples, starts], settings=dict(
+        split=split_name, ablation=ablation, config=cfg.to_dict(), stream=stream,
+        seed=42, timeout=timeout, concurrency=concurrency, tpm=tpm_limit, max_tokens=max_tokens,
+        temperature={m: resolve_model_temperature(m, temperature) for m in models}))
     owns_client = client is None
     if client is None:
         base_url, api_key = load_api_config()
@@ -749,8 +765,6 @@ async def run_live_evaluation(
     validator = PilotSubprocessValidator(tooling_dir=TOOLING, use_daemon=True, timeout_seconds=90)
     await validator.warmup()
     val_lock = asyncio.Lock()
-    split_ablation_dir = output_dir / split_name / ablation
-    split_ablation_dir.mkdir(parents=True, exist_ok=True)
     all_summaries: dict[str, Any] = {}
     ordered_ids = [str(s["sample_id"]) for s in samples]
 
