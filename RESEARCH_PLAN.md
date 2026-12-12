@@ -1,5 +1,7 @@
 # SysML Workbench 硕士论文科研复现与分阶段实施计划 (`RESEARCH_PLAN.md`)
 
+> **后续工作入口**　先读 [SysML v2 硕士论文研究与实施总指导](THESIS_GUIDE.md)。H2a 原对照发现边界误拒，暂停采用旧提升结论。正式实验前核验修改任务底模、对照输入及续跑指纹。
+>
 > **2026-12-12 更新**　研究按语法与编译修复、工程语义保真两条主线组织。H1 检验诊断反馈，H2a 和 H2b 检验修复过程的编辑范围与内容保留，H3 检验需求补全。耗时只供运行审计。详见[两条主线与实验复核](research/docs/TWO_TRACK_AUDIT.md)。
 >
 > **最新权威实证与冻结规范文档**：
@@ -32,7 +34,7 @@
 - [x] `Pool 0`（18 卡）、`split1_dev_diag`（75 条）、`split1_dev_val`（19 条，封存）、`Split 2A`（118 条，封存）与 `Split 2B`（30 条，封存）全部核验并落盘；
 - [x] 确定性拓扑评测器（[topo_metrics.py](research/eval/topo_metrics.py)）与官方原文 `SysMEval` 封装（[sysm_eval.py](research/eval/sysm_eval.py)）完成字节一致校验。
 
-### Stage 2 – Stage 3：7 模型纯原生 65K 基线采集与 RQ1 因果实证 — `[x] 已完成`
+### Stage 2 – Stage 3：7 模型纯原生 65K 基线采集与 RQ1 错误演化分析 — `[~] 历史报告已完成，原件待复核`
 - [x] **7 个独立模型家族全量纯原生 65K 流式基线**（`2,100` 条轨迹、`3,124` 条轮次记录 / `2,599` 条独立调用、`100% max_tokens=65536, stream=true`、`0` API 错误、单返回标签固定；已用新版抽取器完整重跑 MiniMax 四基线）：
   - `moonshot/kimi-k3.1-pro`（`temp=1.0`，`vanilla_gcr 85.3%`）
   - `qwen4-max`（`temp=0.0`，`82.7%`）
@@ -46,7 +48,7 @@
 
 ### Stage 4：`ThesisAgent` 研发与开发集主实验 / 消融 — `[~] 局部补丁已实现，旧版机制对照已运行，新协议待实测`
 - [x] 实现严格 $\le 4$ 次调用、题目实例无关的 [research/thesis_agent/](research/thesis_agent/agent.py)：动态 `Pool 0` 检索（`D1`）、编译门控标准库预修、三路分流（`Path A` 截断紧凑恢复 `D2` / `Path B` 语法破障 / `Path C` 一跳依赖扩展与范围外逐字节守卫）、`last_rejection` 拒绝反馈、四层序贯接受、可选 `Path D` 静态审阅（`D4`）、候选源码/诊断逐轮落盘与 `RUN_MANIFEST.json` 冻结证明。
-- [x] 修复正式入口全部阻断点（中性 `pilot_runtime.py` 脱离离线 socket 守卫、评测侧构建参考语义图、`<split>/<ablation>/<model>` 目录隔离、每模型默认温度对齐、续跑 `model`/`config` 校验），并通过真实 `split1_dev_diag` 样本端到端测试。
+- [x] 已完成一轮正式入口修复（中性 `pilot_runtime.py` 脱离离线 socket 守卫、评测侧构建参考语义图、`<split>/<ablation>/<model>` 目录隔离、每模型默认温度对齐、续跑 `model`/`config` 校验），并通过真实 `split1_dev_diag` 样本端到端测试。
 - [x] 实现并修复第 8 家族外部语义裁判流水线 [gemini_web_sysmeval.py](research/eval/gemini_web_sysmeval.py)（盲化 `pack`、CDP 分批暂停 `run-cdp`、剪贴板兜底 `run-clipboard`、按 `(model, method, sample_id)` 跨裁判对齐、分离 `missing_judge_n` 与 `invalid_zero_n` + Test-Retest `ICC(A,1)` + `MANIFEST.sha256`）。
 - [x] 完成 [A 历史回放](research/results/rq1_open_coding/V2_STAGE_A_REPLAY_REPORT.md)、[B 开发试跑](research/results/phase3_thesis_agent/stage_b_smoke/STAGE_B_SMOKE_REPORT.md) 和[原 C 四模型机制对照](research/results/phase3_thesis_agent/stage_c_controls/STAGE_C_CONTROLS_REPORT.md)。旧报告保留，统计解释和纠错以本次复核为准。
 - [x] 语义线完成 [22 例四裁判内部校准](research/results/rq1_open_coding/dual_prescreen_323/FOUR_JUDGE_FUSION_REPORT.md)、[M6 规则筛查](research/results/rq1_open_coding/M6_OFFLINE_AUDIT_323.md)及 [H3 开关对照与盲审材料](research/results/phase3_thesis_agent/h3_semantic_polish/H3_SEMANTIC_POLISH_REPORT.md)。仅属开发证据。
