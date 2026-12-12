@@ -204,6 +204,7 @@ def new_errors_multiset_diff(
     after_diags: Iterable[SysMLDiagnostic | dict[str, Any]],
     *,
     kind_filter: str | None = None,
+    conservative: bool = False,
 ) -> list[dict[str, Any]]:
     """Return all error identities whose multiplicity increased from before -> after."""
     before_c = diagnostic_identity_counter(before_source, before_diags, kind_filter=kind_filter)
@@ -228,6 +229,7 @@ def cluster_diagnostics(
     *,
     max_clusters: int,
     kind_filter: str | None = None,
+    conservative: bool = False,
 ) -> list[dict[str, Any]]:
     """
     Aggregate Pilot diagnostics into root-cause clusters keyed by
@@ -242,7 +244,7 @@ def cluster_diagnostics(
     pkg_counts = Counter(s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block)
     unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
 
-    grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    grouped: dict[tuple, dict[str, Any]] = {}
     for d in diagnostics:
         if str(_diag_field(d, "severity", "error")) != "error":
             continue
@@ -264,6 +266,14 @@ def cluster_diagnostics(
             cluster_scope = reliable_scope or f"line:{line}"
 
         key = (kind, code or pattern, symbol, cluster_scope)
+        if conservative:
+            # Xtext uses one generic Syntax code, and quoted punctuation is not a symbol.
+            # Do not collapse distinct sites or messages under this generic code.
+            site = (_diag_field(d, "offset"), line, col)
+            if kind == "syntax" or not block_q or not symbol:
+                key = (kind, code, msg, reliable_scope, site)
+            else:
+                key = (kind, code, pattern, symbol, block_q)
         line_val = line if isinstance(line, int) else 10**9
         col_val = col if isinstance(col, int) else 10**9
         entry = grouped.get(key)
@@ -302,6 +312,13 @@ def cluster_diagnostics(
         # Prioritize earliest location while still surfacing high-count root causes cleanly.
         items.sort(key=lambda x: (-x["count"], x["earliest_line"], x["earliest_col"], x["message"]))
 
+    if conservative and kind_filter == "syntax":
+        # Spend the diagnostic budget on distinct lines before repeating a location.
+        first, extra, seen = [], [], set()
+        for item in items:
+            (extra if item["line"] in seen else first).append(item)
+            seen.add(item["line"])
+        items = first + extra
     result: list[dict[str, Any]] = []
     for item in items[:max_clusters]:
         clean_item = dict(item)

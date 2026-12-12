@@ -16,7 +16,7 @@ Pipeline stages (all atomic-checkpointed & resumable with config + start-state S
   - `h2a`: From identical frozen verifiable Path C (`scoped_patch_ready`, `remaining_budget >= 1`) states
           collected from C0 and H1/`staged_clustered`, compare `block_patch` vs `whole_file` (`D4=False`).
   - `h2b_offline`: Fixed-candidate paired counterfactual toggling ONLY `enable_content_guard` (`True` vs `False`)
-          across all Stage C candidate transitions + historical `vanilla_gcr` transitions.
+          across all Stage C candidate transitions (historical GCR is a separate cohort).
   - `h2b_live`: Multi-round shared-start-state control from identical frozen failed Round-1 states comparing
           `h1/staged_clustered` (`enable_content_guard=True`) vs `no_content_guard` (`enable_content_guard=False`,
           same scope guard, `D4=False`).
@@ -29,6 +29,7 @@ import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -53,10 +54,12 @@ from research.thesis_agent.scope_guard import (
     build_candidate_snapshot,
     compute_repair_route_and_scope,
     evaluate_candidate_acceptance,
+    content_evidence,
+    target_progress,
 )
 
 DEV_DIAG_PATH = REPO_ROOT / "research" / "data" / "processed" / "split1_dev_diag.jsonl"
-DEFAULT_OUT_DIR = REPO_ROOT / "research" / "results" / "phase3_thesis_agent" / "stage_c_controls"
+DEFAULT_OUT_DIR = REPO_ROOT / "research" / "results" / "phase3_thesis_agent" / "stage_c_controlled_v2"
 
 STAGE_C_MODELS: tuple[str, ...] = (
     "dashscope/deepseek-v4.1-flash",
@@ -205,6 +208,8 @@ async def _run_batch_arm(
             if st is None:
                 continue
             exp_sha = st.get("source_sha256")
+            if (obj["agent_audit"]["round_audits"][0]["http_attempts"] != st["requests_used"]):
+                continue
         if _is_valid_checkpoint(obj, model=model, cfg=cfg, expected_init_sha=exp_sha):
             valid_map[sid] = obj
 
@@ -330,38 +335,57 @@ def _extract_path_c_states_from_runs(
     return path_c_states, plan_status_counts
 
 
-def _run_h2b_offline_counterfactual(out_dir: Path) -> dict[str, Any]:
+def _run_h2b_offline_counterfactual(out_dir: Path, review_pool: list | None = None) -> dict[str, Any]:
     """
     H2b Part 1: Fixed-candidate paired counterfactual toggling ONLY `enable_content_guard`
     (`True` vs `False`) on every candidate transition recorded across Stage C JSONLs.
     """
-    cfg_on = ThesisAgentConfig(enable_content_guard=True, enable_semantic_polish=False)
-    cfg_off = ThesisAgentConfig(enable_content_guard=False, enable_semantic_polish=False)
+    by_arm = defaultdict(Counter)
+    exclusions = Counter()
+    reviews = []
+    observed = set()
+    seen = set()
 
     total_pairs = 0
     guard_rejected = 0
     flips: list[dict[str, Any]] = []
     triggers: Counter[str] = Counter()
 
-    for jsonl in sorted(out_dir.rglob("*.jsonl")):
-        if "shared_" in jsonl.name or "c0_r1" in str(jsonl):
-            continue
+    for jsonl in sorted(out_dir.glob("*/*/*/thesis_agent.jsonl")):
+        arm = jsonl.parent.parent.name
+        counts = by_arm[arm]
         for ln in jsonl.read_text(encoding="utf-8").splitlines():
             if not ln.strip():
                 continue
             rec = json.loads(ln)
+            key = (arm, rec["model"], rec["sample_id"])
+            if key in seen:
+                raise ValueError(f"Duplicate trajectory {key}")
+            seen.add(key)
+            cfg = ThesisAgentConfig(**rec["agent_audit"]["config"])
+            observed.add(cfg.controlled_v2)
+            if len(observed) > 1 or cfg.enable_semantic_polish or not cfg.enable_scoped_repair_and_rollback:
+                raise ValueError("Mixed protocol or incompatible Stage C settings")
+            cfg_on = replace(cfg, enable_content_guard=True)
+            cfg_off = replace(cfg, enable_content_guard=False)
             rounds = rec.get("rounds") or []
             audits = (rec.get("agent_audit") or {}).get("round_audits") or []
-            if len(audits) < 2:
-                continue
-            for idx in range(1, min(len(rounds), len(audits))):
-                ra = audits[idx]
+            for idx, ra in enumerate(audits[1:], start=1):
+                if idx >= len(rounds) or "candidate_source" not in ra:
+                    exclusions[ra["decision_reason"]] += 1
+                    continue
                 prev_r = rounds[idx - 1]
                 cand_src = ra.get("candidate_source")
                 best_src = prev_r.get("source")
-                if not isinstance(cand_src, str) or not isinstance(best_src, str):
-                    continue
                 if not ra.get("candidate_extracted_ok"):
+                    exclusions[ra["decision_reason"]] += 1
+                    continue
+                if hashlib.sha256(cand_src.encode()).hexdigest() != ra["candidate_sha256"] or (
+                    hashlib.sha256(best_src.encode()).hexdigest() != audits[idx - 1]["best_sha256"]
+                ):
+                    raise ValueError(f"Source hash mismatch {key} at {idx}")
+                if ra.get("candidate_truncated", rounds[idx]["llm"]["truncated"]):
+                    exclusions["truncated"] += 1
                     continue
                 # Reconstruct minimal snapshots from logged Pilot outputs
                 from sysml_workspace.parser.contracts import (
@@ -401,7 +425,7 @@ def _run_h2b_offline_counterfactual(out_dir: Path) -> dict[str, Any]:
                         prev_r.get("semantic_model"),
                         prev_r.get("partial_model"),
                         hashlib.sha256(best_src.encode("utf-8")).hexdigest(),
-                    ),
+                    ) if prev_r.get("extraction_success") else None,
                 )
                 cand_snap: CandidateSnapshot = build_candidate_snapshot(
                     round_idx=idx + 1,
@@ -427,11 +451,44 @@ def _run_h2b_offline_counterfactual(out_dir: Path) -> dict[str, Any]:
                 dec_off = evaluate_candidate_acceptance(
                     best=best_snap, cand=cand_snap, route_info=route_info, config=cfg_off, patch_meta=patch_meta
                 )
+                logged = dec_on if cfg.enable_content_guard else dec_off
+                if (logged["accepted"], logged["reason"]) != (ra["accepted"], ra["decision_reason"]):
+                    raise ValueError(f"Decision mismatch {key} R{idx+1}: {logged['reason']} vs {ra['decision_reason']}")
                 total_pairs += 1
+                counts["replayed"] += 1
+                flags = content_evidence(best_snap, cand_snap)
+                if review_pool is not None and best_src.strip() and best_src != cand_src:
+                    if dec_on["reason"] == "content_deletion_guard":
+                        stratum = "trigger"
+                    elif flags["lost_counts"]:
+                        stratum = "masked" if flags["statement_delta"] >= 0 else "decrease"
+                    else:
+                        stratum = "no_count_warning"
+                    review_pool.append((stratum, key[2], best_src, cand_src,
+                                        dict(arm=arm, model=key[1], round=idx+1,
+                                             on=dec_on["reason"], off=dec_off["reason"])))
+                if flags["lost_counts"]:
+                    counts["family_decrease"] += 1
+                    if flags["statement_delta"] >= 0:
+                        counts["masked_decrease"] += 1
+                    if dec_on["accepted"] and cand_snap.valid:
+                        counts["accepted_valid_with_family_decrease"] += 1
+                if not flags["entities_observable"]:
+                    counts["unobservable_joint"] += 1
+                if idx == 1 and best_snap.extracted_ok and not best_snap.syntax_errors:
+                    progress = target_progress(best_snap, cand_snap)
+                    if progress["targets"]:
+                        counts["locatable_static_starts_with_candidate"] += 1
+                        if progress["resolved"] and ra["accepted"]:
+                            counts["accepted_with_static_target_cleared"] += 1
                 if dec_on["reason"] == "content_deletion_guard":
+                    counts["rejected"] += 1
+                    reviews.append({"arm": arm, "model": key[1], "sample": key[2], "round": idx+1,
+                                    "trigger": dec_on["details"]["trigger"], "off_reason": dec_off["reason"]})
                     guard_rejected += 1
                     triggers[str((dec_on.get("details") or {}).get("trigger") or "unknown")] += 1
                 if dec_on["accepted"] != dec_off["accepted"]:
+                    counts["flips"] += 1
                     flips.append(
                         {
                             "file": str(jsonl.relative_to(out_dir)),
@@ -451,6 +508,9 @@ def _run_h2b_offline_counterfactual(out_dir: Path) -> dict[str, Any]:
                     )
 
     res = {
+        "by_arm": dict(by_arm),
+        "excluded": dict(exclusions),
+        "rejections_for_review": reviews,
         "total_stage_c_candidate_pairs": total_pairs,
         "content_guard_rejected_count": guard_rejected,
         "decision_flip_count": len(flips),
@@ -482,6 +542,7 @@ def _summarize_stage_c_report(
         "num_samples": len(samples),
         "models": models,
         "d4_enabled": False,
+        "protocol": "controlled_v2",
         "c0_r1_strata": {},
         "h1_results": {},
         "h2a_results": {},
@@ -490,7 +551,7 @@ def _summarize_stage_c_report(
     }
 
     md: list[str] = [
-        "# Stage C Four-Model Mechanism Controls Report (`split1_dev_diag`, D4 Fixed OFF)",
+        "# Stage C controlled_v2 Mechanism Controls Report (`split1_dev_diag`, D4 Fixed OFF)",
         "",
         f"- **Models**: {', '.join(f'`{m}`' for m in models)}",
         f"- **Samples**: `{len(samples)}` (`split1_dev_diag`, `RequestBudget(4)`, Pilot `0.63.1`, `enable_semantic_polish=False`)",
@@ -520,7 +581,7 @@ def _summarize_stage_c_report(
             "",
             "## 2. H1 — Staged & Clustered Diagnostics (Shared Failed R1 Start States)",
             "",
-            "| Model | Arm | Full CSR@4 | Repaired/FailedR1 | R2 Syntax Clear (on syn-blocked) | Regress | Del2Pass | Avg Reqs | Avg Lat (s) |",
+            "| Model | Arm | Full CSR@4 | Repaired/FailedR1 | R2 Retained Syntax Clear (on syn-blocked) | Regress | Del2Pass | Avg Reqs | LLM seconds (audit only) |",
             "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -534,19 +595,27 @@ def _summarize_stage_c_report(
                 continue
             # Combine valid_at_r1 from c0 + arm trajectories for full 75-sample CSR@4
             combined = [c0[sid] if r1_strata.get(sid) == "valid_at_r1" else arm_map[sid] for sid in c0 if (r1_strata.get(sid) == "valid_at_r1" or sid in arm_map)]
+            if len(combined) != len(c0):
+                raise ValueError(f"Incomplete paired arm for {m}")
             summ = summarize_records(combined, max_repair_rounds=3)
             repaired_n = sum(1 for sid, r in arm_map.items() if r.get("valid"))
             syn_ids = [sid for sid, st in r1_strata.items() if st == "syntax_blocked" and sid in arm_map]
             r2_syn_clear = 0
+            candidate_clear = 0
             for sid in syn_ids:
                 auds = (arm_map[sid].get("agent_audit") or {}).get("round_audits") or []
-                if len(auds) >= 2 and int(auds[1].get("candidate_syntax_errors") or 0) == 0 and auds[1].get("candidate_extracted_ok"):
-                    r2_syn_clear += 1
+                if len(auds) >= 2 and auds[1].get("candidate_syntax_errors") == 0 and auds[1].get("candidate_extracted_ok"):
+                    candidate_clear += 1
+                    r2_syn_clear += int(auds[1]["accepted"])
             avg_reqs = sum((r.get("agent_audit") or {}).get("llm_http_attempts_total", 1) for r in combined) / max(1, len(combined))
-            avg_lat_s = sum(float(r.get("total_latency_ms") or 0.0) for r in combined) / max(1, len(combined)) / 1000.0
+            # Shared-start trajectories store continuation calls only.
+            avg_lat_s = sum(c0[r["sample_id"]]["total_latency_ms"] +
+                            (r["total_latency_ms"] if r["sample_id"] in arm_map else 0)
+                            for r in combined) / max(1, len(combined)) / 1000.0
             arm_summary = {
                 "full_csr_at_4": summ["csr_at_4"],
                 "repaired_from_failed_r1": f"{repaired_n}/{len(arm_map)}",
+                "r2_candidate_clear": f"{candidate_clear}/{len(syn_ids)}",
                 "r2_syntax_clear_on_syn_blocked": f"{r2_syn_clear}/{len(syn_ids)}",
                 "regression_rate": summ.get("cross_block_regression_rate"),
                 "delete_to_pass_rate": summ.get("delete_to_pass_rate"),
@@ -645,6 +714,8 @@ def _summarize_stage_c_report(
             if not arm_map:
                 continue
             combined = [c0[sid] if sid in r1_valid else arm_map[sid] for sid in c0 if (sid in r1_valid or sid in arm_map)]
+            if len(combined) != len(c0):
+                raise ValueError(f"Incomplete paired arm for {m}")
             summ = summarize_records(combined, max_repair_rounds=3)
             rep_n = sum(1 for r in arm_map.values() if r.get("valid"))
             ent_f1 = float(summ.get("valid_only_entity_f1") or 0.0)
@@ -670,7 +741,27 @@ async def run_stage_c(args: argparse.Namespace) -> None:
     samples = _load_dev_diag_samples(limit=args.limit)
     sample_by_id = {str(s["sample_id"]): s for s in samples}
     out_dir: Path = args.output_dir
+    if out_dir.resolve() == DEFAULT_OUT_DIR.with_name("stage_c_controls").resolve():
+        raise ValueError("Preserve historical Stage C. Use a new directory.")
     out_dir.mkdir(parents=True, exist_ok=True)
+    if stages == {"h2b_offline"}:
+        if not any(out_dir.glob("*/*/*/thesis_agent.jsonl")):
+            raise FileNotFoundError("No Stage C trajectories to replay")
+        _run_h2b_offline_counterfactual(out_dir)
+        return
+    # Refuse stale split, arm or code reuse across protocol changes.
+    signature = {"models": models, "samples": list(sample_by_id), "max_tokens": args.max_tokens,
+                 "sources": {str(f.relative_to(REPO_ROOT)): hashlib.sha256(f.read_bytes()).hexdigest()
+                             for f in [Path(__file__).resolve(), DEV_DIAG_PATH, DEV_DIAG_PATH.with_name("pool0_syntax_cards.jsonl"),
+                                       *sorted((REPO_ROOT/"research/thesis_agent").glob("*.py"))]}}
+    manifest = out_dir / "CONTROL_PROTOCOL.json"
+    if manifest.exists():
+        if json.loads(manifest.read_text(encoding="utf-8")) != signature:
+            raise ValueError("Stage C protocol mismatch. Choose a fresh directory.")
+    elif any(out_dir.rglob("*.jsonl")):
+        raise ValueError("Unversioned Stage C data. Choose a fresh directory.")
+    else:
+        manifest.write_text(json.dumps(signature, indent=2), encoding="utf-8")
 
     base_url, api_key = load_api_config()
     client = AsyncEvalLLMClient(
@@ -691,17 +782,18 @@ async def run_stage_c(args: argparse.Namespace) -> None:
     h2a_plan_counts: dict[str, Counter[str]] = {}
     h2b_live_by_model: dict[str, dict[str, dict[str, Any]]] = {}
 
-    cfg_c0 = ThesisAgentConfig(max_llm_calls=1, enable_semantic_polish=False)
+    base = ThesisAgentConfig(controlled_v2=True)
+    cfg_c0 = replace(base, max_llm_calls=1, enable_semantic_polish=False)
     h1_configs = {
-        "staged_clustered": ThesisAgentConfig(diagnostic_mode="staged_clustered", enable_semantic_polish=False),
-        "staged_unclustered": ThesisAgentConfig(diagnostic_mode="staged_unclustered", enable_semantic_polish=False),
-        "raw_flat": ThesisAgentConfig(diagnostic_mode="raw_flat", enable_semantic_polish=False),
+        "staged_clustered": replace(base, diagnostic_mode="staged_clustered", enable_semantic_polish=False),
+        "staged_unclustered": replace(base, diagnostic_mode="staged_unclustered", enable_semantic_polish=False),
+        "raw_flat": replace(base, diagnostic_mode="raw_flat", enable_semantic_polish=False),
     }
     h2a_configs = {
-        "block_patch": ThesisAgentConfig(patch_protocol="block_patch", enable_semantic_polish=False),
-        "whole_file": ThesisAgentConfig(patch_protocol="whole_file", enable_semantic_polish=False),
+        "block_patch": replace(base, patch_protocol="block_patch", enable_semantic_polish=False),
+        "whole_file": replace(base, patch_protocol="whole_file", enable_semantic_polish=False),
     }
-    cfg_h2b_off = ThesisAgentConfig(enable_content_guard=False, enable_semantic_polish=False)
+    cfg_h2b_off = replace(base, enable_content_guard=False, enable_semantic_polish=False)
 
     try:
         ref_models = await _build_ref_models(samples, validator, val_lock)
@@ -726,6 +818,8 @@ async def run_stage_c(args: argparse.Namespace) -> None:
                 )
             else:
                 c0_map = _load_jsonl_map(c0_path)
+            if set(c0_map) != set(sample_by_id):
+                raise ValueError(f"Incomplete C0 for {model}")
             c0_by_model[model] = c0_map
 
             # Freeze failed Round-1 states with exact consumed HTTP attempts
@@ -835,11 +929,11 @@ async def run_stage_c(args: argparse.Namespace) -> None:
                 h2b_map = _load_jsonl_map(h2b_path)
             h2b_live_by_model[model] = h2b_map
 
-            # Emit incremental report after every completed model!
+            # A subset run must not label pending models as completed.
             h2b_offline_inc = _run_h2b_offline_counterfactual(out_dir)
             _summarize_stage_c_report(
                 out_dir=out_dir,
-                models=models,
+                models=list(c0_by_model),
                 samples=samples,
                 c0_by_model=c0_by_model,
                 h1_by_model=h1_by_model,

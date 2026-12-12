@@ -1,8 +1,10 @@
 # Phase 3 冻结设计规范（v4.1）：7 模型纯原生 65K 实证底座、设计推导矩阵与已冻结工程协议
 
+> 历史协议。2026-12-12 的执行审计与新实验口径见[双主线审查](TWO_TRACK_AUDIT.md)。
+
 - 版本：**v4.1（基于 7 模型 × 4 基线 × 75 题 = 2,100 条 100% 纯原生 `max_tokens=65536, stream=true` 全量实证重构，含新版抽取器重跑 MiniMax 与外审 5 项闭环）**
 - 日期：2026-12-07
-- 依据文档：[SUMMARY.md](file:///C:/Users/gjy/Documents/ChatGPT/sysml/sysml-workspace/research/results/phase2_split1_diag/SUMMARY.md) · [ERROR_ANALYSIS.md](file:///C:/Users/gjy/Documents/ChatGPT/sysml/sysml-workspace/research/results/phase2_split1_diag/ERROR_ANALYSIS.md) · [CAUSAL_TRIAGE_REPORT.md](file:///C:/Users/gjy/Documents/ChatGPT/sysml/sysml-workspace/research/results/rq1_open_coding/CAUSAL_TRIAGE_REPORT.md)
+- 依据文档：[SUMMARY.md](../results/phase2_split1_diag/SUMMARY.md) · [ERROR_ANALYSIS.md](../results/phase2_split1_diag/ERROR_ANALYSIS.md) · [CAUSAL_TRIAGE_REPORT.md](../results/rq1_open_coding/CAUSAL_TRIAGE_REPORT.md)
 - 适用范围：开发与参数调试仅限 `split1_dev_diag`（75 条不同需求）与冻结留出集 `split1_dev_val`（19 条，协议与参数全部冻结后方可使用）；`Split 2A`（118 条）与 `Split 2B`（30 条）继续严格封存。
 - **离线参考元数据与运行时隔离红线**：参考模型实体规模分桶与金标准 `grammar_tags` 仅用于离线分析与分群归因，**严禁直接或间接作为任何生成/修复运行时的路由输入**。
 - 2026-12-08 补充第四部分。该部分是修复引擎 v2 的待审设计与测评协议，现行 v4.1 冻结契约仍以第三部分为准。

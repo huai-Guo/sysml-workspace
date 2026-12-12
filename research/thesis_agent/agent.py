@@ -60,6 +60,7 @@ from research.thesis_agent.scope_guard import (
     build_candidate_snapshot,
     compute_repair_route_and_scope,
     evaluate_candidate_acceptance,
+    content_evidence,
     run_deterministic_pre_repair,
 )
 from research.thesis_agent.static_auditor import audit_model_obligations
@@ -86,6 +87,8 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "no_trunc_recovery",
     "no_pre_repair",
     "no_scope_guard",
+    "no_content_guard",
+    "controlled_v2",
     "no_semantic_polish",
     "raw_flat_diag",
     "staged_unclustered_diag",
@@ -373,7 +376,7 @@ async def run_thesis_agent_sample(
                 elif route_mode["route"] == "path_b_syntax_unblock":
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
-                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        diagnostics=route_mode.get("retrieval_diagnostics", route_mode.get("prompt_diagnostics")),
                         max_cards=cfg.max_path_bc_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                         pool0_path=pool0_path,
@@ -409,7 +412,7 @@ async def run_thesis_agent_sample(
                     # Path C now receives M1 BM25 cards driven by specification + semantic/contract diagnostics (P2)
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
-                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        diagnostics=route_mode.get("retrieval_diagnostics", route_mode.get("prompt_diagnostics")),
                         max_cards=cfg.max_path_bc_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                         pool0_path=pool0_path,
@@ -532,6 +535,7 @@ async def run_thesis_agent_sample(
             config=cfg,
             patch_meta=patch_meta,
         )
+        evidence = content_evidence(best_state, cand_snap) if best_state and cand_snap.extracted_ok else None
         accepted = bool(decision["accepted"])
         if accepted or best_state is None:
             best_state = cand_snap
@@ -578,6 +582,8 @@ async def run_thesis_agent_sample(
                 "candidate_error_count": cand_snap.error_count,
                 "candidate_syntax_errors": cand_snap.syntax_errors,
                 "candidate_modeling_total": cand_snap.modeling_total,
+                "candidate_truncated": cand_snap.truncated,
+                "content_evidence": evidence,
                 "candidate_entity_count": cand_snap.entity_count,
                 "pre_repair_ops": cand_snap.pre_repair_ops,
                 "audit_findings": cand_snap.audit_findings,

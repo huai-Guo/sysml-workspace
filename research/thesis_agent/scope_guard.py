@@ -19,6 +19,7 @@ from sysml_workspace.parser.validator import SysMLValidatorTimeoutError
 from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.diagnostics import (
     cluster_diagnostics,
+    diagnostic_identity_counter,
     compare_counts,
     import_probe,
     map_diagnostic_scopes,
@@ -408,9 +409,17 @@ def compute_repair_route_and_scope(
     syntax_errs = [d for d in errors if d.kind == "syntax"]
     diag_mode = (config.diagnostic_mode or "staged_clustered").strip().lower()
 
+    if diag_mode not in {"raw_flat", "staged_unclustered", "staged_clustered"}:
+        raise ValueError(f"Unknown diagnostic mode {diag_mode!r}")
+    # Keep non-diagnostic inputs fixed across arms at a common state.
+    common = {}
+    if config.controlled_v2:
+        cap = config.max_syntax_diagnostics_in_prompt if syntax_errs else config.max_semantic_diagnostics_in_prompt
+        common["retrieval_diagnostics"] = _dedupe_flat_diags(syntax_errs or errors, cap)
+        common["diagnostic_cap"] = cap
     if syntax_errs:
         if diag_mode == "raw_flat":
-            prompt_diags = _dedupe_flat_diags(errors, config.max_semantic_diagnostics_in_prompt)
+            prompt_diags = _dedupe_flat_diags(errors, common.get("diagnostic_cap", config.max_semantic_diagnostics_in_prompt))
             suppressed = 0
         elif diag_mode == "staged_unclustered":
             prompt_diags = _dedupe_flat_diags(syntax_errs, config.max_syntax_diagnostics_in_prompt)
@@ -421,6 +430,7 @@ def compute_repair_route_and_scope(
                 syntax_errs,
                 max_clusters=config.max_syntax_diagnostics_in_prompt,
                 kind_filter="syntax",
+                conservative=config.controlled_v2,
             )
             suppressed = max(0, len(errors) - len(syntax_errs))
 
@@ -432,7 +442,8 @@ def compute_repair_route_and_scope(
             "locked_blocks": [],
             "locked_hashes": {},
             "prompt_diagnostics": prompt_diags,
-            "syntax_windows": _syntax_windows(source, prompt_diags),
+            **common,
+            "syntax_windows": _syntax_windows(source, common.get("retrieval_diagnostics", prompt_diags)),
             "suppressed_downstream_errors": suppressed,
             "healthy_sibling_blocks": _healthy_balanced_siblings(source, val_result),
             "authorization_plan": None,
@@ -447,6 +458,7 @@ def compute_repair_route_and_scope(
             errors,
             max_clusters=config.max_semantic_diagnostics_in_prompt,
             kind_filter=None,
+            conservative=config.controlled_v2,
         )
 
     plan = build_authorization_plan(source=source, val_result=val_result, config=config)
@@ -462,6 +474,7 @@ def compute_repair_route_and_scope(
         "locked_blocks": plan["locked_blocks"],
         "locked_hashes": plan["locked_hashes"],
         "prompt_diagnostics": prompt_sem,
+        **common,
         "unscoped_errors": plan["unscoped_errors"],
         "healthy_sibling_blocks": [],
         "authorization_plan": plan,
@@ -885,6 +898,34 @@ def compute_global_block_audit(
     }
 
 
+def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
+    """Use the same pre-edit, locatable static errors for all H1 arms."""
+    def errors(snap):
+        return diagnostic_identity_counter(snap.source, snap.diagnostics)
+
+    before, after = errors(best), errors(cand)
+    # No credit for disappearing declarations, anonymous errors or parser failure.
+    targets = {k for k in before if k[0] != "syntax" and k[3] and k[4] in best.block_sha256}
+    comparable = {k for k in targets if k[4] in cand.block_sha256}
+    resolved = [k for k in comparable if not after[k]]
+    new_in_edits = [k for k in after - before if k[4] in cand.block_sha256
+                    and best.block_sha256.get(k[4]) != cand.block_sha256[k[4]]]
+    return {"targets": len(targets), "unmatched": len(targets - comparable),
+            "resolved": len(resolved) if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
+            "new_in_edits": len(new_in_edits)}
+
+
+def content_evidence(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
+    """Side-channel for manual review, including losses masked by additions."""
+    losses = {k: n - cand.statement_counts.get(k, 0) for k, n in best.statement_counts.items()
+              if k not in {"package", "import_alias", "other_stmt"} and n > cand.statement_counts.get(k, 0)}
+    comparable = (not best.syntax_errors and not cand.syntax_errors
+                  and best.entity_count is not None and cand.entity_count is not None)
+    return {"lost_counts": losses, "statement_delta": cand.modeling_total - best.modeling_total,
+            "entities_observable": comparable,
+            "entity_delta": cand.entity_count - best.entity_count if comparable else None}
+
+
 def evaluate_candidate_acceptance(
     *,
     best: CandidateSnapshot | None,
@@ -1009,6 +1050,10 @@ def evaluate_candidate_acceptance(
                 or cand.entity_count is None
                 or cand.entity_count < best.entity_count
             )
+            if config.controlled_v2:
+                # Missing evidence is not evidence of deletion. Partial graphs remain proxies.
+                evidence = content_evidence(best, cand)
+                entities_dropped = evidence["entities_observable"] and evidence["entity_delta"] < 0
             if entities_dropped:
                 return {
                     "accepted": False,
@@ -1168,6 +1213,11 @@ def evaluate_candidate_acceptance(
         }
 
     if best.syntax_errors == 0 and cand.syntax_errors == 0 and cand.error_count < best.error_count:
+        if config.controlled_v2:
+            evidence = target_progress(best, cand)
+            if evidence["new_in_edits"] or not evidence["resolved"]:
+                return {"accepted": False, "reason": "static_progress_unverified",
+                        "details": evidence, "block_audit": block_audit}
         # Same-stage check: reject if a reliably-attributed text-changed block introduced new errors
         changed_reg = (block_audit or {}).get("changed_text_newly_reporting") or []
         if changed_reg:

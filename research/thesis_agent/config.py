@@ -44,6 +44,8 @@ class ThesisAgentConfig:
     min_modeling_statements_for_extreme_drop: int = 8
     critical_family_wipeout_drop_ratio: float = 0.15
     pinned_pilot_version: str = "0.63.1"
+    # Legacy behavior stays available for replay of the December 10 snapshot.
+    controlled_v2: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -52,6 +54,8 @@ class ThesisAgentConfig:
     def from_ablation(cls, preset: str) -> ThesisAgentConfig:
         """Return a named configuration for controlled Phase 3/4 ablation and mechanism studies."""
         key = preset.strip().lower()
+        if key == "controlled_v2":
+            return cls(controlled_v2=True)
         if key == "full":
             return cls()
         if key == "no_dynamic_pool0":
