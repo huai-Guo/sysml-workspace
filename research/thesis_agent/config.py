@@ -46,6 +46,8 @@ class ThesisAgentConfig:
     pinned_pilot_version: str = "0.63.1"
     # Legacy behavior stays available for replay of the December 10 snapshot.
     controlled_v2: bool = False
+    # Hide only the repeated target snippets in the basic whole-file control.
+    show_target_snippets: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

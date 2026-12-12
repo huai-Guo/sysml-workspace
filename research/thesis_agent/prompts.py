@@ -196,6 +196,8 @@ def build_path_c_scoped_messages(
     route_info: dict[str, Any],
     selected_cards: list[dict[str, Any]] | None = None,
     patch_protocol: str = "block_patch",
+    controlled_v2: bool = False,
+    show_target_snippets: bool = True,
     rejection_feedback: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Path C: semantic/contract repair supporting Agentless-style block patches or whole-file control."""
@@ -207,6 +209,39 @@ def build_path_c_scoped_messages(
     cards_section = f"\n\nReference syntax patterns:\n\n{cards_text}" if cards_text else ""
     lib_guide = pinned_library_guidance_text()
     fb = _format_rejection_feedback(rejection_feedback)
+
+    if controlled_v2 and scope_enforced and plan.get("block_patch_compatible"):
+        # Only the output contract changes between the two located arms.
+        if patch_protocol not in {"whole_file", "block_patch"}:
+            raise ValueError("Unknown controlled repair protocol")
+        if block_patch_ready and not show_target_snippets:
+            raise ValueError("Controlled block patches require target snippets")
+        targets = plan["target_spans"]
+        names = sorted(targets)
+        locations = ""
+        if show_target_snippets:
+            locations = "\n\n".join(
+                f"Target `{q}` ({sp['kind']}, lines {sp['start_line']}-{sp['end_line']}):"
+                f"\n```sysml\n{sp['text']}\n```"
+                for q in names for sp in [targets[q]]
+            ) + "\n\n"
+        common = (
+            f"{fb}Specification:\n{requirement_prompt.strip()}\n\n"
+            f"Current SysML v2 source:\n```sysml\n{current_source}\n```\n\n"
+            f"Semantic/contract diagnostics:\n{diags_text}\n\n"
+            f"Authorized targets: {', '.join(names)}\n"
+            f"Locked blocks: {', '.join(sorted(route_info.get('locked_blocks') or []))}\n"
+            "Only replace authorized declarations. Preserve all other text exactly. "
+            "Do not add package-level imports. Preserve the written requirements.\n\n"
+            f"{locations}{lib_guide}{cards_section}"
+        )
+        output = (
+            "Return only changed targets using one section per change:\n"
+            "<<<BLOCK Qualified::TargetName>>>\n<complete declaration or replacement import>\n<<<END>>>"
+            if block_patch_ready else
+            "Return only the complete corrected file in a single ```sysml ... ``` block."
+        )
+        return [{"role": "system", "content": output}, {"role": "user", "content": common}]
 
     if block_patch_ready:
         target_spans: dict[str, dict[str, Any]] = plan.get("target_spans") or {}

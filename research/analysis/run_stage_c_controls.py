@@ -14,7 +14,7 @@ Pipeline stages (all atomic-checkpointed & resumable with config + start-state S
   - `h1`: From identical frozen failed Round-1 states & exact remaining `RequestBudget(4)`, compare:
           `staged_clustered` vs `staged_unclustered` vs `raw_flat` (all `D4=False`, `block_patch`).
   - `h2a`: From identical frozen verifiable Path C (`scoped_patch_ready`, `remaining_budget >= 1`) states
-          collected from C0 and H1/`staged_clustered`, compare `block_patch` vs `whole_file` (`D4=False`).
+          collected from C0 and H1/`staged_clustered`, compare `whole_file_basic`, `whole_file` and `block_patch` (`D4=False`).
   - `h2b_offline`: Fixed-candidate paired counterfactual toggling ONLY `enable_content_guard` (`True` vs `False`)
           across all Stage C candidate transitions (historical GCR is a separate cohort).
   - `h2b_live`: Multi-round shared-start-state control from identical frozen failed Round-1 states comparing
@@ -67,6 +67,54 @@ STAGE_C_MODELS: tuple[str, ...] = (
     "zhipu/glm-5.4",
     "moonshot/kimi-k3.1-pro",
 )
+
+
+def h2a_conditions() -> dict[str, ThesisAgentConfig]:
+    base = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+    return {
+        "whole_file_basic": replace(base, patch_protocol="whole_file", show_target_snippets=False),
+        "whole_file": replace(base, patch_protocol="whole_file"),
+        "block_patch": base,
+    }
+
+
+def verify_h2a_pairs(starts, arms):
+    """Check the first intervention only. Later states may legitimately diverge."""
+    conditions = h2a_conditions()
+    if set(arms) != set(conditions):
+        raise ValueError("Missing or unexpected H2a arm")
+    for name, cfg in conditions.items():
+        if name not in arms or set(arms[name]) != set(starts):
+            raise ValueError(f"Incomplete H2a arm {name}")
+        for sid, state in starts.items():
+            row = arms[name][sid]
+            audit = row["agent_audit"]
+            steps = audit["round_audits"]
+            if (len(steps) < 2 or row["model"] != state["model"] or row["sample_id"] != sid
+                    or not 0 < state["requests_used"] < cfg.max_llm_calls
+                    or audit["llm_budget_cap"] != cfg.max_llm_calls
+                    or audit["llm_http_attempts_total"] != sum(s["http_attempts"] for s in steps)
+                    or any(s["http_attempts"] < 0 for s in steps)
+                    or audit["config"] != cfg.to_dict()
+                    or audit["initial_state_sha256"] != state["source_sha256"]
+                    or steps[0]["http_attempts"] != state["requests_used"]
+                    or audit["llm_http_attempts_total"] > cfg.max_llm_calls):
+                raise ValueError(f"Inconsistent H2a start {name} {sid}")
+            route = steps[1]["route"]
+            reference = arms["whole_file_basic"][sid]["agent_audit"]["round_audits"][1]["route"]
+            if (route.get("plan_status") != "scoped_patch_ready"
+                    or route.get("assigned_patch_protocol") != cfg.patch_protocol
+                    or not route.get("scope_enforced")
+                    or route.get("llm_import_slots") != []
+                    or not route.get("context_sha256")
+                    or any(k not in route or route[k] != reference.get(k) for k in
+                           ("selected_cards", "prompt_diagnostics", "authorization_plan"))):
+                raise ValueError(f"Inconsistent H2a inputs {name} {sid}")
+    for sid in starts:
+        digest = {name: arm[sid]["agent_audit"]["round_audits"][1]["route"]["context_sha256"]
+                  for name, arm in arms.items()}
+        if digest["block_patch"] != digest["whole_file"] or digest["whole_file_basic"] == digest["whole_file"]:
+            raise ValueError(f"Invalid H2a location contrast {sid}")
 
 
 def _model_slug(model: str) -> str:
@@ -642,7 +690,7 @@ def _summarize_stage_c_report(
     )
     for m in models:
         report["h2a_results"][m] = {"observed_path_c_plan_statuses": dict(h2a_plan_counts.get(m) or {})}
-        for proto in ("block_patch", "whole_file"):
+        for proto in h2a_conditions():
             pmap = (h2a_by_model.get(m) or {}).get(proto) or {}
             if not pmap:
                 continue
@@ -662,6 +710,9 @@ def _summarize_stage_c_report(
                     if a1.get("candidate_valid"):
                         next_val += 1
                     if a1.get("decision_reason") in {
+                        "wrong_output_protocol",
+                        "unbalanced_braces",
+                        "protected_region_verification_failed",
                         "malformed_patch",
                         "patch_target_out_of_scope",
                         "unauthorized_sibling_declaration",
@@ -753,6 +804,7 @@ async def run_stage_c(args: argparse.Namespace) -> None:
     signature = {"models": models, "samples": list(sample_by_id), "max_tokens": args.max_tokens,
                  "sources": {str(f.relative_to(REPO_ROOT)): hashlib.sha256(f.read_bytes()).hexdigest()
                              for f in [Path(__file__).resolve(), DEV_DIAG_PATH, DEV_DIAG_PATH.with_name("pool0_syntax_cards.jsonl"),
+                                       *sorted((REPO_ROOT/"research/eval").glob("*.py")),
                                        *sorted((REPO_ROOT/"research/thesis_agent").glob("*.py"))]}}
     manifest = out_dir / "CONTROL_PROTOCOL.json"
     if manifest.exists():
@@ -789,10 +841,7 @@ async def run_stage_c(args: argparse.Namespace) -> None:
         "staged_unclustered": replace(base, diagnostic_mode="staged_unclustered", enable_semantic_polish=False),
         "raw_flat": replace(base, diagnostic_mode="raw_flat", enable_semantic_polish=False),
     }
-    h2a_configs = {
-        "block_patch": replace(base, patch_protocol="block_patch", enable_semantic_polish=False),
-        "whole_file": replace(base, patch_protocol="whole_file", enable_semantic_polish=False),
-    }
+    h2a_configs = h2a_conditions()
     cfg_h2b_off = replace(base, enable_content_guard=False, enable_semantic_polish=False)
 
     try:
@@ -875,6 +924,8 @@ async def run_stage_c(args: argparse.Namespace) -> None:
                     h1_map = _load_jsonl_map(arm_path)
                 h1_by_model[model][arm_name] = h1_map
 
+            if "h2a" in stages and set(h1_by_model[model]["staged_clustered"]) != set(failed_r1_init):
+                raise ValueError("Run H1 before selecting shared H2a states")
             # H2a: Local Block Patch vs Whole-File on Verifiable Path C States (D4=False)
             path_c_init, pcounts = _extract_path_c_states_from_runs(
                 model=model,
@@ -907,6 +958,9 @@ async def run_stage_c(args: argparse.Namespace) -> None:
                 else:
                     h2a_map = _load_jsonl_map(proto_path)
                 h2a_by_model[model][proto_name] = h2a_map
+
+            if "h2a" in stages or any(h2a_by_model[model].values()):
+                verify_h2a_pairs(path_c_init, h2a_by_model[model])
 
             # H2b Live: Shared-Start-State Content Guard OFF control (D4=False)
             h2b_path = out_dir / "h2b_content_guard" / "no_content_guard" / slug / "thesis_agent.jsonl"

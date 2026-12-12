@@ -629,6 +629,21 @@ def verify_candidate_boundaries(
         byte-identical, and every newly added block MUST be strictly nested inside an
         authorized parent (not at package/sibling scope or inside a locked descendant).
     """
+    # Separators such as a newline plus indentation also occur inside a block.
+    # A first-match search may split a valid target at its own first line break.
+    # Prove exact reconstruction from the unique authorized declarations first.
+    targets = plan.get("target_spans") or {}
+    if (plan.get("plan_status") == "scoped_patch_ready" and len(targets) > 1
+            and not authorized_import_insertions
+            and all(sp["kind"] != "ImportStatement" for sp in targets.values())):
+        spans = [s for s in scan_sysml_blocks(candidate_source) if s.qualified_name in targets]
+        if len(spans) == len(targets) and {s.qualified_name for s in spans} == set(targets):
+            replacements = {s.qualified_name: s.slice_text(candidate_source) for s in spans}
+            if all(_is_balanced_single_block(replacements[q], sp["name"], sp["kind"])[0]
+                   for q, sp in targets.items()):
+                rebuilt, _ = _apply_splices(original_source, replacements, {}, plan)
+                if rebuilt == candidate_source:
+                    return True, None, {"proof": "exact_target_reconstruction"}
     ok_prot, gaps = _match_protected_segments_with_gaps(
         original_source,
         candidate_source,
@@ -879,6 +894,7 @@ def apply_block_patch_plan(
     plan: dict[str, Any],
     truncated: bool,
     patch_protocol: str,
+    controlled_v2: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     """
     Execute M4 candidate assembly & protection verification for Path C.
@@ -906,6 +922,15 @@ def apply_block_patch_plan(
 
     scope_enforced = bool(plan.get("scope_enforced"))
     block_patch_compatible = bool(plan.get("block_patch_compatible"))
+
+    strict = controlled_v2 and scope_enforced and block_patch_compatible
+    if strict:
+        # Identical LLM permissions. The deterministic probe keeps the original plan.
+        plan = {**plan, "authorized_import_slots": {}}
+        marked = parse_block_patches(raw_content)["status"] != "no_markers"
+        if marked != (patch_protocol == "block_patch"):
+            return "", {"ok": False, "reason": "wrong_output_protocol",
+                        "patch_mode": patch_protocol, "protected_bytes_verified": False}
 
     # Path 1: whole_file protocol OR scoped_compatible_only / genuinely unscoped fallback
     if patch_protocol == "whole_file" or not scope_enforced or not block_patch_compatible:
@@ -1023,9 +1048,15 @@ def apply_block_patch_plan(
                 }
 
         spliced, imp_recs = _apply_splices(original_source, blocks_in, imports_in, plan)
-        verified = verify_protected_utf8_bytes(
-            original_source, spliced, plan, authorized_import_insertions=imp_recs
-        )
+        if strict:
+            verified, reason, details = verify_candidate_boundaries(original_source, spliced, plan)
+            if not verified:
+                return spliced, {"ok": False, "reason": reason, "details": details,
+                                 "patch_mode": "explicit_block_patch", "protected_bytes_verified": False}
+        else:
+            verified = verify_protected_utf8_bytes(
+                original_source, spliced, plan, authorized_import_insertions=imp_recs
+            )
         if not verified:
             return spliced, {
                 "ok": False,

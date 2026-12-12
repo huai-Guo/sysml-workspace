@@ -1,0 +1,88 @@
+{
+  "first_candidate_checks": [
+    {
+      "model": "dashscope/deepseek-v4.1-flash",
+      "sample": "dev_src05_089",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "b730be79676f49fc1295b8ca772aac9cfcc7ed04d86fd06c04d74ebbeb7e649f"
+    },
+    {
+      "model": "dashscope/deepseek-v4.1-flash",
+      "sample": "dev_src05_090",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "ede1a4d6b9f448931e528ec4e6f874e759d7f822cc451712285c8abf13847268"
+    },
+    {
+      "model": "moonshot/kimi-k3.1-pro",
+      "sample": "dev_src04_008",
+      "old_patch": false,
+      "old_whole": false,
+      "pilot_valid": false,
+      "new_reason": "semantic_errors_reduced",
+      "candidate_sha256": "3a696cdb7bba55470c3d36eb7f770fe7710f7835b2ba5c1fbd39130d8bc938c2"
+    },
+    {
+      "model": "moonshot/kimi-k3.1-pro",
+      "sample": "dev_src04_026",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "bb5071b90a726d48e487748931e0a365292c3a755a8e7569e6ff17db41db22e2"
+    },
+    {
+      "model": "moonshot/kimi-k3.1-pro",
+      "sample": "dev_src04_042",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "30aec5b8bc7ddf90d52dd3c9b78bcb5a32f72be04337c3d52a86f6f050ff8f60"
+    },
+    {
+      "model": "moonshot/kimi-k3.1-pro",
+      "sample": "dev_src04_070",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "f857d8056c6c98862179a4c4346353d3bf39427b80613abb62ba9756174ca4cb"
+    },
+    {
+      "model": "moonshot/kimi-k3.1-pro",
+      "sample": "dev_src05_089",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "1a0f60afa1198093ae9c65ea4aecb1e3f8f9b7e6b7d4ec0342b71bb5e510a092"
+    },
+    {
+      "model": "qwen4-max",
+      "sample": "dev_src04_071",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "c8bd52bd7e831372692e979bcbe390eeab40910a85a5c98132a1cd10ae41f0c6"
+    },
+    {
+      "model": "zhipu/glm-5.4",
+      "sample": "dev_src04_026",
+      "old_patch": true,
+      "old_whole": false,
+      "pilot_valid": true,
+      "new_reason": "compiled_valid",
+      "candidate_sha256": "c0bd07421fa243917e18fc2c18401df96bea1b88db1243e20a335010997dfc4c"
+    }
+  ],
+  "other_pairs": 57,
+  "other_old_patch": 42,
+  "other_old_whole": 41
+}

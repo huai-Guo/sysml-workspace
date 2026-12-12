@@ -30,7 +30,7 @@ from research.eval.llm_client import (
     RequestBudget,
     load_api_config,
 )
-from research.eval.prompts import extract_sysml_source
+from research.eval.prompts import extract_sysml_source, task_prompt
 from research.eval.run_baselines import (
     _call_summary,
     guard_blind_split,
@@ -218,12 +218,7 @@ async def run_thesis_agent_sample(
     """
     cfg = config or ThesisAgentConfig()
     req_prompt = str(sample["input"]["requirement_prompt"])
-    base_model_source = sample["input"].get("base_model_source")
-    effective_prompt = (
-        f"{req_prompt}\n\nBase model to revise:\n```sysml\n{base_model_source.strip()}\n```"
-        if isinstance(base_model_source, str) and base_model_source.strip()
-        else req_prompt
-    )
+    effective_prompt = task_prompt(sample)
 
     budget = RequestBudget(max_attempts=cfg.max_llm_calls)
     llm_calls: list[LLMCallResult] = []
@@ -261,7 +256,7 @@ async def run_thesis_agent_sample(
             )
             if best_state.valid:
                 audit_rep = audit_model_obligations(
-                    requirement_prompt=effective_prompt,
+                    requirement_prompt=req_prompt,
                     source=best_state.source,
                     semantic_model=best_state.semantic_model,
                 )
@@ -426,8 +421,16 @@ async def run_thesis_agent_sample(
                         route_info=route_mode,
                         selected_cards=cards,
                         patch_protocol=cfg.patch_protocol,
+                        controlled_v2=cfg.controlled_v2,
+                        show_target_snippets=cfg.show_target_snippets,
                         rejection_feedback=last_rejection,
                     )
+
+                    if cfg.controlled_v2 and route_mode.get("plan_status") == "scoped_patch_ready":
+                        last_route_info["context_sha256"] = hashlib.sha256(
+                            messages[-1]["content"].encode("utf-8")
+                        ).hexdigest()
+                        last_route_info["llm_import_slots"] = []
 
         # 2. Outbound LLM call strictly gated by shared RequestBudget
         decision_rounds_used += 1
@@ -472,6 +475,7 @@ async def run_thesis_agent_sample(
                 plan=plan,
                 truncated=llm_res.truncated,
                 patch_protocol=cfg.patch_protocol,
+                controlled_v2=cfg.controlled_v2,
             )
             extracted_ok = bool(patch_meta.get("ok")) and bool(extracted.strip())
         else:
@@ -511,7 +515,7 @@ async def run_thesis_agent_sample(
 
             if cand_snap.valid:
                 audit_rep = audit_model_obligations(
-                    requirement_prompt=effective_prompt,
+                    requirement_prompt=req_prompt,
                     source=cand_snap.source,
                     semantic_model=cand_snap.semantic_model,
                 )
@@ -892,7 +896,7 @@ def main(argv: list[str] | None = None) -> int:
                 "selected_cards": [
                     c["card_id"]
                     for c in select_pool0_cards(
-                        requirement_prompt=str(s["input"]["requirement_prompt"]),
+                        requirement_prompt=task_prompt(s),
                         max_cards=cfg.max_pool0_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                     )

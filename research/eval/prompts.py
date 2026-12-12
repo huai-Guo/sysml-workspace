@@ -74,6 +74,23 @@ def _load_pool0_cards(pool0_path: Path | None = None) -> dict[str, dict[str, Any
     return cards
 
 
+def task_prompt(sample: dict[str, Any]) -> str:
+    """Use identical task-visible revision context in all generation and repair arms."""
+    inp = sample["input"]
+    prompt = inp["requirement_prompt"]
+    base = inp.get("base_sysml")
+    legacy = inp.get("base_model_source")
+    if base is not None and legacy is not None and base != legacy:
+        raise ValueError("Conflicting base models")
+    if base is None:
+        base = legacy
+    if base is None and sample.get("task_type") != "revise":
+        return prompt
+    if not isinstance(base, str) or not base.strip():
+        raise ValueError("A revision requires nonempty input.base_sysml")
+    return f"{prompt}\n\nBase model to revise:\n```sysml\n{base}\n```"
+
+
 def build_zero_shot_messages(requirement_prompt: str) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": BASE_SYSTEM_PROMPT},
