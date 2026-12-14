@@ -82,5 +82,41 @@
       "h3_d4_off.jsonl",
       "h3_d4_on.jsonl"
     ]
+  },
+  "phase2_split1_diag_raw.tar.xz": {
+    "file_count": 28,
+    "raw_mb": 47.82,
+    "compressed_mb": 1.9,
+    "sha256": "738d9593c60459b86809c6589b278a067606bf4ba45f1ab950f3925203eaf3fd",
+    "members": [
+      "research/results/phase2_split1_diag/MiniMax-M3.1-Flash/cot.jsonl",
+      "research/results/phase2_split1_diag/MiniMax-M3.1-Flash/few_shot.jsonl",
+      "research/results/phase2_split1_diag/MiniMax-M3.1-Flash/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/MiniMax-M3.1-Flash/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/dashscope__deepseek-v4.1-flash/cot.jsonl",
+      "research/results/phase2_split1_diag/dashscope__deepseek-v4.1-flash/few_shot.jsonl",
+      "research/results/phase2_split1_diag/dashscope__deepseek-v4.1-flash/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/dashscope__deepseek-v4.1-flash/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/doubao-seed-2.1-pro/cot.jsonl",
+      "research/results/phase2_split1_diag/doubao-seed-2.1-pro/few_shot.jsonl",
+      "research/results/phase2_split1_diag/doubao-seed-2.1-pro/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/doubao-seed-2.1-pro/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/hy4/cot.jsonl",
+      "research/results/phase2_split1_diag/hy4/few_shot.jsonl",
+      "research/results/phase2_split1_diag/hy4/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/hy4/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/moonshot__kimi-k3.1-pro/cot.jsonl",
+      "research/results/phase2_split1_diag/moonshot__kimi-k3.1-pro/few_shot.jsonl",
+      "research/results/phase2_split1_diag/moonshot__kimi-k3.1-pro/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/moonshot__kimi-k3.1-pro/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/qwen4-max/cot.jsonl",
+      "research/results/phase2_split1_diag/qwen4-max/few_shot.jsonl",
+      "research/results/phase2_split1_diag/qwen4-max/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/qwen4-max/zero_shot.jsonl",
+      "research/results/phase2_split1_diag/zhipu__glm-5.4/cot.jsonl",
+      "research/results/phase2_split1_diag/zhipu__glm-5.4/few_shot.jsonl",
+      "research/results/phase2_split1_diag/zhipu__glm-5.4/vanilla_gcr.jsonl",
+      "research/results/phase2_split1_diag/zhipu__glm-5.4/zero_shot.jsonl"
+    ]
   }
 }
