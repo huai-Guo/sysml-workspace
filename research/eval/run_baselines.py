@@ -27,6 +27,7 @@ from research.eval.prompts import (
     build_repair_messages,
     build_zero_shot_messages,
     extract_sysml_source,
+    task_prompt,
 )
 from research.eval.topo_metrics import (
     compute_repair_stability_metrics,
@@ -45,9 +46,9 @@ def model_slug(model: str) -> str:
 
 def guard_blind_split(split_path: Path, allow_blind: bool) -> None:
     norm = str(split_path).lower().replace("\\", "/")
-    if "split2" in norm and not allow_blind:
+    if ("split2" in norm or "split1_dev_val" in norm) and not allow_blind:
         raise RuntimeError(
-            f"Refusing to run evaluation on blind Split 2 dataset ({split_path}) without explicit --allow-blind."
+            f"Refusing to run evaluation on held-out validation or blind Split 2 dataset ({split_path}) without explicit --allow-blind."
         )
 
 
@@ -193,7 +194,7 @@ async def _eval_single_turn(
     seed: int | None,
     budget: RequestBudget | None = None,
 ) -> dict[str, Any]:
-    prompt_text = sample["input"]["requirement_prompt"]
+    prompt_text = task_prompt(sample)
     if baseline == "zero_shot":
         messages = build_zero_shot_messages(prompt_text)
     elif baseline == "few_shot":
@@ -316,7 +317,7 @@ async def _eval_vanilla_gcr(
         val_r1 = await _validate_locked(validator, val_lock, str(current.get("source") or ""))
         current["semantic_model"] = val_r1["semantic_model"]
         current["partial_model"] = val_r1["partial_model"]
-    prompt_text = sample["input"]["requirement_prompt"]
+    prompt_text = task_prompt(sample)
     api_error: str | None = None
 
     for round_idx in range(2, max_repair_rounds + 2):

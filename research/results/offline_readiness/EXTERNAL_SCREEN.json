@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "neither": 1350,
+    "length_package_only": 4,
+    "both": 1,
+    "historical_only": 1
+  },
+  "requirements_with_disagreement": 2
+}

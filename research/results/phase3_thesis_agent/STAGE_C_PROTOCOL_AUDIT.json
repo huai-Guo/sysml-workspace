@@ -1,0 +1,189 @@
+{
+  "h1": {
+    "arms": {
+      "no_content_guard": {
+        "final_syntax_blocked": 59,
+        "final_syntax_clear_semantic": 48,
+        "final_truncation_or_extract_fail": 1,
+        "repaired": 108,
+        "syntax_clear_candidate": 61,
+        "syntax_clear_retained": 61
+      },
+      "raw_flat": {
+        "final_syntax_blocked": 64,
+        "final_syntax_clear_semantic": 47,
+        "final_truncation_or_extract_fail": 1,
+        "repaired": 112,
+        "syntax_clear_candidate": 60,
+        "syntax_clear_retained": 60
+      },
+      "staged_clustered": {
+        "final_syntax_blocked": 62,
+        "final_syntax_clear_semantic": 47,
+        "final_truncation_or_extract_fail": 1,
+        "repaired": 110,
+        "syntax_clear_candidate": 67,
+        "syntax_clear_retained": 67
+      },
+      "staged_unclustered": {
+        "final_syntax_blocked": 60,
+        "final_syntax_clear_semantic": 46,
+        "final_truncation_or_extract_fail": 1,
+        "repaired": 107,
+        "syntax_clear_candidate": 66,
+        "syntax_clear_retained": 66
+      }
+    },
+    "common_starts": {
+      "different_prompt_diagnostics": 100,
+      "different_selected_cards": 30,
+      "different_syntax_windows": 74,
+      "mixed": 78,
+      "old_multiline_clusters_present": 40,
+      "revised_display_changed": 65,
+      "revised_multiline_clusters_present": 0,
+      "syntax_blocked": 100,
+      "syntax_clear_semantic": 68,
+      "truncation_or_extract_fail": 1
+    },
+    "r2_syntax_retained_pairs": {
+      "staged_clustered_vs_raw_flat": {
+        "00": 24,
+        "01": 9,
+        "10": 16,
+        "11": 51
+      },
+      "staged_clustered_vs_staged_unclustered": {
+        "00": 24,
+        "01": 9,
+        "10": 10,
+        "11": 57
+      },
+      "staged_unclustered_vs_raw_flat": {
+        "00": 28,
+        "01": 6,
+        "10": 12,
+        "11": 54
+      }
+    }
+  },
+  "h2b": {
+    "by_arm": {
+      "block_patch": {
+        "accepted_valid_with_family_decrease": 14,
+        "accepted_with_static_target_cleared": 15,
+        "family_decrease": 19,
+        "locatable_static_starts_with_candidate": 23,
+        "masked_decrease": 7,
+        "replayed": 93,
+        "unobservable_joint": 7
+      },
+      "no_content_guard": {
+        "accepted_valid_with_family_decrease": 24,
+        "accepted_with_static_target_cleared": 16,
+        "family_decrease": 49,
+        "locatable_static_starts_with_candidate": 21,
+        "masked_decrease": 18,
+        "replayed": 297,
+        "unobservable_joint": 166
+      },
+      "raw_flat": {
+        "accepted_valid_with_family_decrease": 30,
+        "accepted_with_static_target_cleared": 18,
+        "family_decrease": 60,
+        "locatable_static_starts_with_candidate": 21,
+        "masked_decrease": 21,
+        "replayed": 294,
+        "unobservable_joint": 177
+      },
+      "staged_clustered": {
+        "accepted_valid_with_family_decrease": 28,
+        "accepted_with_static_target_cleared": 13,
+        "family_decrease": 56,
+        "locatable_static_starts_with_candidate": 21,
+        "masked_decrease": 13,
+        "replayed": 294,
+        "unobservable_joint": 170
+      },
+      "staged_unclustered": {
+        "accepted_valid_with_family_decrease": 28,
+        "accepted_with_static_target_cleared": 17,
+        "family_decrease": 52,
+        "locatable_static_starts_with_candidate": 22,
+        "masked_decrease": 12,
+        "rejected": 1,
+        "replayed": 300,
+        "unobservable_joint": 167
+      },
+      "whole_file": {
+        "accepted_valid_with_family_decrease": 15,
+        "accepted_with_static_target_cleared": 14,
+        "family_decrease": 22,
+        "flips": 1,
+        "locatable_static_starts_with_candidate": 17,
+        "masked_decrease": 5,
+        "rejected": 1,
+        "replayed": 78,
+        "unobservable_joint": 10
+      }
+    },
+    "content_guard_rejected_count": 2,
+    "decision_flip_count": 1,
+    "excluded": {
+      "ambiguous_authorization_scope": 54,
+      "extraction_failed": 4,
+      "out_of_scope_modification": 23,
+      "truncated": 1,
+      "truncated_output": 3,
+      "unbalanced_braces": 20
+    },
+    "flips": [
+      {
+        "best_modeling_total": 53,
+        "cand_modeling_total": 37,
+        "cand_valid": false,
+        "file": "h2a_patch_protocol/whole_file/zhipu__glm-5.4/thesis_agent.jsonl",
+        "model": "zhipu/glm-5.4",
+        "off_accepted": true,
+        "off_reason": "semantic_errors_reduced",
+        "on_accepted": false,
+        "on_details": {
+          "best_entity_count": 121,
+          "best_modeling_total": 53,
+          "cand_entity_count": 108,
+          "cand_modeling_total": 37,
+          "drop_ratio": 0.3019,
+          "trigger": "joint_statement_and_entity_drop"
+        },
+        "on_reason": "content_deletion_guard",
+        "round": 2,
+        "route": "path_c_scoped_semantic",
+        "sample_id": "dev_src04_010"
+      }
+    ],
+    "rejections_for_review": [
+      {
+        "arm": "staged_unclustered",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "off_reason": "no_compile_progress",
+        "round": 4,
+        "sample": "dev_src04_010",
+        "trigger": "extreme_statement_drop"
+      },
+      {
+        "arm": "whole_file",
+        "model": "zhipu/glm-5.4",
+        "off_reason": "semantic_errors_reduced",
+        "round": 2,
+        "sample": "dev_src04_010",
+        "trigger": "joint_statement_and_entity_drop"
+      }
+    ],
+    "total_stage_c_candidate_pairs": 1356,
+    "triggers": {
+      "extreme_statement_drop": 1,
+      "joint_statement_and_entity_drop": 1
+    }
+  },
+  "sha256": "f9795ea13d76ea9e6037b2415d38fd7601b94ffca436c1f9882a7e8b3878c7ba"
+}

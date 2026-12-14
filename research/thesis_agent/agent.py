@@ -30,7 +30,7 @@ from research.eval.llm_client import (
     RequestBudget,
     load_api_config,
 )
-from research.eval.prompts import extract_sysml_source
+from research.eval.prompts import extract_sysml_source, task_prompt
 from research.eval.run_baselines import (
     _call_summary,
     guard_blind_split,
@@ -60,8 +60,10 @@ from research.thesis_agent.scope_guard import (
     build_candidate_snapshot,
     compute_repair_route_and_scope,
     evaluate_candidate_acceptance,
+    content_evidence,
     run_deterministic_pre_repair,
 )
+from research.thesis_agent.retention import compare_evidence, anchor_change
 from research.thesis_agent.static_auditor import audit_model_obligations
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +88,8 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "no_trunc_recovery",
     "no_pre_repair",
     "no_scope_guard",
+    "no_content_guard",
+    "controlled_v2",
     "no_semantic_polish",
     "raw_flat_diag",
     "staged_unclustered_diag",
@@ -215,12 +219,7 @@ async def run_thesis_agent_sample(
     """
     cfg = config or ThesisAgentConfig()
     req_prompt = str(sample["input"]["requirement_prompt"])
-    base_model_source = sample["input"].get("base_model_source")
-    effective_prompt = (
-        f"{req_prompt}\n\nBase model to revise:\n```sysml\n{base_model_source.strip()}\n```"
-        if isinstance(base_model_source, str) and base_model_source.strip()
-        else req_prompt
-    )
+    effective_prompt = task_prompt(sample)
 
     budget = RequestBudget(max_attempts=cfg.max_llm_calls)
     llm_calls: list[LLMCallResult] = []
@@ -258,7 +257,7 @@ async def run_thesis_agent_sample(
             )
             if best_state.valid:
                 audit_rep = audit_model_obligations(
-                    requirement_prompt=effective_prompt,
+                    requirement_prompt=req_prompt,
                     source=best_state.source,
                     semantic_model=best_state.semantic_model,
                 )
@@ -373,7 +372,7 @@ async def run_thesis_agent_sample(
                 elif route_mode["route"] == "path_b_syntax_unblock":
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
-                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        diagnostics=route_mode.get("retrieval_diagnostics", route_mode.get("prompt_diagnostics")),
                         max_cards=cfg.max_path_bc_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                         pool0_path=pool0_path,
@@ -409,7 +408,7 @@ async def run_thesis_agent_sample(
                     # Path C now receives M1 BM25 cards driven by specification + semantic/contract diagnostics (P2)
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
-                        diagnostics=route_mode.get("prompt_diagnostics"),
+                        diagnostics=route_mode.get("retrieval_diagnostics", route_mode.get("prompt_diagnostics")),
                         max_cards=cfg.max_path_bc_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                         pool0_path=pool0_path,
@@ -423,8 +422,16 @@ async def run_thesis_agent_sample(
                         route_info=route_mode,
                         selected_cards=cards,
                         patch_protocol=cfg.patch_protocol,
+                        controlled_v2=cfg.controlled_v2,
+                        show_target_snippets=cfg.show_target_snippets,
                         rejection_feedback=last_rejection,
                     )
+
+                    if cfg.controlled_v2 and route_mode.get("plan_status") == "scoped_patch_ready":
+                        last_route_info["context_sha256"] = hashlib.sha256(
+                            messages[-1]["content"].encode("utf-8")
+                        ).hexdigest()
+                        last_route_info["llm_import_slots"] = []
 
         # 2. Outbound LLM call strictly gated by shared RequestBudget
         decision_rounds_used += 1
@@ -469,6 +476,7 @@ async def run_thesis_agent_sample(
                 plan=plan,
                 truncated=llm_res.truncated,
                 patch_protocol=cfg.patch_protocol,
+                controlled_v2=cfg.controlled_v2,
             )
             extracted_ok = bool(patch_meta.get("ok")) and bool(extracted.strip())
         else:
@@ -508,7 +516,7 @@ async def run_thesis_agent_sample(
 
             if cand_snap.valid:
                 audit_rep = audit_model_obligations(
-                    requirement_prompt=effective_prompt,
+                    requirement_prompt=req_prompt,
                     source=cand_snap.source,
                     semantic_model=cand_snap.semantic_model,
                 )
@@ -532,6 +540,13 @@ async def run_thesis_agent_sample(
             config=cfg,
             patch_meta=patch_meta,
         )
+        evidence = content_evidence(best_state, cand_snap) if best_state and cand_snap.extracted_ok else None
+        # Shadow audit only. Keep both runs on the same acceptance policy.
+        if cfg.controlled_v2 and evidence is not None:
+            evidence["named_anchor_audit"] = anchor_change(req_prompt, best_state, cand_snap)
+        shadow = None
+        if cfg.controlled_v2 and best_state and best_state.valid and cand_snap.valid:
+            shadow = compare_evidence(req_prompt, best_state, cand_snap)
         accepted = bool(decision["accepted"])
         if accepted or best_state is None:
             best_state = cand_snap
@@ -578,6 +593,9 @@ async def run_thesis_agent_sample(
                 "candidate_error_count": cand_snap.error_count,
                 "candidate_syntax_errors": cand_snap.syntax_errors,
                 "candidate_modeling_total": cand_snap.modeling_total,
+                "candidate_truncated": cand_snap.truncated,
+                "content_evidence": evidence,
+                "clause_change_audit": shadow,
                 "candidate_entity_count": cand_snap.entity_count,
                 "pre_repair_ops": cand_snap.pre_repair_ops,
                 "audit_findings": cand_snap.audit_findings,
@@ -724,6 +742,14 @@ async def run_live_evaluation(
     shared_initial_states: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run formal split evaluation with evaluation-side reference graph construction and split-scoped output."""
+    split_ablation_dir = output_dir / split_name / ablation
+    split_ablation_dir.mkdir(parents=True, exist_ok=True)
+    from research.thesis_agent.protocol import assert_protocol
+    starts = [[m, sid, v] for (m, sid), v in sorted((shared_initial_states or {}).items())]
+    assert_protocol(split_ablation_dir, models=models, data=[samples, starts], settings=dict(
+        split=split_name, ablation=ablation, config=cfg.to_dict(), stream=stream,
+        seed=42, timeout=timeout, concurrency=concurrency, tpm=tpm_limit, max_tokens=max_tokens,
+        temperature={m: resolve_model_temperature(m, temperature) for m in models}))
     owns_client = client is None
     if client is None:
         base_url, api_key = load_api_config()
@@ -739,8 +765,6 @@ async def run_live_evaluation(
     validator = PilotSubprocessValidator(tooling_dir=TOOLING, use_daemon=True, timeout_seconds=90)
     await validator.warmup()
     val_lock = asyncio.Lock()
-    split_ablation_dir = output_dir / split_name / ablation
-    split_ablation_dir.mkdir(parents=True, exist_ok=True)
     all_summaries: dict[str, Any] = {}
     ordered_ids = [str(s["sample_id"]) for s in samples]
 
@@ -886,7 +910,7 @@ def main(argv: list[str] | None = None) -> int:
                 "selected_cards": [
                     c["card_id"]
                     for c in select_pool0_cards(
-                        requirement_prompt=str(s["input"]["requirement_prompt"]),
+                        requirement_prompt=task_prompt(s),
                         max_cards=cfg.max_pool0_cards,
                         dynamic=cfg.enable_dynamic_pool0,
                     )

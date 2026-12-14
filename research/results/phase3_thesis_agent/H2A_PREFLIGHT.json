@@ -1,0 +1,12 @@
+{
+  "starts": 66,
+  "distinct_requirements": 40,
+  "prompts": 198,
+  "by_model": {
+    "dashscope/deepseek-v4.1-flash": 18,
+    "moonshot/kimi-k3.1-pro": 16,
+    "qwen4-max": 15,
+    "zhipu/glm-5.4": 17
+  },
+  "external_requests": 0
+}
