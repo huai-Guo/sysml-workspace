@@ -21,7 +21,7 @@ from typing import Any
 
 from sysml_workspace.parser import PilotSubprocessValidator
 from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
-from sysml_workspace.parser.validator import SysMLValidatorTimeoutError
+from sysml_workspace.parser.validator import SysMLValidatorError
 
 from research.eval.llm_client import (
     EVAL_MODELS,
@@ -112,11 +112,11 @@ async def _validate_pinned_locked(
     async with val_lock:
         try:
             res = await compile_pinned(validator, source)
-        except SysMLValidatorTimeoutError:
+        except SysMLValidatorError:
             # Daemon was already terminated by PilotSubprocessValidator; retry once on a fresh JVM.
             try:
                 res = await compile_pinned(validator, source)
-            except SysMLValidatorTimeoutError as exc:
+            except SysMLValidatorError as exc:
                 return SysMLValidationResult(
                     valid=False,
                     validator_version=expected_version,
@@ -124,7 +124,7 @@ async def _validate_pinned_locked(
                         SysMLDiagnostic(
                             severity="error",
                             kind="syntax",
-                            message=f"OMG Pilot validator timed out on candidate: {exc}",
+                            message=f"OMG Pilot validator failed on candidate: {exc}",
                         ),
                     ),
                     source_sha256=hashlib.sha256(source.encode("utf-8")).hexdigest(),

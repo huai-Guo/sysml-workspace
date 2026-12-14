@@ -14,7 +14,7 @@ from typing import Any
 
 from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
 from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
-from sysml_workspace.parser.validator import SysMLValidatorTimeoutError
+from sysml_workspace.parser.validator import SysMLValidatorError
 
 from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.diagnostics import (
@@ -637,7 +637,7 @@ async def _validate_locked(
     async with val_lock:
         try:
             res = await validator.validate(source)
-        except SysMLValidatorTimeoutError as exc:
+        except SysMLValidatorError as exc:
             return SysMLValidationResult(
                 valid=False,
                 validator_version=expected_version,
@@ -645,7 +645,7 @@ async def _validate_locked(
                     SysMLDiagnostic(
                         severity="error",
                         kind="syntax",
-                        message=f"OMG Pilot validator timed out during pre-repair probe: {exc}",
+                        message=f"OMG Pilot validator failed during pre-repair probe: {exc}",
                     ),
                 ),
                 source_sha256=sha256(source.encode("utf-8")).hexdigest(),
