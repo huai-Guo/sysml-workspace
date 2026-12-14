@@ -170,5 +170,15 @@
       "stage_c_controlled_v2/h2a_patch_protocol/whole_file_basic/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
       "stage_c_controlled_v2/h2b_content_guard/no_content_guard/moonshot__kimi-k3.1-pro/thesis_agent.jsonl"
     ]
+  },
+  "stage_c_pkg_scope_followup_raw.tar.xz": {
+    "file_count": 2,
+    "raw_mb": 16.32,
+    "compressed_mb": 0.28,
+    "sha256": "dcfb979795298bf5bb57cedd62ac98c23f919fa455b237e10a1b15d76a8c6d7d",
+    "members": [
+      "stage_c_pkg_scope_followup/CONTROL_PROTOCOL.json",
+      "stage_c_pkg_scope_followup/followup_22pairs.jsonl"
+    ]
   }
 }
