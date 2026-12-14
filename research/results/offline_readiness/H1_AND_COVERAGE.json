@@ -223,13 +223,19 @@
   "offline": {
     "compiled_outputs": 131,
     "covered": 111,
+    "covered_container_obligations": 62,
+    "covered_non_container_obligations": 49,
     "matched_triplets": 100,
     "outputs_with_any_evidence": 62,
+    "outputs_with_container_only_evidence": 38,
     "outputs_with_named_lead": 128,
+    "outputs_with_non_container_evidence": 24,
     "syntax_starts": 100,
     "unverifiable": 678,
     "usable_graphs": 131
   },
   "requirements_with_any_evidence": 24,
-  "requirements_with_named_lead": 53
+  "requirements_with_named_lead": 53,
+  "requirements_with_non_container_evidence": 12,
+  "unique_compiled_requirements": 54
 }

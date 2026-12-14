@@ -25,7 +25,7 @@ def run(root):
     samples = {s["sample_id"]: s["input"]["requirement_prompt"] for s in _load_dev_diag_samples()}
     cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
     counts, covered, rows = Counter(), set(), defaultdict(list)
-    anchored = set()
+    covered_non_container, compiled_reqs, anchored = set(), set(), set()
     m6 = json.loads((REPO_ROOT / "research/results/rq1_open_coding/M6_OFFLINE_AUDIT_323.json").read_text())
     tiers = Counter()
     for row in m6["per_output"]:
@@ -42,6 +42,7 @@ def run(root):
             init = rec["rounds"][0]
             src = init["source"]
             if rec["valid"]:
+                compiled_reqs.add(sid)
                 state = SimpleNamespace(valid=True, source=src, semantic_model=init.get("semantic_model"))
                 if named_anchors(samples[sid], state):
                     counts["outputs_with_named_lead"] += 1
@@ -51,9 +52,25 @@ def run(root):
                 obs = [x["status"] for x in clauses.values()]
                 counts["compiled_outputs"] += 1
                 counts.update(obs)
-                if any(v != "unverifiable" for v in obs):
+                any_ev = any(v != "unverifiable" for v in obs)
+                non_cont_ev = any(
+                    x["status"] != "unverifiable" and x["projection"] != "named_container"
+                    for x in clauses.values()
+                )
+                for x in clauses.values():
+                    if x["status"] != "unverifiable":
+                        if x["projection"] == "named_container":
+                            counts["covered_container_obligations"] += 1
+                        else:
+                            counts["covered_non_container_obligations"] += 1
+                if any_ev:
                     covered.add(sid)
                     counts["outputs_with_any_evidence"] += 1
+                    if non_cont_ev:
+                        covered_non_container.add(sid)
+                        counts["outputs_with_non_container_evidence"] += 1
+                    else:
+                        counts["outputs_with_container_only_evidence"] += 1
                 continue
             if _classify_r1_stratum(rec, cfg)[0] != "syntax_blocked":
                 continue
@@ -87,8 +104,16 @@ def run(root):
             result = paired([x for x in data if x[1] == model])
             history[label][model] = result
             ps[label + "/" + model] = result["p_exact"]
-    return dict(offline=counts, m6_323_tiers=tiers, requirements_with_named_lead=len(anchored), requirements_with_any_evidence=len(covered),
-                historical_only=history, historical_holm=holm(ps))
+    return dict(
+        offline=counts,
+        m6_323_tiers=tiers,
+        unique_compiled_requirements=len(compiled_reqs),
+        requirements_with_named_lead=len(anchored),
+        requirements_with_any_evidence=len(covered),
+        requirements_with_non_container_evidence=len(covered_non_container),
+        historical_only=history,
+        historical_holm=holm(ps),
+    )
 
 
 if __name__ == "__main__":

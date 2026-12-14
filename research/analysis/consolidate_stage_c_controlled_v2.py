@@ -15,6 +15,7 @@ import sys
 import tarfile
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -26,9 +27,11 @@ if str(REPO_ROOT / "backend" / "src") not in sys.path:
 from research.analysis.compare_retention_rules import screen as external_reject
 from research.analysis.paired_review import holm, paired
 from research.analysis.run_stage_c_controls import (
+    _load_dev_diag_samples,
     _load_jsonl_map,
     _model_slug,
 )
+from research.thesis_agent.retention import inspect_clauses
 
 BASE_PHASE3 = REPO_ROOT / "research" / "results" / "phase3_thesis_agent"
 MODEL_DIRS: dict[str, Path] = {
@@ -99,6 +102,14 @@ def main() -> None:
     h1_fin_cl_vs_raw: list[tuple[str, str, bool, bool]] = []
     h1_fin_un_vs_raw: list[tuple[str, str, bool, bool]] = []
     h1_fin_cl_vs_un: list[tuple[str, str, bool, bool]] = []
+    h1_full300_cl_vs_raw: list[tuple[str, str, bool, bool]] = []
+    h1_full300_un_vs_raw: list[tuple[str, str, bool, bool]] = []
+    h1_full300_cl_vs_un: list[tuple[str, str, bool, bool]] = []
+    samples_prompt = {s["sample_id"]: s["input"]["requirement_prompt"] for s in _load_dev_diag_samples()}
+    cov_counts: Counter[str] = Counter()
+    cov_reqs_all: set[str] = set()
+    cov_reqs_any: set[str] = set()
+    cov_reqs_non_cont: set[str] = set()
 
     h2a_bp_vs_wf: list[tuple[str, str, bool, bool]] = []
     h2a_bp_vs_wfb: list[tuple[str, str, bool, bool]] = []
@@ -150,6 +161,45 @@ def main() -> None:
 
         h1_agg_r1_valid += sum(1 for r in c0.values() if r.get("valid"))
         h1_agg_fail_n += len(failed_r1)
+
+        # Full N=300 trajectory denominator (R1 valid counts as True for all arms) + R1 semantic coverage cross-check
+        for sid, r1_rec in sorted(c0.items()):
+            if r1_rec.get("valid"):
+                h1_full300_cl_vs_raw.append((sid, model, True, True))
+                h1_full300_un_vs_raw.append((sid, model, True, True))
+                h1_full300_cl_vs_un.append((sid, model, True, True))
+                init = r1_rec["rounds"][0]
+                st_r1 = SimpleNamespace(valid=True, source=init["source"], semantic_model=init.get("semantic_model"))
+                cov_reqs_all.add(sid)
+                cov_counts["compiled_outputs"] += 1
+                cl_map = inspect_clauses(samples_prompt[sid], st_r1)
+                any_ev = False
+                non_cont_ev = False
+                for x in cl_map.values():
+                    if x["status"] == "unverifiable":
+                        cov_counts["unverifiable_obligations"] += 1
+                    else:
+                        any_ev = True
+                        if x["projection"] == "named_container":
+                            cov_counts["container_obligations"] += 1
+                        else:
+                            non_cont_ev = True
+                            cov_counts["non_container_obligations"] += 1
+                if any_ev:
+                    cov_reqs_any.add(sid)
+                    cov_counts["outputs_with_any_evidence"] += 1
+                    if non_cont_ev:
+                        cov_reqs_non_cont.add(sid)
+                        cov_counts["outputs_with_non_container_evidence"] += 1
+                    else:
+                        cov_counts["outputs_with_container_only_evidence"] += 1
+            else:
+                cl_v0 = bool(h1_cl[sid]["valid"])
+                un_v0 = bool(h1_un[sid]["valid"])
+                rf_v0 = bool(h1_rf[sid]["valid"])
+                h1_full300_cl_vs_raw.append((sid, model, rf_v0, cl_v0))
+                h1_full300_un_vs_raw.append((sid, model, rf_v0, un_v0))
+                h1_full300_cl_vs_un.append((sid, model, un_v0, cl_v0))
 
         for sid, st in sorted(failed_r1.items()):
             cl_v = bool(h1_cl[sid]["valid"])
@@ -294,11 +344,16 @@ def main() -> None:
             "staged_clustered_vs_staged_unclustered": _per_model_stats(h1_r2_cl_vs_un),
             "adjacent_family_holm_8tests": {k: round(v, 4) for k, v in holm(h1_r2_adj_p).items()},
         },
-        "h1_final_csr4": {
+        "h1_final_csr4_failed_r1": {
             "staged_clustered_vs_raw_flat": _per_model_stats(h1_fin_cl_vs_raw),
             "staged_unclustered_vs_raw_flat": _per_model_stats(h1_fin_un_vs_raw),
             "staged_clustered_vs_staged_unclustered": _per_model_stats(h1_fin_cl_vs_un),
             "adjacent_family_holm_8tests": {k: round(v, 4) for k, v in holm(h1_fin_adj_p).items()},
+        },
+        "h1_final_csr4_full300": {
+            "staged_clustered_vs_raw_flat": _per_model_stats(h1_full300_cl_vs_raw),
+            "staged_unclustered_vs_raw_flat": _per_model_stats(h1_full300_un_vs_raw),
+            "staged_clustered_vs_staged_unclustered": _per_model_stats(h1_full300_cl_vs_un),
         },
         "h2a_final_valid": {
             "block_patch_vs_whole_file": _per_model_stats(h2a_bp_vs_wf),
@@ -347,6 +402,12 @@ def main() -> None:
             "four_way_screen": dict(h2b_4way),
             "clause_change_audit": dict(clause_audit_events),
         },
+        "r1_semantic_evidence_coverage": {
+            **dict(cov_counts),
+            "unique_compiled_requirements": len(cov_reqs_all),
+            "requirements_with_any_evidence": len(cov_reqs_any),
+            "requirements_with_non_container_evidence": len(cov_reqs_non_cont),
+        },
         "paired_statistics": stats,
         "archive": arch_meta,
     }
@@ -375,10 +436,10 @@ def main() -> None:
         f"  - `staged_unclustered`: **{h1_agg_r2['staged_unclustered']}/{h1_agg_syn_n} ({h1_agg_r2['staged_unclustered']/h1_agg_syn_n*100:.1f}%)** | vs `raw_flat`: {_ci_str(stats['h1_r2_syntax_clear']['staged_unclustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
         f"  - `staged_clustered`: **{h1_agg_r2['staged_clustered']}/{h1_agg_syn_n} ({h1_agg_r2['staged_clustered']/h1_agg_syn_n*100:.1f}%)** | vs `raw_flat`: {_ci_str(stats['h1_r2_syntax_clear']['staged_clustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
         f"  - `raw_flat`: **{h1_agg_r2['raw_flat']}/{h1_agg_syn_n} ({h1_agg_r2['raw_flat']/h1_agg_syn_n*100:.1f}%)**",
-        f"- **Secondary Endpoint — Final CSR@4 (`N=300` trajectories, `{h1_agg_fail_n}` failed R1)**:",
+        f"- **Secondary Endpoint — Final CSR@4 (`N=300` full trajectories; `{h1_agg_fail_n}` failed-R1 pool reported separately)**:",
         f"  - `raw_flat`: **{h1_agg_r1_valid + h1_agg_fin['raw_flat']}/300 ({(h1_agg_r1_valid + h1_agg_fin['raw_flat'])/3:.1f}%)** (`{h1_agg_fin['raw_flat']}/{h1_agg_fail_n}` repaired)",
-        f"  - `staged_unclustered`: **{h1_agg_r1_valid + h1_agg_fin['staged_unclustered']}/300 ({(h1_agg_r1_valid + h1_agg_fin['staged_unclustered'])/3:.1f}%)** (`{h1_agg_fin['staged_unclustered']}/{h1_agg_fail_n}` repaired) | vs `raw_flat`: {_ci_str(stats['h1_final_csr4']['staged_unclustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
-        f"  - `staged_clustered`: **{h1_agg_r1_valid + h1_agg_fin['staged_clustered']}/300 ({(h1_agg_r1_valid + h1_agg_fin['staged_clustered'])/3:.1f}%)** (`{h1_agg_fin['staged_clustered']}/{h1_agg_fail_n}` repaired) | vs `raw_flat`: {_ci_str(stats['h1_final_csr4']['staged_clustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
+        f"  - `staged_unclustered`: **{h1_agg_r1_valid + h1_agg_fin['staged_unclustered']}/300 ({(h1_agg_r1_valid + h1_agg_fin['staged_unclustered'])/3:.1f}%)** (`{h1_agg_fin['staged_unclustered']}/{h1_agg_fail_n}` repaired) | Full N=300 vs `raw_flat`: {_ci_str(stats['h1_final_csr4_full300']['staged_unclustered_vs_raw_flat']['overall_cluster_bootstrap'])} | Failed-R1 N={h1_agg_fail_n}: {_ci_str(stats['h1_final_csr4_failed_r1']['staged_unclustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
+        f"  - `staged_clustered`: **{h1_agg_r1_valid + h1_agg_fin['staged_clustered']}/300 ({(h1_agg_r1_valid + h1_agg_fin['staged_clustered'])/3:.1f}%)** (`{h1_agg_fin['staged_clustered']}/{h1_agg_fail_n}` repaired) | Full N=300 vs `raw_flat`: {_ci_str(stats['h1_final_csr4_full300']['staged_clustered_vs_raw_flat']['overall_cluster_bootstrap'])} | Failed-R1 N={h1_agg_fail_n}: {_ci_str(stats['h1_final_csr4_failed_r1']['staged_clustered_vs_raw_flat']['overall_cluster_bootstrap'])}",
         "",
         "| Model | R1 Valid | Syn-Blk | `staged_unclustered` R2 / CSR@4 | `staged_clustered` R2 / CSR@4 | `raw_flat` R2 / CSR@4 |",
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
@@ -432,6 +493,14 @@ def main() -> None:
                 f"| {_ci_str(stats['h2b_live_final_valid']['guard_on_vs_guard_off']['overall_cluster_bootstrap'])}"
             ),
             "  *(Note: with only 1 offline Layer-3 trigger across 1,444 pairs, live arm differences should NOT be attributed to the count guard.)*",
+            "",
+            "## 4. R1 Deterministic Semantic Evidence Coverage Cross-Check (`controlled_v2` Valid R1 Drafts)",
+            "",
+            f"- **Compiled R1 outputs**: `{cov_counts['compiled_outputs']}` across `{len(cov_reqs_all)}` unique requirements",
+            f"- **Outputs with any deterministic evidence**: `{cov_counts['outputs_with_any_evidence']}/{cov_counts['compiled_outputs']}` (`{cov_counts['outputs_with_any_evidence']/max(1, cov_counts['compiled_outputs'])*100:.1f}%`) — container-only: `{cov_counts['outputs_with_container_only_evidence']}` (`{cov_counts['outputs_with_container_only_evidence']/max(1, cov_counts['compiled_outputs'])*100:.1f}%`), **non-container substantive**: `{cov_counts['outputs_with_non_container_evidence']}` (`{cov_counts['outputs_with_non_container_evidence']/max(1, cov_counts['compiled_outputs'])*100:.1f}%`)",
+            f"- **Obligation records**: `{cov_counts['container_obligations']}` container-level, **`{cov_counts['non_container_obligations']}` non-container substantive**, `{cov_counts['unverifiable_obligations']}` unverifiable",
+            f"- **Requirement-level coverage**: any `{len(cov_reqs_any)}/{len(cov_reqs_all)}` (`{len(cov_reqs_any)/max(1, len(cov_reqs_all))*100:.1f}%`), **non-container** `{len(cov_reqs_non_cont)}/{len(cov_reqs_all)}` (`{len(cov_reqs_non_cont)/max(1, len(cov_reqs_all))*100:.1f}%`)",
+            "  *(Precision and recall on real distributions still require independent human dual-blind calibration; zero `missing` outputs on valid drafts does not establish accuracy.)*",
         ]
     )
 

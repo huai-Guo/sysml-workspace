@@ -167,10 +167,16 @@ def _offset_to_line(offset: int, starts: list[int]) -> int:
     return max(1, hi + 1)
 
 
+_INDIVIDUAL_DEF_RE = re.compile(rf"^(?:(?:public|private|protected|abstract)\s+)*individual\s+def\s+{_OPT_SHORT}{_ID}\b")
+
+
 def _classify_header(header_text: str) -> tuple[str, str] | None:
     clean = re.sub(r"\s+", " ", header_text).strip()
     if not clean or _REJECT_PREFIX_RE.match(clean):
         return None
+    m_ind = _INDIVIDUAL_DEF_RE.match(clean)
+    if m_ind:
+        return "OccurrenceDefinition", m_ind.group(1)
     stripped = _MODIFIER_RE.sub("", clean)
     for pattern, kind in _HEADER_PATTERNS:
         m = pattern.match(stripped)

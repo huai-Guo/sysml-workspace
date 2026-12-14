@@ -59,6 +59,18 @@
     },
     "clause_change_audit": {}
   },
+  "r1_semantic_evidence_coverage": {
+    "compiled_outputs": 117,
+    "unverifiable_obligations": 601,
+    "container_obligations": 57,
+    "outputs_with_any_evidence": 59,
+    "outputs_with_container_only_evidence": 34,
+    "non_container_obligations": 52,
+    "outputs_with_non_container_evidence": 25,
+    "unique_compiled_requirements": 51,
+    "requirements_with_any_evidence": 23,
+    "requirements_with_non_container_evidence": 11
+  },
   "paired_statistics": {
     "h1_r2_syntax_clear": {
       "staged_clustered_vs_raw_flat": {
@@ -392,7 +404,7 @@
         "moonshot/kimi-k3.1-pro::un_vs_raw": 1.0
       }
     },
-    "h1_final_csr4": {
+    "h1_final_csr4_failed_r1": {
       "staged_clustered_vs_raw_flat": {
         "overall_cluster_bootstrap": {
           "pairs": 183,
@@ -723,6 +735,329 @@
         "dashscope/deepseek-v4.1-flash::cl_vs_un": 1.0,
         "qwen4-max::cl_vs_un": 1.0,
         "zhipu/glm-5.4::un_vs_raw": 1.0
+      }
+    },
+    "h1_final_csr4_full300": {
+      "staged_clustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 300,
+          "requirements": 75,
+          "cells": {
+            "11": 216,
+            "10": 20,
+            "01": 13,
+            "00": 51
+          },
+          "delta": -0.023333333333333334,
+          "interval": [
+            -0.06333333333333334,
+            0.016666666666666666
+          ],
+          "leave_one_requirement_out": [
+            -0.030405405405405407,
+            -0.016891891891891893
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 58,
+              "10": 3,
+              "01": 5,
+              "00": 9
+            },
+            "delta": 0.02666666666666667,
+            "interval": [
+              -0.04,
+              0.10666666666666667
+            ],
+            "p_exact": 0.7265625,
+            "leave_one_requirement_out": [
+              0.013513513513513514,
+              0.04054054054054054
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "00": 17,
+              "11": 51,
+              "10": 6,
+              "01": 1
+            },
+            "delta": -0.06666666666666667,
+            "interval": [
+              -0.13333333333333333,
+              0.0
+            ],
+            "p_exact": 0.125,
+            "leave_one_requirement_out": [
+              -0.08108108108108109,
+              -0.05405405405405406
+            ],
+            "p_holm_within_contrast": 0.5
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "10": 6,
+              "11": 55,
+              "00": 11,
+              "01": 3
+            },
+            "delta": -0.04,
+            "interval": [
+              -0.12,
+              0.04
+            ],
+            "p_exact": 0.5078125,
+            "leave_one_requirement_out": [
+              -0.05405405405405406,
+              -0.02702702702702703
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 52,
+              "00": 14,
+              "01": 4,
+              "10": 5
+            },
+            "delta": -0.013333333333333334,
+            "interval": [
+              -0.09333333333333334,
+              0.06666666666666667
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.02702702702702703,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_unclustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 300,
+          "requirements": 75,
+          "cells": {
+            "11": 213,
+            "01": 17,
+            "00": 47,
+            "10": 23
+          },
+          "delta": -0.02,
+          "interval": [
+            -0.06333333333333334,
+            0.02
+          ],
+          "leave_one_requirement_out": [
+            -0.02702702702702703,
+            -0.013513513513513514
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 59,
+              "01": 5,
+              "00": 9,
+              "10": 2
+            },
+            "delta": 0.04,
+            "interval": [
+              -0.02666666666666667,
+              0.10666666666666667
+            ],
+            "p_exact": 0.453125,
+            "leave_one_requirement_out": [
+              0.02702702702702703,
+              0.05405405405405406
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "01": 2,
+              "11": 49,
+              "00": 16,
+              "10": 8
+            },
+            "delta": -0.08,
+            "interval": [
+              -0.16,
+              0.0
+            ],
+            "p_exact": 0.109375,
+            "leave_one_requirement_out": [
+              -0.0945945945945946,
+              -0.06756756756756757
+            ],
+            "p_holm_within_contrast": 0.4375
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 56,
+              "00": 8,
+              "01": 6,
+              "10": 5
+            },
+            "delta": 0.013333333333333334,
+            "interval": [
+              -0.08,
+              0.10666666666666667
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.02702702702702703
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 49,
+              "00": 14,
+              "10": 8,
+              "01": 4
+            },
+            "delta": -0.05333333333333334,
+            "interval": [
+              -0.14666666666666667,
+              0.04
+            ],
+            "p_exact": 0.3876953125,
+            "leave_one_requirement_out": [
+              -0.06756756756756757,
+              -0.04054054054054054
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_clustered_vs_staged_unclustered": {
+        "overall_cluster_bootstrap": {
+          "pairs": 300,
+          "requirements": 75,
+          "cells": {
+            "11": 216,
+            "10": 14,
+            "01": 13,
+            "00": 57
+          },
+          "delta": -0.0033333333333333335,
+          "interval": [
+            -0.04,
+            0.03333333333333333
+          ],
+          "leave_one_requirement_out": [
+            -0.010135135135135136,
+            0.0033783783783783786
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 60,
+              "10": 4,
+              "01": 3,
+              "00": 8
+            },
+            "delta": -0.013333333333333334,
+            "interval": [
+              -0.08,
+              0.05333333333333334
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.02702702702702703,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "10": 2,
+              "11": 49,
+              "00": 21,
+              "01": 3
+            },
+            "delta": 0.013333333333333334,
+            "interval": [
+              -0.04,
+              0.08
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.02702702702702703
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "10": 7,
+              "11": 55,
+              "00": 10,
+              "01": 3
+            },
+            "delta": -0.05333333333333334,
+            "interval": [
+              -0.13333333333333333,
+              0.02666666666666667
+            ],
+            "p_exact": 0.34375,
+            "leave_one_requirement_out": [
+              -0.06756756756756757,
+              -0.04054054054054054
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 75,
+            "requirements": 75,
+            "cells": {
+              "11": 52,
+              "00": 18,
+              "01": 4,
+              "10": 1
+            },
+            "delta": 0.04,
+            "interval": [
+              -0.013333333333333334,
+              0.10666666666666667
+            ],
+            "p_exact": 0.375,
+            "leave_one_requirement_out": [
+              0.02702702702702703,
+              0.05405405405405406
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
       }
     },
     "h2a_final_valid": {

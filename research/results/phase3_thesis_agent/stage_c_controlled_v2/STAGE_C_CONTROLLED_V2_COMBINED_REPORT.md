@@ -10,10 +10,10 @@
   - `staged_unclustered`: **87/123 (70.7%)** | vs `raw_flat`: +0.0432 (95% CI [-0.0521, +0.1354])
   - `staged_clustered`: **84/123 (68.3%)** | vs `raw_flat`: +0.0223 (95% CI [-0.0655, +0.1101])
   - `raw_flat`: **79/123 (64.2%)**
-- **Secondary Endpoint — Final CSR@4 (`N=300` trajectories, `183` failed R1)**:
+- **Secondary Endpoint — Final CSR@4 (`N=300` full trajectories; `183` failed-R1 pool reported separately)**:
   - `raw_flat`: **236/300 (78.7%)** (`119/183` repaired)
-  - `staged_unclustered`: **230/300 (76.7%)** (`113/183` repaired) | vs `raw_flat`: -0.0253 (95% CI [-0.0846, +0.0366])
-  - `staged_clustered`: **229/300 (76.3%)** (`112/183` repaired) | vs `raw_flat`: -0.0189 (95% CI [-0.0783, +0.0429])
+  - `staged_unclustered`: **230/300 (76.7%)** (`113/183` repaired) | Full N=300 vs `raw_flat`: -0.0200 (95% CI [-0.0633, +0.0200]) | Failed-R1 N=183: -0.0253 (95% CI [-0.0846, +0.0366])
+  - `staged_clustered`: **229/300 (76.3%)** (`112/183` repaired) | Full N=300 vs `raw_flat`: -0.0233 (95% CI [-0.0633, +0.0167]) | Failed-R1 N=183: -0.0189 (95% CI [-0.0783, +0.0429])
 
 | Model | R1 Valid | Syn-Blk | `staged_unclustered` R2 / CSR@4 | `staged_clustered` R2 / CSR@4 | `raw_flat` R2 / CSR@4 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -41,3 +41,11 @@
   - `clause_change_audit` (both-valid pairs): `{}`
 - **Live Shared-Start Control (`guard_on` vs `guard_off`, `N=183`)**: `guard_on` = `112/183` vs `guard_off` = `117/183` | -0.0126 (95% CI [-0.0694, +0.0442])
   *(Note: with only 1 offline Layer-3 trigger across 1,444 pairs, live arm differences should NOT be attributed to the count guard.)*
+
+## 4. R1 Deterministic Semantic Evidence Coverage Cross-Check (`controlled_v2` Valid R1 Drafts)
+
+- **Compiled R1 outputs**: `117` across `51` unique requirements
+- **Outputs with any deterministic evidence**: `59/117` (`50.4%`) — container-only: `34` (`29.1%`), **non-container substantive**: `25` (`21.4%`)
+- **Obligation records**: `57` container-level, **`52` non-container substantive**, `601` unverifiable
+- **Requirement-level coverage**: any `23/51` (`45.1%`), **non-container** `11/51` (`21.6%`)
+  *(Precision and recall on real distributions still require independent human dual-blind calibration; zero `missing` outputs on valid drafts does not establish accuracy.)*
