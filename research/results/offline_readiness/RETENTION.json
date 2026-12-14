@@ -1,13 +1,13 @@
 {
   "pilot": "0.63.1",
-  "unique_sources": 23,
-  "contrasts": 29,
+  "unique_sources": 48,
+  "contrasts": 49,
   "expected_events": {
-    "preserved": 6,
-    "loss": 13,
-    "gain": 4,
-    "at_risk": 3,
-    "unknown_after": 3
+    "preserved": 11,
+    "loss": 22,
+    "gain": 5,
+    "at_risk": 6,
+    "unknown_after": 5
   },
   "count_flags_on_loss": 0,
   "rows": [
@@ -354,6 +354,248 @@
       "count_guard_fired": false,
       "before": "b28dbea87cf3b6cd06daf5b701163768446c54bd17c85dd28e32341bcab839ca",
       "after": "1613641ec78963c0cc5d323407480b788c1550020981263a20fc26a6f28bd6ae"
+    },
+    {
+      "domain": "Ownership",
+      "edit": "noop",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "14ad5ac7b146a58257df04433569f2fccd90b26790ab7e3daf4909a4def373d5",
+      "after": "14ad5ac7b146a58257df04433569f2fccd90b26790ab7e3daf4909a4def373d5"
+    },
+    {
+      "domain": "Ownership",
+      "edit": "renamed_same_type",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "14ad5ac7b146a58257df04433569f2fccd90b26790ab7e3daf4909a4def373d5",
+      "after": "825119ed0779490484ff294fbbf3ebdff3382e32d5e3fedf76456682e4a7dbae"
+    },
+    {
+      "domain": "Ownership",
+      "edit": "delete_member",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss",
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "14ad5ac7b146a58257df04433569f2fccd90b26790ab7e3daf4909a4def373d5",
+      "after": "501b6483c7b58c6893d62a2d3608859998e473af2e49c28d08d05957644884aa"
+    },
+    {
+      "domain": "Ownership",
+      "edit": "ambiguous_owner",
+      "expected": "unknown_after",
+      "observed": "unknown_after",
+      "projections": [],
+      "count_guard_fired": false,
+      "before": "85a97be0b786cd3d6d327ea4189ea2f74895ee288c1de2444c44b184d5de53f8",
+      "after": "85a97be0b786cd3d6d327ea4189ea2f74895ee288c1de2444c44b184d5de53f8"
+    },
+    {
+      "domain": "Multiplicity",
+      "edit": "equivalent_star",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "856b7c93e9b38958edb356b57651582c22c7db3d0e332704a794a24b949a895f",
+      "after": "97044e6e9bd7e0f44c165bbfc02f5cc0bfa50bf0d7b59b8655a15a4f8db2283d"
+    },
+    {
+      "domain": "Multiplicity",
+      "edit": "wrong_bound",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "856b7c93e9b38958edb356b57651582c22c7db3d0e332704a794a24b949a895f",
+      "after": "ea81f0276edc672741dd777f5e294ae0187c11f792d93aed997b86c07b53454c"
+    },
+    {
+      "domain": "Multiplicity",
+      "edit": "ambiguous_feature",
+      "expected": "unknown_after",
+      "observed": "unknown_after",
+      "projections": [],
+      "count_guard_fired": false,
+      "before": "c0524f2c56b087c2f202f858cd949299721c01deed62946a63566f05e5cc4c31",
+      "after": "c0524f2c56b087c2f202f858cd949299721c01deed62946a63566f05e5cc4c31"
+    },
+    {
+      "domain": "Endpoints",
+      "edit": "reversed_flow",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "f8f1825a658d2d5a79136410b932d76660454a6ca47f601f5dd0c16f30a289c4",
+      "after": "30fc9f5985b31ea3ba10a7d069662d70f8e726a2c98c540cee540e9518b79f04"
+    },
+    {
+      "domain": "Direction",
+      "edit": "conjugation_noop",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "7bcc77907778356a35409fa9faeefd6e6d03b8e0102b2b42ae7c1ec3cf2fc002",
+      "after": "7bcc77907778356a35409fa9faeefd6e6d03b8e0102b2b42ae7c1ec3cf2fc002"
+    },
+    {
+      "domain": "Direction",
+      "edit": "conjugation_drop_tilde",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss",
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "7bcc77907778356a35409fa9faeefd6e6d03b8e0102b2b42ae7c1ec3cf2fc002",
+      "after": "d88ad43d5168e0efca90048ebd239eeed28258d0ffbbc78c08be16ee64afe4ba"
+    },
+    {
+      "domain": "Direction",
+      "edit": "conjugation_custom_port",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "preserved",
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "7bcc77907778356a35409fa9faeefd6e6d03b8e0102b2b42ae7c1ec3cf2fc002",
+      "after": "7d06e5e1c92b41b216bd0ba3db7420abf5a5b9fca13d54e7ff30354c5c23bafc"
+    },
+    {
+      "domain": "Direction",
+      "edit": "flip_out_to_in",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "aa6a53f1f5da4a80c0d2a75f6270cf9ae45d4764442644e6fb06e299ee632214",
+      "after": "7a51622ee1ea815fc1ed6907600fbebd99fb1822c993722809e721c39ccf4c72"
+    },
+    {
+      "domain": "Constraint",
+      "edit": "equivalent_flip",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "a0cbc54a13731507a489805ee229b05d75e760d89ee1f64edcbf2f20eeee6200",
+      "after": "bed1ab91c8063e44293cdcc52cfae180dd20639055b5654807c9f1b137ab0545"
+    },
+    {
+      "domain": "Constraint",
+      "edit": "downgrade_unasserted",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "a0cbc54a13731507a489805ee229b05d75e760d89ee1f64edcbf2f20eeee6200",
+      "after": "4d4a4d18c19d27038d2f778d39e76d32de8d677e666cb5c0c2ad7cfe69030b2a"
+    },
+    {
+      "domain": "Constraint",
+      "edit": "contradictory_op",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "a0cbc54a13731507a489805ee229b05d75e760d89ee1f64edcbf2f20eeee6200",
+      "after": "d4ed1dad9668458e57d22461c0b522c3227aca6f210fa44ff3086c9218586f1b"
+    },
+    {
+      "domain": "Constraint",
+      "edit": "named_assert_downgrade",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss"
+      ],
+      "count_guard_fired": false,
+      "before": "6051e89c2b4efc595243e907f072c7e50685951325ab8c7aa454ee269f171d00",
+      "after": "23c3d24b3a7c75301a894d91b16d36a2c12d545c95a93cd57592f03761d00b41"
+    },
+    {
+      "domain": "StateMachine",
+      "edit": "rename_transitions",
+      "expected": "preserved",
+      "observed": "preserved",
+      "projections": [
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "dfcce70b88506c05a95da4ef951d008a137abbfc80c03cecc7aab0ea5e8fb8b3",
+      "after": "ab11e5bd4667adc9bb5c5c38499c34bbc49f536a09a2aaa37742b1b7ff014d1b"
+    },
+    {
+      "domain": "StateMachine",
+      "edit": "remove_transition",
+      "expected": "loss",
+      "observed": "loss",
+      "projections": [
+        "loss",
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "dfcce70b88506c05a95da4ef951d008a137abbfc80c03cecc7aab0ea5e8fb8b3",
+      "after": "0526be74acc1b1d15dc93df2851632e7bf0bcc18c5533998f90f545670ecb1d5"
+    },
+    {
+      "domain": "StateMachine",
+      "edit": "restore_transition",
+      "expected": "gain",
+      "observed": "gain",
+      "projections": [
+        "gain",
+        "preserved"
+      ],
+      "count_guard_fired": false,
+      "before": "0526be74acc1b1d15dc93df2851632e7bf0bcc18c5533998f90f545670ecb1d5",
+      "after": "dfcce70b88506c05a95da4ef951d008a137abbfc80c03cecc7aab0ea5e8fb8b3"
+    },
+    {
+      "domain": "StateMachine",
+      "edit": "inherited_open_machine",
+      "expected": "at_risk",
+      "observed": "at_risk",
+      "projections": [
+        "preserved",
+        "at_risk"
+      ],
+      "count_guard_fired": false,
+      "before": "dfcce70b88506c05a95da4ef951d008a137abbfc80c03cecc7aab0ea5e8fb8b3",
+      "after": "e3ea6b6c090d01c0aeffc4a3620b4aea9aaa6537839c10bdd316a5405523e15b"
     }
   ]
 }

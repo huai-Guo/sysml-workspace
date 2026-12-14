@@ -9,6 +9,10 @@ import re
 from operator import eq, ge, gt, le, lt, ne
 
 from research.thesis_agent.behavior import behavior_checks, behavior_context
+from research.thesis_agent.structural_evidence import (
+    evaluate_obligation,
+    extract_obligations,
+)
 
 _NAME = r"[A-Za-z_]\w*"
 _ATTRIBUTE = re.compile(
@@ -196,23 +200,56 @@ def check_requirement(requirement: str, source: str, result) -> list[dict]:
             body = text.strip().rstrip(".")
             attr = _ATTRIBUTE.fullmatch(body)
             order = _ORDER.fullmatch(body)
-            if (
-                not model
-                or model.get("coverage")
-                != "authored_elements_and_semantic_relationships"
-            ):
-                checks = [
-                    _answer("clause", "unverifiable", reason="no_valid_authored_graph")
-                ]
-            elif attr:
-                checks = _attribute_checks(attr, model["entities"])
+            has_graph = bool(
+                model
+                and model.get("coverage")
+                == "authored_elements_and_semantic_relationships"
+            )
+            if attr:
+                checks = (
+                    _attribute_checks(attr, model["entities"])
+                    if has_graph
+                    else [_answer("clause", "unverifiable", reason="no_valid_authored_graph")]
+                )
+                output.append({"clause": text, "checks": checks})
             elif order:
-                checks = [_order_check(order, model["entities"], source)]
+                checks = (
+                    [_order_check(order, model["entities"], source)]
+                    if has_graph
+                    else [_answer("clause", "unverifiable", reason="no_valid_authored_graph")]
+                )
+                output.append({"clause": text, "checks": checks})
             else:
-                checks = behavior_checks(body, context) or [
-                    _answer("clause", "unverifiable", reason="unsupported_wording")
-                ]
-            output.append({"clause": text, "checks": checks})
+                beh = behavior_checks(body, context)
+                if beh is not None:
+                    output.append({"clause": text, "checks": beh})
+                    continue
+                obs = extract_obligations(body)
+                if obs:
+                    for check_name, stable_key, params in obs:
+                        chk = evaluate_obligation(
+                            check_name,
+                            params,
+                            model if has_graph else None,
+                            source,
+                        )
+                        output.append(
+                            {
+                                "clause": text,
+                                "obligation": f"{check_name}:{stable_key}",
+                                "checks": [chk],
+                            }
+                        )
+                else:
+                    reason = (
+                        "unsupported_wording" if has_graph else "no_valid_authored_graph"
+                    )
+                    output.append(
+                        {
+                            "clause": text,
+                            "checks": [_answer("clause", "unverifiable", reason=reason)],
+                        }
+                    )
     return output
 
 

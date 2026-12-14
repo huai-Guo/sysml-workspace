@@ -222,14 +222,14 @@
   },
   "offline": {
     "compiled_outputs": 131,
-    "covered": 3,
+    "covered": 111,
     "matched_triplets": 100,
-    "outputs_with_any_evidence": 3,
+    "outputs_with_any_evidence": 62,
     "outputs_with_named_lead": 128,
     "syntax_starts": 100,
-    "unverifiable": 755,
+    "unverifiable": 678,
     "usable_graphs": 131
   },
-  "requirements_with_any_evidence": 2,
+  "requirements_with_any_evidence": 24,
   "requirements_with_named_lead": 53
 }

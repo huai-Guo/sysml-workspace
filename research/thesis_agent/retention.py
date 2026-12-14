@@ -1,14 +1,35 @@
 """Read-only semantic change detector. Never uses references, IDs or model names."""
+
 from hashlib import sha256
 
 from research.thesis_agent.requirements import check_requirement
+
+_PROJECTIONS = (
+    "attribute_order",
+    "next_state_options",
+    "named_behavior_elements",
+    "named_container",
+    "direct_member",
+    "specialization_link",
+    "explicit_typing",
+    "endpoint_multiplicity",
+    "interface_ends",
+    "requirement_satisfaction",
+    "connection_endpoints",
+    "port_conjugation",
+    "feature_direction",
+    "asserted_constraint",
+    "constraint_inequality",
+)
 
 
 def inspect_clauses(requirement, state):
     """Track only the supported projection of each clause, preserving unknowns."""
     out = {}
     for i, row in enumerate(check_requirement(requirement, state.source, state)):
-        key = sha256(f"{i}|{row['clause']}".encode()).hexdigest()
+        ob_tag = row.get("obligation")
+        raw_key = f"{i}|{row['clause']}|{ob_tag}" if ob_tag else f"{i}|{row['clause']}"
+        key = sha256(raw_key.encode()).hexdigest()
         checks = {v["check"]: v for v in row["checks"]}
         projection = "unsupported"
         status = "unverifiable"
@@ -20,16 +41,20 @@ def inspect_clauses(requirement, state):
             elif all(checks.get(k, {}).get("status") == "covered" and checks[k]["evidence"]
                      for k in ("direct_attribute", "scalar_type")):
                 status = "covered"
-        for name in ("attribute_order", "next_state_options", "named_behavior_elements"):
+        for name in _PROJECTIONS:
             if name not in checks:
                 continue
             projection = name
             c = checks[name]
             if c["status"] == "covered" and c["evidence"]:
                 status = "covered"
-            if c["status"] == "missing" and (c.get("counterexample") or c.get("missing")):
+            if c["status"] == "missing" and (
+                c.get("counterexample")
+                or c.get("missing")
+                or (c.get("reason") and c["evidence"])
+            ):
                 status = "missing"
-        out[key] = dict(projection=projection, status=status, checks=row["checks"])
+        out[key] = {"projection": projection, "status": status, "checks": row["checks"]}
     return out
 
 
@@ -69,9 +94,15 @@ def named_anchors(requirement, state):
 
 def anchor_change(requirement, before, after):
     old, new = named_anchors(requirement, before), named_anchors(requirement, after)
-    return dict(before_complete=before.valid, after_complete=after.valid,
-                changed={k: dict(before=v, after=new.get(k, []))
-                         for k, v in old.items() if new.get(k) != v})
+    return {
+        "before_complete": before.valid,
+        "after_complete": after.valid,
+        "changed": {
+            k: {"before": v, "after": new.get(k, [])}
+            for k, v in old.items()
+            if new.get(k) != v
+        },
+    }
 
 
 def evidence_tier(requirement, obligation):
