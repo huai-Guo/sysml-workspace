@@ -1,0 +1,107 @@
+{
+  "by_arm": {
+    "raw_flat": {
+      "replayed": 66,
+      "unobservable_joint": 51,
+      "family_decrease": 14,
+      "accepted_valid_with_family_decrease": 4,
+      "masked_decrease": 5,
+      "locatable_static_starts_with_candidate": 1,
+      "accepted_with_static_target_cleared": 1
+    },
+    "staged_clustered": {
+      "replayed": 68,
+      "unobservable_joint": 49,
+      "family_decrease": 13,
+      "masked_decrease": 2,
+      "accepted_valid_with_family_decrease": 6,
+      "locatable_static_starts_with_candidate": 1,
+      "accepted_with_static_target_cleared": 1
+    },
+    "staged_unclustered": {
+      "replayed": 67,
+      "unobservable_joint": 45,
+      "family_decrease": 16,
+      "accepted_valid_with_family_decrease": 6,
+      "masked_decrease": 4,
+      "locatable_static_starts_with_candidate": 1,
+      "accepted_with_static_target_cleared": 1
+    },
+    "block_patch": {
+      "replayed": 18,
+      "unobservable_joint": 5,
+      "family_decrease": 7,
+      "masked_decrease": 3,
+      "accepted_valid_with_family_decrease": 3
+    },
+    "whole_file": {
+      "replayed": 20,
+      "unobservable_joint": 10,
+      "family_decrease": 9,
+      "masked_decrease": 1,
+      "accepted_valid_with_family_decrease": 1
+    },
+    "whole_file_basic": {
+      "replayed": 18,
+      "family_decrease": 9,
+      "unobservable_joint": 7,
+      "accepted_valid_with_family_decrease": 2
+    },
+    "no_content_guard": {
+      "replayed": 64,
+      "family_decrease": 9,
+      "unobservable_joint": 46,
+      "rejected": 1,
+      "flips": 1,
+      "accepted_valid_with_family_decrease": 5,
+      "masked_decrease": 1,
+      "locatable_static_starts_with_candidate": 1,
+      "accepted_with_static_target_cleared": 1
+    }
+  },
+  "excluded": {
+    "ambiguous_authorization_scope": 8,
+    "unbalanced_braces": 3,
+    "patch_target_out_of_scope": 1
+  },
+  "rejections_for_review": [
+    {
+      "arm": "no_content_guard",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "sample": "dev_src04_010",
+      "round": 3,
+      "trigger": "joint_statement_and_entity_drop",
+      "off_reason": "compiled_valid"
+    }
+  ],
+  "total_stage_c_candidate_pairs": 321,
+  "content_guard_rejected_count": 1,
+  "decision_flip_count": 1,
+  "triggers": {
+    "joint_statement_and_entity_drop": 1
+  },
+  "flips": [
+    {
+      "file": "h2b_content_guard/no_content_guard/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "sample_id": "dev_src04_010",
+      "round": 3,
+      "route": "path_c_scoped_semantic",
+      "on_accepted": false,
+      "on_reason": "content_deletion_guard",
+      "on_details": {
+        "trigger": "joint_statement_and_entity_drop",
+        "best_modeling_total": 65,
+        "cand_modeling_total": 45,
+        "drop_ratio": 0.3077,
+        "best_entity_count": 243,
+        "cand_entity_count": 139
+      },
+      "off_accepted": true,
+      "off_reason": "compiled_valid",
+      "cand_valid": true,
+      "best_modeling_total": 65,
+      "cand_modeling_total": 45
+    }
+  ]
+}

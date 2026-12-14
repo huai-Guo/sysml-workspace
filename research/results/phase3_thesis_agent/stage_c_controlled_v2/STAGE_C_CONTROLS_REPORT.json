@@ -1,0 +1,213 @@
+{
+  "split": "split1_dev_diag",
+  "num_samples": 75,
+  "models": [
+    "dashscope/deepseek-v4.1-flash"
+  ],
+  "d4_enabled": false,
+  "protocol": "controlled_v2",
+  "c0_r1_strata": {
+    "dashscope/deepseek-v4.1-flash": {
+      "syntax_blocked": 29,
+      "syntax_clear_semantic": 9,
+      "valid_at_r1": 37
+    }
+  },
+  "h1_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "staged_clustered": {
+        "full_csr_at_4": 0.84,
+        "repaired_from_failed_r1": "26/38",
+        "r2_candidate_clear": "21/29",
+        "r2_syntax_clear_on_syn_blocked": "21/29",
+        "regression_rate": 0.04,
+        "delete_to_pass_rate": 0.0533,
+        "valid_only_entity_f1": 0.6468,
+        "avg_http_requests": 1.933,
+        "avg_latency_s": 141.1
+      },
+      "staged_unclustered": {
+        "full_csr_at_4": 0.8533,
+        "repaired_from_failed_r1": "27/38",
+        "r2_candidate_clear": "21/29",
+        "r2_syntax_clear_on_syn_blocked": "21/29",
+        "regression_rate": 0.0533,
+        "delete_to_pass_rate": 0.08,
+        "valid_only_entity_f1": 0.6481,
+        "avg_http_requests": 1.893,
+        "avg_latency_s": 138.4
+      },
+      "raw_flat": {
+        "full_csr_at_4": 0.8133,
+        "repaired_from_failed_r1": "24/38",
+        "r2_candidate_clear": "20/29",
+        "r2_syntax_clear_on_syn_blocked": "20/29",
+        "regression_rate": 0.0267,
+        "delete_to_pass_rate": 0.0667,
+        "valid_only_entity_f1": 0.6526,
+        "avg_http_requests": 1.88,
+        "avg_latency_s": 132.7
+      }
+    }
+  },
+  "h2a_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "observed_path_c_plan_statuses": {
+        "scoped_patch_ready": 20,
+        "fallback_unscoped": 3,
+        "fallback_ambiguous_scope": 2,
+        "scoped_compatible_only": 5
+      },
+      "whole_file_basic": {
+        "n": 11,
+        "next_step_accepted": 6,
+        "next_step_valid": 6,
+        "final_valid": 6,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 851.1
+      },
+      "whole_file": {
+        "n": 11,
+        "next_step_accepted": 5,
+        "next_step_valid": 5,
+        "final_valid": 6,
+        "protocol_or_scope_reject": 0,
+        "truncated": 0,
+        "avg_output_tokens": 1043.7
+      },
+      "block_patch": {
+        "n": 11,
+        "next_step_accepted": 5,
+        "next_step_valid": 5,
+        "final_valid": 7,
+        "protocol_or_scope_reject": 1,
+        "truncated": 0,
+        "avg_output_tokens": 302.1
+      }
+    }
+  },
+  "h2b_offline": {
+    "by_arm": {
+      "raw_flat": {
+        "replayed": 66,
+        "unobservable_joint": 51,
+        "family_decrease": 14,
+        "accepted_valid_with_family_decrease": 4,
+        "masked_decrease": 5,
+        "locatable_static_starts_with_candidate": 1,
+        "accepted_with_static_target_cleared": 1
+      },
+      "staged_clustered": {
+        "replayed": 68,
+        "unobservable_joint": 49,
+        "family_decrease": 13,
+        "masked_decrease": 2,
+        "accepted_valid_with_family_decrease": 6,
+        "locatable_static_starts_with_candidate": 1,
+        "accepted_with_static_target_cleared": 1
+      },
+      "staged_unclustered": {
+        "replayed": 67,
+        "unobservable_joint": 45,
+        "family_decrease": 16,
+        "accepted_valid_with_family_decrease": 6,
+        "masked_decrease": 4,
+        "locatable_static_starts_with_candidate": 1,
+        "accepted_with_static_target_cleared": 1
+      },
+      "block_patch": {
+        "replayed": 18,
+        "unobservable_joint": 5,
+        "family_decrease": 7,
+        "masked_decrease": 3,
+        "accepted_valid_with_family_decrease": 3
+      },
+      "whole_file": {
+        "replayed": 20,
+        "unobservable_joint": 10,
+        "family_decrease": 9,
+        "masked_decrease": 1,
+        "accepted_valid_with_family_decrease": 1
+      },
+      "whole_file_basic": {
+        "replayed": 18,
+        "family_decrease": 9,
+        "unobservable_joint": 7,
+        "accepted_valid_with_family_decrease": 2
+      },
+      "no_content_guard": {
+        "replayed": 64,
+        "family_decrease": 9,
+        "unobservable_joint": 46,
+        "rejected": 1,
+        "flips": 1,
+        "accepted_valid_with_family_decrease": 5,
+        "masked_decrease": 1,
+        "locatable_static_starts_with_candidate": 1,
+        "accepted_with_static_target_cleared": 1
+      }
+    },
+    "excluded": {
+      "ambiguous_authorization_scope": 8,
+      "unbalanced_braces": 3,
+      "patch_target_out_of_scope": 1
+    },
+    "rejections_for_review": [
+      {
+        "arm": "no_content_guard",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "sample": "dev_src04_010",
+        "round": 3,
+        "trigger": "joint_statement_and_entity_drop",
+        "off_reason": "compiled_valid"
+      }
+    ],
+    "total_stage_c_candidate_pairs": 321,
+    "content_guard_rejected_count": 1,
+    "decision_flip_count": 1,
+    "triggers": {
+      "joint_statement_and_entity_drop": 1
+    },
+    "flips": [
+      {
+        "file": "h2b_content_guard/no_content_guard/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+        "model": "dashscope/deepseek-v4.1-flash",
+        "sample_id": "dev_src04_010",
+        "round": 3,
+        "route": "path_c_scoped_semantic",
+        "on_accepted": false,
+        "on_reason": "content_deletion_guard",
+        "on_details": {
+          "trigger": "joint_statement_and_entity_drop",
+          "best_modeling_total": 65,
+          "cand_modeling_total": 45,
+          "drop_ratio": 0.3077,
+          "best_entity_count": 243,
+          "cand_entity_count": 139
+        },
+        "off_accepted": true,
+        "off_reason": "compiled_valid",
+        "cand_valid": true,
+        "best_modeling_total": 65,
+        "cand_modeling_total": 45
+      }
+    ]
+  },
+  "h2b_live_results": {
+    "dashscope/deepseek-v4.1-flash": {
+      "guard_on (h1_clustered)": {
+        "repaired": "26/38",
+        "full_csr_at_4": 0.84,
+        "delete_to_pass_rate": 0.0533,
+        "valid_only_entity_f1": 0.6468
+      },
+      "guard_off (no_content_guard)": {
+        "repaired": "29/38",
+        "full_csr_at_4": 0.88,
+        "delete_to_pass_rate": 0.0533,
+        "valid_only_entity_f1": 0.6481
+      }
+    }
+  }
+}

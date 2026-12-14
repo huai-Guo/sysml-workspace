@@ -1,0 +1,1308 @@
+{
+  "protocol": "stage_c_controlled_v2",
+  "models": [
+    "dashscope/deepseek-v4.1-flash",
+    "qwen4-max",
+    "zhipu/glm-5.4",
+    "moonshot/kimi-k3.1-pro"
+  ],
+  "samples_per_model": 75,
+  "transport_errors_total": 0,
+  "c0_r1_valid_total": 117,
+  "failed_r1_total": 183,
+  "syntax_blocked_total": 123,
+  "h1_r2_retained_syntax_clear": {
+    "staged_clustered": 84,
+    "staged_unclustered": 87,
+    "raw_flat": 79
+  },
+  "h1_final_repaired_on_failed_r1": {
+    "staged_clustered": 112,
+    "staged_unclustered": 113,
+    "raw_flat": 119,
+    "no_content_guard": 117
+  },
+  "h2a_shared_path_c_total": 46,
+  "h2a_summary": {
+    "whole_file_basic": {
+      "n": 46,
+      "next_accepted": 26,
+      "next_valid": 26,
+      "final_valid": 32,
+      "avg_output_tokens": 1010.1
+    },
+    "whole_file": {
+      "n": 46,
+      "next_accepted": 25,
+      "next_valid": 24,
+      "final_valid": 28,
+      "proto_or_scope_reject": 1,
+      "avg_output_tokens": 1161.8
+    },
+    "block_patch": {
+      "n": 46,
+      "next_accepted": 23,
+      "next_valid": 23,
+      "final_valid": 31,
+      "proto_or_scope_reject": 3,
+      "avg_output_tokens": 383.7
+    }
+  },
+  "h2b_offline": {
+    "counterfactual_pairs": 1444,
+    "old_guard_rejected": 1,
+    "old_guard_decision_flips": 1,
+    "four_way_screen": {
+      "evaluated_pairs": 1444,
+      "old_3threshold_guard": 1,
+      "external_70pct_or_pkg": 3
+    },
+    "clause_change_audit": {}
+  },
+  "paired_statistics": {
+    "h1_r2_syntax_clear": {
+      "staged_clustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 123,
+          "requirements": 56,
+          "cells": {
+            "11": 70,
+            "00": 30,
+            "01": 14,
+            "10": 9
+          },
+          "delta": 0.022321428571428572,
+          "interval": [
+            -0.06547619047619048,
+            0.11011904761904763
+          ],
+          "leave_one_requirement_out": [
+            0.004545454545454545,
+            0.04090909090909091
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "11": 20,
+              "00": 8,
+              "01": 1
+            },
+            "delta": 0.034482758620689655,
+            "interval": [
+              0.0,
+              0.10344827586206896
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.03571428571428571
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 27,
+            "requirements": 27,
+            "cells": {
+              "11": 17,
+              "00": 6,
+              "01": 3,
+              "10": 1
+            },
+            "delta": 0.07407407407407407,
+            "interval": [
+              -0.07407407407407407,
+              0.2222222222222222
+            ],
+            "p_exact": 0.625,
+            "leave_one_requirement_out": [
+              0.038461538461538464,
+              0.11538461538461539
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "10": 5,
+              "01": 4,
+              "11": 22,
+              "00": 7
+            },
+            "delta": -0.02631578947368421,
+            "interval": [
+              -0.18421052631578946,
+              0.13157894736842105
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.05405405405405406,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "00": 9,
+              "11": 11,
+              "01": 6,
+              "10": 3
+            },
+            "delta": 0.10344827586206896,
+            "interval": [
+              -0.10344827586206896,
+              0.3103448275862069
+            ],
+            "p_exact": 0.5078125,
+            "leave_one_requirement_out": [
+              0.07142857142857142,
+              0.14285714285714285
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_unclustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 123,
+          "requirements": 56,
+          "cells": {
+            "11": 71,
+            "01": 16,
+            "10": 8,
+            "00": 28
+          },
+          "delta": 0.043154761904761904,
+          "interval": [
+            -0.052083333333333336,
+            0.13541666666666666
+          ],
+          "leave_one_requirement_out": [
+            0.025757575757575753,
+            0.06212121212121212
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "11": 18,
+              "01": 3,
+              "10": 2,
+              "00": 6
+            },
+            "delta": 0.034482758620689655,
+            "interval": [
+              -0.10344827586206896,
+              0.1724137931034483
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.07142857142857142
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 27,
+            "requirements": 27,
+            "cells": {
+              "11": 17,
+              "00": 6,
+              "01": 3,
+              "10": 1
+            },
+            "delta": 0.07407407407407407,
+            "interval": [
+              -0.07407407407407407,
+              0.2222222222222222
+            ],
+            "p_exact": 0.625,
+            "leave_one_requirement_out": [
+              0.038461538461538464,
+              0.11538461538461539
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "10": 2,
+              "01": 6,
+              "11": 25,
+              "00": 5
+            },
+            "delta": 0.10526315789473684,
+            "interval": [
+              -0.02631578947368421,
+              0.23684210526315788
+            ],
+            "p_exact": 0.2890625,
+            "leave_one_requirement_out": [
+              0.08108108108108109,
+              0.13513513513513514
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "00": 11,
+              "11": 11,
+              "01": 4,
+              "10": 3
+            },
+            "delta": 0.034482758620689655,
+            "interval": [
+              -0.13793103448275862,
+              0.20689655172413793
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.07142857142857142
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_clustered_vs_staged_unclustered": {
+        "overall_cluster_bootstrap": {
+          "pairs": 123,
+          "requirements": 56,
+          "cells": {
+            "11": 76,
+            "10": 11,
+            "01": 8,
+            "00": 28
+          },
+          "delta": -0.020833333333333332,
+          "interval": [
+            -0.08928571428571429,
+            0.047619047619047616
+          ],
+          "leave_one_requirement_out": [
+            -0.03939393939393939,
+            -0.0030303030303030277
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "11": 18,
+              "10": 3,
+              "01": 3,
+              "00": 5
+            },
+            "delta": 0.0,
+            "interval": [
+              -0.1724137931034483,
+              0.1724137931034483
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.03571428571428571,
+              0.03571428571428571
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 27,
+            "requirements": 27,
+            "cells": {
+              "11": 19,
+              "00": 6,
+              "10": 1,
+              "01": 1
+            },
+            "delta": 0.0,
+            "interval": [
+              -0.1111111111111111,
+              0.1111111111111111
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.038461538461538464,
+              0.038461538461538464
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "00": 6,
+              "11": 25,
+              "10": 6,
+              "01": 1
+            },
+            "delta": -0.13157894736842105,
+            "interval": [
+              -0.2631578947368421,
+              0.0
+            ],
+            "p_exact": 0.125,
+            "leave_one_requirement_out": [
+              -0.16216216216216217,
+              -0.10810810810810811
+            ],
+            "p_holm_within_contrast": 0.5
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 29,
+            "requirements": 29,
+            "cells": {
+              "00": 11,
+              "11": 14,
+              "01": 3,
+              "10": 1
+            },
+            "delta": 0.06896551724137931,
+            "interval": [
+              -0.06896551724137931,
+              0.20689655172413793
+            ],
+            "p_exact": 0.625,
+            "leave_one_requirement_out": [
+              0.03571428571428571,
+              0.10714285714285714
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "adjacent_family_holm_8tests": {
+        "zhipu/glm-5.4::cl_vs_un": 1.0,
+        "zhipu/glm-5.4::un_vs_raw": 1.0,
+        "qwen4-max::un_vs_raw": 1.0,
+        "moonshot/kimi-k3.1-pro::cl_vs_un": 1.0,
+        "dashscope/deepseek-v4.1-flash::un_vs_raw": 1.0,
+        "dashscope/deepseek-v4.1-flash::cl_vs_un": 1.0,
+        "qwen4-max::cl_vs_un": 1.0,
+        "moonshot/kimi-k3.1-pro::un_vs_raw": 1.0
+      }
+    },
+    "h1_final_csr4": {
+      "staged_clustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 183,
+          "requirements": 66,
+          "cells": {
+            "11": 99,
+            "10": 20,
+            "01": 13,
+            "00": 51
+          },
+          "delta": -0.01893939393939394,
+          "interval": [
+            -0.07828282828282827,
+            0.04292929292929293
+          ],
+          "leave_one_requirement_out": [
+            -0.03461538461538462,
+            -0.008974358974358975
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "11": 21,
+              "10": 3,
+              "01": 5,
+              "00": 9
+            },
+            "delta": 0.05263157894736842,
+            "interval": [
+              -0.07894736842105263,
+              0.21052631578947367
+            ],
+            "p_exact": 0.7265625,
+            "leave_one_requirement_out": [
+              0.02702702702702703,
+              0.08108108108108109
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 48,
+            "requirements": 48,
+            "cells": {
+              "00": 17,
+              "11": 24,
+              "10": 6,
+              "01": 1
+            },
+            "delta": -0.10416666666666667,
+            "interval": [
+              -0.20833333333333334,
+              0.0
+            ],
+            "p_exact": 0.125,
+            "leave_one_requirement_out": [
+              -0.1276595744680851,
+              -0.0851063829787234
+            ],
+            "p_holm_within_contrast": 0.5
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 53,
+            "requirements": 53,
+            "cells": {
+              "10": 6,
+              "00": 11,
+              "01": 3,
+              "11": 33
+            },
+            "delta": -0.05660377358490566,
+            "interval": [
+              -0.16981132075471697,
+              0.05660377358490566
+            ],
+            "p_exact": 0.5078125,
+            "leave_one_requirement_out": [
+              -0.07692307692307693,
+              -0.038461538461538464
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 44,
+            "requirements": 44,
+            "cells": {
+              "00": 14,
+              "11": 21,
+              "01": 4,
+              "10": 5
+            },
+            "delta": -0.022727272727272728,
+            "interval": [
+              -0.1590909090909091,
+              0.11363636363636363
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.046511627906976744,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_unclustered_vs_raw_flat": {
+        "overall_cluster_bootstrap": {
+          "pairs": 183,
+          "requirements": 66,
+          "cells": {
+            "11": 96,
+            "01": 17,
+            "00": 47,
+            "10": 23
+          },
+          "delta": -0.025252525252525252,
+          "interval": [
+            -0.08459595959595959,
+            0.036616161616161616
+          ],
+          "leave_one_requirement_out": [
+            -0.04102564102564103,
+            -0.015384615384615385
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "11": 22,
+              "01": 5,
+              "00": 9,
+              "10": 2
+            },
+            "delta": 0.07894736842105263,
+            "interval": [
+              -0.05263157894736842,
+              0.21052631578947367
+            ],
+            "p_exact": 0.453125,
+            "leave_one_requirement_out": [
+              0.05405405405405406,
+              0.10810810810810811
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 48,
+            "requirements": 48,
+            "cells": {
+              "01": 2,
+              "11": 22,
+              "00": 16,
+              "10": 8
+            },
+            "delta": -0.125,
+            "interval": [
+              -0.25,
+              0.0
+            ],
+            "p_exact": 0.109375,
+            "leave_one_requirement_out": [
+              -0.14893617021276595,
+              -0.10638297872340426
+            ],
+            "p_holm_within_contrast": 0.4375
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 53,
+            "requirements": 53,
+            "cells": {
+              "11": 34,
+              "00": 8,
+              "01": 6,
+              "10": 5
+            },
+            "delta": 0.018867924528301886,
+            "interval": [
+              -0.11320754716981132,
+              0.1509433962264151
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.038461538461538464
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 44,
+            "requirements": 44,
+            "cells": {
+              "00": 14,
+              "10": 8,
+              "01": 4,
+              "11": 18
+            },
+            "delta": -0.09090909090909091,
+            "interval": [
+              -0.22727272727272727,
+              0.06818181818181818
+            ],
+            "p_exact": 0.3876953125,
+            "leave_one_requirement_out": [
+              -0.11627906976744186,
+              -0.06976744186046512
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "staged_clustered_vs_staged_unclustered": {
+        "overall_cluster_bootstrap": {
+          "pairs": 183,
+          "requirements": 66,
+          "cells": {
+            "11": 99,
+            "10": 14,
+            "01": 13,
+            "00": 57
+          },
+          "delta": 0.006313131313131314,
+          "interval": [
+            -0.05176767676767677,
+            0.06439393939393939
+          ],
+          "leave_one_requirement_out": [
+            -0.008974358974358974,
+            0.01666666666666667
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "11": 23,
+              "10": 4,
+              "01": 3,
+              "00": 8
+            },
+            "delta": -0.02631578947368421,
+            "interval": [
+              -0.15789473684210525,
+              0.10526315789473684
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.05405405405405406,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 48,
+            "requirements": 48,
+            "cells": {
+              "10": 2,
+              "11": 22,
+              "00": 21,
+              "01": 3
+            },
+            "delta": 0.020833333333333332,
+            "interval": [
+              -0.0625,
+              0.10416666666666667
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.0425531914893617
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 53,
+            "requirements": 53,
+            "cells": {
+              "10": 7,
+              "00": 10,
+              "11": 33,
+              "01": 3
+            },
+            "delta": -0.07547169811320754,
+            "interval": [
+              -0.18867924528301888,
+              0.03773584905660377
+            ],
+            "p_exact": 0.34375,
+            "leave_one_requirement_out": [
+              -0.09615384615384616,
+              -0.057692307692307696
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 44,
+            "requirements": 44,
+            "cells": {
+              "00": 18,
+              "01": 4,
+              "11": 21,
+              "10": 1
+            },
+            "delta": 0.06818181818181818,
+            "interval": [
+              -0.022727272727272728,
+              0.1590909090909091
+            ],
+            "p_exact": 0.375,
+            "leave_one_requirement_out": [
+              0.046511627906976744,
+              0.09302325581395349
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "adjacent_family_holm_8tests": {
+        "qwen4-max::un_vs_raw": 0.875,
+        "zhipu/glm-5.4::cl_vs_un": 1.0,
+        "moonshot/kimi-k3.1-pro::cl_vs_un": 1.0,
+        "moonshot/kimi-k3.1-pro::un_vs_raw": 1.0,
+        "dashscope/deepseek-v4.1-flash::un_vs_raw": 1.0,
+        "dashscope/deepseek-v4.1-flash::cl_vs_un": 1.0,
+        "qwen4-max::cl_vs_un": 1.0,
+        "zhipu/glm-5.4::un_vs_raw": 1.0
+      }
+    },
+    "h2a_final_valid": {
+      "block_patch_vs_whole_file": {
+        "overall_cluster_bootstrap": {
+          "pairs": 46,
+          "requirements": 32,
+          "cells": {
+            "11": 26,
+            "00": 13,
+            "01": 5,
+            "10": 2
+          },
+          "delta": 0.0703125,
+          "interval": [
+            -0.015625,
+            0.1796875
+          ],
+          "leave_one_requirement_out": [
+            0.04032258064516129,
+            0.08870967741935484
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 11,
+            "requirements": 11,
+            "cells": {
+              "11": 6,
+              "00": 4,
+              "01": 1
+            },
+            "delta": 0.09090909090909091,
+            "interval": [
+              0.0,
+              0.2727272727272727
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.1
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 12,
+            "requirements": 12,
+            "cells": {
+              "00": 4,
+              "11": 8
+            },
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 14,
+            "requirements": 14,
+            "cells": {
+              "01": 3,
+              "00": 2,
+              "11": 8,
+              "10": 1
+            },
+            "delta": 0.14285714285714285,
+            "interval": [
+              -0.14285714285714285,
+              0.42857142857142855
+            ],
+            "p_exact": 0.625,
+            "leave_one_requirement_out": [
+              0.07692307692307693,
+              0.23076923076923078
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 9,
+            "requirements": 9,
+            "cells": {
+              "00": 3,
+              "01": 1,
+              "11": 4,
+              "10": 1
+            },
+            "delta": 0.0,
+            "interval": [
+              -0.3333333333333333,
+              0.3333333333333333
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.125,
+              0.125
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "block_patch_vs_whole_file_basic": {
+        "overall_cluster_bootstrap": {
+          "pairs": 46,
+          "requirements": 32,
+          "cells": {
+            "11": 27,
+            "00": 10,
+            "01": 4,
+            "10": 5
+          },
+          "delta": -0.0546875,
+          "interval": [
+            -0.1953125,
+            0.0703125
+          ],
+          "leave_one_requirement_out": [
+            -0.08870967741935484,
+            -0.024193548387096774
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 11,
+            "requirements": 11,
+            "cells": {
+              "11": 6,
+              "00": 4,
+              "01": 1
+            },
+            "delta": 0.09090909090909091,
+            "interval": [
+              0.0,
+              0.2727272727272727
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.1
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 12,
+            "requirements": 12,
+            "cells": {
+              "00": 2,
+              "11": 8,
+              "10": 2
+            },
+            "delta": -0.16666666666666666,
+            "interval": [
+              -0.4166666666666667,
+              0.0
+            ],
+            "p_exact": 0.5,
+            "leave_one_requirement_out": [
+              -0.18181818181818182,
+              -0.09090909090909091
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 14,
+            "requirements": 14,
+            "cells": {
+              "11": 9,
+              "00": 2,
+              "01": 2,
+              "10": 1
+            },
+            "delta": 0.07142857142857142,
+            "interval": [
+              -0.14285714285714285,
+              0.2857142857142857
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.15384615384615385
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 9,
+            "requirements": 9,
+            "cells": {
+              "10": 2,
+              "01": 1,
+              "11": 4,
+              "00": 2
+            },
+            "delta": -0.1111111111111111,
+            "interval": [
+              -0.4444444444444444,
+              0.2222222222222222
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.25,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      },
+      "whole_file_vs_whole_file_basic": {
+        "overall_cluster_bootstrap": {
+          "pairs": 46,
+          "requirements": 32,
+          "cells": {
+            "11": 28,
+            "00": 14,
+            "10": 4
+          },
+          "delta": -0.125,
+          "interval": [
+            -0.25,
+            -0.03125
+          ],
+          "leave_one_requirement_out": [
+            -0.12903225806451613,
+            -0.0967741935483871
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 11,
+            "requirements": 11,
+            "cells": {
+              "11": 6,
+              "00": 5
+            },
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 12,
+            "requirements": 12,
+            "cells": {
+              "00": 2,
+              "11": 8,
+              "10": 2
+            },
+            "delta": -0.16666666666666666,
+            "interval": [
+              -0.4166666666666667,
+              0.0
+            ],
+            "p_exact": 0.5,
+            "leave_one_requirement_out": [
+              -0.18181818181818182,
+              -0.09090909090909091
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 14,
+            "requirements": 14,
+            "cells": {
+              "10": 1,
+              "00": 4,
+              "11": 9
+            },
+            "delta": -0.07142857142857142,
+            "interval": [
+              -0.21428571428571427,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.07692307692307693,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 9,
+            "requirements": 9,
+            "cells": {
+              "10": 1,
+              "00": 3,
+              "11": 5
+            },
+            "delta": -0.1111111111111111,
+            "interval": [
+              -0.3333333333333333,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.125,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      }
+    },
+    "h2a_next_step_valid": {
+      "block_patch_vs_whole_file": {
+        "overall_cluster_bootstrap": {
+          "pairs": 46,
+          "requirements": 32,
+          "cells": {
+            "00": 19,
+            "10": 4,
+            "01": 3,
+            "11": 20
+          },
+          "delta": -0.0625,
+          "interval": [
+            -0.203125,
+            0.078125
+          ],
+          "leave_one_requirement_out": [
+            -0.0967741935483871,
+            -0.03225806451612903
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 11,
+            "requirements": 11,
+            "cells": {
+              "00": 5,
+              "10": 1,
+              "01": 1,
+              "11": 4
+            },
+            "delta": 0.0,
+            "interval": [
+              -0.2727272727272727,
+              0.2727272727272727
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.1,
+              0.1
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 12,
+            "requirements": 12,
+            "cells": {
+              "00": 5,
+              "11": 6,
+              "10": 1
+            },
+            "delta": -0.08333333333333333,
+            "interval": [
+              -0.25,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.09090909090909091,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 14,
+            "requirements": 14,
+            "cells": {
+              "01": 2,
+              "00": 4,
+              "10": 2,
+              "11": 6
+            },
+            "delta": 0.0,
+            "interval": [
+              -0.2857142857142857,
+              0.2857142857142857
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.07692307692307693,
+              0.07692307692307693
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 9,
+            "requirements": 9,
+            "cells": {
+              "00": 5,
+              "11": 4
+            },
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              0.0,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      }
+    },
+    "h2b_live_final_valid": {
+      "guard_on_vs_guard_off": {
+        "overall_cluster_bootstrap": {
+          "pairs": 183,
+          "requirements": 66,
+          "cells": {
+            "11": 97,
+            "10": 20,
+            "01": 15,
+            "00": 51
+          },
+          "delta": -0.012626262626262624,
+          "interval": [
+            -0.06944444444444443,
+            0.04419191919191919
+          ],
+          "leave_one_requirement_out": [
+            -0.020512820512820513,
+            -0.001282051282051281
+          ]
+        },
+        "by_model": {
+          "dashscope/deepseek-v4.1-flash": {
+            "pairs": 38,
+            "requirements": 38,
+            "cells": {
+              "11": 23,
+              "10": 6,
+              "01": 3,
+              "00": 6
+            },
+            "delta": -0.07894736842105263,
+            "interval": [
+              -0.23684210526315788,
+              0.07894736842105263
+            ],
+            "p_exact": 0.5078125,
+            "leave_one_requirement_out": [
+              -0.10810810810810811,
+              -0.05405405405405406
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "qwen4-max": {
+            "pairs": 48,
+            "requirements": 48,
+            "cells": {
+              "00": 20,
+              "11": 23,
+              "01": 2,
+              "10": 3
+            },
+            "delta": -0.020833333333333332,
+            "interval": [
+              -0.10416666666666667,
+              0.0625
+            ],
+            "p_exact": 1.0,
+            "leave_one_requirement_out": [
+              -0.0425531914893617,
+              0.0
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "zhipu/glm-5.4": {
+            "pairs": 53,
+            "requirements": 53,
+            "cells": {
+              "10": 8,
+              "00": 9,
+              "11": 31,
+              "01": 5
+            },
+            "delta": -0.05660377358490566,
+            "interval": [
+              -0.18867924528301888,
+              0.07547169811320754
+            ],
+            "p_exact": 0.5810546875,
+            "leave_one_requirement_out": [
+              -0.07692307692307693,
+              -0.038461538461538464
+            ],
+            "p_holm_within_contrast": 1.0
+          },
+          "moonshot/kimi-k3.1-pro": {
+            "pairs": 44,
+            "requirements": 44,
+            "cells": {
+              "10": 3,
+              "01": 5,
+              "00": 16,
+              "11": 20
+            },
+            "delta": 0.045454545454545456,
+            "interval": [
+              -0.06818181818181818,
+              0.18181818181818182
+            ],
+            "p_exact": 0.7265625,
+            "leave_one_requirement_out": [
+              0.023255813953488372,
+              0.06976744186046512
+            ],
+            "p_holm_within_contrast": 1.0
+          }
+        }
+      }
+    }
+  },
+  "archive": {
+    "file_count": 44,
+    "raw_mb": 392.57,
+    "compressed_mb": 9.48,
+    "sha256": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+    "members": [
+      "stage_c_controlled_v2/dashscope__deepseek-v4.1-flash/CONTROL_PROTOCOL.json",
+      "stage_c_controlled_v2/c0_r1_states/dashscope__deepseek-v4.1-flash/r1_states.jsonl",
+      "stage_c_controlled_v2/c0_r1_states/dashscope__deepseek-v4.1-flash/shared_failed_r1_states.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/raw_flat/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_clustered/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_unclustered/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/block_patch/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/dashscope__deepseek-v4.1-flash/shared_path_c_states.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file_basic/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2b_content_guard/no_content_guard/dashscope__deepseek-v4.1-flash/thesis_agent.jsonl",
+      "stage_c_controlled_v2/qwen4-max/CONTROL_PROTOCOL.json",
+      "stage_c_controlled_v2/c0_r1_states/qwen4-max/r1_states.jsonl",
+      "stage_c_controlled_v2/c0_r1_states/qwen4-max/shared_failed_r1_states.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/raw_flat/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_clustered/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_unclustered/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/block_patch/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/qwen4-max/shared_path_c_states.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file_basic/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2b_content_guard/no_content_guard/qwen4-max/thesis_agent.jsonl",
+      "stage_c_controlled_v2/zhipu__glm-5.4/CONTROL_PROTOCOL.json",
+      "stage_c_controlled_v2/c0_r1_states/zhipu__glm-5.4/r1_states.jsonl",
+      "stage_c_controlled_v2/c0_r1_states/zhipu__glm-5.4/shared_failed_r1_states.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/raw_flat/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_clustered/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_unclustered/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/block_patch/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file_basic/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/zhipu__glm-5.4/shared_path_c_states.jsonl",
+      "stage_c_controlled_v2/h2b_content_guard/no_content_guard/zhipu__glm-5.4/thesis_agent.jsonl",
+      "stage_c_controlled_v2/moonshot__kimi-k3.1-pro/CONTROL_PROTOCOL.json",
+      "stage_c_controlled_v2/c0_r1_states/moonshot__kimi-k3.1-pro/r1_states.jsonl",
+      "stage_c_controlled_v2/c0_r1_states/moonshot__kimi-k3.1-pro/shared_failed_r1_states.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/raw_flat/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_clustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h1_staged_diagnostics/staged_unclustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/block_patch/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/moonshot__kimi-k3.1-pro/shared_path_c_states.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2a_patch_protocol/whole_file_basic/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_controlled_v2/h2b_content_guard/no_content_guard/moonshot__kimi-k3.1-pro/thesis_agent.jsonl"
+    ]
+  }
+}

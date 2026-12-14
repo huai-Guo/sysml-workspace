@@ -1,0 +1,77 @@
+{
+  "by_arm": {
+    "raw_flat": {
+      "replayed": 83,
+      "family_decrease": 15,
+      "unobservable_joint": 57,
+      "masked_decrease": 6,
+      "locatable_static_starts_with_candidate": 6,
+      "accepted_with_static_target_cleared": 5,
+      "accepted_valid_with_family_decrease": 2
+    },
+    "staged_clustered": {
+      "replayed": 77,
+      "family_decrease": 18,
+      "masked_decrease": 6,
+      "unobservable_joint": 50,
+      "accepted_valid_with_family_decrease": 2,
+      "locatable_static_starts_with_candidate": 6,
+      "accepted_with_static_target_cleared": 4
+    },
+    "staged_unclustered": {
+      "replayed": 81,
+      "family_decrease": 16,
+      "unobservable_joint": 52,
+      "masked_decrease": 2,
+      "accepted_valid_with_family_decrease": 2,
+      "locatable_static_starts_with_candidate": 6,
+      "accepted_with_static_target_cleared": 5
+    },
+    "block_patch": {
+      "replayed": 14,
+      "locatable_static_starts_with_candidate": 4,
+      "family_decrease": 2,
+      "masked_decrease": 2,
+      "unobservable_joint": 1,
+      "accepted_with_static_target_cleared": 2,
+      "accepted_valid_with_family_decrease": 1
+    },
+    "whole_file": {
+      "replayed": 12,
+      "family_decrease": 2,
+      "masked_decrease": 2,
+      "locatable_static_starts_with_candidate": 3,
+      "accepted_with_static_target_cleared": 2,
+      "accepted_valid_with_family_decrease": 1
+    },
+    "whole_file_basic": {
+      "replayed": 13,
+      "locatable_static_starts_with_candidate": 4,
+      "accepted_with_static_target_cleared": 2,
+      "family_decrease": 1,
+      "masked_decrease": 1,
+      "accepted_valid_with_family_decrease": 1
+    },
+    "no_content_guard": {
+      "replayed": 78,
+      "family_decrease": 15,
+      "unobservable_joint": 50,
+      "masked_decrease": 3,
+      "accepted_valid_with_family_decrease": 4,
+      "locatable_static_starts_with_candidate": 6,
+      "accepted_with_static_target_cleared": 5
+    }
+  },
+  "excluded": {
+    "ambiguous_authorization_scope": 22,
+    "out_of_scope_modification": 9,
+    "truncated_output": 2,
+    "extraction_failed": 3
+  },
+  "rejections_for_review": [],
+  "total_stage_c_candidate_pairs": 358,
+  "content_guard_rejected_count": 0,
+  "decision_flip_count": 0,
+  "triggers": {},
+  "flips": []
+}
