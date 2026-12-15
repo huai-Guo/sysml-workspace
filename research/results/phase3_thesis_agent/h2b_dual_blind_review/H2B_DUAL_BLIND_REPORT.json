@@ -1,0 +1,3132 @@
+{
+  "evaluation_type": "external_heterogeneous_llm_dual_blind",
+  "raters": [
+    "chatgpt_web_closed_book",
+    "gemini_web_closed_book"
+  ],
+  "source_cohort": "stage_c_controls (1,357 candidate pairs; stratified sample N=38)",
+  "stratified_sampling_warning": "Strata are intentionally oversampled (trigger=2/2, decrease=12, masked=12, no_count_warning=12). Do not interpret unweighted pooled 38-pair percentages as population prevalence.",
+  "artifact_sha256": {
+    "blind_template_ids.csv": "75b066be2d0527b267ec068f9e982fa4dc3dc8872f07391c440afc4ae7f35822",
+    "ratings_chatgpt.csv": "16f74a9d8e0e80576a92672eb14350b05a5175d6eb8f6623a38d5504944df177",
+    "ratings_gemini.csv": "8fa9ea1e1fcb35a836cc381de10f6f8ab77457fd2b9fceb39718797cc2178b73",
+    "unblinding_map_completed_h2b.json": "9d8f012fab5aa6b1505258424a60df777338cd06390b05f174f7379b16fc3fbe",
+    "blind_pairs_h2b.tar.xz": "caea263f93d1d0272758a7c910f12070e153275a2a8a761366cd39f69cd85bf4"
+  },
+  "n_pairs": 38,
+  "n_dim_judgments": 152,
+  "disagreement_taxonomy": {
+    "directional_vs_equal_or_NA": 22,
+    "mixed_vs_other": 5,
+    "unknown_vs_other": 2,
+    "equal_vs_NA": 9,
+    "opposite_direction": 1
+  },
+  "opposite_direction_conflicts": [
+    {
+      "id": "PAIR_019",
+      "dim": "behavior",
+      "stratum": "masked",
+      "sample": "dev_src04_042",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_unclustered",
+      "round": 3,
+      "chatgpt": "candidate_after",
+      "gemini": "baseline_before"
+    }
+  ],
+  "per_dimension_unblinded": {
+    "elements": {
+      "agreement": 0.736842,
+      "kappa": 0.616162,
+      "chatgpt": {
+        "mixed": 3,
+        "equal": 21,
+        "candidate_after": 11,
+        "baseline_before": 3
+      },
+      "gemini": {
+        "mixed": 2,
+        "candidate_after": 19,
+        "equal": 14,
+        "baseline_before": 3
+      },
+      "exact_consensus": {
+        "mixed": 2,
+        "equal": 13,
+        "candidate_after": 11,
+        "baseline_before": 2
+      }
+    },
+    "relations": {
+      "agreement": 0.736842,
+      "kappa": 0.643861,
+      "chatgpt": {
+        "mixed": 5,
+        "equal": 15,
+        "candidate_after": 11,
+        "unknown": 1,
+        "baseline_before": 6
+      },
+      "gemini": {
+        "mixed": 5,
+        "equal": 12,
+        "candidate_after": 15,
+        "baseline_before": 5,
+        "NA": 1
+      },
+      "exact_consensus": {
+        "mixed": 4,
+        "equal": 10,
+        "candidate_after": 10,
+        "baseline_before": 4
+      }
+    },
+    "constraints": {
+      "agreement": 0.763158,
+      "kappa": 0.67304,
+      "chatgpt": {
+        "baseline_before": 1,
+        "candidate_after": 8,
+        "NA": 7,
+        "equal": 21,
+        "unknown": 1
+      },
+      "gemini": {
+        "baseline_before": 3,
+        "candidate_after": 14,
+        "NA": 7,
+        "equal": 13,
+        "mixed": 1
+      },
+      "exact_consensus": {
+        "baseline_before": 1,
+        "candidate_after": 8,
+        "NA": 7,
+        "equal": 13
+      }
+    },
+    "behavior": {
+      "agreement": 0.736842,
+      "kappa": 0.599579,
+      "chatgpt": {
+        "baseline_before": 2,
+        "candidate_after": 6,
+        "equal": 14,
+        "NA": 16
+      },
+      "gemini": {
+        "mixed": 1,
+        "candidate_after": 5,
+        "NA": 24,
+        "equal": 6,
+        "baseline_before": 2
+      },
+      "exact_consensus": {
+        "candidate_after": 5,
+        "NA": 16,
+        "equal": 6,
+        "baseline_before": 1
+      }
+    }
+  },
+  "neutral_collapsed_agreement": {
+    "elements": {
+      "n_match": 28,
+      "rate": 0.736842
+    },
+    "relations": {
+      "n_match": 29,
+      "rate": 0.763158
+    },
+    "constraints": {
+      "n_match": 29,
+      "rate": 0.763158
+    },
+    "behavior": {
+      "n_match": 36,
+      "rate": 0.947368
+    }
+  },
+  "by_stratum": {
+    "decrease": {
+      "n": 12,
+      "both_raters_improvement_pairs": 7,
+      "any_rater_improvement_pairs": 10,
+      "both_raters_regression_pairs": 0,
+      "both_raters_strict_regression_pairs": 0,
+      "any_rater_regression_pairs": 0,
+      "any_rater_strict_regression_pairs": 0,
+      "both_raters_no_regression_pairs": 12,
+      "chatgpt": {
+        "elements": {
+          "equal": 9,
+          "candidate_after": 3
+        },
+        "relations": {
+          "equal": 8,
+          "candidate_after": 4
+        },
+        "constraints": {
+          "candidate_after": 3,
+          "equal": 8,
+          "NA": 1
+        },
+        "behavior": {
+          "equal": 6,
+          "NA": 6
+        }
+      },
+      "gemini": {
+        "elements": {
+          "equal": 8,
+          "candidate_after": 4
+        },
+        "relations": {
+          "equal": 6,
+          "candidate_after": 6
+        },
+        "constraints": {
+          "candidate_after": 7,
+          "equal": 4,
+          "NA": 1
+        },
+        "behavior": {
+          "NA": 10,
+          "equal": 2
+        }
+      },
+      "both_agree": {
+        "elements": {
+          "equal": 8,
+          "candidate_after": 3
+        },
+        "relations": {
+          "equal": 6,
+          "candidate_after": 4
+        },
+        "constraints": {
+          "candidate_after": 3,
+          "equal": 4,
+          "NA": 1
+        },
+        "behavior": {
+          "NA": 6,
+          "equal": 2
+        }
+      }
+    },
+    "masked": {
+      "n": 12,
+      "both_raters_improvement_pairs": 6,
+      "any_rater_improvement_pairs": 11,
+      "both_raters_regression_pairs": 4,
+      "both_raters_strict_regression_pairs": 2,
+      "any_rater_regression_pairs": 7,
+      "any_rater_strict_regression_pairs": 5,
+      "both_raters_no_regression_pairs": 5,
+      "chatgpt": {
+        "elements": {
+          "mixed": 2,
+          "equal": 6,
+          "candidate_after": 4
+        },
+        "relations": {
+          "mixed": 2,
+          "equal": 5,
+          "candidate_after": 3,
+          "baseline_before": 2
+        },
+        "constraints": {
+          "baseline_before": 1,
+          "candidate_after": 3,
+          "NA": 1,
+          "equal": 6,
+          "unknown": 1
+        },
+        "behavior": {
+          "baseline_before": 1,
+          "candidate_after": 3,
+          "equal": 6,
+          "NA": 2
+        }
+      },
+      "gemini": {
+        "elements": {
+          "mixed": 2,
+          "candidate_after": 9,
+          "equal": 1
+        },
+        "relations": {
+          "mixed": 2,
+          "equal": 3,
+          "candidate_after": 4,
+          "baseline_before": 2,
+          "NA": 1
+        },
+        "constraints": {
+          "baseline_before": 2,
+          "candidate_after": 5,
+          "NA": 1,
+          "equal": 3,
+          "mixed": 1
+        },
+        "behavior": {
+          "mixed": 1,
+          "candidate_after": 2,
+          "NA": 5,
+          "baseline_before": 1,
+          "equal": 3
+        }
+      },
+      "both_agree": {
+        "elements": {
+          "mixed": 2,
+          "candidate_after": 4,
+          "equal": 1
+        },
+        "relations": {
+          "mixed": 1,
+          "equal": 3,
+          "candidate_after": 3,
+          "baseline_before": 1
+        },
+        "constraints": {
+          "baseline_before": 1,
+          "candidate_after": 3,
+          "NA": 1,
+          "equal": 3
+        },
+        "behavior": {
+          "candidate_after": 2,
+          "NA": 2,
+          "equal": 3
+        }
+      }
+    },
+    "no_count_warning": {
+      "n": 12,
+      "both_raters_improvement_pairs": 8,
+      "any_rater_improvement_pairs": 9,
+      "both_raters_regression_pairs": 4,
+      "both_raters_strict_regression_pairs": 2,
+      "any_rater_regression_pairs": 6,
+      "any_rater_strict_regression_pairs": 3,
+      "both_raters_no_regression_pairs": 6,
+      "chatgpt": {
+        "elements": {
+          "equal": 5,
+          "candidate_after": 4,
+          "mixed": 1,
+          "baseline_before": 2
+        },
+        "relations": {
+          "equal": 2,
+          "mixed": 2,
+          "candidate_after": 4,
+          "unknown": 1,
+          "baseline_before": 3
+        },
+        "constraints": {
+          "candidate_after": 2,
+          "NA": 5,
+          "equal": 5
+        },
+        "behavior": {
+          "candidate_after": 3,
+          "NA": 6,
+          "equal": 2,
+          "baseline_before": 1
+        }
+      },
+      "gemini": {
+        "elements": {
+          "equal": 4,
+          "candidate_after": 6,
+          "baseline_before": 2
+        },
+        "relations": {
+          "equal": 3,
+          "mixed": 2,
+          "candidate_after": 5,
+          "baseline_before": 2
+        },
+        "constraints": {
+          "candidate_after": 2,
+          "NA": 5,
+          "equal": 4,
+          "baseline_before": 1
+        },
+        "behavior": {
+          "candidate_after": 3,
+          "NA": 7,
+          "equal": 1,
+          "baseline_before": 1
+        }
+      },
+      "both_agree": {
+        "elements": {
+          "equal": 4,
+          "candidate_after": 4,
+          "baseline_before": 2
+        },
+        "relations": {
+          "equal": 1,
+          "mixed": 2,
+          "candidate_after": 3,
+          "baseline_before": 2
+        },
+        "constraints": {
+          "candidate_after": 2,
+          "NA": 5,
+          "equal": 4
+        },
+        "behavior": {
+          "candidate_after": 3,
+          "NA": 6,
+          "equal": 1,
+          "baseline_before": 1
+        }
+      }
+    },
+    "trigger": {
+      "n": 2,
+      "both_raters_improvement_pairs": 0,
+      "any_rater_improvement_pairs": 0,
+      "both_raters_regression_pairs": 2,
+      "both_raters_strict_regression_pairs": 1,
+      "any_rater_regression_pairs": 2,
+      "any_rater_strict_regression_pairs": 2,
+      "both_raters_no_regression_pairs": 0,
+      "chatgpt": {
+        "elements": {
+          "equal": 1,
+          "baseline_before": 1
+        },
+        "relations": {
+          "mixed": 1,
+          "baseline_before": 1
+        },
+        "constraints": {
+          "equal": 2
+        },
+        "behavior": {
+          "NA": 2
+        }
+      },
+      "gemini": {
+        "elements": {
+          "baseline_before": 1,
+          "equal": 1
+        },
+        "relations": {
+          "mixed": 1,
+          "baseline_before": 1
+        },
+        "constraints": {
+          "equal": 2
+        },
+        "behavior": {
+          "NA": 2
+        }
+      },
+      "both_agree": {
+        "elements": {},
+        "relations": {
+          "mixed": 1,
+          "baseline_before": 1
+        },
+        "constraints": {
+          "equal": 2
+        },
+        "behavior": {
+          "NA": 2
+        }
+      }
+    }
+  },
+  "pilot_ast_crosscheck_summary": {
+    "pilot_version": "0.63.1",
+    "before_valid_pairs": 0,
+    "after_valid_pairs": 17,
+    "pairs_with_loss": 0,
+    "pairs_with_at_risk": 0,
+    "pairs_with_gain": 0,
+    "pairs_with_anchor_change": 14,
+    "consensus_reg_n": 10,
+    "consensus_reg_with_loss": 0,
+    "consensus_reg_with_loss_or_at_risk": 0,
+    "consensus_reg_with_anchor_change": 5,
+    "consensus_noreg_n": 23,
+    "consensus_noreg_with_loss": 0,
+    "consensus_noreg_with_at_risk": 0,
+    "consensus_noreg_with_anchor_change": 7
+  },
+  "pair_level": [
+    {
+      "id": "PAIR_001",
+      "stratum": "masked",
+      "sample": "dev_src04_061",
+      "model": "qwen4-max",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "mixed",
+        "relations": "mixed",
+        "constraints": "baseline_before",
+        "behavior": "baseline_before"
+      },
+      "gemini": {
+        "elements": "mixed",
+        "relations": "mixed",
+        "constraints": "baseline_before",
+        "behavior": "mixed"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 12,
+        "after_semantic_errors": 7,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_002",
+      "stratum": "masked",
+      "sample": "dev_src04_039",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "raw_flat",
+      "round": 3,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 6,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 14,
+        "after_semantic_errors": 2,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 2,
+        "anchor_changed_names": [
+          "complete",
+          "f"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_003",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_026",
+      "model": "qwen4-max",
+      "arm": "no_content_guard",
+      "round": 3,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 6,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 71,
+        "after_semantic_errors": 39,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 5,
+        "anchor_changed_names": [
+          "consumer_3",
+          "delivering",
+          "server",
+          "server_3",
+          "subscribing"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_004",
+      "stratum": "decrease",
+      "sample": "dev_src04_029",
+      "model": "qwen4-max",
+      "arm": "raw_flat",
+      "round": 2,
+      "on": "no_compile_progress",
+      "off": "no_compile_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 1,
+        "before_semantic_errors": 15,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_005",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_007",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_unclustered",
+      "round": 3,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 5,
+        "after_semantic_errors": 2,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_006",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_053",
+      "model": "moonshot/kimi-k3.1-pro",
+      "arm": "staged_unclustered",
+      "round": 4,
+      "on": "no_compile_progress",
+      "off": "no_compile_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 3,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_007",
+      "stratum": "decrease",
+      "sample": "dev_src04_086",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 9,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_008",
+      "stratum": "trigger",
+      "sample": "dev_src04_010",
+      "model": "zhipu/glm-5.4",
+      "arm": "whole_file",
+      "round": 2,
+      "on": "content_deletion_guard",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "mixed",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "baseline_before",
+        "relations": "mixed",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 5,
+        "after_semantic_errors": 2,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_009",
+      "stratum": "decrease",
+      "sample": "dev_src04_086",
+      "model": "zhipu/glm-5.4",
+      "arm": "raw_flat",
+      "round": 4,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 3,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1348,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "unit"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_010",
+      "stratum": "masked",
+      "sample": "dev_src04_029",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "raw_flat",
+      "round": 3,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "mixed",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "mixed",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 3,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 2,
+        "anchor_changed_names": [
+          "engineSelectionRationale",
+          "explanation"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_011",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_007",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_clustered",
+      "round": 3,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "mixed",
+        "relations": "unknown",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 6,
+        "after_semantic_errors": 2,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_012",
+      "stratum": "decrease",
+      "sample": "dev_src04_072",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "whole_file",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_013",
+      "stratum": "masked",
+      "sample": "dev_src04_057",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 2,
+        "anchor_changed_names": [
+          "a1",
+          "a2"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_014",
+      "stratum": "decrease",
+      "sample": "dev_src05_087",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "staged_unclustered",
+      "round": 3,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 3,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_015",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_062",
+      "model": "moonshot/kimi-k3.1-pro",
+      "arm": "staged_unclustered",
+      "round": 4,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "baseline_before",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "baseline_before",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 0,
+          "non_container": 1
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "p"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_016",
+      "stratum": "decrease",
+      "sample": "dev_src04_027",
+      "model": "qwen4-max",
+      "arm": "no_content_guard",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 3,
+          "container": 1,
+          "non_container": 2
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_017",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_026",
+      "model": "qwen4-max",
+      "arm": "raw_flat",
+      "round": 4,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 8,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 35,
+        "after_semantic_errors": 13,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 5,
+        "anchor_changed_names": [
+          "consumer_3",
+          "delivering",
+          "server",
+          "server_3",
+          "subscribing"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_018",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_003",
+      "model": "zhipu/glm-5.4",
+      "arm": "block_patch",
+      "round": 3,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "candidate_after"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 11,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_019",
+      "stratum": "masked",
+      "sample": "dev_src04_042",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_unclustered",
+      "round": 3,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "baseline_before"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": true,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 3,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 3,
+        "anchor_changed_names": [
+          "analysisCase",
+          "result",
+          "v"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_020",
+      "stratum": "masked",
+      "sample": "dev_src04_029",
+      "model": "qwen4-max",
+      "arm": "staged_unclustered",
+      "round": 2,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "unknown",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 15,
+        "after_semantic_errors": 15,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_021",
+      "stratum": "no_count_warning",
+      "sample": "dev_src05_089",
+      "model": "qwen4-max",
+      "arm": "raw_flat",
+      "round": 2,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": false,
+      "cg_strict_reg": true,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 13,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 30,
+        "after_semantic_errors": 17,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_022",
+      "stratum": "masked",
+      "sample": "dev_src04_079",
+      "model": "zhipu/glm-5.4",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "candidate_after"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 9,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 20,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 3,
+        "anchor_changed_names": [
+          "engine",
+          "sunroof",
+          "transmission"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_023",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_039",
+      "model": "zhipu/glm-5.4",
+      "arm": "no_content_guard",
+      "round": 3,
+      "on": "syntax_errors_reduced",
+      "off": "syntax_errors_reduced",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "baseline_before",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "baseline_before"
+      },
+      "gemini": {
+        "elements": "baseline_before",
+        "relations": "baseline_before",
+        "constraints": "baseline_before",
+        "behavior": "baseline_before"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 5,
+        "after_syntax_errors": 4,
+        "before_semantic_errors": 3,
+        "after_semantic_errors": 3,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "a1"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_024",
+      "stratum": "decrease",
+      "sample": "dev_src04_068",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "staged_clustered",
+      "round": 4,
+      "on": "no_compile_progress",
+      "off": "no_compile_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "system"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_025",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_041",
+      "model": "qwen4-max",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 2,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_026",
+      "stratum": "decrease",
+      "sample": "dev_src04_029",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "whole_file",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "explanation"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_027",
+      "stratum": "masked",
+      "sample": "dev_src04_047",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "no_content_guard",
+      "round": 4,
+      "on": "no_compile_progress",
+      "off": "no_compile_progress",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "baseline_before",
+        "behavior": "equal"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": true,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 2,
+        "before_semantic_errors": 5,
+        "after_semantic_errors": 5,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_028",
+      "stratum": "masked",
+      "sample": "dev_src04_001",
+      "model": "qwen4-max",
+      "arm": "staged_unclustered",
+      "round": 3,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 15,
+        "after_semantic_errors": 12,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_029",
+      "stratum": "decrease",
+      "sample": "dev_src04_041",
+      "model": "zhipu/glm-5.4",
+      "arm": "no_content_guard",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_030",
+      "stratum": "masked",
+      "sample": "dev_src04_067",
+      "model": "qwen4-max",
+      "arm": "whole_file",
+      "round": 3,
+      "on": "no_compile_progress",
+      "off": "no_compile_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_031",
+      "stratum": "decrease",
+      "sample": "dev_src04_029",
+      "model": "qwen4-max",
+      "arm": "no_content_guard",
+      "round": 2,
+      "on": "syntax_unblocked_progress",
+      "off": "syntax_unblocked_progress",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 15,
+        "after_semantic_errors": 15,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_032",
+      "stratum": "decrease",
+      "sample": "dev_src04_027",
+      "model": "qwen4-max",
+      "arm": "block_patch",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "candidate_after",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 3,
+          "container": 1,
+          "non_container": 2
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_033",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_055",
+      "model": "moonshot/kimi-k3.1-pro",
+      "arm": "whole_file",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "candidate_after",
+        "constraints": "NA",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "equal",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 1,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_034",
+      "stratum": "decrease",
+      "sample": "dev_src04_028",
+      "model": "qwen4-max",
+      "arm": "no_content_guard",
+      "round": 2,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 1,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 5,
+          "container": 2,
+          "non_container": 3
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_035",
+      "stratum": "masked",
+      "sample": "dev_src04_001",
+      "model": "qwen4-max",
+      "arm": "staged_clustered",
+      "round": 2,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "equal"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "mixed",
+        "behavior": "equal"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 36,
+        "after_semantic_errors": 8,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_036",
+      "stratum": "masked",
+      "sample": "dev_src04_076",
+      "model": "moonshot/kimi-k3.1-pro",
+      "arm": "staged_clustered",
+      "round": 3,
+      "on": "compiled_valid",
+      "off": "compiled_valid",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "equal",
+        "relations": "equal",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "NA",
+        "constraints": "candidate_after",
+        "behavior": "NA"
+      },
+      "cg_has_reg": false,
+      "gm_has_reg": false,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": false,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 2,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "PAIR_037",
+      "stratum": "trigger",
+      "sample": "dev_src04_010",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "arm": "staged_unclustered",
+      "round": 4,
+      "on": "content_deletion_guard",
+      "off": "no_compile_progress",
+      "candidate_letter": "A",
+      "chatgpt": {
+        "elements": "baseline_before",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "equal",
+        "relations": "baseline_before",
+        "constraints": "equal",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": true,
+      "gm_strict_reg": true,
+      "cg_has_imp": false,
+      "gm_has_imp": false,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 8,
+        "before_semantic_errors": 5,
+        "after_semantic_errors": 3,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "act"
+        ]
+      }
+    },
+    {
+      "id": "PAIR_038",
+      "stratum": "no_count_warning",
+      "sample": "dev_src04_007",
+      "model": "zhipu/glm-5.4",
+      "arm": "no_content_guard",
+      "round": 4,
+      "on": "semantic_errors_reduced",
+      "off": "semantic_errors_reduced",
+      "candidate_letter": "B",
+      "chatgpt": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "gemini": {
+        "elements": "candidate_after",
+        "relations": "mixed",
+        "constraints": "NA",
+        "behavior": "NA"
+      },
+      "cg_has_reg": true,
+      "gm_has_reg": true,
+      "cg_strict_reg": false,
+      "gm_strict_reg": false,
+      "cg_has_imp": true,
+      "gm_has_imp": true,
+      "pilot_ast": {
+        "before_valid": false,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 4,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "cart"
+        ]
+      }
+    }
+  ]
+}

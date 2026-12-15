@@ -1,0 +1,122 @@
+{
+  "elements": {
+    "n": 38,
+    "agreement": 0.7368421052631579,
+    "kappa": 0.6161616161616161,
+    "left": {
+      "mixed": 3,
+      "equal": 21,
+      "B": 8,
+      "A": 6
+    },
+    "right": {
+      "mixed": 2,
+      "B": 11,
+      "equal": 14,
+      "A": 11
+    },
+    "disagreements": [
+      "PAIR_002",
+      "PAIR_008",
+      "PAIR_011",
+      "PAIR_017",
+      "PAIR_020",
+      "PAIR_028",
+      "PAIR_029",
+      "PAIR_030",
+      "PAIR_035",
+      "PAIR_037"
+    ]
+  },
+  "relations": {
+    "n": 38,
+    "agreement": 0.7368421052631579,
+    "kappa": 0.6438612933458294,
+    "left": {
+      "mixed": 5,
+      "equal": 15,
+      "A": 8,
+      "B": 9,
+      "unknown": 1
+    },
+    "right": {
+      "mixed": 5,
+      "equal": 12,
+      "A": 8,
+      "B": 12,
+      "NA": 1
+    },
+    "disagreements": [
+      "PAIR_011",
+      "PAIR_013",
+      "PAIR_016",
+      "PAIR_017",
+      "PAIR_019",
+      "PAIR_021",
+      "PAIR_032",
+      "PAIR_033",
+      "PAIR_035",
+      "PAIR_036"
+    ]
+  },
+  "constraints": {
+    "n": 38,
+    "agreement": 0.7631578947368421,
+    "kappa": 0.6730401529636711,
+    "left": {
+      "A": 4,
+      "B": 5,
+      "NA": 7,
+      "equal": 21,
+      "unknown": 1
+    },
+    "right": {
+      "A": 9,
+      "B": 8,
+      "NA": 7,
+      "equal": 13,
+      "mixed": 1
+    },
+    "disagreements": [
+      "PAIR_016",
+      "PAIR_020",
+      "PAIR_023",
+      "PAIR_026",
+      "PAIR_027",
+      "PAIR_032",
+      "PAIR_034",
+      "PAIR_035",
+      "PAIR_036"
+    ]
+  },
+  "behavior": {
+    "n": 38,
+    "agreement": 0.7368421052631579,
+    "kappa": 0.5995785036880926,
+    "left": {
+      "A": 5,
+      "B": 3,
+      "equal": 14,
+      "NA": 16
+    },
+    "right": {
+      "mixed": 1,
+      "B": 4,
+      "A": 3,
+      "NA": 24,
+      "equal": 6
+    },
+    "disagreements": [
+      "PAIR_001",
+      "PAIR_004",
+      "PAIR_009",
+      "PAIR_010",
+      "PAIR_019",
+      "PAIR_020",
+      "PAIR_026",
+      "PAIR_030",
+      "PAIR_031",
+      "PAIR_033"
+    ]
+  }
+}
