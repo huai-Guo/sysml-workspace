@@ -71,7 +71,7 @@
     "by_arm": {
       "block_patch": {
         "accepted_valid_with_family_decrease": 14,
-        "accepted_with_static_target_cleared": 45,
+        "accepted_with_static_target_cleared": 40,
         "family_decrease": 19,
         "locatable_static_starts_with_candidate": 66,
         "masked_decrease": 7,
@@ -80,7 +80,7 @@
       },
       "no_content_guard": {
         "accepted_valid_with_family_decrease": 24,
-        "accepted_with_static_target_cleared": 44,
+        "accepted_with_static_target_cleared": 41,
         "family_decrease": 49,
         "locatable_static_starts_with_candidate": 54,
         "masked_decrease": 18,
@@ -89,7 +89,7 @@
       },
       "raw_flat": {
         "accepted_valid_with_family_decrease": 30,
-        "accepted_with_static_target_cleared": 44,
+        "accepted_with_static_target_cleared": 40,
         "family_decrease": 60,
         "locatable_static_starts_with_candidate": 54,
         "masked_decrease": 21,
@@ -98,7 +98,7 @@
       },
       "staged_clustered": {
         "accepted_valid_with_family_decrease": 28,
-        "accepted_with_static_target_cleared": 43,
+        "accepted_with_static_target_cleared": 40,
         "family_decrease": 56,
         "locatable_static_starts_with_candidate": 55,
         "masked_decrease": 13,
@@ -107,7 +107,7 @@
       },
       "staged_unclustered": {
         "accepted_valid_with_family_decrease": 28,
-        "accepted_with_static_target_cleared": 44,
+        "accepted_with_static_target_cleared": 39,
         "family_decrease": 52,
         "locatable_static_starts_with_candidate": 55,
         "masked_decrease": 12,
@@ -117,7 +117,7 @@
       },
       "whole_file": {
         "accepted_valid_with_family_decrease": 15,
-        "accepted_with_static_target_cleared": 36,
+        "accepted_with_static_target_cleared": 33,
         "family_decrease": 22,
         "flips": 1,
         "locatable_static_starts_with_candidate": 52,

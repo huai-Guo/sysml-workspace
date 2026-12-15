@@ -180,5 +180,29 @@
       "stage_c_pkg_scope_followup/CONTROL_PROTOCOL.json",
       "stage_c_pkg_scope_followup/followup_22pairs.jsonl"
     ]
+  },
+  "stage_c_h1_recheck_v3_partial_raw.tar.xz": {
+    "file_count": 15,
+    "raw_mb": 155.06,
+    "compressed_mb": 3.75,
+    "sha256": "3422844481e8b47b4d290a934326687897965bbcf49eddb9c8c6b55a0c3263fe",
+    "note": "Partial post-package-auth (48e07ce / scope_guard a2988eabcf4e) H1 recheck interrupted by upstream HTTP 403; archived transparently with all failed rows and CONTROL_PROTOCOL.json for 100% GitHub reproducibility.",
+    "members": [
+      "stage_c_h1_recheck_v3_qwen/c0_r1_states/qwen4-max/r1_states.jsonl",
+      "stage_c_h1_recheck_v3_qwen/c0_r1_states/qwen4-max/shared_failed_r1_states.jsonl",
+      "stage_c_h1_recheck_v3_qwen/CONTROL_PROTOCOL.json",
+      "stage_c_h1_recheck_v3_qwen/h1_staged_diagnostics/raw_flat/qwen4-max/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_qwen/h1_staged_diagnostics/staged_clustered/qwen4-max/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_qwen/h1_staged_diagnostics/staged_unclustered/qwen4-max/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_kimi/c0_r1_states/moonshot__kimi-k3.1-pro/r1_states.jsonl",
+      "stage_c_h1_recheck_v3_kimi/c0_r1_states/moonshot__kimi-k3.1-pro/shared_failed_r1_states.jsonl",
+      "stage_c_h1_recheck_v3_kimi/CONTROL_PROTOCOL.json",
+      "stage_c_h1_recheck_v3_kimi/h1_staged_diagnostics/raw_flat/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_kimi/h1_staged_diagnostics/staged_clustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_kimi/h1_staged_diagnostics/staged_unclustered/moonshot__kimi-k3.1-pro/thesis_agent.jsonl",
+      "stage_c_h1_recheck_v3_kimi/h2a_patch_protocol/moonshot__kimi-k3.1-pro/shared_path_c_states.jsonl",
+      "stage_c_h1_recheck_v3_kimi/h2b_content_guard/H2B_OFFLINE_COUNTERFACTUAL.json",
+      "stage_c_h1_recheck_v3_kimi/STAGE_C_CONTROLS_REPORT.json"
+    ]
   }
 }

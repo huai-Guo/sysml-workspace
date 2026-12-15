@@ -29,6 +29,7 @@
       "next_accepted": 26,
       "next_valid": 26,
       "final_valid": 32,
+      "proto_or_scope_reject": 1,
       "avg_output_tokens": 1010.1
     },
     "whole_file": {
@@ -36,6 +37,7 @@
       "next_accepted": 25,
       "next_valid": 24,
       "final_valid": 28,
+      "narrow_proto_or_scope_reject": 1,
       "proto_or_scope_reject": 1,
       "avg_output_tokens": 1161.8
     },
@@ -44,7 +46,8 @@
       "next_accepted": 23,
       "next_valid": 23,
       "final_valid": 31,
-      "proto_or_scope_reject": 3,
+      "proto_or_scope_reject": 5,
+      "narrow_proto_or_scope_reject": 3,
       "avg_output_tokens": 383.7
     }
   },

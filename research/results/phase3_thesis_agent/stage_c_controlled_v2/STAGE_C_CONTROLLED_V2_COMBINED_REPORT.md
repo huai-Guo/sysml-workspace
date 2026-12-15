@@ -26,9 +26,9 @@
 
 | Protocol | Next-Step Accepted | Next-Step Valid | Final Valid | Proto/Scope Reject | Avg Out Tokens |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `whole_file_basic` | 26/46 (56.5%) | 26/46 (56.5%) | **32/46 (69.6%)** | 0 | **1010.1** |
+| `whole_file_basic` | 26/46 (56.5%) | 26/46 (56.5%) | **32/46 (69.6%)** | 1 | **1010.1** |
 | `whole_file` | 25/46 (54.3%) | 24/46 (52.2%) | **28/46 (60.9%)** | 1 | **1161.8** |
-| `block_patch` | 23/46 (50.0%) | 23/46 (50.0%) | **31/46 (67.4%)** | 3 | **383.7** |
+| `block_patch` | 23/46 (50.0%) | 23/46 (50.0%) | **31/46 (67.4%)** | 5 | **383.7** |
 
 - `block_patch` vs `whole_file` (Final Valid): +0.0703 (95% CI [-0.0156, +0.1797])
 - `block_patch` vs `whole_file_basic` (Final Valid): -0.0547 (95% CI [-0.1953, +0.0703])

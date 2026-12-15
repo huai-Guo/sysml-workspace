@@ -1,8 +1,10 @@
 # Offline Cross-Round Defect Evolution & Engineering Calibration Report (`split1_dev_diag`)
 
-> **Zero-API-cost offline analysis** synthesizing `stage_c_controlled_v2` (300 traj/arm), Step 3.6 layered package-scope followup (22 pairs), and Step 3.7 clean post-fix paired trajectories (`qwen4-max` 49/49 complete, `kimi-k3.1-pro` 34/44 clean).
+> **100% reproducible from committed Git archives** (`stage_c_controlled_v2_raw.tar.xz`, `stage_c_pkg_scope_followup_raw.tar.xz`, `stage_c_h1_recheck_v3_partial_raw.tar.xz`; 0 API calls).
 
-## 1. H1 Mechanistic Finding: Syntax-Load Stratification (`stage_c_controlled_v2`, `N=183` Failed R1)
+## 1. Exploratory H1 Syntax-Load Stratification (`stage_c_controlled_v2`)
+
+> **Methodological caveat**: The R1 syntax-error stratification below is an **exploratory post-hoc analysis**; requirement-clustered 95% CIs cross zero and final-CSR sign is sensitive to the heavy-syntax cutoff (`>=3/4/5/6`).
 
 | R1 Stratum | N | `raw_flat` R2 Clear / Final | `staged_unclustered` R2 Clear / Final | `staged_clustered` R2 Clear / Final |
 | :--- | :---: | :---: | :---: | :---: |
@@ -10,30 +12,33 @@
 | Low Syntax (1–3 errors) | 53 | 43/53 / **41/53 (77.4%)** | 42/53 / **34/53 (64.2%)** | 39/53 / **33/53 (62.3%)** |
 | Heavy Syntax (≥4 errors) | 70 | 36/70 / **42/70 (60.0%)** | 45/70 / **45/70 (64.3%)** | 45/70 / **42/70 (60.0%)** |
 
+### Requirement-Clustered Bootstrap Effects (`staged_unclustered - raw_flat`, 5,000 draws, seed 42)
+- All syntax-blocked starts (`N=123`, `56` reqs) R2 syntax clear: **`+4.32 pp`**, 95% CI `[-5.21, +13.54]`.
+- All starts (`N=300`, `75` reqs) final CSR@4: **`-2.00 pp`**, 95% CI `[-6.33, +2.00]`.
+- Exploratory heavy syntax (`≥4`, `N=70`) R2 clear: `+11.81 pp` `[-0.93, +24.31]`; final: `+8.33 pp` `[-6.48, +23.61]`.
+- Exploratory low syntax (`1–3`, `N=53`) final: `-8.80 pp` `[-23.61, +6.48]`.
+- Cutoff sensitivity on final net wins (`staged_unclustered - raw_flat`): `≥3` (N=92): `+0`, `≥4` (N=70): `+3`, `≥5` (N=52): `-2`, `≥6` (N=42): `-2`.
+
 ### Discordant Pair Autopsy (`raw_flat` vs `staged_unclustered`)
-- **`raw_flat` PASS & `staged_unclustered` FAIL**: `23` cases (`>=20%` modeling statement drop in winning `raw_flat`: `0/23`). Loser rejections: `{'no_compile_progress': 24, 'static_progress_unverified': 6, 'out_of_scope_modification': 4, 'ambiguous_authorization_scope': 3, 'patch_target_out_of_scope': 3, 'unbalanced_braces': 3, 'extraction_failed': 1}`.
-- **`staged_unclustered` PASS & `raw_flat` FAIL**: `17` cases (`>=20%` modeling statement drop in winning `staged_unclustered`: `0/17`). Loser rejections: `{'no_compile_progress': 23, 'static_progress_unverified': 9, 'ambiguous_authorization_scope': 1, 'out_of_scope_modification': 3}`.
-- **Mechanistic insight**: Under a tight 4-request budget, hiding semantic diagnostics in R2 accelerates syntax recovery on heavy-cascade inputs (4/4 model sweep on R2 syntax clear), but on low-syntax mixed inputs (1–3 syntax + few independent semantic errors) `raw_flat` occasionally clears both in a single R2 call.
+- **`raw_flat` PASS & `staged_unclustered` FAIL**: `23` cases across all 183 failed R1 (`by_stratum={'heavy_syntax_4_plus': 9, 'low_syntax_1_to_3': 10, 'syntax_0_semantic_only': 4}`; `>=20%` modeling statement drop: `0/23`, low-syntax subset `0/10`).
+- **`staged_unclustered` PASS & `raw_flat` FAIL**: `17` cases (`>=20%` modeling statement drop: `0/17`).
 
-## 2. Post-Fix Step 3.6 & Step 3.7 Evidence (Layered Package-Level Scope Live)
+## 2. Step 3.6 Followup & Archived Step 3.7 Partial Recheck
 
-- **Step 3.6 (22 early-abort pairs, original remaining budget)**: **14/22 (63.6%)** recovered valid (`0` transport errors, `21/22` `scope_enforced=True`, `0` remaining `ambiguous_authorization_scope_retained`).
-- **Step 3.7 Clean Paired Post-Fix Overlap (`0` ambiguous aborts across all completed records)**:
-  - `qwen4-max` (`N=49/49` clean paired, R1 valid `26/75`, syn-blocked `30`): `staged_unclustered` R2 clear **22/30**, repaired **34/49** vs `staged_clustered` R2 clear **20/30**, repaired **35/49**.
-  - `moonshot/kimi-k3.1-pro` (`N=34/44` clean paired, R1 valid `31/75`, syn-blocked `23`): `staged_unclustered` R2 clear **17/23**, repaired **23/34** vs `staged_clustered` R2 clear **17/23**, repaired **22/34**.
-  - **Selection decision (pre-declared rule)**: `staged_clustered` shows no consistent gain over `staged_unclustered` on either R2 syntax clear or final repair; lock **`controlled_v2_unclustered` (`diagnostic_mode='staged_unclustered'`)** as the simpler full-system default and retain `staged_clustered` as an ablation/negative result.
+- **Step 3.6 (`22` early-abort model–sample pairs across 14 requirements, original remaining budget)**: **14/22 (63.6%)** compiled valid (13/21 under `scope_enforced=True`, 1/1 under `fallback_unscoped`; 5 scope/sibling rejections across 37 calls).
+- **Step 3.7 Partial Archive (`stage_c_h1_recheck_v3_partial_raw.tar.xz`)**: ran on commit `48e07ce` (package-auth fix live; **prior to online `target_progress` upgrade**; Kimi interrupted by HTTP 403):
+  - `qwen4-max` (`scope_guard=a2988eabcf4e`, `N=49/49` clean paired, R1 valid `26/75`, syn-blocked `30`): `staged_unclustered` R2 clear **22/30**, repaired **34/49** vs `staged_clustered` R2 clear **20/30**, repaired **35/49**.
+  - `moonshot/kimi-k3.1-pro` (`scope_guard=a2988eabcf4e`, `N=34/44` clean paired, R1 valid `31/75`, syn-blocked `23`): `staged_unclustered` R2 clear **17/23**, repaired **23/34** vs `staged_clustered` R2 clear **17/23**, repaired **22/34**.
 
-## 3. Offline Counterfactual Audit of the `target_progress` Three-Part Fix
+## 3. Offline Counterfactual Re-Evaluation of Current `target_progress` (With Member-Loss Anti-Cheat Guard)
 
-- **Root cause fixed in `scope_guard.py`**: Old `target_progress` required quoted symbol `k[3]` (blind to unquoted Pilot semantic diagnostics), restricted scopes to `block_sha256` (blind to `pkg:<PkgName>` package-level diagnostics), and required strict zeroing `not after[k]` (blind to partial multiset reductions).
-- **Replay across all `118` historical `static_progress_unverified` rejections (v2 + v3 + Step 3.6)**:
-  - **Clean zero-regression progress rescued**: **`50/118 (42.4%)`** (including `qwen/dev_src04_086` `526 -> 2` errors and `kimi/dev_src04_081` `18 -> 1` errors).
-  - **True regressions (`new_in_edits > 0`) still strictly blocked**: **`68/118 (57.6%)`**.
-  - **Remaining unverified blind spots**: **`0/118`**.
-- **Historical `STAGE_C_PROTOCOL_AUDIT` locatable Path C starts (`block_patch`)**: **`23/66 (34.8%) -> 66/66 (100.0%)`**.
+> **Scope & Interpretation**: Candidate-level offline re-evaluation on fixed historical `static_progress_unverified` candidates (does NOT simulate downstream rounds or prove absence of all semantic defects). Reclassified candidates satisfy: `resolved > 0`, `new_in_edits == 0` under current diagnostic identity keys, and `member_loss_in_edits == {}`.
 
-## 4. Ready-to-Resume Queue Once API Balance Is Restored
-
-1. Optional Step 3.7 tail (only `28` `raw_flat` on Qwen + `10` `staged_unclustered` + `44` `raw_flat` on Kimi; note if re-run after `target_progress` fix, use a fresh dir to keep `CONTROL_PROTOCOL.json` code hash clean).
-2. **Step 4 — 7-Model Full-System Development Comparison (`split1_dev_diag`, 75 samples)**: run `python -m research.thesis_agent.agent --split split1_dev_diag --ablation controlled_v2_unclustered ...` (with D4 ON, extracting paired D4-OFF from native `first_valid_round` / `first_valid_topology`) against verified historical Phase 2 `vanilla_gcr`.
-3. **Parallel Human Dual-Blind Review**: score exported external packets in `review-local/{h2b_review,h3_review}` via `paired_review.py` before Gate 4 freeze.
+| Source Group | Historical Rejects | Reclassified Progress (Pairs / Reqs) | Still Blocked: `new_in_edits` | Still Blocked: `member_loss` | Still Blocked: Unverified |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `v2` H1 3 arms | 64 | **15** (7 pairs / 4 reqs) | 43 | 6 | 0 |
+| Step 3.6 pkg followup | 10 | **7** (4 pairs / 4 reqs) | 2 | 1 | 0 |
+| `v3` partial Qwen/Kimi | 44 | **13** (6 pairs / 6 reqs) | 23 | 8 | 0 |
+| `v2` H2a + `no_content_guard` | 37 | **9** (2 pairs / 2 reqs) | 23 | 5 | 0 |
+| **3-source subset (H1 + followup + v3)** | **118** | **35** (16 pairs / 12 reqs) | **68** | **15** | **0** |
+| **All 4 archived sources combined** | **155** | **44** (16 pairs / 12 reqs) | **91** | **20** | **0** |

@@ -89,4 +89,12 @@ def test_target_cannot_be_cleared_by_deleting_the_block_or_moving_the_error():
     before = with_errors(["Gone", "Remain"])
     assert target_progress(before, snapshot("package P;"))["resolved"] == 0
     assert decide(before, with_errors(["NewType"]))["reason"] == "static_progress_unverified"
-    assert decide(before, with_errors(["Remain"]))["reason"] == "semantic_errors_reduced"
+    # Dropping member `x1` to reduce error count MUST be rejected by member_loss_in_edits anti-cheat
+    assert decide(before, with_errors(["Remain"]))["reason"] == "static_progress_unverified"
+    # Genuinely fixing `x0: Gone` -> `x0: Ok` while preserving both members `x0` and `x1` is accepted
+    fixed_src = "package P { part def A { part x0: Ok; part x1: Remain; } }"
+    fixed = snapshot(
+        fixed_src,
+        [SysMLDiagnostic("error", "semantic", "Couldn't resolve reference to Type 'Remain'", offset=fixed_src.index("Remain"))],
+    )
+    assert decide(before, fixed)["reason"] == "semantic_errors_reduced"

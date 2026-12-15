@@ -30,6 +30,23 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def sha256_lf_normalized(path: Path) -> str:
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def _cohen_kappa_from_pairs(pairs: list[tuple[str, str]]) -> tuple[float, float | None]:
+    n = len(pairs)
+    if n == 0:
+        return 0.0, None
+    a = Counter(x for x, _ in pairs)
+    b = Counter(y for _, y in pairs)
+    po = sum(1 for x, y in pairs if x == y) / n
+    pe = sum(a[k] * b[k] for k in a) / (n * n)
+    kappa = (po - pe) / (1.0 - pe) if pe < 1.0 else None
+    return po, kappa
+
+
 def parse_blind_pair_text(text: str) -> tuple[str, str, str]:
     """Split a blind reviewer packet into (requirement, code_A, code_B)."""
     m_a = re.search(r"(?m)^## A\s*$", text)
@@ -107,6 +124,8 @@ async def run_pilot_ast_crosscheck(
 
             before_covered = [k for k, v in ev["before"].items() if v["status"] == "covered"]
             after_covered = [k for k, v in ev["after"].items() if v["status"] == "covered"]
+            before_unver = [k for k, v in ev["before"].items() if v["status"] == "unverifiable"]
+            after_unver = [k for k, v in ev["after"].items() if v["status"] == "unverifiable"]
             results[pid] = {
                 "before_valid": bool(st_before.valid),
                 "after_valid": bool(st_after.valid),
@@ -116,6 +135,8 @@ async def run_pilot_ast_crosscheck(
                 "after_semantic_errors": int(st_after.semantic_errors),
                 "before_covered": _split_keys(before_covered, "before"),
                 "after_covered": _split_keys(after_covered, "after"),
+                "before_unverifiable_count": len(before_unver),
+                "after_unverifiable_count": len(after_unver),
                 "loss": _split_keys(ev["loss"], "before"),
                 "at_risk": _split_keys(ev["at_risk"], "before"),
                 "gain": _split_keys(ev["gain"], "after"),
@@ -130,19 +151,20 @@ async def run_pilot_ast_crosscheck(
 
 def build_markdown(report: dict) -> str:
     lines: list[str] = []
-    lines.append("# H2b 外部异构大模型双盲评测与 Pilot-AST 交叉核验报告")
+    lines.append("# H2b 外部异构大模型平行盲评与 Pilot-AST 交叉核验报告（首轮原始留痕）")
     lines.append("")
-    lines.append("> **方法学口径声明**：")
-    lines.append("> 1. 本次评测为**外部异构前沿大模型独立闭卷双盲评测**（Rater 1: ChatGPT Web；Rater 2: Gemini Web），用于对 H2b 候选对进行语义保真度独立标定；该结果**不等同于人类双评**，论文与汇报中将始终明确区分。")
-    lines.append("> 2. 样本集合为 `stage_c_controls`（共 1,357 个候选对）的**分层抽样**（`N=38`：`trigger=2`、`decrease=12`、`masked=12`、`no_count_warning=12`）。**不可将 38 对的未加权合并比例直接解释为全量候选对总体发生率**；所有结论均按分层汇报。")
-    lines.append("> 3. 盲评阶段双评委仅见匿名化 `## A` / `## B` 源码与书面需求，严禁联网与外部工具；全部 38/38 对收集并校验完成后才执行解盲。H3 盲评数据包与映射表保持完全未触碰与密封状态。")
+    lines.append("> **方法学口径与已知交付异常声明**：")
+    lines.append("> 1. 本次评测为**两个异构 Web 大模型对匿名 A/B 材料的平行评审**（Rater 1: ChatGPT Web；Rater 2: Gemini Web，按闭卷规程执行，但过程独立性无外部服务端签名留痕），**明确区别于人类双评**。")
+    lines.append("> 2. 样本集合为 `stage_c_controls`（原报告 1,357 候选；当前可回放 1,356、符合抽样条件 1,351、含 1,002 个独特文本三元组）的**分层抽样**（`N=38`：`trigger=2`、`decrease=12`、`masked=12`、`no_count_warning=12`）。**不可将 38 对的未加权比例外推为总体发生率、总漏检率或误拒率**。")
+    lines.append("> 3. **已知字符交付异常（首轮保留、不静默改写）**：事后独立审核（`audit-72e89dc/text_checks.csv`）发现，因首轮单题导出文件为未加代码围栏的 `.md`，成对星号（`::*`、`/* */`、`[0..*]`、`[1..*]`）在进入 Gemini 网页端时被按 Markdown 斜体规则剥离，导致 Gemini 在 **18/38 对**中的部分星号证据与归档源码矛盾（其中 5 对落在 10 对宽口径共识提示内）。本报告**完整保留首轮原始评分不删改**；所有结论仅作案例发现，不用于校准门禁，后续须在纯文本 `.txt` + 代码围栏无损交付链下重新验证。")
+    lines.append("> 4. H3 盲评数据包与映射表保持完全未触碰与密封状态。")
     lines.append("")
-    lines.append("## 1. 复现与校验指纹（SHA-256）")
+    lines.append("## 1. 复现与校验指纹（原始字节 & 规范化 LF SHA-256）")
     lines.append("")
-    lines.append("| 证据文件 | SHA-256 (前16位) |")
-    lines.append("|---|---|")
-    for name, digest in report["artifact_sha256"].items():
-        lines.append(f"| `{name}` | `{digest[:16]}` |")
+    lines.append("| 证据文件 | 原始字节 SHA-256 (前16位) | 规范化 LF SHA-256 (前16位) |")
+    lines.append("|---|---|---|")
+    for name, digests in report["artifact_sha256"].items():
+        lines.append(f"| `{name}` | `{digests['raw'][:16]}` | `{digests['lf'][:16]}` |")
     lines.append("")
     lines.append("复现盲评一致性命令（零外部依赖）：")
     lines.append("```bash")
@@ -154,8 +176,8 @@ def build_markdown(report: dict) -> str:
     lines.append("")
     lines.append("## 2. 双评一致性与分歧分解（N = 38 对 / 152 维度判定）")
     lines.append("")
-    lines.append("| 维度 | 6 标签严格一致率 | Cohen's κ | 合并 `equal/NA` 后方向一致率 | ChatGPT 分布 (解盲后) | Gemini 分布 (解盲后) |")
-    lines.append("|---|---:|---:|---:|---|---|")
+    lines.append("| 维度 | 6 标签严格一致率 | 盲态 A/B κ | 解盲前/后 κ | 合并 `equal/NA` 后相同率 | ChatGPT 分布 (解盲后) | Gemini 分布 (解盲后) |")
+    lines.append("|---|---:|---:|---:|---:|---|---|")
     for d in DIMS:
         v = report["per_dimension_unblinded"][d]
         nc = report["neutral_collapsed_agreement"][d]
@@ -163,12 +185,13 @@ def build_markdown(report: dict) -> str:
         gm_s = ", ".join(f"{k}:{val}" for k, val in sorted(v["gemini"].items()))
         lines.append(
             f"| `{d}` | {v['agreement']*100:.1f}% ({round(v['agreement']*38)}/38) | "
-            f"**{v['kappa']:.3f}** | {nc['rate']*100:.1f}% ({nc['n_match']}/38) | {cg_s} | {gm_s} |"
+            f"**{v['blind_ab_kappa']:.3f}** | **{v['unblinded_before_after_kappa']:.3f}** | "
+            f"{nc['rate']*100:.1f}% ({nc['n_match']}/38) | {cg_s} | {gm_s} |"
         )
     lines.append("")
     dt = report["disagreement_taxonomy"]
     lines.append(
-        f"- **全部 152 次维度判定中仅 1 例反向冲突（`0.66%`）**：`PAIR_019` 的 `behavior`（ChatGPT 判改后 `analysis` 优，Gemini 判改前 `perform action` 优）。"
+        f"- **明确方向对决的反向冲突**：全部 152 格中双方均明确选择 A 或 B 的共 `{report['both_directional_cells']}` 格，其中反向冲突 **1 格（`PAIR_019` `behavior`，占明确方向格 `1/{report['both_directional_cells']}`、占全部 `1/152 = 0.66%`）**。"
     )
     lines.append(
         f"- **其余分歧类型**：`directional_vs_equal_or_NA={dt.get('directional_vs_equal_or_NA', 0)}`，"
@@ -179,15 +202,15 @@ def build_markdown(report: dict) -> str:
     lines.append("")
     lines.append("## 3. 按 H2b 分层解盲统计")
     lines.append("")
-    lines.append("> 口径定义：**回归（any-reg）** = 至少 1 个维度评为 `baseline_before` 或 `mixed`；**严格回归（strict-reg）** = 至少 1 个维度评为 `baseline_before`；**改进（imp）** = 至少 1 个维度评为 `candidate_after`。")
+    lines.append("> 口径定义：**宽口径潜在损失（any-reg）** = 至少 1 维评为 `baseline_before` 或 `mixed`；**严格方向退化（strict-reg）** = 至少 1 维评为 `baseline_before`；**双评明确无退化（clean-no-reg）** = 双方四维均无 `baseline_before`、`mixed` 且无 `unknown`（含 `unknown` 的对如 `PAIR_020` 单列）。注：`trigger` 层 2 例均来自同一需求 `dev_src04_010`，且仅 `PAIR_008`（宽口径 `mixed`）实际翻转了验收决定。")
     lines.append("")
-    lines.append("| 分层 (`stratum`) | 分层定义 | N | 双评共识改进 | 任一评委改进 | **双评共识回归 (含 mixed)** | **双评共识严格回归** | 任一评委回归 | **双评一致无回归** |")
+    lines.append("| 分层 (`stratum`) | 分层定义 | N | 双方报改进 | 双方宽口径退化 (含 mixed) | 双方严格退化 | 任一报退化 | 双方无退化 (不含 unknown) | 含 unknown 未报退化 |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     defs = {
-        "trigger": "`content_deletion_guard` 触发（全量 2/2）",
+        "trigger": "`content_deletion_guard` 触发（均来自 `dev_src04_010`，仅 1 例翻转决定）",
         "decrease": "存在家族计数下降且总语句数下降（未触守卫）",
         "masked": "存在家族计数下降但总语句数未降（增删抵消）",
-        "no_count_warning": "无任何家族计数下降",
+        "no_count_warning": "无指定家族计数下降（不含 `package`/`import_alias`/`other_stmt`）",
     }
     for st in ("trigger", "decrease", "masked", "no_count_warning"):
         v = report["by_stratum"][st]
@@ -195,46 +218,37 @@ def build_markdown(report: dict) -> str:
         lines.append(
             f"| `{st}` | {defs[st]} | {n} | "
             f"{v['both_raters_improvement_pairs']} ({v['both_raters_improvement_pairs']/n*100:.1f}%) | "
-            f"{v['any_rater_improvement_pairs']} ({v['any_rater_improvement_pairs']/n*100:.1f}%) | "
             f"**{v['both_raters_regression_pairs']} ({v['both_raters_regression_pairs']/n*100:.1f}%)** | "
             f"{v['both_raters_strict_regression_pairs']} ({v['both_raters_strict_regression_pairs']/n*100:.1f}%) | "
             f"{v['any_rater_regression_pairs']} ({v['any_rater_regression_pairs']/n*100:.1f}%) | "
-            f"**{v['both_raters_no_regression_pairs']} ({v['both_raters_no_regression_pairs']/n*100:.1f}%)** |"
+            f"**{v['both_raters_clean_no_regression_pairs']} ({v['both_raters_clean_no_regression_pairs']/n*100:.1f}%)** | "
+            f"{v['unknown_without_regression_pairs']} |"
         )
     lines.append("")
-    lines.append("## 4. Step 3 确定性 Pilot-AST 语义条款审计（`clause_change_audit`）在 38 对上的实证交叉核验")
+    lines.append("## 4. Step 3 确定性 Pilot-AST 语义条款审计（`clause_change_audit`）在 38 对上的交叉核验")
     lines.append("")
     ast_sum = report["pilot_ast_crosscheck_summary"]
     lines.append(f"- Pilot 固定版本：`{ast_sum['pilot_version']}`")
     lines.append(
-        f"- 38 对中，修改前/后 Pilot 编译通过数：改前 `{ast_sum['before_valid_pairs']}/38`，改后 `{ast_sum['after_valid_pairs']}/38`（多数 H2b 候选对处于未完全通过编译的中间修复轮次，此时仅有部分 AST 可用）。"
+        f"- 38 对中，修改前/后 Pilot 编译通过数：改前 `{ast_sum['before_valid_pairs']}/38`，改后 `{ast_sum['after_valid_pairs']}/38`；"
+        f"改前可判定义务 `{ast_sum['before_covered_obligations']}` / 不可判定 `{ast_sum['before_unverifiable_obligations']}`，"
+        f"改后可判定义务 `{ast_sum['after_covered_obligations']}`（分布于 `{ast_sum['after_pairs_with_covered']}` 对）/ 不可判定 `{ast_sum['after_unverifiable_obligations']}`。"
     )
     lines.append(
-        f"- `clause_change_audit` 检出确定性 `loss` 对数：`{ast_sum['pairs_with_loss']}/38`；检出 `at_risk` 对数：`{ast_sum['pairs_with_at_risk']}/38`；检出 `gain` 对数：`{ast_sum['pairs_with_gain']}/38`；`anchor_change` 变动对数：`{ast_sum['pairs_with_anchor_change']}/38`。"
-    )
-    lines.append(
-        f"- 在 **10 例双评共识语义回归** 中：`clause_change_audit` 检出 `loss` = `{ast_sum['consensus_reg_with_loss']}/10`，"
-        f"`loss_or_at_risk` = `{ast_sum['consensus_reg_with_loss_or_at_risk']}/10`，"
-        f"`anchor_change` = `{ast_sum['consensus_reg_with_anchor_change']}/10`。"
-    )
-    lines.append(
-        f"- 在 **23 例双评一致无回归** 中：`clause_change_audit` 误报 `loss` = `{ast_sum['consensus_noreg_with_loss']}/23`，"
-        f"`at_risk` = `{ast_sum['consensus_noreg_with_at_risk']}/23`，"
-        f"`anchor_change` = `{ast_sum['consensus_noreg_with_anchor_change']}/23`。"
+        f"- `clause_change_audit` 检出确定性 `loss / at_risk / gain`：`{ast_sum['pairs_with_loss']} / {ast_sum['pairs_with_at_risk']} / {ast_sum['pairs_with_gain']}`；"
+        f"`anchor_change` 名称线索变动对数：`{ast_sum['pairs_with_anchor_change']}/38`（宽口径双评退化组 `{ast_sum['consensus_reg_with_anchor_change']}/10` vs 其余 `{ast_sum['pairs_with_anchor_change'] - ast_sum['consensus_reg_with_anchor_change']}/28`）。"
     )
     lines.append("")
-    lines.append("### 机制解释（为什么 `clause_change_audit` 在 38 对 H2b 上输出 0 loss/0 gain）")
+    lines.append("### 机制解释（不可评价边界，非精度/召回率证据）")
     lines.append("")
     lines.append(
-        "1. **合法前提边界**：全部 38 个 H2b 候选对的修改前稿件均为未通过编译的中间修复态（`before_valid = 0/38`）。"
-        "`clause_change_audit` (`compare_evidence`) 为避免在残缺/报错 AST 上产生误报，仅对 `valid == True` 的完整语义图给出 `covered/missing` 确定判定，对未编译通过稿件一律保守置为 `unverifiable`；因此 `invalid -> invalid` 或 `invalid -> valid` 修复步不会产生确定性 `loss/gain`。"
+        "1. **不可评价原因**：在本批编译前修复候选中，由于前稿全部未通过编译（`before_valid = 0/38`，前稿全部 218 项义务记录为 `unverifiable`），缺少可判定的改前语义义务状态，确定性条款变化（`loss`/`gain`/`at_risk`）在本批**不可评价**；这里的零检出**不能**解释为精度、召回率或误报率证据。"
     )
     lines.append(
-        "2. **职责分工清晰**：这意味着 `clause_change_audit` 的主适用区间是 **`valid -> valid` 阶段（即 H3 / D4 编译后语义精修的防回归监测）**，而非编译前的中间语法/静态修复步；而在编译前的修复阶段（H2b），"
-        "`content_deletion_guard`（旧计数守卫）呈现“高精度（`trigger` 层 2/2 均为共识回归）、极低召回（遗漏 `masked` 4/12 与 `no_count_warning` 4/12 共 8/10 例共识回归）”，且不能通过简单调紧计数阈值修复（`decrease` 层 12/12 零回归、7/12 共识改进，调紧阈值将直接误杀合法精简）。"
+        "2. **适用阶段分工**：`clause_change_audit` 需双端有效且同义务/同投影可判定，因此其主适用场景是 **`valid -> valid` 阶段（如 H3/D4 编译后语义精修）**；而在编译前修复阶段（H2b），分层样本提示旧计数守卫存在结构性语义盲区，需要与无损交付链复验及人工/独立真值结合分析。"
     )
     lines.append(
-        "3. **残余风险定位**：在 17 对由非法转绿（`after_valid = True`）的候选对中，仍有 2 对（`PAIR_010`、`PAIR_015`）存在双评共识语义回归、1 对（`PAIR_013`）存在单评委回归；基于局部 AST 的 `anchor_change` 虽可作为人工复核线索（共识回归组 5/10 vs 无回归组 7/23），但不足以作为自动拒绝门槛。"
+        "3. **转绿样本残余风险**：在 17 对由非法转绿（`after_valid = True`）的候选对中，首轮评审有 2 对（`PAIR_010`、`PAIR_015`）双方提示潜在损失、1 对（`PAIR_013`）单方提示；基于局部 AST 的 `anchor_change` 可作人工复核线索，但不足以充当自动拒绝门槛。"
     )
     lines.append("")
     lines.append("## 5. 逐对完整解盲台账（38/38）")
@@ -304,12 +318,17 @@ def main() -> None:
     per_dim_unblind = {}
     dir_agree = {}
 
+    both_directional_cells = 0
     for d in DIMS:
         cg_c, gm_c, both_c = Counter(), Counter(), Counter()
+        unblind_pairs: list[tuple[str, str]] = []
         for pid in sorted(expected_ids):
             cl = unblind_map[pid]["candidate"]
             u_cg = map_label(cg[pid][d], cl)
             u_gm = map_label(gm[pid][d], cl)
+            unblind_pairs.append((u_cg, u_gm))
+            if u_cg in {"candidate_after", "baseline_before"} and u_gm in {"candidate_after", "baseline_before"}:
+                both_directional_cells += 1
             cg_c[u_cg] += 1
             gm_c[u_gm] += 1
             if u_cg == u_gm:
@@ -339,9 +358,11 @@ def main() -> None:
                     disagree_types["directional_vs_equal_or_NA"] += 1
                 else:
                     disagree_types["other"] += 1
+        _u_po, u_kappa = _cohen_kappa_from_pairs(unblind_pairs)
         per_dim_unblind[d] = {
             "agreement": round(agr[d]["agreement"], 6),
-            "kappa": round(agr[d]["kappa"], 6) if agr[d]["kappa"] is not None else None,
+            "blind_ab_kappa": round(agr[d]["kappa"], 6) if agr[d]["kappa"] is not None else None,
+            "unblinded_before_after_kappa": round(u_kappa, 6) if u_kappa is not None else None,
             "chatgpt": dict(cg_c),
             "gemini": dict(gm_c),
             "exact_consensus": dict(both_c),
@@ -363,6 +384,8 @@ def main() -> None:
         "any_rater_regression_pairs": 0,
         "any_rater_strict_regression_pairs": 0,
         "both_raters_no_regression_pairs": 0,
+        "both_raters_clean_no_regression_pairs": 0,
+        "unknown_without_regression_pairs": 0,
         "chatgpt": {d: Counter() for d in DIMS},
         "gemini": {d: Counter() for d in DIMS},
         "both_agree": {d: Counter() for d in DIMS},
@@ -402,8 +425,13 @@ def main() -> None:
             srec["any_rater_regression_pairs"] += 1
         if cg_sreg or gm_sreg:
             srec["any_rater_strict_regression_pairs"] += 1
+        has_unknown = any(v == "unknown" for v in cg_u.values()) or any(v == "unknown" for v in gm_u.values())
         if (not cg_reg) and (not gm_reg):
             srec["both_raters_no_regression_pairs"] += 1
+            if has_unknown:
+                srec["unknown_without_regression_pairs"] += 1
+            else:
+                srec["both_raters_clean_no_regression_pairs"] += 1
 
         pair_rows.append({
             "id": pid,
@@ -437,6 +465,8 @@ def main() -> None:
             "any_rater_regression_pairs": rec["any_rater_regression_pairs"],
             "any_rater_strict_regression_pairs": rec["any_rater_strict_regression_pairs"],
             "both_raters_no_regression_pairs": rec["both_raters_no_regression_pairs"],
+            "both_raters_clean_no_regression_pairs": rec["both_raters_clean_no_regression_pairs"],
+            "unknown_without_regression_pairs": rec["unknown_without_regression_pairs"],
             "chatgpt": {d: dict(rec["chatgpt"][d]) for d in DIMS},
             "gemini": {d: dict(rec["gemini"][d]) for d in DIMS},
             "both_agree": {d: dict(rec["both_agree"][d]) for d in DIMS},
@@ -448,6 +478,11 @@ def main() -> None:
         "pilot_version": "0.63.1",
         "before_valid_pairs": sum(1 for r in pair_rows if r["pilot_ast"]["before_valid"]),
         "after_valid_pairs": sum(1 for r in pair_rows if r["pilot_ast"]["after_valid"]),
+        "before_covered_obligations": sum(r["pilot_ast"]["before_covered"]["total"] for r in pair_rows),
+        "before_unverifiable_obligations": sum(r["pilot_ast"]["before_unverifiable_count"] for r in pair_rows),
+        "after_covered_obligations": sum(r["pilot_ast"]["after_covered"]["total"] for r in pair_rows),
+        "after_unverifiable_obligations": sum(r["pilot_ast"]["after_unverifiable_count"] for r in pair_rows),
+        "after_pairs_with_covered": sum(1 for r in pair_rows if r["pilot_ast"]["after_covered"]["total"] > 0),
         "pairs_with_loss": sum(1 for r in pair_rows if r["pilot_ast"]["loss"]["total"] > 0),
         "pairs_with_at_risk": sum(1 for r in pair_rows if r["pilot_ast"]["at_risk"]["total"] > 0),
         "pairs_with_gain": sum(1 for r in pair_rows if r["pilot_ast"]["gain"]["total"] > 0),
@@ -477,14 +512,21 @@ def main() -> None:
             "Do not interpret unweighted pooled 38-pair percentages as population prevalence."
         ),
         "artifact_sha256": {
-            "blind_template_ids.csv": sha256_file(tpl_path),
-            "ratings_chatgpt.csv": sha256_file(cg_path),
-            "ratings_gemini.csv": sha256_file(gm_path),
-            "unblinding_map_completed_h2b.json": sha256_file(key_path),
-            "blind_pairs_h2b.tar.xz": sha256_file(arc_path),
+            "blind_template_ids.csv": {"raw": sha256_file(tpl_path), "lf": sha256_lf_normalized(tpl_path)},
+            "ratings_chatgpt.csv": {"raw": sha256_file(cg_path), "lf": sha256_lf_normalized(cg_path)},
+            "ratings_gemini.csv": {"raw": sha256_file(gm_path), "lf": sha256_lf_normalized(gm_path)},
+            "unblinding_map_completed_h2b.json": {"raw": sha256_file(key_path), "lf": sha256_lf_normalized(key_path)},
+            "blind_pairs_h2b.tar.xz": {"raw": sha256_file(arc_path), "lf": sha256_file(arc_path)},
         },
+        "known_delivery_anomaly": (
+            "Independent audit (audit-72e89dc/text_checks.csv) found 18 pairs where Gemini's evidence reported "
+            "missing '*' characters (::*, /* */, [0..*], [1..*]) due to unfenced .md prompt rendering. "
+            "First-round ratings are preserved verbatim for provenance; lossless .txt re-verification is required "
+            "before using H2b ratings for gate calibration."
+        ),
         "n_pairs": len(expected_ids),
         "n_dim_judgments": len(expected_ids) * len(DIMS),
+        "both_directional_cells": both_directional_cells,
         "disagreement_taxonomy": dict(disagree_types),
         "opposite_direction_conflicts": opposite_conflicts,
         "per_dimension_unblinded": per_dim_unblind,

@@ -247,6 +247,22 @@ def main() -> None:
                 h2a_agg[name]["final_valid"] += int(bool(rec["valid"]))
                 reason = str(st1.get("decision_reason") or "")
                 if any(k in reason for k in ("out_of_scope", "protocol", "protected_bytes", "boundary")):
+                    h2a_agg[name]["narrow_proto_or_scope_reject"] += 1
+                if any(
+                    k in reason
+                    for k in (
+                        "out_of_scope",
+                        "protocol",
+                        "protected_bytes",
+                        "boundary",
+                        "unbalanced_braces",
+                        "mismatched_block_name",
+                        "unauthorized_sibling",
+                        "unauthorized_import",
+                        "unauthorized_statement",
+                        "malformed_patch",
+                    )
+                ):
                     h2a_agg[name]["proto_or_scope_reject"] += 1
                 tok = rec.get("total_output_tokens")
                 if isinstance(tok, (int, float)):

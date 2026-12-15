@@ -28,6 +28,7 @@ from research.thesis_agent.diagnostics import (
 )
 from research.thesis_agent.patch_engine import (
     build_authorization_plan,
+    extract_depth0_statements,
     find_package_import_slots,
     verify_candidate_boundaries,
     verify_protected_utf8_bytes,
@@ -912,14 +913,41 @@ def _package_sha256_map(source: str) -> dict[str, str]:
     }
 
 
+def _scope_member_names(source: str) -> dict[str, Counter[str]]:
+    """Map uniquely-named block and package scopes to their direct depth-1 declared member names."""
+    if not source.strip():
+        return {}
+    all_spans = scan_sysml_blocks(source)
+    block_spans = [s for s in all_spans if s.kind != "Package" and s.is_block]
+    pkg_spans = [s for s in all_spans if s.kind == "Package" and s.is_block]
+    b_counts = Counter(s.qualified_name for s in block_spans)
+    p_counts = Counter(s.qualified_name for s in pkg_spans)
+
+    out: dict[str, Counter[str]] = {}
+    for sp, key in (
+        [(s, s.qualified_name) for s in block_spans if b_counts[s.qualified_name] == 1]
+        + [(s, f"pkg:{s.qualified_name}") for s in pkg_spans if p_counts[s.qualified_name] == 1]
+    ):
+        txt = sp.slice_text(source)
+        open_idx = txt.find("{")
+        close_idx = txt.rfind("}")
+        if open_idx == -1 or close_idx <= open_idx:
+            out[key] = Counter()
+            continue
+        body = txt[open_idx + 1 : close_idx]
+        stmts = extract_depth0_statements(body)
+        out[key] = Counter(st["name"] for st in stmts if st["name"])
+    return out
+
+
 def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
     """Use the same pre-edit, locatable static errors for all H1 arms.
 
     Tracks both uniquely-scoped non-Package blocks (`block_sha256`) and uniquely-scoped
     Package containers (`pkg:<PkgName>`), including semantic diagnostics without quoted
     target symbols (`k[1] or k[2] or k[3]`), and credits multiset error reduction only
-    while the owning block/package still exists in `cand` and no new error is introduced
-    inside edited scopes.
+    while the owning block/package AND its direct declared member identities still exist
+    in `cand` and no new error is introduced inside edited scopes.
     """
     def errors(snap):
         return diagnostic_identity_counter(snap.source, snap.diagnostics)
@@ -927,8 +955,18 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     before, after = errors(best), errors(cand)
     best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
     cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
+    best_members = _scope_member_names(best.source)
+    cand_members = _scope_member_names(cand.source)
 
-    # No credit for disappearing declarations/packages, anonymous empty errors, or parser failure.
+    member_loss_in_edits: dict[str, list[str]] = {}
+    for sc, old_hash in best_scopes.items():
+        if sc in cand_scopes and cand_scopes[sc] != old_hash:
+            lost = best_members.get(sc, Counter()) - cand_members.get(sc, Counter())
+            if lost:
+                member_loss_in_edits[sc] = sorted(lost.elements())
+
+    # No credit for disappearing declarations/packages, disappearing members inside an edited scope,
+    # anonymous empty errors, or parser failure.
     targets = {
         k
         for k in before
@@ -936,7 +974,9 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     }
     comparable = {k for k in targets if k[4] in cand_scopes}
     resolved_count = sum(
-        before[k] - after[k] for k in comparable if after[k] < before[k]
+        before[k] - after[k]
+        for k in comparable
+        if after[k] < before[k] and k[4] not in member_loss_in_edits
     )
     new_in_edits = sum(
         cnt
@@ -948,6 +988,7 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
         "unmatched": sum(before[k] for k in targets - comparable),
         "resolved": resolved_count if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
         "new_in_edits": new_in_edits,
+        "member_loss_in_edits": member_loss_in_edits,
     }
 
 
@@ -1251,7 +1292,7 @@ def evaluate_candidate_acceptance(
     if best.syntax_errors == 0 and cand.syntax_errors == 0 and cand.error_count < best.error_count:
         if config.controlled_v2:
             evidence = target_progress(best, cand)
-            if evidence["new_in_edits"] or not evidence["resolved"]:
+            if evidence["new_in_edits"] or evidence.get("member_loss_in_edits") or not evidence["resolved"]:
                 return {"accepted": False, "reason": "static_progress_unverified",
                         "details": evidence, "block_audit": block_audit}
         # Same-stage check: reject if a reliably-attributed text-changed block introduced new errors

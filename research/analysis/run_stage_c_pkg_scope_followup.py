@@ -65,6 +65,35 @@ def _arm_config(arm: str) -> ThesisAgentConfig:
     return ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False, diagnostic_mode="staged_clustered")
 
 
+def _verified_prior_http_attempts(rec: dict[str, Any]) -> int:
+    """Verify prior HTTP attempt count across nested agent_audit, per-round llm records, and budget_events."""
+    audit = rec.get("agent_audit") or {}
+    nested_total = audit.get("llm_http_attempts_total")
+    rounds = rec.get("rounds") or []
+    if nested_total is None or not rounds:
+        raise ValueError(f"Missing verified nested llm_http_attempts_total or rounds for {rec.get('sample_id')}")
+    nested_int = int(nested_total)
+    round_attempts = [
+        int((rd.get("llm") or {}).get("http_attempts"))
+        for rd in rounds
+        if (rd.get("llm") or {}).get("http_attempts") is not None
+    ]
+    if len(round_attempts) != len(rounds):
+        raise ValueError(f"Missing per-round llm.http_attempts for {rec.get('sample_id')}")
+    if sum(round_attempts) != nested_int:
+        raise ValueError(
+            f"Budget mismatch for {rec.get('sample_id')}: nested={nested_int} != sum(rounds)={sum(round_attempts)}"
+        )
+    events = audit.get("budget_events")
+    if isinstance(events, list) and events:
+        event_sum = sum(int(e.get("http_attempts", 1)) for e in events if isinstance(e, dict))
+        if event_sum != nested_int:
+            raise ValueError(
+                f"Budget mismatch for {rec.get('sample_id')}: nested={nested_int} != budget_events={event_sum}"
+            )
+    return nested_int
+
+
 def _collect_22_targets() -> list[dict[str, Any]]:
     chosen: dict[tuple[str, str], dict[str, Any]] = {}
     for model, (base, slug) in MODEL_DIRS.items():
@@ -82,7 +111,7 @@ def _collect_22_targets() -> list[dict[str, Any]]:
                     continue
                 key = (model, str(rec["sample_id"]))
                 if key not in chosen:
-                    used = int(rec.get("llm_http_attempts_total") or len(rec.get("rounds") or []))
+                    used = _verified_prior_http_attempts(rec)
                     chosen[key] = {
                         "model": model,
                         "sample_id": str(rec["sample_id"]),

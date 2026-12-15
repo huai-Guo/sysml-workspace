@@ -288,3 +288,144 @@ def test_target_progress_tracks_unquoted_multiset_and_package_level_diagnostics(
     assert prog_swap["new_in_edits"] == 1
     dec_swap = evaluate_candidate_acceptance(best=pb, cand=p_swap, route_info={}, config=cfg)
     assert dec_swap["accepted"] is False and dec_swap["reason"] == "static_progress_unverified"
+
+
+def test_package_statement_anti_smuggling_and_anti_deletion():
+    """Defend against all 4 package-level adversarial counterexamples from audit-72e89dc/challenge.log."""
+    cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+    src = (
+        "package P {\n"
+        "  part def Safe {}\n"
+        "  part p : Gone;\n"
+        "  part q : Gone;\n"
+        "}\n"
+    )
+    d1 = _diag_at(src, "part p : Gone;", "Couldn't resolve reference to Type 'Gone'.")
+    d2 = _diag_at(src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")
+    val = SysMLValidationResult(valid=False, diagnostics=(d1, d2))
+    plan = build_authorization_plan(source=src, val_result=val, config=cfg)
+    assert plan["plan_status"] == "scoped_patch_ready"
+    assert len(plan["target_spans"]) == 1
+    qname = next(iter(plan["target_spans"].keys()))
+
+    # 1. Deleting `part p : Gone;` inside merged span -> rejected
+    raw_del = f"<<<BLOCK {qname}>>>\npart q : Gone;\n<<<END>>>"
+    _, meta_del = apply_block_patch_plan(
+        original_source=src, raw_content=raw_del, plan=plan, patch_protocol="block_patch", truncated=False, controlled_v2=True
+    )
+    assert meta_del["ok"] is False and meta_del["reason"] == "unauthorized_statement_deletion"
+
+    # 2. Renaming `part q : Gone;` -> `part z : Gone;` -> rejected
+    raw_ren = f"<<<BLOCK {qname}>>>\npart p : Safe;\n  part z : Gone;\n<<<END>>>"
+    _, meta_ren = apply_block_patch_plan(
+        original_source=src, raw_content=raw_ren, plan=plan, patch_protocol="block_patch", truncated=False, controlled_v2=True
+    )
+    assert meta_ren["ok"] is False and meta_ren["reason"] == "unauthorized_sibling_declaration"
+
+    # 3. Smuggling `private import ScalarValues::*;` into non-import span -> rejected
+    raw_imp = f"<<<BLOCK {qname}>>>\nprivate import ScalarValues::*;\n  part p : Safe;\n  part q : Safe;\n<<<END>>>"
+    _, meta_imp = apply_block_patch_plan(
+        original_source=src, raw_content=raw_imp, plan=plan, patch_protocol="block_patch", truncated=False, controlled_v2=True
+    )
+    assert meta_imp["ok"] is False and meta_imp["reason"] == "unauthorized_import_patch"
+
+    # 4. Smuggling unauthorized sibling `part def Surprise {}` -> rejected
+    raw_sib = f"<<<BLOCK {qname}>>>\npart def Surprise {{}}\n  part p : Safe;\n  part q : Safe;\n<<<END>>>"
+    _, meta_sib = apply_block_patch_plan(
+        original_source=src, raw_content=raw_sib, plan=plan, patch_protocol="block_patch", truncated=False, controlled_v2=True
+    )
+    assert meta_sib["ok"] is False and meta_sib["reason"] == "unauthorized_sibling_declaration"
+
+    # 5. Same 4 exploits attempted via whole_file protocol MUST also fail verify_candidate_boundaries
+    for bad_repl, expected_err in [
+        ("part q : Gone;", "unauthorized_statement_deletion"),
+        ("part p : Safe;\n  part z : Gone;", "unauthorized_sibling_declaration"),
+        ("private import ScalarValues::*;\n  part p : Safe;\n  part q : Safe;", "unauthorized_import_patch"),
+        ("part def Surprise {}\n  part p : Safe;\n  part q : Safe;", "unauthorized_sibling_declaration"),
+    ]:
+        cand_wf = src.replace("part p : Gone;\n  part q : Gone;", bad_repl)
+        _, meta_wf = apply_block_patch_plan(
+            original_source=src,
+            raw_content=f"```sysml\n{cand_wf}\n```",
+            plan=plan,
+            patch_protocol="whole_file",
+            truncated=False,
+            controlled_v2=True,
+        )
+        assert meta_wf["ok"] is False and meta_wf["reason"] == expected_err
+
+    # 6. Legitimate fix preserving both p and q -> accepted
+    raw_ok = f"<<<BLOCK {qname}>>>\npart p : Safe;\n  part q : Safe;\n<<<END>>>"
+    spliced_ok, meta_ok = apply_block_patch_plan(
+        original_source=src, raw_content=raw_ok, plan=plan, patch_protocol="block_patch", truncated=False, controlled_v2=True
+    )
+    assert meta_ok["ok"] is True
+    assert "part p : Safe;" in spliced_ok and "part q : Safe;" in spliced_ok
+
+
+def test_block_member_deletion_or_rename_gets_no_static_progress():
+    """Defend against the 2 block-level member-deletion/rename counterexamples from audit-72e89dc/challenge.log."""
+    cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+    src = (
+        "package P {\n"
+        "  part def Safe {}\n"
+        "  part def Outer {\n"
+        "    part p : Gone;\n"
+        "    part q : Gone;\n"
+        "  }\n"
+        "}\n"
+    )
+    d_p = _diag_at(src, "part p : Gone;", "Couldn't resolve reference to Type 'Gone'.")
+    d_q = _diag_at(src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")
+    best = _snap(src, [d_p, d_q], 1)
+
+    # 1. Deleting `part p : Gone;` inside Outer (errors 2 -> 1) -> MUST NOT get static progress
+    src_del = src.replace("    part p : Gone;\n", "")
+    cand_del = _snap(src_del, [_diag_at(src_del, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_del = target_progress(best, cand_del)
+    assert tp_del["resolved"] == 0
+    assert tp_del["member_loss_in_edits"] == {"P::Outer": ["p"]}
+    dec_del = evaluate_candidate_acceptance(best=best, cand=cand_del, route_info={}, config=cfg)
+    assert dec_del["accepted"] is False and dec_del["reason"] == "static_progress_unverified"
+
+    # 2. Replacing `part p : Gone; part q : Gone;` with `part z : Gone;` -> MUST NOT get static progress
+    src_ren = src.replace("    part p : Gone;\n    part q : Gone;\n", "    part z : Gone;\n")
+    cand_ren = _snap(src_ren, [_diag_at(src_ren, "part z : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_ren = target_progress(best, cand_ren)
+    assert tp_ren["resolved"] == 0
+    assert set(tp_ren["member_loss_in_edits"]["P::Outer"]) == {"p", "q"}
+    dec_ren = evaluate_candidate_acceptance(best=best, cand=cand_ren, route_info={}, config=cfg)
+    assert dec_ren["accepted"] is False and dec_ren["reason"] == "static_progress_unverified"
+
+    # 3. Legitimate partial fix (`part p : Safe; part q : Gone;`) -> accepted!
+    src_ok = src.replace("part p : Gone;", "part p : Safe;")
+    cand_ok = _snap(src_ok, [_diag_at(src_ok, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_ok = target_progress(best, cand_ok)
+    assert tp_ok["resolved"] == 1 and tp_ok["new_in_edits"] == 0 and not tp_ok["member_loss_in_edits"]
+    dec_ok = evaluate_candidate_acceptance(best=best, cand=cand_ok, route_info={}, config=cfg)
+    assert dec_ok["accepted"] is True and dec_ok["reason"] == "semantic_errors_reduced"
+
+
+def test_verified_prior_http_attempts_three_way_check():
+    """Verify followup budget collector reads nested agent_audit and rejects mismatches."""
+    import pytest
+    from research.analysis.run_stage_c_pkg_scope_followup import _verified_prior_http_attempts
+
+    good = {
+        "sample_id": "s1",
+        "rounds": [{"llm": {"http_attempts": 1}}, {"llm": {"http_attempts": 2}}],
+        "agent_audit": {
+            "llm_http_attempts_total": 3,
+            "budget_events": [{"http_attempts": 1}, {"http_attempts": 2}],
+        },
+    }
+    assert _verified_prior_http_attempts(good) == 3
+
+    mismatch = {
+        "sample_id": "s2",
+        "rounds": [{"llm": {"http_attempts": 1}}, {"llm": {"http_attempts": 1}}],
+        "agent_audit": {"llm_http_attempts_total": 3},
+    }
+    with pytest.raises(ValueError, match="Budget mismatch"):
+        _verified_prior_http_attempts(mismatch)
+

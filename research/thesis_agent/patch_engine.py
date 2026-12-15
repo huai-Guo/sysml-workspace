@@ -39,6 +39,94 @@ _MARKER_LINE_RE = re.compile(r"^\s*<<<\s*(BLOCK|IMPORTS|END)(?:\s+([^\r\n>]+?))?
 _IMPORT_STMT_RE = re.compile(
     r"^(?:(?:private|public)\s+)?import\s+[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z0-9_*]+)*\s*;$"
 )
+_ANY_IMPORT_STMT_RE = re.compile(r"^(?:(?:private|public|protected)\s+)?import\b")
+_DECL_STMT_RE = re.compile(
+    r"^(?:(?:#[A-Za-z_][A-Za-z0-9_:]*\s+)*)"
+    r"(?:(?:public|private|protected|abstract|variation|variant|individual|ref|"
+    r"in|out|inout|readonly|derived|constant|assert|not|perform|exhibit|include|"
+    r"satisfy|verify|allocate|end|subject|actor|objective|stakeholder|frame|"
+    r"assume|require|event|snapshot|timeslice)\s+)*"
+    r"(?P<kind>use\s+case|part|item|port|attribute|action|state|calc|constraint|"
+    r"requirement|concern|case|analysis|verification|connection|interface|"
+    r"allocation|flow|enum|occurrence|view|viewpoint|rendering|metadata|alias)\b"
+    r"(?P<is_def>\s+def\b)?"
+    r"(?:\s*<[^>]+>)?"
+    r"(?:\s*(?::>>|redefines|:>|subsets))?"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*|'[^']+')\b"
+)
+_BARE_ROLE_DECL_RE = re.compile(
+    r"^(?:(?:public|private|protected|abstract|readonly|derived|constant)\s+)*"
+    r"(?P<kind>ref|in|out|inout|end|subject|actor|objective|stakeholder|snapshot|timeslice|event)\b"
+    r"(?:\s*<[^>]+>)?"
+    r"(?:\s*(?::>>|redefines|:>|subsets))?"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*|'[^']+')\b"
+)
+_NON_NAME_KEYWORDS = frozenset({
+    "def", "to", "from", "of", "by", "about", "first", "then", "if", "else",
+    "connect", "bind", "flow", "allocate", "satisfy", "perform", "exhibit",
+    "include", "assert", "not", "true", "false", "null", "all",
+})
+
+
+def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
+    """Split a SysML code fragment at brace depth 0 into top-level statement records.
+
+    Each record carries `is_import`, `is_def`, `kind`, `name` (or None for anonymous/
+    connector statements), and `text` (stripped original text).
+    """
+    if not text or not text.strip():
+        return []
+    masked = _strip_comments_and_strings(text)
+    stmts: list[dict[str, Any]] = []
+    n = len(masked)
+    i = 0
+    while i < n:
+        while i < n and masked[i].isspace():
+            i += 1
+        if i >= n:
+            break
+        start = i
+        depth = 0
+        end = n
+        while i < n:
+            ch = masked[i]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth <= 0:
+                    end = i + 1
+                    i += 1
+                    break
+            elif ch == ";" and depth == 0:
+                end = i + 1
+                i += 1
+                break
+            i += 1
+        raw_stmt = text[start:end].strip()
+        masked_stmt = masked[start:end].strip()
+        if not masked_stmt:
+            continue
+        is_imp = bool(_ANY_IMPORT_STMT_RE.match(masked_stmt))
+        is_def = False
+        kind = ""
+        name: str | None = None
+        if not is_imp:
+            m = _DECL_STMT_RE.match(masked_stmt) or _BARE_ROLE_DECL_RE.match(masked_stmt)
+            if m:
+                cand_name = m.group("name")
+                if cand_name not in _NON_NAME_KEYWORDS:
+                    kind = " ".join(m.group("kind").split())
+                    is_def = bool(m.groupdict().get("is_def"))
+                    name = cand_name
+        stmts.append({
+            "is_import": is_imp,
+            "is_def": is_def,
+            "kind": kind,
+            "name": name,
+            "text": raw_stmt,
+        })
+    return stmts
 
 
 def _strip_comments_and_strings(source: str) -> str:
@@ -375,8 +463,10 @@ def _merge_adjacent_pkg_statements(
 def _is_valid_package_statement_replacement(
     replacement: str,
     locked_block_qnames: set[str] | None = None,
+    original_text: str | None = None,
 ) -> tuple[bool, str | None]:
-    """Validate that a package-level statement/declaration replacement is balanced and well-scoped."""
+    """Validate that a package-level statement/declaration replacement is balanced, well-scoped,
+    and neither smuggles unauthorized imports/siblings nor silently deletes original statements."""
     text = replacement.strip()
     if not text:
         return False, "empty_statement_replacement"
@@ -402,6 +492,25 @@ def _is_valid_package_statement_replacement(
         for s in spans:
             if s.depth == 0 and s.name in locked_leaf:
                 return False, "unauthorized_sibling_declaration"
+
+    repl_stmts = extract_depth0_statements(text)
+    if any(st["is_import"] for st in repl_stmts):
+        return False, "unauthorized_import_patch"
+
+    if original_text is not None:
+        orig_stmts = extract_depth0_statements(original_text)
+        orig_names = Counter(st["name"] for st in orig_stmts if st["name"])
+        repl_names = Counter(st["name"] for st in repl_stmts if st["name"])
+        # Reject any unauthorized new top-level sibling declaration or silent rename
+        if repl_names - orig_names:
+            return False, "unauthorized_sibling_declaration"
+        # Reject dropping any original named declaration from the editable package span
+        if orig_names - repl_names:
+            return False, "unauthorized_statement_deletion"
+        # Reject dropping statements inside a merged multi-statement span
+        if len(orig_stmts) > 1 and len(repl_stmts) < len(orig_stmts):
+            return False, "unauthorized_statement_deletion"
+
     return True, None
 
 
@@ -913,7 +1022,9 @@ def verify_candidate_boundaries(
                     )
                 continue
             if sp.get("kind") in _PKG_STMT_KINDS:
-                ok_st, st_err = _is_valid_package_statement_replacement(gap_text, locked_qnames)
+                ok_st, st_err = _is_valid_package_statement_replacement(
+                    gap_text, locked_qnames, original_text=sp.get("text")
+                )
                 if not ok_st:
                     return (
                         False,
@@ -1276,7 +1387,9 @@ def apply_block_patch_plan(
                     }
                 continue
             if sp.get("kind") in _PKG_STMT_KINDS:
-                ok_st, err_code = _is_valid_package_statement_replacement(repl, locked_qnames)
+                ok_st, err_code = _is_valid_package_statement_replacement(
+                    repl, locked_qnames, original_text=sp.get("text")
+                )
                 if not ok_st:
                     return "", {
                         "ok": False,
