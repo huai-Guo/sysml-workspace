@@ -1,6 +1,6 @@
 # SysML v2 需求保真修复算法与验收规范
 
-**开发版 1.2　2026-12-12**　配合[论文总指导](../../THESIS_GUIDE.md)使用。运行配置为 `controlled_v2`。本文件把已实现的判定、离线核查和待验证的假设分开。旧版 `full` 不会自动开启新版控制。复现历史行为还需使用对应旧提交。
+**开发版 1.3　2026-12-15**　配合[论文总指导](../../THESIS_GUIDE.md)使用。运行配置为 `controlled_v2` / `controlled_v2_unclustered`（默认开发全系统采用更简洁的 `staged_unclustered`，保留 `staged_clustered` 作消融对照）。本文件把已实现的判定、离线核查和待验证的假设分开。旧版 `full` 不会自动开启新版控制。复现历史行为还需使用对应旧提交。
 
 [开发交接](OFFLINE_HANDOFF.md)记录了新增的语义证据观察、H3 请求核算及七项离线复核。
 
@@ -63,6 +63,15 @@ B 与 C 的用户消息逐字相同，系统消息规定输出协议。C 返回�
 
 多目标声明含重复缩进时，先用唯一限定名找出各替换块，检查单块边界，再按原区间重建全文。只有重建结果与候选完全相同才采纳该证明。其他情形沿用边界验证。越权兄弟声明、修改保护区、格式失败与真实编译失败分别计数。边界通过不能证明块内需求保留。
 
+**多粒度分层包级授权（M4 修订）。** 针对包顶层语句报错（如 `satisfy`、`bind`、`attribute`、`flow`、`connection { ... }`、`snapshot { ... }`、`individual def` 等），避免一刀切早停或无保护放开全文，按诊断可定位粒度分层授权：
+
+| 诊断定位情形 | 授权与保护策略 |
+|---|---|
+| 缺失或非法 `offset`、重名块（`error_in_duplicate_block`）、归属包歧义 | 严格早停（`fallback_ambiguous_scope`），零新增请求保留前态 |
+| 唯一包内可精确界定的顶层分号语句（`PackageStatement`）或花括号声明（`PackageBracedStatement`） | 授权该精确语句/声明区间（相邻仅以空白分隔的报错语句合并为单区间），其余全部块与语句保持 UTF-8 保护区校验（`scope_enforced=True`） |
+| 包级语句报错与普通块报错混合 | 合并双方可写区间并保持 `scope_enforced=True`，所有健康块与未涉报错的同级包语句继续严格字节保护 |
+| 唯一包内但无法可靠划界（`unlocatable_package_statement`） | 记录细分原因并保守早停，不静默降级为无保护全文 |
+
 ## 03　保留、补全与独立评审
 
 ### M5 当前实际执行的门禁
@@ -75,7 +84,11 @@ B 与 C 的用户消息逐字相同，系统消息规定输出协议。C 返回�
 | 关键类别清空 | 约束与需求族或迁移与接续族从至少 2 条降到 0，且总降幅大于 15% | 新增无关内容可以抵消总降幅 |
 | 语句与实体同时减少 | n 至少为 5 且降幅大于 25%，前后无语法错误、实体数可观察且减少 | 数量相同也可能发生角色替换 |
 
-通过以上门禁后，未通过编译的前稿可由通过稿替代。仍未通过时接受语法减少或清除。若前后均无语法错误但仍有静态错误，则总错误须减少，至少一个原目标可定位且消解，改动块没有新增错误，并通过块退化检查。**当前仍有局限**，从未通过变为通过的候选可能删去必需声明。计数守卫不能独立证明需求保真。
+通过以上门禁后，未通过编译的前稿可由通过稿替代。仍未通过时接受语法减少或清除。若前后均无语法错误但仍有静态错误，则总错误须减少，至少一个原目标可定位且消解，改动块或改动包没有新增错误，并通过块退化检查。**`target_progress` 口径修订**：除带单引号符号名的块内报错外，同步纳入无单引号的 OMG Pilot 标准语义诊断（`k[1] or k[2] or k[3]`）、唯一包级作用域（`pkg:<PkgName>`）及同类错误多重集递减（`after[k] < before[k]`）；同时严格保留“删块/删包零计分”与“编辑作用域引入新错必拒”两条防作弊不变量。**当前仍有局限**，从未通过变为通过的候选可能删去必需声明。计数守卫不能独立证明需求保真。
+
+### M5-Observer 确定性语义证据通道（只观测不拒绝）
+
+在原有直接属性声明、两整数序关系与扁平动作流基础上，[structural_evidence.py](../thesis_agent/structural_evidence.py) 与 [behavior.py](../thesis_agent/behavior.py) 将领域无关的 Pilot-AST 检查器扩展至五类构造族：所有权与包含、端点与多重性、端口方向与共轭、约束执行（`assert`/`require`）、以及 `StateDefinition` 的 `TransitionUsage` 下一状态投影。义务提取仅依赖需求文本以保证前后稿键集稳定；改名、继承或不可定位情形保守记为 `unverifiable`；报告严格拆分**容器级存在证据（`named_container`）**与**非容器实质语义证据**。在经独立双评校准误拒率与漏检率之前，`clause_change_audit` 严格只观测记录，不接入在线拒绝。
 
 ### M6 当前补全与拟议的证据标准
 
@@ -104,19 +117,18 @@ B 与 C 的用户消息逐字相同，系统消息规定输出协议。C 返回�
 
 ### 离线复现顺序
 
-在仓库根目录准备后端依赖和 Pilot 0.63.1。以下命令不需要模型密钥。最后一条在原件缺失时预期返回非零状态。
+在仓库根目录准备后端依赖和 Pilot 0.63.1。以下命令不需要模型密钥，当前 7 项离线一致性校验（`verify_offline`）、140 项科研测试（4 项封存跳过）及 28 份七模型历史基线原件核验均已通过：
 
 ```bash
 export PYTHONPATH=backend/src:.
+python -m research.analysis.verify_offline
 python -m pytest -p research.analysis.rq1_pytest_guard research/tests -q
-python -m research.analysis.audit_stage_c_protocol
-python -m research.analysis.recheck_h2a
-python -m research.analysis.preflight_h2a
 python -m research.analysis.check_baseline_inputs
+python -m research.analysis.analyze_cross_round_defect_evolution
 ```
 
-1. [历史边界复核](../results/phase3_thesis_agent/H2A_BOUNDARY_RECHECK.json)覆盖 66 对起点。9 个旧误拒中的 8 个全文首候选可通过复核。撤回原 13.6 个百分点的优势判断。不能把 8 个直接补进最终通过数。
-2. [三组预检](../results/phase3_thesis_agent/H2A_PREFLIGHT.json)在 40 条需求、66 个模型与需求组合上构造 198 份提示并截获。实际请求为 0。只验证组间输入与原文边界，不评价新算法效果。
-3. 收到原件后先核对 7 个模型各 4 份文件的哈希、方法、模型标签和 75 个唯一 ID，再复算历史轨迹。仅换行差异单列。随后核实版本、重试与首轮复用，再重跑受影响的对照。验证和盲测保持封存。
+1. [历史边界复核](../results/phase3_thesis_agent/H2A_BOUNDARY_RECHECK.json)覆盖 66 对起点。9 个旧误拒中的 8 个全文首候选可通过复核。撤回原 13.6 个百分点的优势判断。
+2. [新版四模型受控重跑](../results/phase3_thesis_agent/stage_c_controlled_v2/STAGE_C_CONTROLLED_V2_COMBINED_REPORT.md)与[22 组包级早停补跑](../results/phase3_thesis_agent/stage_c_pkg_scope_followup/PKG_SCOPE_FOLLOWUP_REPORT.md)、[跨轮缺陷演化离线分析](../results/phase3_thesis_agent/CROSS_ROUND_DEFECT_EVOLUTION_REPORT.md)已完成并归档。
+3. 历史基线 28/28 原件已完成 SHA-256 核验与[重建审计](../results/offline_readiness/PHASE2_BASELINE_REBUILD_AUDIT.md)（`2,100` 条轨迹、`0` API 错误，注明历史早于逐轮 `http_attempts` 字段）。独立双评与冻结前七模型主实验完成后再进入留出验证与外部盲测。
 
 判定依据见[实现](../thesis_agent/scope_guard.py)与[阶段实验入口](../analysis/run_stage_c_controls.py)。研究进度、文献位置、对照和统计计划见[总指导](../../THESIS_GUIDE.md)。
