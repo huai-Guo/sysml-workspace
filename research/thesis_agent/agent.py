@@ -90,6 +90,7 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "no_scope_guard",
     "no_content_guard",
     "controlled_v2",
+    "controlled_v2_unclustered",
     "no_semantic_polish",
     "raw_flat_diag",
     "staged_unclustered_diag",

@@ -10,6 +10,11 @@ from research.thesis_agent.patch_engine import (
     build_authorization_plan,
     verify_candidate_boundaries,
 )
+from research.thesis_agent.scope_guard import (
+    build_candidate_snapshot,
+    evaluate_candidate_acceptance,
+    target_progress,
+)
 
 
 def _utf16_offset(source: str, needle: str) -> int:
@@ -216,3 +221,70 @@ def test_duplicate_block_and_missing_offset_still_strictly_abort():
     assert plan_no_off["plan_status"] == "fallback_ambiguous_scope"
     assert plan_no_off["fallback_reason"] == "unscoped_diagnostics_present"
     assert plan_no_off["unscoped_breakdown"]["missing_or_invalid_offset"] == 1
+
+
+def _snap(src: str, diags: list[SysMLDiagnostic], round_idx: int = 1):
+    return build_candidate_snapshot(
+        round_idx=round_idx,
+        source=src,
+        extracted_ok=True,
+        truncated=False,
+        val_result=SysMLValidationResult(valid=not diags, diagnostics=tuple(diags)),
+    )
+
+
+def test_target_progress_tracks_unquoted_multiset_and_package_level_diagnostics():
+    cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+
+    # 1. Unquoted Pilot semantic diagnostics + partial multiset reduction (2 -> 1)
+    src_b = (
+        "package P {\n"
+        "    connection def Link {\n"
+        "        end e1 : A [0..*];\n"
+        "        end e2 : B [0..*];\n"
+        "    }\n"
+        "}\n"
+    )
+    src_a = src_b.replace("end e1 : A [0..*];", "end e1 : A [1];")
+    d1 = _diag_at(src_b, "end e1 : A [0..*];", "End feature must have multiplicity 1")
+    d2 = _diag_at(src_b, "end e2 : B [0..*];", "End feature must have multiplicity 1")
+    d2_after = _diag_at(src_a, "end e2 : B [0..*];", "End feature must have multiplicity 1")
+    best = _snap(src_b, [d1, d2], 1)
+    cand = _snap(src_a, [d2_after], 2)
+    prog = target_progress(best, cand)
+    assert prog["targets"] == 2
+    assert prog["resolved"] == 1
+    assert prog["new_in_edits"] == 0
+    dec = evaluate_candidate_acceptance(best=best, cand=cand, route_info={}, config=cfg)
+    assert dec["accepted"] is True and dec["reason"] == "semantic_errors_reduced"
+
+    # 2. Package-level semantic errors reduced (2 -> 1) while Package still exists -> accepted
+    pkg_b = (
+        "package Top {\n"
+        "    part def Healthy {}\n"
+        "    satisfy r1 by bad1;\n"
+        "    satisfy r2 by bad2;\n"
+        "}\n"
+    )
+    pkg_a = pkg_b.replace("satisfy r1 by bad1;", "satisfy r1 by ok1;")
+    pd1 = _diag_at(pkg_b, "bad1", "Cannot override a binding feature value")
+    pd2 = _diag_at(pkg_b, "bad2", "Cannot override a binding feature value")
+    pd2_a = _diag_at(pkg_a, "bad2", "Cannot override a binding feature value")
+    pb, pa = _snap(pkg_b, [pd1, pd2], 1), _snap(pkg_a, [pd2_a], 2)
+    prog_pkg = target_progress(pb, pa)
+    assert prog_pkg["targets"] == 2 and prog_pkg["resolved"] == 1 and prog_pkg["new_in_edits"] == 0
+    assert evaluate_candidate_acceptance(best=pb, cand=pa, route_info={}, config=cfg)["accepted"] is True
+
+    # 3. Anti-cheat: deleting/renaming the enclosing Package MUST yield resolved == 0
+    pkg_renamed = pkg_a.replace("package Top", "package Other")
+    pr = _snap(pkg_renamed, [_diag_at(pkg_renamed, "bad2", "Cannot override a binding feature value")], 2)
+    assert target_progress(pb, pr)["resolved"] == 0
+
+    # 4. Anti-cheat: introducing a NEW error inside the edited Package MUST be rejected
+    pkg_new = pkg_a
+    p_new_err = _diag_at(pkg_new, "ok1", "Must reference a requirement.")
+    p_swap = _snap(pkg_new, [p_new_err], 2)
+    prog_swap = target_progress(pb, p_swap)
+    assert prog_swap["new_in_edits"] == 1
+    dec_swap = evaluate_candidate_acceptance(best=pb, cand=p_swap, route_info={}, config=cfg)
+    assert dec_swap["accepted"] is False and dec_swap["reason"] == "static_progress_unverified"

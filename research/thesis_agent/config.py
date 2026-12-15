@@ -58,6 +58,8 @@ class ThesisAgentConfig:
         key = preset.strip().lower()
         if key == "controlled_v2":
             return cls(controlled_v2=True)
+        if key == "controlled_v2_unclustered":
+            return cls(controlled_v2=True, diagnostic_mode="staged_unclustered")
         if key == "full":
             return cls()
         if key == "no_dynamic_pool0":

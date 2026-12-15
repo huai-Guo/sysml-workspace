@@ -71,45 +71,45 @@
     "by_arm": {
       "block_patch": {
         "accepted_valid_with_family_decrease": 14,
-        "accepted_with_static_target_cleared": 15,
+        "accepted_with_static_target_cleared": 45,
         "family_decrease": 19,
-        "locatable_static_starts_with_candidate": 23,
+        "locatable_static_starts_with_candidate": 66,
         "masked_decrease": 7,
         "replayed": 93,
         "unobservable_joint": 7
       },
       "no_content_guard": {
         "accepted_valid_with_family_decrease": 24,
-        "accepted_with_static_target_cleared": 16,
+        "accepted_with_static_target_cleared": 44,
         "family_decrease": 49,
-        "locatable_static_starts_with_candidate": 21,
+        "locatable_static_starts_with_candidate": 54,
         "masked_decrease": 18,
         "replayed": 297,
         "unobservable_joint": 166
       },
       "raw_flat": {
         "accepted_valid_with_family_decrease": 30,
-        "accepted_with_static_target_cleared": 18,
+        "accepted_with_static_target_cleared": 44,
         "family_decrease": 60,
-        "locatable_static_starts_with_candidate": 21,
+        "locatable_static_starts_with_candidate": 54,
         "masked_decrease": 21,
         "replayed": 294,
         "unobservable_joint": 177
       },
       "staged_clustered": {
         "accepted_valid_with_family_decrease": 28,
-        "accepted_with_static_target_cleared": 13,
+        "accepted_with_static_target_cleared": 43,
         "family_decrease": 56,
-        "locatable_static_starts_with_candidate": 21,
+        "locatable_static_starts_with_candidate": 55,
         "masked_decrease": 13,
         "replayed": 294,
         "unobservable_joint": 170
       },
       "staged_unclustered": {
         "accepted_valid_with_family_decrease": 28,
-        "accepted_with_static_target_cleared": 17,
+        "accepted_with_static_target_cleared": 44,
         "family_decrease": 52,
-        "locatable_static_starts_with_candidate": 22,
+        "locatable_static_starts_with_candidate": 55,
         "masked_decrease": 12,
         "rejected": 1,
         "replayed": 300,
@@ -117,10 +117,10 @@
       },
       "whole_file": {
         "accepted_valid_with_family_decrease": 15,
-        "accepted_with_static_target_cleared": 14,
+        "accepted_with_static_target_cleared": 36,
         "family_decrease": 22,
         "flips": 1,
-        "locatable_static_starts_with_candidate": 17,
+        "locatable_static_starts_with_candidate": 52,
         "masked_decrease": 5,
         "rejected": 1,
         "replayed": 78,

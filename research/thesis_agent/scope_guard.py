@@ -898,21 +898,57 @@ def compute_global_block_audit(
     }
 
 
+def _package_sha256_map(source: str) -> dict[str, str]:
+    """Map uniquely-named Package scopes (`pkg:<qname>`) to their UTF-8 SHA-256 digests."""
+    if not source.strip():
+        return {}
+    all_spans = scan_sysml_blocks(source)
+    pkg_spans = [s for s in all_spans if s.kind == "Package" and s.is_block]
+    counts = Counter(s.qualified_name for s in pkg_spans)
+    return {
+        f"pkg:{s.qualified_name}": sha256(s.slice_text(source).encode("utf-8")).hexdigest()
+        for s in pkg_spans
+        if counts[s.qualified_name] == 1
+    }
+
+
 def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
-    """Use the same pre-edit, locatable static errors for all H1 arms."""
+    """Use the same pre-edit, locatable static errors for all H1 arms.
+
+    Tracks both uniquely-scoped non-Package blocks (`block_sha256`) and uniquely-scoped
+    Package containers (`pkg:<PkgName>`), including semantic diagnostics without quoted
+    target symbols (`k[1] or k[2] or k[3]`), and credits multiset error reduction only
+    while the owning block/package still exists in `cand` and no new error is introduced
+    inside edited scopes.
+    """
     def errors(snap):
         return diagnostic_identity_counter(snap.source, snap.diagnostics)
 
     before, after = errors(best), errors(cand)
-    # No credit for disappearing declarations, anonymous errors or parser failure.
-    targets = {k for k in before if k[0] != "syntax" and k[3] and k[4] in best.block_sha256}
-    comparable = {k for k in targets if k[4] in cand.block_sha256}
-    resolved = [k for k in comparable if not after[k]]
-    new_in_edits = [k for k in after - before if k[4] in cand.block_sha256
-                    and best.block_sha256.get(k[4]) != cand.block_sha256[k[4]]]
-    return {"targets": len(targets), "unmatched": len(targets - comparable),
-            "resolved": len(resolved) if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
-            "new_in_edits": len(new_in_edits)}
+    best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
+    cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
+
+    # No credit for disappearing declarations/packages, anonymous empty errors, or parser failure.
+    targets = {
+        k
+        for k in before
+        if k[0] != "syntax" and (k[1] or k[2] or k[3]) and k[4] in best_scopes
+    }
+    comparable = {k for k in targets if k[4] in cand_scopes}
+    resolved_count = sum(
+        before[k] - after[k] for k in comparable if after[k] < before[k]
+    )
+    new_in_edits = sum(
+        cnt
+        for k, cnt in (after - before).items()
+        if k[4] in cand_scopes and best_scopes.get(k[4]) != cand_scopes[k[4]]
+    )
+    return {
+        "targets": sum(before[k] for k in targets),
+        "unmatched": sum(before[k] for k in targets - comparable),
+        "resolved": resolved_count if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
+        "new_in_edits": new_in_edits,
+    }
 
 
 def content_evidence(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
