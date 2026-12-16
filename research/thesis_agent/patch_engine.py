@@ -52,36 +52,59 @@ _DECL_STMT_RE = re.compile(
     r"(?P<is_def>\s+def\b)?"
     r"(?:\s*<[^>]+>)?"
     r"(?:\s*(?::>>|redefines|:>|subsets))?"
-    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'[^']+')"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'(?:\\.|[^'\\])+')"
 )
 _BARE_ROLE_DECL_RE = re.compile(
     r"^(?:(?:public|private|protected|abstract|readonly|derived|constant)\s+)*"
     r"(?P<kind>ref|in|out|inout|end|subject|actor|objective|stakeholder|snapshot|timeslice|event)\b"
     r"(?:\s*<[^>]+>)?"
     r"(?:\s*(?::>>|redefines|:>|subsets))?"
-    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'[^']+')"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'(?:\\.|[^'\\])+')"
 )
 _NON_NAME_KEYWORDS = frozenset({
     "def", "to", "from", "of", "by", "about", "first", "then", "if", "else",
     "connect", "bind", "flow", "allocate", "satisfy", "perform", "exhibit",
     "include", "assert", "not", "true", "false", "null", "all",
 })
+_BASIC_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def normalize_sysml_identifier(raw_name: str) -> str:
+    """Canonicalize SysML v2 basic and single-quoted unrestricted names so `'p'` == `p`."""
+    s = raw_name.strip()
+    if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
+        inner = s[1:-1]
+        out: list[str] = []
+        i = 0
+        escapes = {"'": "'", '"': '"', "\\": "\\", "b": "\b", "f": "\f", "t": "\t", "n": "\n", "r": "\r"}
+        while i < len(inner):
+            if inner[i] == "\\" and i + 1 < len(inner):
+                out.append(escapes.get(inner[i + 1], inner[i + 1]))
+                i += 2
+            else:
+                out.append(inner[i])
+                i += 1
+        unesc = "".join(out)
+        if _BASIC_NAME_RE.match(unesc) and unesc not in _NON_NAME_KEYWORDS:
+            return unesc
+    return s
 
 
 def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
     """Split a SysML code fragment at brace depth 0 into top-level statement records.
 
-    Each record carries `is_import`, `is_def`, `kind`, `name` (or None for anonymous/
-    connector statements), and `text` (stripped original text).
+    Recognizes single-quoted unrestricted names (with backslash escapes) before comments,
+    braces, and semicolons, and canonicalizes simple quoted names (`'p'` -> `p`).
     """
     if not text or not text.strip():
         return []
-    masked = _strip_comments_and_strings(text)
+    struct_masked = _strip_comments_and_strings(text, mask_single_quotes=True)
+    decl_masked = _strip_comments_and_strings(text, mask_single_quotes=False)
     stmts: list[dict[str, Any]] = []
-    n = len(masked)
+    n = len(struct_masked)
     i = 0
     while i < n:
-        while i < n and masked[i].isspace():
+        while i < n and struct_masked[i].isspace():
             i += 1
         if i >= n:
             break
@@ -89,7 +112,7 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
         depth = 0
         end = n
         while i < n:
-            ch = masked[i]
+            ch = struct_masked[i]
             if ch == "{":
                 depth += 1
             elif ch == "}":
@@ -104,21 +127,21 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
                 break
             i += 1
         raw_stmt = text[start:end].strip()
-        masked_stmt = masked[start:end].strip()
-        if not masked_stmt:
+        decl_stmt = decl_masked[start:end].strip()
+        if not decl_stmt:
             continue
-        is_imp = bool(_ANY_IMPORT_STMT_RE.match(masked_stmt))
+        is_imp = bool(_ANY_IMPORT_STMT_RE.match(decl_stmt))
         is_def = False
         kind = ""
         name: str | None = None
         if not is_imp:
-            m = _DECL_STMT_RE.match(masked_stmt) or _BARE_ROLE_DECL_RE.match(masked_stmt)
+            m = _DECL_STMT_RE.match(decl_stmt) or _BARE_ROLE_DECL_RE.match(decl_stmt)
             if m:
                 cand_name = m.group("name")
-                if cand_name not in _NON_NAME_KEYWORDS:
+                if cand_name.startswith("'") or cand_name not in _NON_NAME_KEYWORDS:
                     kind = " ".join(m.group("kind").split())
                     is_def = bool(m.groupdict().get("is_def"))
-                    name = cand_name
+                    name = normalize_sysml_identifier(cand_name)
         stmts.append({
             "is_import": is_imp,
             "is_def": is_def,
@@ -129,13 +152,33 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
     return stmts
 
 
-def _strip_comments_and_strings(source: str) -> str:
+def _strip_comments_and_strings(source: str, *, mask_single_quotes: bool = True) -> str:
+    """Single-pass lexer recognizing single-quoted unrestricted names before comments/strings."""
     chars = list(source)
     n = len(chars)
     i = 0
     while i < n:
         c = chars[i]
         nxt = chars[i + 1] if i + 1 < n else ""
+        if c == "'":
+            if mask_single_quotes:
+                chars[i] = " "
+            i += 1
+            while i < n and chars[i] != "'":
+                if chars[i] == "\\" and i + 1 < n:
+                    if mask_single_quotes:
+                        chars[i] = " "
+                        chars[i + 1] = " "
+                    i += 2
+                    continue
+                if mask_single_quotes and chars[i] not in {"\n", "\r"}:
+                    chars[i] = " "
+                i += 1
+            if i < n:
+                if mask_single_quotes:
+                    chars[i] = " "
+                i += 1
+            continue
         if c == "/" and nxt == "/":
             chars[i] = " "
             chars[i + 1] = " "
@@ -552,7 +595,7 @@ def _is_balanced_single_block(replacement: str, expected_name: str, expected_kin
     if len(top_spans) != 1:
         return False, "unauthorized_sibling_declaration"
     only = top_spans[0]
-    if only.name != expected_name:
+    if normalize_sysml_identifier(only.name) != normalize_sysml_identifier(expected_name):
         return False, "mismatched_block_name"
     # Ensure no non-whitespace/non-comment trailing or leading sibling statements outside the single block
     outside_before = masked[: only.start_offset].strip()
@@ -674,7 +717,7 @@ def build_authorization_plan(
         return _fallback("fallback_unscoped", "insufficient_unique_blocks")
 
     clean_slices = {
-        q: _strip_comments_and_strings(sp.slice_text(source))
+        q: _strip_comments_and_strings(sp.slice_text(source), mask_single_quotes=False)
         for q, sp in span_by_qname.items()
     }
 

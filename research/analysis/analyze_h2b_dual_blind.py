@@ -160,7 +160,7 @@ def build_markdown(report: dict) -> str:
     n_cg_ast = report["asterisk_consistency_summary"]["chatgpt_contradiction_count"]
     n_cons_ast = report["asterisk_consistency_summary"]["overlap_with_10_broad_consensus_reg"]
     lines.append(
-        f"> 3. **已知星号证据矛盾（首轮保留、不静默改写）**：仓库内自动化核对（`ASTERISK_CONSISTENCY_CHECK.json`）发现，Gemini 评分证据中共有 **{n_gm_ast}/38 对**（ChatGPT 为 {n_cg_ast}/38 对）声称缺少星号或引用了缺星号的 `::;`、`[0..]`、`[1..]`、`doc / ... /`，但归档盲包源码中对应星号实际完整存在（其中 {n_cons_ast} 对落在 10 对宽口径共识提示内）。该字符级矛盾疑与评审材料交付或网页端渲染有关，仓库内未保存外部网页端实际收件快照，故尚不能唯一归因。本报告**完整保留首轮原始评分不删改**；首轮结果仅作案例发现，不用于门禁校准，后续须在带字符回读金丝雀的纯文本 `.txt` 无损交付链下重新验证。"
+        f"> 3. **已知星号证据矛盾（首轮保留、不静默改写）**：仓库内自动筛查（`ASTERISK_CONSISTENCY_CHECK.json`）命中 Gemini 评分证据 **{n_gm_ast}/38 对**，经逐行复核存在字符证据差异（声称缺少星号或引用了缺星号的 `::;`、`[0..]`、`[1..]`、`doc / ... /`，而归档盲包源码中对应星号实际完整存在；其中 {n_cons_ast} 对落在 10 对宽口径共识提示内；ChatGPT 为自动筛查 {n_cg_ast}/38 零命中，不能单独保证其证据无误）。该字符级矛盾疑与评审材料交付或网页端渲染有关，仓库内未保存外部网页端实际收件快照，故尚不能唯一归因。本报告**完整保留首轮原始评分不删改**；首轮结果仅作案例发现，不用于门禁校准，后续须在带字符回读金丝雀的纯文本 `.txt` 无损交付链下重新验证。"
     )
     lines.append("> 4. H3 盲评数据包与映射表保持完全未触碰与密封状态。")
     lines.append("")

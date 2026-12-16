@@ -43,69 +43,115 @@ _MODIFIER_RE = re.compile(
     r"readonly|derived|in|out|inout|constant|ordered|nonunique|standard|library)\s+)+"
 )
 
-_ID = r"([A-Za-z_][A-Za-z0-9_]*)"
+_ID = r"([A-Za-z_][A-Za-z0-9_]*\b|'(?:\\.|[^'\\])+')"
 _OPT_SHORT = r"(?:<[^>]+>\s*)?"
+_BASIC_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_RESERVED_KEYWORDS = frozenset({
+    "def", "to", "from", "of", "by", "about", "first", "then", "if", "else",
+    "connect", "bind", "flow", "allocate", "satisfy", "perform", "exhibit",
+    "include", "assert", "not", "true", "false", "null", "all",
+})
+
+
+def _normalize_identifier(raw_name: str) -> str:
+    s = raw_name.strip()
+    if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
+        inner = s[1:-1]
+        out: list[str] = []
+        i = 0
+        escapes = {"'": "'", '"': '"', "\\": "\\", "b": "\b", "f": "\f", "t": "\t", "n": "\n", "r": "\r"}
+        while i < len(inner):
+            if inner[i] == "\\" and i + 1 < len(inner):
+                out.append(escapes.get(inner[i + 1], inner[i + 1]))
+                i += 2
+            else:
+                out.append(inner[i])
+                i += 1
+        unesc = "".join(out)
+        if _BASIC_NAME_RE.match(unesc) and unesc not in _RESERVED_KEYWORDS:
+            return unesc
+    return s
+
 
 _HEADER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(rf"^package\s+{_ID}\b"), "Package"),
-    (re.compile(rf"^part\s+def\s+{_OPT_SHORT}{_ID}\b"), "PartDefinition"),
-    (re.compile(rf"^port\s+def\s+{_OPT_SHORT}{_ID}\b"), "PortDefinition"),
-    (re.compile(rf"^item\s+def\s+{_OPT_SHORT}{_ID}\b"), "ItemDefinition"),
-    (re.compile(rf"^attribute\s+def\s+{_OPT_SHORT}{_ID}\b"), "AttributeDefinition"),
-    (re.compile(rf"^(?:enum|enumeration)\s+def\s+{_OPT_SHORT}{_ID}\b"), "EnumerationDefinition"),
-    (re.compile(rf"^occurrence\s+def\s+{_OPT_SHORT}{_ID}\b"), "OccurrenceDefinition"),
-    (re.compile(rf"^metadata\s+def\s+{_OPT_SHORT}{_ID}\b"), "MetadataDefinition"),
-    (re.compile(rf"^connection\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConnectionDefinition"),
-    (re.compile(rf"^interface\s+def\s+{_OPT_SHORT}{_ID}\b"), "InterfaceDefinition"),
-    (re.compile(rf"^allocation\s+def\s+{_OPT_SHORT}{_ID}\b"), "AllocationDefinition"),
-    (re.compile(rf"^flow\s+def\s+{_OPT_SHORT}{_ID}\b"), "FlowDefinition"),
-    (re.compile(rf"^state\s+def\s+{_OPT_SHORT}{_ID}\b"), "StateDefinition"),
-    (re.compile(rf"^action\s+def\s+{_OPT_SHORT}{_ID}\b"), "ActionDefinition"),
-    (re.compile(rf"^(?:calc|calculation)\s+def\s+{_OPT_SHORT}{_ID}\b"), "CalculationDefinition"),
-    (re.compile(rf"^constraint\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConstraintDefinition"),
-    (re.compile(rf"^requirement\s+def\s+{_OPT_SHORT}{_ID}\b"), "RequirementDefinition"),
-    (re.compile(rf"^concern\s+def\s+{_OPT_SHORT}{_ID}\b"), "ConcernDefinition"),
-    (re.compile(rf"^use\s+case\s+def\s+{_OPT_SHORT}{_ID}\b"), "UseCaseDefinition"),
-    (re.compile(rf"^analysis\s+def\s+{_OPT_SHORT}{_ID}\b"), "AnalysisCaseDefinition"),
-    (re.compile(rf"^verification\s+def\s+{_OPT_SHORT}{_ID}\b"), "VerificationCaseDefinition"),
-    (re.compile(rf"^case\s+def\s+{_OPT_SHORT}{_ID}\b"), "CaseDefinition"),
-    (re.compile(rf"^view\s+def\s+{_OPT_SHORT}{_ID}\b"), "ViewDefinition"),
-    (re.compile(rf"^viewpoint\s+def\s+{_OPT_SHORT}{_ID}\b"), "ViewpointDefinition"),
-    (re.compile(rf"^rendering\s+def\s+{_OPT_SHORT}{_ID}\b"), "RenderingDefinition"),
-    (re.compile(rf"^(?:assoc|association)\s+(?:def\s+)?{_OPT_SHORT}{_ID}\b"), "AssociationDefinition"),
-    (re.compile(rf"^(?:struct|datatype|class|classifier|metaclass|behavior|function|predicate)\s+{_OPT_SHORT}{_ID}\b"), "KerMLDefinition"),
-    (re.compile(rf"^part\s+{_OPT_SHORT}{_ID}\b"), "PartUsage"),
-    (re.compile(rf"^port\s+{_OPT_SHORT}{_ID}\b"), "PortUsage"),
-    (re.compile(rf"^item\s+{_OPT_SHORT}{_ID}\b"), "ItemUsage"),
-    (re.compile(rf"^attribute\s+{_OPT_SHORT}{_ID}\b"), "AttributeUsage"),
-    (re.compile(rf"^enum\s+{_OPT_SHORT}{_ID}\b"), "EnumerationUsage"),
-    (re.compile(rf"^occurrence\s+{_OPT_SHORT}{_ID}\b"), "OccurrenceUsage"),
-    (re.compile(rf"^metadata\s+{_OPT_SHORT}{_ID}\b"), "MetadataUsage"),
-    (re.compile(rf"^interface\s+{_OPT_SHORT}{_ID}\b"), "InterfaceUsage"),
-    (re.compile(rf"^allocation\s+{_OPT_SHORT}{_ID}\b"), "AllocationUsage"),
-    (re.compile(rf"^(?:exhibit\s+)?state\s+{_OPT_SHORT}{_ID}\b"), "StateUsage"),
-    (re.compile(rf"^(?:perform\s+)?action\s+{_OPT_SHORT}{_ID}\b"), "ActionUsage"),
-    (re.compile(rf"^(?:calc|calculation)\s+{_OPT_SHORT}{_ID}\b"), "CalculationUsage"),
-    (re.compile(rf"^(?:(?:assert|require|assume)\s+)?constraint\s+{_OPT_SHORT}{_ID}\b"), "ConstraintUsage"),
-    (re.compile(rf"^requirement\s+{_OPT_SHORT}{_ID}\b"), "RequirementUsage"),
-    (re.compile(rf"^concern\s+{_OPT_SHORT}{_ID}\b"), "ConcernUsage"),
-    (re.compile(rf"^use\s+case\s+{_OPT_SHORT}{_ID}\b"), "UseCaseUsage"),
-    (re.compile(rf"^analysis\s+{_OPT_SHORT}{_ID}\b"), "AnalysisCaseUsage"),
-    (re.compile(rf"^verification\s+{_OPT_SHORT}{_ID}\b"), "VerificationCaseUsage"),
-    (re.compile(rf"^case\s+{_OPT_SHORT}{_ID}\b"), "CaseUsage"),
-    (re.compile(rf"^view\s+{_OPT_SHORT}{_ID}\b"), "ViewUsage"),
-    (re.compile(rf"^viewpoint\s+{_OPT_SHORT}{_ID}\b"), "ViewpointUsage"),
-    (re.compile(rf"^rendering\s+{_OPT_SHORT}{_ID}\b"), "RenderingUsage"),
+    (re.compile(rf"^package\s+{_ID}"), "Package"),
+    (re.compile(rf"^part\s+def\s+{_OPT_SHORT}{_ID}"), "PartDefinition"),
+    (re.compile(rf"^port\s+def\s+{_OPT_SHORT}{_ID}"), "PortDefinition"),
+    (re.compile(rf"^item\s+def\s+{_OPT_SHORT}{_ID}"), "ItemDefinition"),
+    (re.compile(rf"^attribute\s+def\s+{_OPT_SHORT}{_ID}"), "AttributeDefinition"),
+    (re.compile(rf"^(?:enum|enumeration)\s+def\s+{_OPT_SHORT}{_ID}"), "EnumerationDefinition"),
+    (re.compile(rf"^occurrence\s+def\s+{_OPT_SHORT}{_ID}"), "OccurrenceDefinition"),
+    (re.compile(rf"^metadata\s+def\s+{_OPT_SHORT}{_ID}"), "MetadataDefinition"),
+    (re.compile(rf"^connection\s+def\s+{_OPT_SHORT}{_ID}"), "ConnectionDefinition"),
+    (re.compile(rf"^interface\s+def\s+{_OPT_SHORT}{_ID}"), "InterfaceDefinition"),
+    (re.compile(rf"^allocation\s+def\s+{_OPT_SHORT}{_ID}"), "AllocationDefinition"),
+    (re.compile(rf"^flow\s+def\s+{_OPT_SHORT}{_ID}"), "FlowDefinition"),
+    (re.compile(rf"^state\s+def\s+{_OPT_SHORT}{_ID}"), "StateDefinition"),
+    (re.compile(rf"^action\s+def\s+{_OPT_SHORT}{_ID}"), "ActionDefinition"),
+    (re.compile(rf"^(?:calc|calculation)\s+def\s+{_OPT_SHORT}{_ID}"), "CalculationDefinition"),
+    (re.compile(rf"^constraint\s+def\s+{_OPT_SHORT}{_ID}"), "ConstraintDefinition"),
+    (re.compile(rf"^requirement\s+def\s+{_OPT_SHORT}{_ID}"), "RequirementDefinition"),
+    (re.compile(rf"^concern\s+def\s+{_OPT_SHORT}{_ID}"), "ConcernDefinition"),
+    (re.compile(rf"^use\s+case\s+def\s+{_OPT_SHORT}{_ID}"), "UseCaseDefinition"),
+    (re.compile(rf"^analysis\s+def\s+{_OPT_SHORT}{_ID}"), "AnalysisCaseDefinition"),
+    (re.compile(rf"^verification\s+def\s+{_OPT_SHORT}{_ID}"), "VerificationCaseDefinition"),
+    (re.compile(rf"^case\s+def\s+{_OPT_SHORT}{_ID}"), "CaseDefinition"),
+    (re.compile(rf"^view\s+def\s+{_OPT_SHORT}{_ID}"), "ViewDefinition"),
+    (re.compile(rf"^viewpoint\s+def\s+{_OPT_SHORT}{_ID}"), "ViewpointDefinition"),
+    (re.compile(rf"^rendering\s+def\s+{_OPT_SHORT}{_ID}"), "RenderingDefinition"),
+    (re.compile(rf"^(?:assoc|association)\s+(?:def\s+)?{_OPT_SHORT}{_ID}"), "AssociationDefinition"),
+    (re.compile(rf"^(?:struct|datatype|class|classifier|metaclass|behavior|function|predicate)\s+{_OPT_SHORT}{_ID}"), "KerMLDefinition"),
+    (re.compile(rf"^part\s+{_OPT_SHORT}{_ID}"), "PartUsage"),
+    (re.compile(rf"^port\s+{_OPT_SHORT}{_ID}"), "PortUsage"),
+    (re.compile(rf"^item\s+{_OPT_SHORT}{_ID}"), "ItemUsage"),
+    (re.compile(rf"^attribute\s+{_OPT_SHORT}{_ID}"), "AttributeUsage"),
+    (re.compile(rf"^enum\s+{_OPT_SHORT}{_ID}"), "EnumerationUsage"),
+    (re.compile(rf"^occurrence\s+{_OPT_SHORT}{_ID}"), "OccurrenceUsage"),
+    (re.compile(rf"^metadata\s+{_OPT_SHORT}{_ID}"), "MetadataUsage"),
+    (re.compile(rf"^interface\s+{_OPT_SHORT}{_ID}"), "InterfaceUsage"),
+    (re.compile(rf"^allocation\s+{_OPT_SHORT}{_ID}"), "AllocationUsage"),
+    (re.compile(rf"^(?:exhibit\s+)?state\s+{_OPT_SHORT}{_ID}"), "StateUsage"),
+    (re.compile(rf"^(?:perform\s+)?action\s+{_OPT_SHORT}{_ID}"), "ActionUsage"),
+    (re.compile(rf"^(?:calc|calculation)\s+{_OPT_SHORT}{_ID}"), "CalculationUsage"),
+    (re.compile(rf"^(?:(?:assert|require|assume)\s+)?constraint\s+{_OPT_SHORT}{_ID}"), "ConstraintUsage"),
+    (re.compile(rf"^requirement\s+{_OPT_SHORT}{_ID}"), "RequirementUsage"),
+    (re.compile(rf"^concern\s+{_OPT_SHORT}{_ID}"), "ConcernUsage"),
+    (re.compile(rf"^use\s+case\s+{_OPT_SHORT}{_ID}"), "UseCaseUsage"),
+    (re.compile(rf"^analysis\s+{_OPT_SHORT}{_ID}"), "AnalysisCaseUsage"),
+    (re.compile(rf"^verification\s+{_OPT_SHORT}{_ID}"), "VerificationCaseUsage"),
+    (re.compile(rf"^case\s+{_OPT_SHORT}{_ID}"), "CaseUsage"),
+    (re.compile(rf"^view\s+{_OPT_SHORT}{_ID}"), "ViewUsage"),
+    (re.compile(rf"^viewpoint\s+{_OPT_SHORT}{_ID}"), "ViewpointUsage"),
+    (re.compile(rf"^rendering\s+{_OPT_SHORT}{_ID}"), "RenderingUsage"),
 )
 
 
-def _mask_comments_and_strings(source: str) -> str:
+def _mask_comments_and_strings(source: str, *, mask_single_quotes: bool = True) -> str:
     chars = list(source)
     i = 0
     n = len(chars)
     while i < n:
         c = chars[i]
         nxt = chars[i + 1] if i + 1 < n else ""
+        if c == "'":
+            if mask_single_quotes:
+                chars[i] = " "
+            i += 1
+            while i < n and chars[i] != "'":
+                if chars[i] == "\\" and i + 1 < n:
+                    if mask_single_quotes:
+                        chars[i] = " "
+                        chars[i + 1] = " "
+                    i += 2
+                    continue
+                if mask_single_quotes and chars[i] not in {"\n", "\r"}:
+                    chars[i] = " "
+                i += 1
+            if i < n:
+                if mask_single_quotes:
+                    chars[i] = " "
+                i += 1
+            continue
         if c == "/" and nxt == "/":
             chars[i] = " "
             chars[i + 1] = " "
@@ -167,7 +213,7 @@ def _offset_to_line(offset: int, starts: list[int]) -> int:
     return max(1, hi + 1)
 
 
-_INDIVIDUAL_DEF_RE = re.compile(rf"^(?:(?:public|private|protected|abstract)\s+)*individual\s+def\s+{_OPT_SHORT}{_ID}\b")
+_INDIVIDUAL_DEF_RE = re.compile(rf"^(?:(?:public|private|protected|abstract)\s+)*individual\s+def\s+{_OPT_SHORT}{_ID}")
 
 
 def _classify_header(header_text: str) -> tuple[str, str] | None:
@@ -176,18 +222,19 @@ def _classify_header(header_text: str) -> tuple[str, str] | None:
         return None
     m_ind = _INDIVIDUAL_DEF_RE.match(clean)
     if m_ind:
-        return "OccurrenceDefinition", m_ind.group(1)
+        return "OccurrenceDefinition", _normalize_identifier(m_ind.group(1))
     stripped = _MODIFIER_RE.sub("", clean)
     for pattern, kind in _HEADER_PATTERNS:
         m = pattern.match(stripped)
         if m:
-            return kind, m.group(1)
+            return kind, _normalize_identifier(m.group(1))
     return None
 
 
 def scan_sysml_blocks(source: str) -> list[SysMLBlockSpan]:
     """Scan SysML v2 source into brace-balanced container/declaration spans (1-based lines)."""
-    masked = _mask_comments_and_strings(source)
+    struct_masked = _mask_comments_and_strings(source, mask_single_quotes=True)
+    header_masked = _mask_comments_and_strings(source, mask_single_quotes=False)
     starts = _line_starts(source)
     results: list[dict[str, Any]] = []
     stack: list[dict[str, Any] | None] = []
@@ -208,9 +255,9 @@ def scan_sysml_blocks(source: str) -> list[SysMLBlockSpan]:
         return None
 
     stmt_start = 0
-    for i, ch in enumerate(masked):
+    for i, ch in enumerate(struct_masked):
         if ch == "{":
-            header_slice = masked[stmt_start:i]
+            header_slice = header_masked[stmt_start:i]
             m_ws = re.search(r"\S", header_slice)
             header_start = stmt_start + m_ws.start() if m_ws else stmt_start
             parsed = _classify_header(header_slice)
@@ -240,7 +287,7 @@ def scan_sysml_blocks(source: str) -> list[SysMLBlockSpan]:
                 popped["end_offset"] = i + 1
             stmt_start = i + 1
         elif ch == ";":
-            header_slice = masked[stmt_start:i]
+            header_slice = header_masked[stmt_start:i]
             m_ws = re.search(r"\S", header_slice)
             header_start = stmt_start + m_ws.start() if m_ws else stmt_start
             parsed = _classify_header(header_slice)

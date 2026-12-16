@@ -90,8 +90,10 @@ _PKG_OPEN_RE = re.compile(r"\bpackage\b[^{;]*\{")
 
 def strip_comments_and_strings(source: str, *, mask_single_quotes: bool = False) -> str:
     """
-    Replace comments (and optionally strings/quoted ids) with spaces, preserving
-    newlines and character positions.
+    Replace comments and double-quoted strings (and optionally single-quoted
+    unrestricted names) with spaces, preserving newlines and character positions.
+    Always recognizes single-quoted names with escapes first so `//` or `/*` inside
+    unrestricted names is never mistaken for a comment.
     """
     chars = list(source)
     n = len(chars)
@@ -99,6 +101,25 @@ def strip_comments_and_strings(source: str, *, mask_single_quotes: bool = False)
     while i < n:
         c = chars[i]
         nxt = chars[i + 1] if i + 1 < n else ""
+        if c == "'":
+            if mask_single_quotes:
+                chars[i] = " "
+            i += 1
+            while i < n and chars[i] != "'":
+                if chars[i] == "\\" and i + 1 < n:
+                    if mask_single_quotes:
+                        chars[i] = " "
+                        chars[i + 1] = " "
+                    i += 2
+                    continue
+                if mask_single_quotes and chars[i] not in {"\n", "\r"}:
+                    chars[i] = " "
+                i += 1
+            if i < n:
+                if mask_single_quotes:
+                    chars[i] = " "
+                i += 1
+            continue
         if c == "/" and nxt == "/":
             chars[i] = " "
             chars[i + 1] = " "
@@ -121,11 +142,10 @@ def strip_comments_and_strings(source: str, *, mask_single_quotes: bool = False)
                 chars[i + 1] = " "
                 i += 2
             continue
-        if c == '"' or (mask_single_quotes and c == "'"):
-            quote = c
+        if c == '"':
             chars[i] = " "
             i += 1
-            while i < n and chars[i] != quote:
+            while i < n and chars[i] != '"':
                 if chars[i] == "\\" and i + 1 < n:
                     chars[i] = " "
                     chars[i + 1] = " "
@@ -355,7 +375,7 @@ def _healthy_balanced_siblings(source: str, val_result: SysMLValidationResult) -
         # Ensure no error line falls inside this sibling span either
         if any(sp.start_line <= ln <= sp.end_line for ln in errored_lines):
             continue
-        body = strip_comments_and_strings(sp.slice_text(source))
+        body = strip_comments_and_strings(sp.slice_text(source), mask_single_quotes=True)
         if body.count("{") > 0 and body.count("{") == body.count("}"):
             healthy.append(sp.qualified_name)
     return sorted(healthy)
@@ -929,8 +949,9 @@ def _scope_member_identities(source: str) -> dict[str, Counter[tuple[bool, str, 
         + [(s, f"pkg:{s.qualified_name}") for s in pkg_spans if p_counts[s.qualified_name] == 1]
     ):
         txt = sp.slice_text(source)
-        open_idx = txt.find("{")
-        close_idx = txt.rfind("}")
+        masked_txt = strip_comments_and_strings(txt, mask_single_quotes=True)
+        open_idx = masked_txt.find("{")
+        close_idx = masked_txt.rfind("}")
         if open_idx == -1 or close_idx <= open_idx:
             out[key] = Counter()
             continue
@@ -1353,6 +1374,7 @@ def evaluate_candidate_acceptance(
         }
 
     if best.syntax_errors == 0 and cand.syntax_errors == 0 and cand.error_count < best.error_count:
+        evidence: dict[str, Any] | None = None
         if config.controlled_v2:
             evidence = target_progress(best, cand)
             if evidence["new_in_edits"] or evidence.get("member_loss_in_edits") or not evidence["resolved"]:
@@ -1371,13 +1393,18 @@ def evaluate_candidate_acceptance(
                 },
                 "block_audit": block_audit,
             }
+        sem_details: dict[str, Any] = {
+            "before_total_errors": best.error_count,
+            "after_total_errors": cand.error_count,
+        }
+        if evidence is not None:
+            sem_details["target_progress"] = evidence
+            if evidence.get("kind_change_advisory"):
+                sem_details["kind_change_advisory"] = evidence["kind_change_advisory"]
         return {
             "accepted": True,
             "reason": "semantic_errors_reduced",
-            "details": {
-                "before_total_errors": best.error_count,
-                "after_total_errors": cand.error_count,
-            },
+            "details": sem_details,
             "block_audit": block_audit,
         }
 

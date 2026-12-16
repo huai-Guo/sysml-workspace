@@ -421,7 +421,11 @@ def test_block_member_deletion_or_rename_gets_no_static_progress():
     tp_item = target_progress(b_attr, c_item)
     assert tp_item["resolved"] == 1 and not tp_item["member_loss_in_edits"]
     assert tp_item["kind_change_advisory"] == {"P::C": ["attribute->item:sel"]}
-    assert evaluate_candidate_acceptance(best=b_attr, cand=c_item, route_info={}, config=cfg)["accepted"] is True
+    dec_item = evaluate_candidate_acceptance(best=b_attr, cand=c_item, route_info={}, config=cfg)
+    assert dec_item["accepted"] is True
+    assert dec_item["reason"] == "semantic_errors_reduced"
+    assert dec_item["details"]["kind_change_advisory"] == {"P::C": ["attribute->item:sel"]}
+    assert dec_item["details"]["target_progress"]["resolved"] == 1
 
     # 4. Legitimate partial fix (`part p : Safe; part q : Gone;`) -> accepted!
     src_ok = src.replace("part p : Gone;", "part p : Safe;")
@@ -528,4 +532,276 @@ def test_verified_prior_http_attempts_three_way_check():
     }
     with pytest.raises(ValueError, match="Budget mismatch"):
         _verified_prior_http_attempts(mismatch)
+
+
+def test_unrestricted_name_lexical_boundaries_and_canonical_equivalence():
+    """Cover audit-52d09a8 lexical boundary counterexamples across valid/invalid & whole_file/block_patch."""
+    cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+
+    # 1. Block members with semicolon, line-comment token, and escaped quote inside single-quoted names
+    for tricky_name in ("'pressure; inlet'", "'a//b'", r"'a\'b'"):
+        blk_src = (
+            "package P {\n"
+            "  part def Safe {}\n"
+            "  part def Outer {\n"
+            f"    part {tricky_name} : Gone;\n"
+            "    part q : Gone;\n"
+            "  }\n"
+            "}\n"
+        )
+        b_best = _snap(
+            blk_src,
+            [
+                _diag_at(blk_src, f"part {tricky_name} : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+                _diag_at(blk_src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            ],
+            1,
+        )
+        # 1a. Invalid candidate deleting tricky member -> MUST be rejected (resolved == 0)
+        blk_del = blk_src.replace(f"    part {tricky_name} : Gone;\n", "")
+        b_cand_inv = _snap(
+            blk_del,
+            [_diag_at(blk_del, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")],
+            2,
+        )
+        tp_del = target_progress(b_best, b_cand_inv)
+        assert tp_del["resolved"] == 0
+        assert tp_del["member_loss_in_edits"] == {"P::Outer": [tricky_name]}
+        dec_inv = evaluate_candidate_acceptance(best=b_best, cand=b_cand_inv, route_info={}, config=cfg)
+        assert dec_inv["accepted"] is False and dec_inv["reason"] == "static_progress_unverified"
+
+        # 1b. Valid candidate deleting tricky member & fixing q -> accepted with member_loss_in_edits_advisory
+        blk_del_valid = blk_del.replace("part q : Gone;", "part q : Safe;")
+        b_cand_val = _snap(blk_del_valid, [], 2)
+        dec_val = evaluate_candidate_acceptance(best=b_best, cand=b_cand_val, route_info={}, config=cfg)
+        assert dec_val["accepted"] is True and dec_val["reason"] == "compiled_valid"
+        assert dec_val["details"]["member_loss_in_edits_advisory"] == {"P::Outer": [tricky_name]}
+
+        # 1c. Genuine partial fix preserving tricky member -> accepted with zero member loss
+        blk_fix = blk_src.replace(f"part {tricky_name} : Gone;", f"part {tricky_name} : Safe;")
+        b_cand_fix = _snap(
+            blk_fix,
+            [_diag_at(blk_fix, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")],
+            2,
+        )
+        tp_fix = target_progress(b_best, b_cand_fix)
+        assert tp_fix["resolved"] == 1 and not tp_fix["member_loss_in_edits"]
+        dec_fix = evaluate_candidate_acceptance(best=b_best, cand=b_cand_fix, route_info={}, config=cfg)
+        assert dec_fix["accepted"] is True and dec_fix["reason"] == "semantic_errors_reduced"
+
+    # 2. Package-level statements with ';' / '//' inside single-quoted names on BOTH block_patch and whole_file
+    for tricky_name in ("'pressure; inlet'", "'a//b'"):
+        pkg_src = (
+            "package P {\n"
+            "  part def Safe {}\n"
+            f"  part {tricky_name} : Gone;\n"
+            "  part q : Gone;\n"
+            "}\n"
+        )
+        val_pkg = SysMLValidationResult(
+            valid=False,
+            diagnostics=(
+                _diag_at(pkg_src, f"part {tricky_name} : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+                _diag_at(pkg_src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            ),
+        )
+        plan = build_authorization_plan(source=pkg_src, val_result=val_pkg, config=cfg)
+        assert plan["plan_status"] == "scoped_patch_ready"
+        assert len(plan["target_spans"]) == 1
+        qname = next(iter(plan["target_spans"].keys()))
+
+        # 2a. Deleting tricky statement -> rejected on both protocols
+        _, meta_bp_del = apply_block_patch_plan(
+            original_source=pkg_src,
+            raw_content=f"<<<BLOCK {qname}>>>\npart q : Safe;\n<<<END>>>",
+            plan=plan,
+            patch_protocol="block_patch",
+            truncated=False,
+            controlled_v2=True,
+        )
+        assert meta_bp_del["ok"] is False and meta_bp_del["reason"] == "unauthorized_statement_deletion"
+
+        wf_del = pkg_src.replace(f"  part {tricky_name} : Gone;\n", "").replace("part q : Gone;", "part q : Safe;")
+        _, meta_wf_del = apply_block_patch_plan(
+            original_source=pkg_src,
+            raw_content=f"```sysml\n{wf_del}\n```",
+            plan=plan,
+            patch_protocol="whole_file",
+            truncated=False,
+            controlled_v2=True,
+        )
+        assert meta_wf_del["ok"] is False and meta_wf_del["reason"] == "unauthorized_statement_deletion"
+
+        # 2b. Legitimate fix keeping tricky statement -> accepted on both protocols
+        good_repl = f"part {tricky_name} : Safe;\n  part q : Safe;"
+        _, meta_bp_ok = apply_block_patch_plan(
+            original_source=pkg_src,
+            raw_content=f"<<<BLOCK {qname}>>>\n{good_repl}\n<<<END>>>",
+            plan=plan,
+            patch_protocol="block_patch",
+            truncated=False,
+            controlled_v2=True,
+        )
+        assert meta_bp_ok["ok"] is True
+
+        wf_ok = pkg_src.replace(f"part {tricky_name} : Gone;\n  part q : Gone;", good_repl)
+        _, meta_wf_ok = apply_block_patch_plan(
+            original_source=pkg_src,
+            raw_content=f"```sysml\n{wf_ok}\n```",
+            plan=plan,
+            patch_protocol="whole_file",
+            truncated=False,
+            controlled_v2=True,
+        )
+        assert meta_wf_ok["ok"] is True
+
+    # 3. Canonical equivalence: `part p : Gone;` <-> `part 'p' : Safe;` MUST NOT be flagged as member loss
+    eq_blk = (
+        "package P {\n"
+        "  part def Safe {}\n"
+        "  part def Outer {\n"
+        "    part p : Gone;\n"
+        "    part q : Gone;\n"
+        "  }\n"
+        "}\n"
+    )
+    eq_cand_src = eq_blk.replace("part p : Gone;", "part 'p' : Safe;")
+    eq_best = _snap(
+        eq_blk,
+        [
+            _diag_at(eq_blk, "part p : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            _diag_at(eq_blk, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+        ],
+        1,
+    )
+    eq_cand = _snap(
+        eq_cand_src,
+        [_diag_at(eq_cand_src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")],
+        2,
+    )
+    tp_eq = target_progress(eq_best, eq_cand)
+    assert tp_eq["resolved"] == 1 and not tp_eq["member_loss_in_edits"]
+    dec_eq = evaluate_candidate_acceptance(best=eq_best, cand=eq_cand, route_info={}, config=cfg)
+    assert dec_eq["accepted"] is True and dec_eq["reason"] == "semantic_errors_reduced"
+
+    # Also verify canonical equivalence on package-level statement replacement (block_patch & whole_file)
+    eq_pkg = "package P {\n  part def Safe {}\n  part p : Gone;\n  part q : Gone;\n}\n"
+    plan_eq = build_authorization_plan(
+        source=eq_pkg,
+        val_result=SysMLValidationResult(
+            valid=False,
+            diagnostics=(
+                _diag_at(eq_pkg, "part p : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+                _diag_at(eq_pkg, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            ),
+        ),
+        config=cfg,
+    )
+    q_eq = next(iter(plan_eq["target_spans"].keys()))
+    _, meta_eq_bp = apply_block_patch_plan(
+        original_source=eq_pkg,
+        raw_content=f"<<<BLOCK {q_eq}>>>\npart 'p' : Safe;\n  part q : Safe;\n<<<END>>>",
+        plan=plan_eq,
+        patch_protocol="block_patch",
+        truncated=False,
+        controlled_v2=True,
+    )
+    assert meta_eq_bp["ok"] is True
+    wf_eq = eq_pkg.replace("part p : Gone;\n  part q : Gone;", "part 'p' : Safe;\n  part q : Safe;")
+    _, meta_eq_wf = apply_block_patch_plan(
+        original_source=eq_pkg,
+        raw_content=f"```sysml\n{wf_eq}\n```",
+        plan=plan_eq,
+        patch_protocol="whole_file",
+        truncated=False,
+        controlled_v2=True,
+    )
+    assert meta_eq_wf["ok"] is True
+
+
+def test_kind_change_advisory_persisted_end_to_end_in_round_audits():
+    """End-to-end check: non-terminal semantic_errors_reduced forwards kind_change_advisory into round_audits."""
+    import asyncio
+
+    import httpx
+    from sysml_workspace.parser import PilotSubprocessValidator
+
+    from research.eval.llm_client import AsyncEvalLLMClient
+    from research.thesis_agent.agent import run_thesis_agent_sample
+    from research.thesis_agent.offline import TOOLING
+
+    r1_src = (
+        "package P {\n"
+        "  private import ScalarValues::*;\n"
+        "  item def Good {}\n"
+        "  part def Healthy { attribute ok : Real = 1.0; }\n"
+        "  part def C {\n"
+        "    attribute sel : Good;\n"
+        "    part q : Gone;\n"
+        "  }\n"
+        "}\n"
+    )
+    r2_src = r1_src.replace("attribute sel : Good;", "item sel : Good;")
+    r3_src = r2_src.replace("part q : Gone;", "part q : Healthy;")
+    outputs = [r1_src, r2_src, r3_src]
+    call_idx = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        i = min(call_idx["n"], len(outputs) - 1)
+        call_idx["n"] += 1
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {"content": f"```sysml\n{outputs[i]}```"},
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+            },
+        )
+
+    async def _run() -> None:
+        pilot = PilotSubprocessValidator(TOOLING)
+        val_lock = asyncio.Lock()
+        client = AsyncEvalLLMClient(
+            base_url="https://mock.local/v1",
+            api_key="dummy-key",
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            ref_model = (await pilot.validate(r3_src)).semantic_model
+            sample = {
+                "sample_id": "mock_kind_adv_001",
+                "input": {"requirement_prompt": "Define item Good, Healthy, and C with sel and q."},
+                "metadata": {"difficulty": "easy"},
+                "provenance": {"relative_path": "mock/kind_adv.sysml"},
+            }
+            rec = await run_thesis_agent_sample(
+                sample=sample,
+                ref_model=ref_model,
+                model="qwen4-max",
+                client=client,
+                validator=pilot,
+                val_lock=val_lock,
+                config=ThesisAgentConfig(
+                    controlled_v2=True,
+                    enable_semantic_polish=False,
+                    enable_deterministic_pre_repair=False,
+                    patch_protocol="whole_file",
+                ),
+            )
+            audits = rec["agent_audit"]["round_audits"]
+            assert len(audits) == 3
+            assert audits[1]["accepted"] is True
+            assert audits[1]["decision_reason"] == "semantic_errors_reduced"
+            assert audits[1]["decision_details"]["kind_change_advisory"] == {"P::C": ["attribute->item:sel"]}
+            assert audits[1]["decision_details"]["target_progress"]["resolved"] >= 1
+            assert rec["valid"] is True
+        finally:
+            await client.aclose()
+            await pilot.aclose()
+
+    asyncio.run(_run())
 
