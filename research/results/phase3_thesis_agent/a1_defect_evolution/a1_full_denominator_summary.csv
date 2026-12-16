@@ -1,0 +1,4 @@
+arm,total_starts_4models_x_75reqs,r1_direct_valid,r1_failed_starts,final_valid_on_failed_starts,final_valid_total_of_300,post_r1_candidate_turns,accepted_turns,accepted_turns_with_signal,accepted_turns_without_signal_control,rejected_turns,trajs_with_accepted_signal,trajs_without_accepted_signal_control,trajs_with_any_rejection,signal_rows
+raw_flat,300,117,183,119,236,331,191,27,164,140,24,159,82,80
+staged_clustered,300,117,183,112,229,350,200,28,172,150,23,160,87,67
+staged_unclustered,300,117,183,113,230,339,201,25,176,138,24,159,81,54

@@ -1,0 +1,168 @@
+{
+  "evidence_baseline": "70a3f0b",
+  "stage_c_archive_sha256": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+  "n_signal_rows": 201,
+  "n_unique_groups": 183,
+  "n_signaled_requirements": 24,
+  "n_total_dev_requirements": 75,
+  "n_b2_handoff_groups": 15,
+  "arms_full_denominator": {
+    "raw_flat": {
+      "arm": "raw_flat",
+      "total_starts_4models_x_75reqs": 300,
+      "r1_direct_valid": 117,
+      "r1_failed_starts": 183,
+      "final_valid_on_failed_starts": 119,
+      "final_valid_total_of_300": 236,
+      "post_r1_candidate_turns": 331,
+      "accepted_turns": 191,
+      "accepted_turns_with_signal": 27,
+      "accepted_turns_without_signal_control": 164,
+      "rejected_turns": 140,
+      "trajs_with_accepted_signal": 24,
+      "trajs_without_accepted_signal_control": 159,
+      "trajs_with_any_rejection": 82,
+      "signal_rows": 80,
+      "rejected_by_reason": {
+        "ambiguous_authorization_scope": 19,
+        "no_compile_progress": 100,
+        "out_of_scope_modification": 5,
+        "patch_target_out_of_scope": 1,
+        "static_progress_unverified": 15
+      }
+    },
+    "staged_clustered": {
+      "arm": "staged_clustered",
+      "total_starts_4models_x_75reqs": 300,
+      "r1_direct_valid": 117,
+      "r1_failed_starts": 183,
+      "final_valid_on_failed_starts": 112,
+      "final_valid_total_of_300": 229,
+      "post_r1_candidate_turns": 350,
+      "accepted_turns": 200,
+      "accepted_turns_with_signal": 28,
+      "accepted_turns_without_signal_control": 172,
+      "rejected_turns": 150,
+      "trajs_with_accepted_signal": 23,
+      "trajs_without_accepted_signal_control": 160,
+      "trajs_with_any_rejection": 87,
+      "signal_rows": 67,
+      "rejected_by_reason": {
+        "ambiguous_authorization_scope": 21,
+        "extraction_failed": 1,
+        "no_compile_progress": 88,
+        "out_of_scope_modification": 7,
+        "patch_target_out_of_scope": 1,
+        "static_progress_unverified": 27,
+        "truncated_output": 2,
+        "unbalanced_braces": 3
+      }
+    },
+    "staged_unclustered": {
+      "arm": "staged_unclustered",
+      "total_starts_4models_x_75reqs": 300,
+      "r1_direct_valid": 117,
+      "r1_failed_starts": 183,
+      "final_valid_on_failed_starts": 113,
+      "final_valid_total_of_300": 230,
+      "post_r1_candidate_turns": 339,
+      "accepted_turns": 201,
+      "accepted_turns_with_signal": 25,
+      "accepted_turns_without_signal_control": 176,
+      "rejected_turns": 138,
+      "trajs_with_accepted_signal": 24,
+      "trajs_without_accepted_signal_control": 159,
+      "trajs_with_any_rejection": 81,
+      "signal_rows": 54,
+      "rejected_by_reason": {
+        "ambiguous_authorization_scope": 22,
+        "extraction_failed": 1,
+        "no_compile_progress": 79,
+        "out_of_scope_modification": 7,
+        "patch_target_out_of_scope": 3,
+        "static_progress_unverified": 22,
+        "truncated_output": 1,
+        "unbalanced_braces": 3
+      }
+    }
+  },
+  "breakdown_dedup_183": {
+    "unmatched_compiled_valid_26": {
+      "n_groups": 26,
+      "n_rows": 36,
+      "by_declaration_fate": {
+        "retained_index_mismatch": 7,
+        "block_to_semicolon_body_stripped": 11,
+        "block_to_semicolon_equivalent": 6,
+        "replaced_or_retyped": 1,
+        "anonymized_equivalent": 1
+      },
+      "by_probable_cause": {
+        "scanner_doc_comment_boundary_leak": 5,
+        "binding_override_workaround_strip": 11,
+        "scanner_block_only_semicolon_collapse": 5,
+        "scanner_doc_comment_boundary_leak_plus_sibling_locale_loss": 2,
+        "syntax_corrupted_header_fixed": 1,
+        "inline_to_def_extraction": 1,
+        "anonymous_require_constraint_syntax": 1
+      }
+    },
+    "unmatched_other_23": {
+      "n_groups": 23,
+      "n_rows": 26,
+      "by_declaration_fate": {
+        "block_to_semicolon_equivalent": 11,
+        "moved_or_renested": 2,
+        "deleted": 1,
+        "replaced_or_retyped": 1,
+        "renamed": 3,
+        "retained_index_mismatch": 4,
+        "anonymized_equivalent": 1
+      },
+      "by_probable_cause": {
+        "scanner_block_only_semicolon_collapse": 7,
+        "inline_to_def_extraction": 6,
+        "unreplaced_constraint_deletion": 1,
+        "stdlib_import_substitution_attempt": 1,
+        "state_renamed_during_refactor": 1,
+        "scanner_doc_comment_boundary_leak": 3,
+        "invalid_parallel_prefix_scanner_break": 1,
+        "anonymous_require_constraint_syntax": 1,
+        "reserved_keyword_rename": 2
+      }
+    },
+    "changed_text_newly_reporting_18": {
+      "n_groups": 18,
+      "n_rows": 21,
+      "by_probable_cause": {
+        "local_edit_error_substitution": 1,
+        "local_edit_kind_change_regression": 1,
+        "parent_scope_absorbs_collapsed_child_error": 4,
+        "local_edit_regression": 2,
+        "syntax_cascade_namespace_breakage": 5,
+        "local_edit_syntax_or_semantic_shift": 3,
+        "syntax_unblock_parse_recovery": 1,
+        "intra_block_syntax_unmasking": 1
+      }
+    },
+    "unchanged_text_newly_reporting_116": {
+      "n_groups": 116,
+      "n_rows": 118,
+      "by_probable_cause": {
+        "syntax_unblock_parse_recovery": 30,
+        "syntax_cascade_namespace_breakage": 53,
+        "partial_syntax_recovery_downstream_exposure": 33
+      }
+    }
+  },
+  "historical_7model_vanilla_gcr_separate_reference": {
+    "note": "Reported strictly separately; NEVER summed with 4-model controlled_v2 201 signal rows.",
+    "total_trajectories": 525,
+    "cross_block_new_diag_trajectories": 123,
+    "cross_block_new_diag_block_events": 805,
+    "cross_block_median_events_per_signaled_traj": 2.0,
+    "outlier_disclosure": "Two trajectories of mega-model dev_src04_086 (qwen4-max: 289 events; hy4: 103 events) account for 392/805 (48.7%) of all block events; excluding qwen4-max/dev_src04_086, 507/516 (98.3%) remaining events occurred with prior syntax blocking.",
+    "deletion_screen_trajectories": 51,
+    "deletion_screen_clear_net_drop_trajectories": 7
+  }
+}

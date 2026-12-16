@@ -1,0 +1,21 @@
+{
+  "bank_version": "v2.0-draft",
+  "status": "draft_pending_independent_reviewer_verification",
+  "source_input": "research/results/phase3_thesis_agent/two_track_review/evidence/requirement_items.csv",
+  "source_input_sha256_lf": "80949014d1ea8887b63b80676249d71059495899fa864967e13c079f32671069",
+  "obligations_v2_sha256_lf": "8ddfa2e1728c447b339d1fd19748aa30d7603021c254db36cbf3d372f66960cc",
+  "id_mapping_sha256_lf": "e7bb5bd3fe807de3bd987acc6ea5c2897dd682fbe043f1509fa9ea3f3317d3b2",
+  "n_requirements": 12,
+  "n_original_items": 69,
+  "n_subsumed_overview_items": 11,
+  "n_decomposed_or_kept_items": 58,
+  "n_atomic_obligations_v2": 152,
+  "by_dimension": {
+    "behavior": 34,
+    "constraints": 21,
+    "elements": 50,
+    "relations": 47
+  },
+  "historical_score_backfill": false,
+  "calibration_only_notice": "These 12 requirements were previously inspected in H3 development runs; they are restricted to development calibration only and must NOT be extrapolated as main-evaluation prevalence."
+}

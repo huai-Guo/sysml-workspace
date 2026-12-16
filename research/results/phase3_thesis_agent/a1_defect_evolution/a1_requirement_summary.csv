@@ -1,0 +1,25 @@
+requirement,signal_rows_total,unique_groups,models_involved,arms_involved,unmatched_compiled_valid_rows,unmatched_other_rows,changed_newly_reporting_rows,unchanged_newly_reporting_rows,genuine_deletions_rows,body_stripped_b2_groups,top_declaration_fates
+dev_src04_001,1,1,dashscope/deepseek-v4.1-flash,staged_unclustered,0,0,1,0,0,0,retained_modified:1
+dev_src04_005,1,1,dashscope/deepseek-v4.1-flash,raw_flat,0,0,1,0,0,0,retained_modified:1
+dev_src04_012,6,3,dashscope/deepseek-v4.1-flash|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,6,0,0,0,0,0,retained_index_mismatch:6
+dev_src04_018,21,21,zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,0,0,0,21,0,0,retained_unchanged:21
+dev_src04_024,14,10,qwen4-max|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,2,6,6,0,0,2,retained_modified:6; block_to_semicolon_equivalent:6; block_to_semicolon_body_stripped:2
+dev_src04_026,54,54,dashscope/deepseek-v4.1-flash|moonshot/kimi-k3.1-pro|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,0,7,9,38,1,1,retained_unchanged:38; retained_modified:9; block_to_semicolon_equivalent:4; moved_or_renested:2
+dev_src04_029,1,1,moonshot/kimi-k3.1-pro,staged_unclustered,0,0,1,0,0,0,retained_modified:1
+dev_src04_030,1,1,qwen4-max,staged_clustered,0,1,0,0,0,1,replaced_or_retyped:1
+dev_src04_039,3,3,qwen4-max,raw_flat|staged_clustered|staged_unclustered,0,0,0,3,0,0,retained_unchanged:3
+dev_src04_041,4,2,qwen4-max|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,4,0,0,0,0,0,block_to_semicolon_equivalent:4
+dev_src04_042,1,1,qwen4-max,raw_flat,1,0,0,0,0,1,block_to_semicolon_body_stripped:1
+dev_src04_043,11,11,moonshot/kimi-k3.1-pro|qwen4-max,raw_flat|staged_clustered|staged_unclustered,0,1,1,9,0,0,retained_unchanged:9; retained_modified:1; renamed:1
+dev_src04_045,6,6,moonshot/kimi-k3.1-pro|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,3,3,0,0,0,2,retained_index_mismatch:6
+dev_src04_050,6,6,qwen4-max,raw_flat|staged_clustered|staged_unclustered,3,0,0,3,0,3,retained_unchanged:3; block_to_semicolon_body_stripped:3
+dev_src04_052,6,3,zhipu/glm-5.4,staged_clustered|staged_unclustered,6,0,0,0,0,0,block_to_semicolon_equivalent:6
+dev_src04_058,2,2,moonshot/kimi-k3.1-pro|qwen4-max,raw_flat|staged_clustered,2,0,0,0,0,1,block_to_semicolon_body_stripped:1; replaced_or_retyped:1
+dev_src04_064,8,7,dashscope/deepseek-v4.1-flash|moonshot/kimi-k3.1-pro,raw_flat|staged_clustered|staged_unclustered,0,2,0,6,0,0,retained_unchanged:6; retained_index_mismatch:2
+dev_src04_066,1,1,dashscope/deepseek-v4.1-flash,staged_clustered,1,0,0,0,0,0,block_to_semicolon_equivalent:1
+dev_src04_067,1,1,dashscope/deepseek-v4.1-flash,staged_unclustered,0,0,0,1,0,0,retained_unchanged:1
+dev_src04_070,1,1,qwen4-max,staged_unclustered,0,1,0,0,0,0,block_to_semicolon_equivalent:1
+dev_src04_079,14,11,qwen4-max|zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,5,3,2,4,0,4,block_to_semicolon_body_stripped:4; retained_unchanged:4; block_to_semicolon_equivalent:2; retained_modified:2
+dev_src04_081,4,4,zhipu/glm-5.4,staged_clustered|staged_unclustered,0,0,0,4,0,0,retained_unchanged:4
+dev_src04_086,31,31,qwen4-max|zhipu/glm-5.4,raw_flat|staged_unclustered,0,2,0,29,0,0,retained_unchanged:29; renamed:2
+dev_src05_090,3,1,zhipu/glm-5.4,raw_flat|staged_clustered|staged_unclustered,3,0,0,0,0,0,retained_index_mismatch:3
