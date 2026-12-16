@@ -970,6 +970,223 @@ _STRUCTURAL_BEHAVIORAL_USAGE_KINDS = frozenset({
     "concern", "case", "analysis", "verification", "use case",
     "connection", "interface", "allocation", "flow", "occurrence",
 })
+_BIND_SUBSTITUTABLE_KINDS = frozenset({
+    "attribute", "in", "out", "inout", "ref", "subject",
+})
+_COLLAPSE_BINDING_KINDS = frozenset({
+    "attribute", "in", "out", "inout", "subject", "end", "constraint", "flow",
+})
+_BIND_STMT_RE = re.compile(
+    r"^(?:(?:public|private|protected)\s+)?(?:binding\s+(?:[A-Za-z_][A-Za-z0-9_]*|'(?:\\.|[^'\\])+')\s+)?bind\s+"
+    r"(?P<lhs>[^=;{}]+?)\s*=\s*(?P<rhs>[^;{}]+?)\s*;$"
+)
+_IDENT_TOKEN_RE = r"(?:[A-Za-z_][A-Za-z0-9_]*|'(?:\\.|[^'\\])+')"
+
+
+def _scope_body_map(source: str) -> dict[str, str]:
+    """Map uniquely-named block and package scopes to their inner body text."""
+    if not source.strip():
+        return {}
+    all_spans = scan_sysml_blocks(source)
+    block_spans = [s for s in all_spans if s.kind != "Package" and s.is_block]
+    pkg_spans = [s for s in all_spans if s.kind == "Package" and s.is_block]
+    b_counts = Counter(s.qualified_name for s in block_spans)
+    p_counts = Counter(s.qualified_name for s in pkg_spans)
+    bodies: dict[str, str] = {}
+    for sp, key in (
+        [(s, s.qualified_name) for s in block_spans if b_counts[s.qualified_name] == 1]
+        + [(s, f"pkg:{s.qualified_name}") for s in pkg_spans if p_counts[s.qualified_name] == 1]
+    ):
+        txt = sp.slice_text(source)
+        masked_txt = strip_comments_and_strings(txt, mask_single_quotes=True)
+        open_idx = masked_txt.find("{")
+        close_idx = masked_txt.rfind("}")
+        if open_idx == -1 or close_idx <= open_idx:
+            bodies[key] = ""
+        else:
+            bodies[key] = txt[open_idx + 1 : close_idx]
+    return bodies
+
+
+def _scope_explicit_bind_targets(body: str) -> set[str]:
+    """Return canonical member names explicitly bound via depth-0 `bind <lhs> = <rhs>;` statements."""
+    if not body or "bind" not in body:
+        return set()
+    from research.thesis_agent.patch_engine import normalize_sysml_identifier
+
+    bound: set[str] = set()
+    for st in extract_depth0_statements(body):
+        decl = strip_comments_and_strings(st["text"], mask_single_quotes=False).strip()
+        m = _BIND_STMT_RE.match(decl)
+        if not m:
+            continue
+        for side in (m.group("lhs").strip(), m.group("rhs").strip()):
+            # Accept direct member name (`molarMass`), `self.molarMass`, or `this.molarMass`
+            segs = [seg.strip() for seg in side.split(".") if seg.strip()]
+            if len(segs) == 1 and re.fullmatch(_IDENT_TOKEN_RE, segs[0]):
+                bound.add(normalize_sysml_identifier(segs[0]))
+            elif len(segs) == 2 and segs[0] in {"self", "this"} and re.fullmatch(_IDENT_TOKEN_RE, segs[1]):
+                bound.add(normalize_sysml_identifier(segs[1]))
+    return bound
+
+
+def _detect_collapsed_block_bindings(
+    best_source: str,
+    cand_source: str,
+) -> dict[str, dict[str, Any]]:
+    """Detect uniquely-named braced blocks in `best_source` that collapsed into semicolon statements
+    (`{ ... }` -> `;`) in `cand_source`, stripping inner bindings/parameters/constraints, and check
+    whether an explicit external coupling witness (`satisfy ... by ...`, `bind <leaf>.<m>`,
+    `allocate ... to ...`, `connect ... to ...`) remains in `cand_source`."""
+    if not best_source.strip() or not cand_source.strip():
+        return {}
+    from research.thesis_agent.patch_engine import normalize_sysml_identifier
+
+    best_spans = [s for s in scan_sysml_blocks(best_source) if s.kind != "Package" and s.is_block]
+    cand_spans = [s for s in scan_sysml_blocks(cand_source) if s.kind != "Package" and s.is_block]
+    b_counts = Counter(s.qualified_name for s in best_spans)
+    cand_block_qnames = {s.qualified_name for s in cand_spans}
+    best_bodies = _scope_body_map(best_source)
+    cand_bodies = _scope_body_map(cand_source)
+    cand_clean = strip_comments_and_strings(cand_source, mask_single_quotes=False)
+
+    collapsed: dict[str, dict[str, Any]] = {}
+    for sp in best_spans:
+        q = sp.qualified_name
+        if b_counts[q] != 1 or q in cand_block_qnames:
+            continue
+        body = best_bodies.get(q, "")
+        if not body.strip():
+            continue
+        inner_stmts = extract_depth0_statements(body)
+        dropped: list[str] = []
+        for st in inner_stmts:
+            if st["name"] and (st.get("is_redefinition") or st["kind"] in _COLLAPSE_BINDING_KINDS):
+                dropped.append(f"{st['kind']}:{st['name']}" if st["kind"] else str(st["name"]))
+            elif _BIND_STMT_RE.match(strip_comments_and_strings(st["text"], mask_single_quotes=False).strip()):
+                dropped.append("bind_stmt")
+        if not dropped:
+            continue
+
+        # Locate enclosing parent scope in `cand_source` and verify the leaf declaration collapsed to `;`
+        parts = q.split("::")
+        leaf_norm = normalize_sysml_identifier(sp.name)
+        parent_q = "::".join(parts[:-1])
+        parent_body = cand_bodies.get(parent_q)
+        if parent_body is None:
+            parent_body = cand_bodies.get(f"pkg:{parent_q}")
+        if parent_body is None:
+            continue
+        collapsed_stmt_text: str | None = None
+        for pst in extract_depth0_statements(parent_body):
+            if pst["name"] and normalize_sysml_identifier(pst["name"]) == leaf_norm:
+                p_struct = strip_comments_and_strings(pst["text"], mask_single_quotes=True).strip()
+                if p_struct.endswith(";") and "{" not in p_struct:
+                    collapsed_stmt_text = strip_comments_and_strings(pst["text"], mask_single_quotes=False).strip()
+                    break
+        if collapsed_stmt_text is None:
+            continue
+
+        witness_kinds: list[str] = []
+        esc_leaf = re.escape(leaf_norm)
+        if re.search(r"\ballocate\b[^;]+\bto\b", collapsed_stmt_text):
+            witness_kinds.append("inline_allocate")
+        if re.search(r"\bconnect\b[^;]+\bto\b", collapsed_stmt_text):
+            witness_kinds.append("inline_connect")
+        if re.search(rf"\bsatisfy\b[^;{{}}]*\b{esc_leaf}\b[^;{{}}]*\bby\b", cand_clean):
+            witness_kinds.append("satisfy_by")
+        if re.search(rf"\bbind\b[^;{{}}]*\b{esc_leaf}\s*\.", cand_clean):
+            witness_kinds.append("external_bind")
+
+        collapsed[q] = {
+            "dropped_members": sorted(set(dropped)),
+            "witness_status": "external_witness_present" if witness_kinds else "no_external_witness",
+            "witness_kinds": sorted(set(witness_kinds)),
+        }
+    return collapsed
+
+
+def _compute_member_edits_audit(
+    best_source: str,
+    best_scopes: dict[str, str],
+    cand_source: str,
+    cand_scopes: dict[str, str],
+) -> tuple[dict[str, list[str]], dict[str, list[str]], dict[str, list[str]], dict[str, dict[str, Any]]]:
+    """Compare direct declared `(is_def, kind, name)` identities in edited scopes.
+
+    Returns `(member_loss_in_edits, kind_change_advisory, bind_substitution_advisory, collapsed_binding_advisory)`:
+      - `member_loss_in_edits`: flags genuinely deleted/renamed `(is_def, name)` members AND
+        suspicious downgrades of structural/behavioral occurrence usages (e.g., `part p`)
+        into scalar `attribute` usages (`attribute p`).
+      - `kind_change_advisory`: logs non-downgrade same-name kind transitions (e.g.,
+        legitimate `attribute <-> item` or `attribute def <-> item def` SysML typing fixes).
+      - `bind_substitution_advisory`: logs redefinition/value usages (`attribute :>> m = v;`,
+        `in m = v;`, etc.) rewritten into explicit depth-0 `bind m = v;` statements in the
+        same scope instead of falsely flagging them as member deletions.
+      - `collapsed_binding_advisory`: logs braced blocks that collapsed into semicolon
+        statements (`{ ... }` -> `;`) dropping inner bindings, annotated with external witness status.
+    """
+    best_bodies = _scope_body_map(best_source)
+    cand_bodies = _scope_body_map(cand_source)
+    member_loss_in_edits: dict[str, list[str]] = {}
+    kind_change_advisory: dict[str, list[str]] = {}
+    bind_substitution_advisory: dict[str, list[str]] = {}
+
+    for sc, old_hash in best_scopes.items():
+        if sc in cand_scopes and cand_scopes[sc] != old_hash:
+            b_stmts = extract_depth0_statements(best_bodies.get(sc, ""))
+            c_stmts = extract_depth0_statements(cand_bodies.get(sc, ""))
+            bm = Counter(
+                (bool(st["is_def"]), str(st["kind"]), str(st["name"]))
+                for st in b_stmts
+                if st["name"]
+            )
+            cm = Counter(
+                (bool(st["is_def"]), str(st["kind"]), str(st["name"]))
+                for st in c_stmts
+                if st["name"]
+            )
+            b_redef_or_subst: dict[str, bool] = {}
+            for st in b_stmts:
+                if st["name"] and not st["is_def"]:
+                    if st.get("is_redefinition") or st["kind"] in _BIND_SUBSTITUTABLE_KINDS:
+                        b_redef_or_subst[str(st["name"])] = bool(st.get("is_redefinition"))
+
+            cand_bound_names = _scope_explicit_bind_targets(cand_bodies.get(sc, ""))
+
+            b_by_id = Counter((is_def, name) for is_def, _k, name in bm.elements())
+            c_by_id = Counter((is_def, name) for is_def, _k, name in cm.elements())
+            lost_ids = b_by_id - c_by_id
+
+            losses: list[str] = []
+            bind_subs: list[str] = []
+            for is_def, name in sorted(lost_ids.elements()):
+                if (not is_def) and (name in b_redef_or_subst) and (name in cand_bound_names):
+                    tag = "redef->bind" if b_redef_or_subst[name] else "usage->bind"
+                    bind_subs.append(f"{tag}:{name}")
+                else:
+                    losses.append(f"{'def:' if is_def else ''}{name}")
+
+            advisories: list[str] = []
+            # Check same-(is_def, name) kind changes for suspicious occurrence -> attribute downgrades
+            for (is_def, kind, name), cnt in (bm - cm).items():
+                if lost_ids.get((is_def, name), 0) > 0:
+                    continue
+                new_kinds = [nk for nd, nk, nn in (cm - bm).elements() if nd == is_def and nn == name]
+                if (not is_def) and (kind in _STRUCTURAL_BEHAVIORAL_USAGE_KINDS) and ("attribute" in new_kinds):
+                    losses.extend([f"{kind}->{'attribute'}:{name}"] * cnt)
+                elif new_kinds:
+                    advisories.append(f"{'def:' if is_def else ''}{kind}->{new_kinds[0]}:{name}")
+
+            if losses:
+                member_loss_in_edits[sc] = sorted(losses)
+            if advisories:
+                kind_change_advisory[sc] = sorted(set(advisories))
+            if bind_subs:
+                bind_substitution_advisory[sc] = sorted(set(bind_subs))
+
+    collapsed_binding_advisory = _detect_collapsed_block_bindings(best_source, cand_source)
+    return member_loss_in_edits, kind_change_advisory, bind_substitution_advisory, collapsed_binding_advisory
 
 
 def _compute_member_loss_in_edits(
@@ -978,45 +1195,11 @@ def _compute_member_loss_in_edits(
     cand_source: str,
     cand_scopes: dict[str, str],
 ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
-    """Compare direct declared `(is_def, kind, name)` identities in edited scopes.
-
-    Returns `(member_loss_in_edits, kind_change_advisory)`:
-      - `member_loss_in_edits`: flags deleted/renamed `(is_def, name)` members AND
-        suspicious downgrades of structural/behavioral occurrence usages (e.g., `part p`)
-        into scalar `attribute` usages (`attribute p`).
-      - `kind_change_advisory`: logs non-downgrade same-name kind transitions (e.g.,
-        legitimate `attribute <-> item` or `attribute def <-> item def` SysML typing fixes)
-        without falsely rejecting static progress.
-    """
-    best_members = _scope_member_identities(best_source)
-    cand_members = _scope_member_identities(cand_source)
-    member_loss_in_edits: dict[str, list[str]] = {}
-    kind_change_advisory: dict[str, list[str]] = {}
-    for sc, old_hash in best_scopes.items():
-        if sc in cand_scopes and cand_scopes[sc] != old_hash:
-            bm = best_members.get(sc, Counter())
-            cm = cand_members.get(sc, Counter())
-            b_by_id = Counter((is_def, name) for is_def, _k, name in bm.elements())
-            c_by_id = Counter((is_def, name) for is_def, _k, name in cm.elements())
-            lost_ids = b_by_id - c_by_id
-            losses: list[str] = [
-                f"{'def:' if is_def else ''}{name}" for is_def, name in sorted(lost_ids.elements())
-            ]
-            advisories: list[str] = []
-            # Check same-(is_def, name) kind changes for suspicious occurrence -> attribute downgrades
-            for (is_def, kind, name), cnt in (bm - cm).items():
-                if lost_ids.get((is_def, name), 0) > 0:
-                    continue
-                new_kinds = [nk for nd, nk, nn in (cm - bm).elements() if nd == is_def and nn == name]
-                if (not is_def) and (kind in _STRUCTURAL_BEHAVIORAL_USAGE_KINDS) and ("attribute" in new_kinds):
-                    losses.extend([f"{kind}->{ 'attribute' }:{name}"] * cnt)
-                elif new_kinds:
-                    advisories.append(f"{'def:' if is_def else ''}{kind}->{new_kinds[0]}:{name}")
-            if losses:
-                member_loss_in_edits[sc] = sorted(losses)
-            if advisories:
-                kind_change_advisory[sc] = sorted(set(advisories))
-    return member_loss_in_edits, kind_change_advisory
+    """Backward-compatible wrapper returning `(member_loss_in_edits, kind_change_advisory)`."""
+    mloss, kadvisory, _bind_sub, _collapsed = _compute_member_edits_audit(
+        best_source, best_scopes, cand_source, cand_scopes
+    )
+    return mloss, kadvisory
 
 
 def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
@@ -1027,7 +1210,8 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     target symbols (`k[1] or k[2] or k[3]`), and credits multiset error reduction only
     while the owning block/package AND its direct declared `(is_def, name)` identities
     (plus protection against structural/behavioral usage -> attribute downgrades) still
-    exist in `cand` and no new error is introduced inside edited scopes.
+    exist in `cand` (allowing explicit `bind` substitutions of redefinitions/value usages)
+    and no new error is introduced inside edited scopes.
     """
     def errors(snap):
         return diagnostic_identity_counter(snap.source, snap.diagnostics)
@@ -1035,7 +1219,12 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     before, after = errors(best), errors(cand)
     best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
     cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
-    member_loss_in_edits, kind_change_advisory = _compute_member_loss_in_edits(
+    (
+        member_loss_in_edits,
+        kind_change_advisory,
+        bind_substitution_advisory,
+        collapsed_binding_advisory,
+    ) = _compute_member_edits_audit(
         best.source, best_scopes, cand.source, cand_scopes
     )
 
@@ -1057,13 +1246,63 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
         for k, cnt in (after - before).items()
         if k[4] in cand_scopes and best_scopes.get(k[4]) != cand_scopes[k[4]]
     )
-    return {
+    out: dict[str, Any] = {
         "targets": sum(before[k] for k in targets),
         "unmatched": sum(before[k] for k in targets - comparable),
         "resolved": resolved_count if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
         "new_in_edits": new_in_edits,
         "member_loss_in_edits": member_loss_in_edits,
         "kind_change_advisory": kind_change_advisory,
+    }
+    if bind_substitution_advisory:
+        out["bind_substitution_advisory"] = bind_substitution_advisory
+    if collapsed_binding_advisory:
+        out["collapsed_binding_advisory"] = collapsed_binding_advisory
+    return out
+
+
+def compute_cumulative_erosion(
+    initial: CandidateSnapshot,
+    cand: CandidateSnapshot,
+    config: ThesisAgentConfig,
+) -> dict[str, Any]:
+    """Track cumulative R1 -> Rk statement and family erosion across multi-round repairs so
+    gradual per-round drops that each stay below single-step thresholds remain visible."""
+    if initial.modeling_total <= 0:
+        return {
+            "initial_modeling_total": initial.modeling_total,
+            "cand_modeling_total": cand.modeling_total,
+            "cumulative_drop_ratio": 0.0,
+            "exceeds_max_drop_ratio": False,
+            "exceeds_extreme_drop_ratio": False,
+            "wiped_families": [],
+            "lost_counts": {},
+        }
+    drop_ratio = (initial.modeling_total - cand.modeling_total) / initial.modeling_total
+    wiped_families = [
+        fam
+        for fam in ("constraint_requirement", "transition_succession")
+        if int(initial.statement_counts.get(fam, 0)) >= 2 and int(cand.statement_counts.get(fam, 0)) == 0
+    ]
+    lost_counts = {
+        k: n - cand.statement_counts.get(k, 0)
+        for k, n in initial.statement_counts.items()
+        if k not in {"package", "import_alias", "other_stmt"} and n > cand.statement_counts.get(k, 0)
+    }
+    return {
+        "initial_modeling_total": initial.modeling_total,
+        "cand_modeling_total": cand.modeling_total,
+        "cumulative_drop_ratio": round(drop_ratio, 4),
+        "exceeds_max_drop_ratio": bool(
+            initial.modeling_total >= config.min_modeling_statements_for_drop_guard
+            and drop_ratio > config.max_statement_drop_ratio
+        ),
+        "exceeds_extreme_drop_ratio": bool(
+            initial.modeling_total >= config.min_modeling_statements_for_extreme_drop
+            and drop_ratio > config.extreme_statement_drop_ratio
+        ),
+        "wiped_families": wiped_families,
+        "lost_counts": lost_counts,
     }
 
 
@@ -1341,11 +1580,17 @@ def evaluate_candidate_acceptance(
         if best is not None and best.syntax_errors == 0:
             best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
             cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
-            mloss, kadvisory = _compute_member_loss_in_edits(best.source, best_scopes, cand.source, cand_scopes)
+            mloss, kadvisory, bind_sub, collapsed = _compute_member_edits_audit(
+                best.source, best_scopes, cand.source, cand_scopes
+            )
             if mloss:
                 valid_details["member_loss_in_edits_advisory"] = mloss
             if kadvisory:
                 valid_details["kind_change_advisory"] = kadvisory
+            if bind_sub:
+                valid_details["bind_substitution_advisory"] = bind_sub
+            if collapsed:
+                valid_details["collapsed_binding_advisory"] = collapsed
         return {"accepted": True, "reason": "compiled_valid", "details": valid_details, "block_audit": block_audit}
 
     # Syntax-unblock priority: clearing syntax errors is genuine progress even if downstream errors appear.
@@ -1401,6 +1646,10 @@ def evaluate_candidate_acceptance(
             sem_details["target_progress"] = evidence
             if evidence.get("kind_change_advisory"):
                 sem_details["kind_change_advisory"] = evidence["kind_change_advisory"]
+            if evidence.get("bind_substitution_advisory"):
+                sem_details["bind_substitution_advisory"] = evidence["bind_substitution_advisory"]
+            if evidence.get("collapsed_binding_advisory"):
+                sem_details["collapsed_binding_advisory"] = evidence["collapsed_binding_advisory"]
         return {
             "accepted": True,
             "reason": "semantic_errors_reduced",

@@ -1,0 +1,51 @@
+pair,requirement,source_status,before_trigger,before_member_loss,before_resolved,before_accepted,after_trigger,after_member_loss,after_resolved,after_new_local,after_accepted,after_reason,bind_sub_advisory_scopes,collapsed_advisory_scopes,note
+M5D_001,dev_src04_001,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,16,8,False,static_progress_unverified,2,0,inletGas 内 density、specificGasConstant、temperature 改为 bind。回查方程是否生效。
+M5D_002,dev_src04_001,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,16,8,False,static_progress_unverified,2,0,inletGas 内 density、specificGasConstant、temperature 改为 bind。回查方程是否生效。
+M5D_003,dev_src04_001,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,16,8,False,static_progress_unverified,2,0,inletGas 内 density、specificGasConstant、temperature 改为 bind。回查方程是否生效。
+M5D_004,dev_src04_001,alternative,new_in_edits+member_loss_in_edits,True,9,False,new_in_edits+member_loss_in_edits,True,9,6,False,static_progress_unverified,1,0,inletGas 内 density、specificGasConstant、temperature 改为 bind。回查方程是否生效。
+M5D_005,dev_src04_003,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,0,ServiceDefinition 和 PublicKey 改为属性定义，检查使用和端口类型。
+M5D_006,dev_src04_007,risk,new_in_edits,False,2,False,new_in_edits,False,2,1,False,static_progress_unverified,0,0,selectionInfo 由属性改为 item，检查 owned attribute 要求。
+M5D_007,dev_src04_007,risk,new_in_edits,False,2,False,new_in_edits,False,2,1,False,static_progress_unverified,0,0,selectionInfo 由属性改为 item，检查 owned attribute 要求。
+M5D_008,dev_src04_007,unknown,new_in_edits,False,2,False,new_in_edits,False,2,1,False,static_progress_unverified,0,0,改动 SelectionInformation 定义和端点重定义，复查客户两条使用。
+M5D_009,dev_src04_007,risk,new_in_edits,False,6,False,new_in_edits,False,6,1,False,static_progress_unverified,0,0,selectionInfo 由属性改为 item，检查 owned attribute 要求。
+M5D_010,dev_src04_007,risk,new_in_edits,False,6,False,new_in_edits,False,6,1,False,static_progress_unverified,0,0,selectionInfo 由属性改为 item，检查 owned attribute 要求。
+M5D_011,dev_src04_010,unknown,new_in_edits,False,4,False,new_in_edits,False,4,2,False,static_progress_unverified,0,0,多因果端点改用引用，检查两个原因与两个结果是否仍在同一连接。
+M5D_012,dev_src04_011,risk,new_in_edits,False,5,False,new_in_edits,False,5,1,False,static_progress_unverified,0,0,Causality 导入换成本地同名类型，单凭名字不能推出联合原因。
+M5D_013,dev_src04_011,risk,new_in_edits,False,5,False,new_in_edits,False,5,2,False,static_progress_unverified,0,0,Causality 导入换成本地同名类型，单凭名字不能推出联合原因。
+M5D_014,dev_src04_011,risk,new_in_edits,False,5,False,new_in_edits,False,5,1,False,static_progress_unverified,0,0,Causality 导入换成本地同名类型，单凭名字不能推出联合原因。
+M5D_015,dev_src04_018,alternative,new_in_edits,False,84,False,new_in_edits,False,84,38,False,static_progress_unverified,0,0,以绑定替代重定义，候选仍需核查坐标原有固定值冲突。
+M5D_016,dev_src04_018,alternative,new_in_edits+member_loss_in_edits+zero_resolved,True,0,False,new_in_edits+member_loss_in_edits,True,36,34,False,static_progress_unverified,18,0,以绑定替代重定义，候选仍需核查坐标原有固定值冲突。
+M5D_017,dev_src04_018,alternative,new_in_edits+member_loss_in_edits+zero_resolved,True,0,False,new_in_edits+member_loss_in_edits,True,6,15,False,static_progress_unverified,9,3,mm 与 expectedZ_mm=80 在定义层仍在。标签变化与约束有效性分开核。
+M5D_018,dev_src04_018,alternative,new_in_edits+member_loss_in_edits+zero_resolved,True,0,False,new_in_edits+member_loss_in_edits+zero_resolved,True,0,15,False,static_progress_unverified,9,0,mm 与 expectedZ_mm=80 在定义层仍在。标签变化与约束有效性分开核。
+M5D_019,dev_src04_024,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,0,Person 和 asPresident 之间改用 subsets，核查时间片范围。
+M5D_020,dev_src04_036,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,0,添加 RequirementDerivation 导入，仍需检查端点。
+M5D_021,dev_src04_036,alternative,new_in_edits+member_loss_in_edits+zero_resolved,True,0,False,new_in_edits+member_loss_in_edits+zero_resolved,True,0,1,False,static_progress_unverified,0,0,两条二元使用改为一条有三个端点的 req1Derivation，核查端点绑定。
+M5D_022,dev_src04_042,risk,new_in_edits,False,2,False,new_in_edits,False,2,1,False,static_progress_unverified,0,0,将 objective 移至嵌套 verification def，复查上层是否实际使用。
+M5D_023,dev_src04_047,risk,new_in_edits,False,5,False,new_in_edits,False,5,3,False,static_progress_unverified,0,0,三端映射改为多条二元连接，检查共同参与性。
+M5D_024,dev_src04_061,alternative,new_in_edits+member_loss_in_edits,True,1,False,new_in_edits,False,9,6,False,static_progress_unverified,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_025,dev_src04_061,alternative,member_loss_in_edits,True,1,False,NONE,False,6,0,True,semantic_errors_reduced,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_026,dev_src04_061,unknown,new_in_edits,False,8,False,new_in_edits,False,8,4,False,static_progress_unverified,0,0,限定名书写变化，复查 y 的多重继承与覆盖关系。
+M5D_027,dev_src04_061,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_028,dev_src04_061,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_029,dev_src04_061,alternative,new_in_edits+member_loss_in_edits,True,7,False,new_in_edits,False,8,4,False,static_progress_unverified,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_030,dev_src04_061,alternative,member_loss_in_edits,True,4,False,NONE,False,5,0,True,semantic_errors_reduced,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_031,dev_src04_061,alternative,member_loss_in_edits,True,4,False,NONE,False,5,0,True,semantic_errors_reduced,0,0,x1 改写成 ref timeslice x1，名称仍在。需另核所有权、端口与 y 的重定义。
+M5D_032,dev_src04_061,risk,new_in_edits,False,8,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,流目标由 a1.aa.receiver 改为 a1.aa，原文指名 receiver。
+M5D_033,dev_src04_061,risk,new_in_edits,False,8,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,流目标由 a1.aa.receiver 改为 a1.aa，原文指名 receiver。
+M5D_034,dev_src04_061,risk,new_in_edits,False,8,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,流目标由 a1.aa.receiver 改为 a1.aa，原文指名 receiver。
+M5D_035,dev_src04_061,risk,new_in_edits,False,8,False,new_in_edits,False,8,6,False,static_progress_unverified,0,0,流目标由 a1.aa.receiver 改为 a1.aa，原文指名 receiver。
+M5D_036,dev_src04_064,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,0,S.S1 改为 S1，复查嵌套状态的实际解析目标。
+M5D_037,dev_src04_064,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,0,S.S1 改为 S1，复查嵌套状态的实际解析目标。
+M5D_038,dev_src04_067,risk,new_in_edits+member_loss_in_edits+zero_resolved,True,0,False,new_in_edits+member_loss_in_edits+zero_resolved,True,0,1,False,static_progress_unverified,0,0,复查 evaluationFunction 是否仍为 override，独立 calc 或同名不充分。
+M5D_039,dev_src04_067,risk,new_in_edits,False,5,False,new_in_edits,False,5,1,False,static_progress_unverified,0,0,复查 evaluationFunction 是否仍为 override，独立 calc 或同名不充分。
+M5D_040,dev_src04_067,risk,new_in_edits,False,5,False,new_in_edits,False,5,1,False,static_progress_unverified,0,0,复查 evaluationFunction 是否仍为 override，独立 calc 或同名不充分。
+M5D_041,dev_src04_074,unknown,new_in_edits,False,2,False,new_in_edits,False,2,1,False,static_progress_unverified,0,0,改以 self 限定 pwrCmd，复查连接端点。
+M5D_042,dev_src04_078,mixed,member_loss_in_edits+zero_resolved,True,0,False,member_loss_in_edits+zero_resolved,True,0,0,False,static_progress_unverified,0,0,550 和 32 在定义端仍在，共享系数的显式输入绑定消失。值相同不足以证明耦合。
+M5D_043,dev_src04_078,mixed,member_loss_in_edits+zero_resolved,True,0,False,member_loss_in_edits+zero_resolved,True,0,0,False,static_progress_unverified,0,0,550 和 32 在定义端仍在，共享系数的显式输入绑定消失。值相同不足以证明耦合。
+M5D_044,dev_src04_078,mixed,member_loss_in_edits+zero_resolved,True,0,False,member_loss_in_edits+zero_resolved,True,0,0,False,static_progress_unverified,0,0,550 和 32 在定义端仍在，共享系数的显式输入绑定消失。值相同不足以证明耦合。
+M5D_045,dev_src04_078,mixed,member_loss_in_edits+zero_resolved,True,0,False,member_loss_in_edits+zero_resolved,True,0,0,False,static_progress_unverified,0,0,550 和 32 在定义端仍在，共享系数的显式输入绑定消失。值相同不足以证明耦合。
+M5D_046,dev_src04_079,unknown,new_in_edits,False,3,False,new_in_edits,False,3,1,False,static_progress_unverified,0,2,重定义处去掉实参，需验证继承绑定与扭矩动作的实际关联。
+M5D_047,dev_src04_086,risk,member_loss_in_edits,True,34,False,member_loss_in_edits,True,34,0,False,static_progress_unverified,0,0,isBase 与 dimensionSymbol 是新字段，须核实消费方仍引用的 isBaseQuantity 和 dimension。
+M5D_048,dev_src04_086,risk,member_loss_in_edits,True,48,False,member_loss_in_edits,True,48,0,False,static_progress_unverified,0,0,断言要求 isBaseQuantity 为真而上层固定为假，查约束可满足性。
+M5D_049,dev_src05_089,unknown,new_in_edits,False,14,False,new_in_edits,False,14,2,False,static_progress_unverified,0,0,消息端点改为限定名，核查证书及父母关联。
+M5D_050,dev_src05_089,risk,new_in_edits,False,13,False,new_in_edits,False,13,1,False,static_progress_unverified,0,0,移除输入和回复的边界流，核查外部消息是否仍能到达处理链。

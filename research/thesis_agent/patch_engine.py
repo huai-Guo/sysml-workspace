@@ -55,16 +55,27 @@ _DECL_STMT_RE = re.compile(
     r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'(?:\\.|[^'\\])+')"
 )
 _BARE_ROLE_DECL_RE = re.compile(
-    r"^(?:(?:public|private|protected|abstract|readonly|derived|constant)\s+)*"
-    r"(?P<kind>ref|in|out|inout|end|subject|actor|objective|stakeholder|snapshot|timeslice|event)\b"
+    r"^(?:(?:#[A-Za-z_][A-Za-z0-9_:]*\s+)*)"
+    r"(?:(?:public|private|protected|abstract|variation|variant|individual|"
+    r"readonly|derived|constant|in|out|inout|ref|end)\s+)*"
+    r"(?P<kind>snapshot|timeslice|event|subject|actor|objective|stakeholder|end|ref|in|out|inout)\b"
+    r"(?:\s*\[[^\]]*\])?"
     r"(?:\s*<[^>]+>)?"
     r"(?:\s*(?::>>|redefines|:>|subsets))?"
     r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'(?:\\.|[^'\\])+')"
 )
+_REDEF_HEADER_RE = re.compile(r"(?::>>|\bredefines\b)")
 _NON_NAME_KEYWORDS = frozenset({
     "def", "to", "from", "of", "by", "about", "first", "then", "if", "else",
     "connect", "bind", "flow", "allocate", "satisfy", "perform", "exhibit",
     "include", "assert", "not", "true", "false", "null", "all",
+    "timeslice", "snapshot", "ref", "event", "individual", "variation", "variant",
+    "in", "out", "inout", "end", "subject", "actor", "objective", "stakeholder",
+    "part", "item", "port", "attribute", "action", "state", "calc", "constraint",
+    "requirement", "concern", "case", "analysis", "verification", "connection",
+    "interface", "allocation", "enum", "occurrence", "view", "viewpoint",
+    "rendering", "metadata", "alias", "package", "import", "redefines",
+    "subsets", "specializes", "default",
 })
 _BASIC_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -90,11 +101,15 @@ def normalize_sysml_identifier(raw_name: str) -> str:
     return s
 
 
+_DOC_COMMENT_STMT_RE = re.compile(r"^(?:(?:public|private|protected)\s+)?(?:doc|comment|rep)\b")
+
+
 def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
     """Split a SysML code fragment at brace depth 0 into top-level statement records.
 
     Recognizes single-quoted unrestricted names (with backslash escapes) before comments,
-    braces, and semicolons, and canonicalizes simple quoted names (`'p'` -> `p`).
+    braces, and semicolons, terminates semicolon-less `doc`/`comment`/`rep /* ... */`
+    annotations at `*/`, and canonicalizes simple quoted names (`'p'` -> `p`).
     """
     if not text or not text.strip():
         return []
@@ -111,8 +126,15 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
         start = i
         depth = 0
         end = n
+        is_doc_stmt = bool(_DOC_COMMENT_STMT_RE.match(decl_masked[start:]))
         while i < n:
             ch = struct_masked[i]
+            if is_doc_stmt and depth == 0 and text[i : i + 2] == "/*" and struct_masked[i : i + 2] == "  ":
+                close_pos = text.find("*/", i + 2)
+                if close_pos != -1:
+                    end = close_pos + 2
+                    i = close_pos + 2
+                    break
             if ch == "{":
                 depth += 1
             elif ch == "}":
@@ -132,6 +154,7 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
             continue
         is_imp = bool(_ANY_IMPORT_STMT_RE.match(decl_stmt))
         is_def = False
+        is_redefinition = False
         kind = ""
         name: str | None = None
         if not is_imp:
@@ -142,9 +165,12 @@ def extract_depth0_statements(text: str) -> list[dict[str, Any]]:
                     kind = " ".join(m.group("kind").split())
                     is_def = bool(m.groupdict().get("is_def"))
                     name = normalize_sysml_identifier(cand_name)
+                    header_part = re.split(r"[{;=]", decl_stmt, maxsplit=1)[0]
+                    is_redefinition = bool(_REDEF_HEADER_RE.search(header_part))
         stmts.append({
             "is_import": is_imp,
             "is_def": is_def,
+            "is_redefinition": is_redefinition,
             "kind": kind,
             "name": name,
             "text": raw_stmt,
@@ -1194,6 +1220,11 @@ def parse_block_patches(raw_content: str | None) -> dict[str, Any]:
                     }
                 body = "\n".join(buf).strip("\r\n")
                 if mode == "BLOCK":
+                    body_stripped = body.strip()
+                    if body_stripped.startswith("```") and body_stripped.endswith("```"):
+                        fence_lines = body_stripped.splitlines()
+                        if len(fence_lines) >= 2 and fence_lines[-1].strip() == "```":
+                            body = "\n".join(fence_lines[1:-1]).strip("\r\n")
                     if target in blocks:
                         return {
                             "status": "malformed_patch",
@@ -1242,6 +1273,21 @@ def parse_block_patches(raw_content: str | None) -> dict[str, Any]:
             "error": "markers_without_payload",
         }
     return {"status": "explicit_patches", "blocks": blocks, "imports": imports, "error": None}
+
+
+def _normalize_patch_target_key(raw_key: str, target_spans: dict[str, Any]) -> str:
+    """Resolve unambiguous prompt-echo wrappers (backticks/quotes/literal `Qualified::` prefix)
+    ONLY when the unwrapped key exactly matches an authorized target in `target_spans`."""
+    if raw_key in target_spans:
+        return raw_key
+    cleaned = raw_key.strip().strip("`\"'<>").strip()
+    if cleaned in target_spans:
+        return cleaned
+    if cleaned.startswith("Qualified::"):
+        stripped = cleaned[len("Qualified::") :]
+        if stripped in target_spans:
+            return stripped
+    return raw_key
 
 
 def _apply_splices(
@@ -1386,8 +1432,23 @@ def apply_block_patch_plan(
     authorized_slots = plan.get("authorized_import_slots") or {}
 
     if parsed["status"] == "explicit_patches":
-        blocks_in: dict[str, str] = parsed["blocks"]
+        raw_blocks_in: dict[str, str] = parsed["blocks"]
         imports_in: dict[str, list[str]] = parsed["imports"]
+        blocks_in: dict[str, str] = {}
+        normalized_headers: dict[str, str] = {}
+        for raw_q, repl in raw_blocks_in.items():
+            norm_q = _normalize_patch_target_key(raw_q, target_spans)
+            if norm_q in blocks_in:
+                return "", {
+                    "ok": False,
+                    "reason": "malformed_patch",
+                    "details": {"parse_error": f"duplicate_block_target:{norm_q}"},
+                    "patch_mode": "explicit_block_patch",
+                    "protected_bytes_verified": False,
+                }
+            if norm_q != raw_q:
+                normalized_headers[raw_q] = norm_q
+            blocks_in[norm_q] = repl
 
         out_of_scope = sorted(q for q in blocks_in if q not in target_spans)
         if out_of_scope:
@@ -1472,7 +1533,7 @@ def apply_block_patch_plan(
                 "patch_mode": "explicit_block_patch",
                 "protected_bytes_verified": False,
             }
-        return spliced, {
+        ok_meta: dict[str, Any] = {
             "ok": True,
             "reason": "explicit_block_patch_applied",
             "patch_mode": "explicit_block_patch",
@@ -1480,6 +1541,9 @@ def apply_block_patch_plan(
             "patched_imports": sorted(imports_in),
             "protected_bytes_verified": True,
         }
+        if normalized_headers:
+            ok_meta["normalized_target_headers"] = normalized_headers
+        return spliced, ok_meta
 
     # Path 3: Restricted unmarked whole-file fallback -> `full_file_auto_spliced`
     extracted, ok = extract_sysml_source(raw_content)

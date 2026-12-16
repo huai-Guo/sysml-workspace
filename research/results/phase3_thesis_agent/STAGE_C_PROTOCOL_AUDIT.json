@@ -80,7 +80,7 @@
       },
       "no_content_guard": {
         "accepted_valid_with_family_decrease": 24,
-        "accepted_with_static_target_cleared": 41,
+        "accepted_with_static_target_cleared": 40,
         "family_decrease": 49,
         "locatable_static_starts_with_candidate": 54,
         "masked_decrease": 18,

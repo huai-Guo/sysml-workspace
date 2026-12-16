@@ -1,0 +1,93 @@
+{
+  "methodological_disclaimer": "Synthetic mutation rates measure rule sensitivity, specificity, and cross-domain generalization across 5 unseen engineering domains compiled by OMG SysML v2 Pilot 0.63.1. They MUST NOT be extrapolated to estimate real-world LLM error or semantic-loss frequencies.",
+  "synthetic_suite": {
+    "total_cases": 31,
+    "passed_cases": 31,
+    "domains": [
+      "AeroThermalControl",
+      "AutonomousRailSignal",
+      "BioReactorControl",
+      "SmartGridInverter",
+      "SurgicalRobotArm"
+    ],
+    "by_family": {
+      "G1_valid_refactoring": {
+        "total": 8,
+        "passed": 8
+      },
+      "G2_subtle_semantic_loss": {
+        "total": 8,
+        "passed": 8
+      },
+      "G3_multi_round_erosion": {
+        "total": 2,
+        "passed": 2
+      },
+      "G4_stage_progression": {
+        "total": 4,
+        "passed": 4
+      },
+      "G5_patch_and_lexical": {
+        "total": 6,
+        "passed": 6
+      },
+      "G6_abstention_controls": {
+        "total": 3,
+        "passed": 3
+      }
+    }
+  },
+  "archive_m5_replay": {
+    "total_pairs": 50,
+    "before_member_loss_total": 22,
+    "after_member_loss_total": 12,
+    "newly_accepted_pairs": [
+      "M5D_025",
+      "M5D_030",
+      "M5D_031"
+    ],
+    "by_source_status": {
+      "alternative": {
+        "total": 16,
+        "before_member_loss": 15,
+        "after_member_loss": 5,
+        "after_accepted": 3,
+        "bind_sub_advisories": 7
+      },
+      "mixed": {
+        "total": 4,
+        "before_member_loss": 4,
+        "after_member_loss": 4,
+        "after_accepted": 0,
+        "bind_sub_advisories": 0
+      },
+      "risk": {
+        "total": 19,
+        "before_member_loss": 3,
+        "after_member_loss": 3,
+        "after_accepted": 0,
+        "bind_sub_advisories": 0
+      },
+      "unknown": {
+        "total": 11,
+        "before_member_loss": 0,
+        "after_member_loss": 0,
+        "after_accepted": 0,
+        "bind_sub_advisories": 0
+      }
+    }
+  },
+  "archive_a1_collapsed_replay": {
+    "total_cases": 11,
+    "before_detected": 0,
+    "after_detected": 11,
+    "external_witness_present": 3,
+    "no_external_witness": 8
+  },
+  "h2a_qualified_header_fix": {
+    "archived_affected_turns": 3,
+    "total_h2a_block_patch_protocol_failures": 7,
+    "normalized_authorized_ok": true,
+    "locked_target_remains_rejected": true
+  }
+}

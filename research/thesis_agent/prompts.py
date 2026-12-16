@@ -19,9 +19,10 @@ _COMPACT_RECOVERY_SYSTEM_PROMPT = (
 
 _BLOCK_PATCH_SYSTEM_PROMPT = (
     "Output ONLY authorized OMG SysML v2 patches using exact markers:\n"
-    "<<<BLOCK Qualified::TargetName>>>\n"
+    "<<<BLOCK ExactAuthorizedTargetName>>>\n"
     "<complete updated declaration (or updated/empty import line for __import_L* targets)>\n"
     "<<<END>>>\n"
+    "Copy the target name verbatim from Authorized editable targets without adding any prefix.\n"
     "If you need to add new package-level import statements to an authorized package, optionally emit:\n"
     "<<<IMPORTS PackageName>>>\n"
     "private import LibraryOrPackage::*;\n"
@@ -236,8 +237,8 @@ def build_path_c_scoped_messages(
             f"{locations}{lib_guide}{cards_section}"
         )
         output = (
-            "Return only changed targets using one section per change:\n"
-            "<<<BLOCK Qualified::TargetName>>>\n<complete declaration or replacement import>\n<<<END>>>"
+            "Return only changed targets using one section per change (copy the exact name from Authorized targets verbatim without adding prefixes):\n"
+            "<<<BLOCK ExactAuthorizedTargetName>>>\n<complete declaration or replacement import>\n<<<END>>>"
             if block_patch_ready else
             "Return only the complete corrected file in a single ```sysml ... ``` block."
         )
@@ -267,7 +268,7 @@ def build_path_c_scoped_messages(
                     f"Authorized editable targets:\n{targets_text}\n"
                     f"{import_note}\n"
                     f"{lib_guide}{cards_section}\n\n"
-                    "Output ONLY <<<BLOCK Qualified::TargetName>>> ... <<<END>>> (and optional <<<IMPORTS PackageName>>> ... <<<END>>>) for modified authorized targets."
+                    "Output ONLY <<<BLOCK ExactAuthorizedTargetName>>> ... <<<END>>> (and optional <<<IMPORTS PackageName>>> ... <<<END>>>) for modified authorized targets."
                 ),
             },
         ]

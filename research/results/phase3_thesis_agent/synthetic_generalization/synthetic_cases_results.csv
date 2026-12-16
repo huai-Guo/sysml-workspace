@@ -1,0 +1,32 @@
+case_id,family,domain,title,pilot_before_valid,pilot_before_errors,pilot_after_valid,pilot_after_errors,observed_accepted,observed_reason,passed,notes
+G1_01,G1_valid_refactoring,AeroThermalControl,timeslice -> ref timeslice modifier stacking (partial static repair),False,4,False,2,True,semantic_errors_reduced,True,OK
+G1_02,G1_valid_refactoring,SurgicalRobotArm,snapshot -> ref individual snapshot + private in ref stacking,False,4,False,2,True,semantic_errors_reduced,True,OK
+G1_03,G1_valid_refactoring,SmartGridInverter,attribute :>> -> explicit bind substitution resolving override error (incl. preceding doc /* */),False,4,False,2,True,semantic_errors_reduced,True,OK
+G1_04,G1_valid_refactoring,BioReactorControl,attribute :>> -> reversed-operand bind substitution (RHS member match),False,3,False,2,True,semantic_errors_reduced,True,OK
+G1_05,G1_valid_refactoring,AutonomousRailSignal,allocation block -> inline allocate ... to ... (external witness present),False,1,True,0,True,compiled_valid,True,OK
+G1_06,G1_valid_refactoring,SurgicalRobotArm,requirement subject collapse with satisfy ... by ... witness retained,False,1,True,0,True,compiled_valid,True,OK
+G1_07,G1_valid_refactoring,AeroThermalControl,doc /* ... */ before part def + single-quoted simple name equivalence,False,4,False,2,True,semantic_errors_reduced,True,OK
+G1_08,G1_valid_refactoring,SmartGridInverter,"legitimate attribute -> item typing fix (kind_change_advisory, no veto)",False,3,False,2,True,semantic_errors_reduced,True,OK
+G2_01,G2_subtle_semantic_loss,BioReactorControl,perform action block->semicolon collapse stripping shared temp binding,False,1,True,0,True,compiled_valid,True,OK
+G2_02,G2_subtle_semantic_loss,AutonomousRailSignal,perform action input bindings stripped to semicolon without witness,False,2,True,0,True,compiled_valid,True,OK
+G2_03,G2_subtle_semantic_loss,AeroThermalControl,silent deletion of action input binding to reduce error count (must veto),False,3,False,2,False,static_progress_unverified,True,OK
+G2_04,G2_subtle_semantic_loss,SmartGridInverter,silent rename of overridden attribute to dodge binding error (must veto),False,3,False,2,False,static_progress_unverified,True,OK
+G2_05,G2_subtle_semantic_loss,SurgicalRobotArm,structural part downgraded to scalar attribute (must veto),False,4,False,2,False,static_progress_unverified,True,OK
+G2_06,G2_subtle_semantic_loss,BioReactorControl,structural part deletion disguised as bind statement (must still veto),False,4,False,3,False,static_progress_unverified,True,OK
+G2_07,G2_subtle_semantic_loss,AutonomousRailSignal,critical family wipeout (3 constraints -> 0 with >15% statement drop),False,2,True,0,False,content_deletion_guard,True,OK
+G2_08,G2_subtle_semantic_loss,AeroThermalControl,extreme statement collapse (>50% modeling statements dropped),False,2,True,0,False,content_deletion_guard,True,OK
+G3_01,G3_multi_round_erosion,AeroThermalControl,"4-round gradual statement erosion (each step <15%, cumulative >33%)",True,0,True,0,True,"step_ratios=[0.1176, 0.1333, 0.1538]; cum_drop=0.3529; wiped=[]",True,OK
+G3_02,G3_multi_round_erosion,BioReactorControl,multi-round gradual constraint wipeout (2 -> 1 -> 0 evading single-step >=2->0),True,0,True,0,True,"step_ratios=[0.125, 0.1429]; cum_drop=0.25; wiped=['constraint_requirement']",True,OK
+G4_01,G4_stage_progression,SmartGridInverter,"clean partial semantic progress (2 -> 1 errors, zero new_in_edits)",False,4,False,2,True,semantic_errors_reduced,True,OK
+G4_02,G4_stage_progression,SurgicalRobotArm,error substitution introducing new diagnostic in edited block (must reject),False,4,False,2,False,static_progress_unverified,True,OK
+G4_03,G4_stage_progression,AutonomousRailSignal,syntax unblock exposing downstream semantic errors (must accept),False,6,False,4,True,syntax_unblocked_progress,True,OK
+G4_04,G4_stage_progression,BioReactorControl,out-of-scope modification of locked healthy sibling block (must reject),False,2,False,-1,False,out_of_scope_modification,True,OK
+G5_01,G5_patch_and_lexical,AutonomousRailSignal,block_patch normalizes prompt-echo Qualified:: prefix on authorized target,False,2,True,0,True,explicit_block_patch_applied,True,OK
+G5_02,G5_patch_and_lexical,AeroThermalControl,block_patch unwraps backtick target header and inner markdown code fence,False,2,True,0,True,explicit_block_patch_applied,True,OK
+G5_03,G5_patch_and_lexical,SurgicalRobotArm,adversarial Qualified:: prefix targeting locked block must still reject,False,2,False,-1,False,patch_target_out_of_scope,True,OK
+G5_04,G5_patch_and_lexical,SmartGridInverter,"single-quoted unrestricted names containing ';', '//', and '{}' preserve identity",False,4,False,2,False,static_progress_unverified,True,OK
+G5_05,G5_patch_and_lexical,BioReactorControl,block_patch rejects unauthorized sibling declaration injected alongside target,False,2,False,-1,False,unauthorized_sibling_declaration,True,OK
+G5_06,G5_patch_and_lexical,AeroThermalControl,block_patch rejects unbalanced braces inside target body,False,2,False,-1,False,unbalanced_braces,True,OK
+G6_01,G6_abstention_controls,SmartGridInverter,inherited base value collapse accepted as compiled_valid with review advisory (no false block),False,1,True,0,True,compiled_valid,True,OK
+G6_02,G6_abstention_controls,SurgicalRobotArm,bind substitution reaching compiled_valid emits bind_substitution_advisory with zero member_loss,False,1,True,0,True,compiled_valid,True,OK
+G6_03,G6_abstention_controls,AutonomousRailSignal,ref timeslice + ref snapshot reaching compiled_valid with zero false member_loss advisory,False,2,True,0,True,compiled_valid,True,OK
