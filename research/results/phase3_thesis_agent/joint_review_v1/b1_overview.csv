@@ -1,0 +1,12 @@
+requirement,original_id,sentence,covers,extra_checks
+dev_src04_007,OB_01,"Model an online product-selection association architecture featuring owned connection ends, specialized single-product variants, and customer usage bindings.",OB_02a..OB_05k,Verify ownership of ends in both selection definitions
+dev_src04_010,OB_01,Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements.,OB_02a..OB_05d,
+dev_src04_011,OB_01,Model a medical device failure causality chain linking subsystem battery faults to device malfunction and patient impact.,OB_02a..OB_07a,
+dev_src04_011,OB_05,Capture the fault propagation logic using two causal connections.,OB_06a..OB_07a,
+dev_src04_018,OB_01,Model a three-dimensional vehicle geometric assembly with nested coordinate-frame transformations and parametric bolt-pattern constraints.,OB_02a..OB_04h,Use nested coordinate-frame transformations | Use parametric bolt-pattern constraints
+dev_src04_059,OB_01,This temporal architecture defines occurrence and lifetime structures for tracking system entities across discrete snapshots and continuous timeslices.,OB_02a..OB_06a,
+dev_src04_076,OB_01,This structural decomposition model (subclause 8.4.5 Constraining Decomposition) defines a Vehicle product architecture and two constrained configuration variants.,OB_02a..OB_06d,
+dev_src04_083,OB_01,This behavioral workflow specification models a monitored activity with concurrent execution and forced termination control.,OB_02a..OB_07a,
+dev_src04_084,OB_01,This behavioral specification models explicit lifecycle termination across a processing component and its associated workflow operations.,OB_02a..OB_04c,
+dev_src04_084,OB_05,"Together, these elements demonstrate how a control step can cleanly shut down both referenced behavioral processes and the structural components hosting them.",OB_04a..OB_04c,
+dev_src05_092,OB_01,"This specification defines a lawnmower assembly, its engine subcomponents, physical attributes, force ports, and grass-cutting operation.",OB_02a..OB_07c,

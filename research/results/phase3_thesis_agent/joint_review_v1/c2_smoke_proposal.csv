@@ -1,0 +1,9 @@
+order,model,requirement,prompt_lf_sha256,selection,method,max_http,temperature,seed,max_tokens,stream,reuse,status
+1,dashscope/deepseek-v4.1-flash,dev_src04_001,b72af07ce9a1ef6eb9aca59c9dbeae0af969e95b13f27dce4917349a4855b418,H1P_001 syntax blockage,vanilla_gcr,4,0,42,65536,True,False,proposed_not_run
+2,dashscope/deepseek-v4.1-flash,dev_src04_001,b72af07ce9a1ef6eb9aca59c9dbeae0af969e95b13f27dce4917349a4855b418,H1P_001 syntax blockage,controlled_v2_unclustered,4,0,42,65536,True,False,proposed_not_run
+3,dashscope/deepseek-v4.1-flash,dev_src04_058,20ec0954a1c5cb377ef3b309244d1584c4a92d8eae07210991c942d3b5d2dd54,H2A_31 static binding,controlled_v2_unclustered,4,0,42,65536,True,False,proposed_not_run
+4,dashscope/deepseek-v4.1-flash,dev_src04_058,20ec0954a1c5cb377ef3b309244d1584c4a92d8eae07210991c942d3b5d2dd54,H2A_31 static binding,vanilla_gcr,4,0,42,65536,True,False,proposed_not_run
+5,dashscope/deepseek-v4.1-flash,dev_src04_013,353cc64bc2006bfcaf5b0c5a5fdae2cf74cb2e874144eb6fc5801ecb11608c30,archived first pass,vanilla_gcr,4,0,42,65536,True,False,proposed_not_run
+6,dashscope/deepseek-v4.1-flash,dev_src04_013,353cc64bc2006bfcaf5b0c5a5fdae2cf74cb2e874144eb6fc5801ecb11608c30,archived first pass,controlled_v2_unclustered,4,0,42,65536,True,False,proposed_not_run
+7,dashscope/deepseek-v4.1-flash,dev_src04_083,de21a341657181eadf6b97d8c80ffdd64dd522c1047f41946825642893e19319,H3V2_019 mixed gain/loss,controlled_v2_unclustered,4,0,42,65536,True,False,proposed_not_run
+8,dashscope/deepseek-v4.1-flash,dev_src04_083,de21a341657181eadf6b97d8c80ffdd64dd522c1047f41946825642893e19319,H3V2_019 mixed gain/loss,vanilla_gcr,4,0,42,65536,True,False,proposed_not_run

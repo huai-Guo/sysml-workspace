@@ -97,6 +97,17 @@ def load_b1_counts() -> dict[str, int]:
     return dict(counts)
 
 
+def has_patch_plan(route: dict[str, Any]) -> bool:
+    """Read the v2 archive's pre-generation plan, even if the candidate fails."""
+    plan = route.get("authorization_plan") or {}
+    return (
+        route.get("plan_status", plan.get("plan_status")) == "scoped_patch_ready"
+        and bool(route.get("scope_enforced", plan.get("scope_enforced")))
+        and bool(route.get("block_patch_compatible", plan.get("block_patch_compatible")))
+        and bool(route.get("allowed_blocks", plan.get("allowed_blocks")))
+    )
+
+
 def post_fork_visible_tokens(rec: dict[str, Any]) -> tuple[int, int]:
     """Return (r1_visible_output_tokens, post_fork_r2plus_visible_output_tokens)."""
     r1_tok = 0
@@ -183,6 +194,8 @@ def run_c1(out_dir: Path) -> None:
             rec = arms_data[arm][k]
             ras = rec["agent_audit"]["round_audits"]
             assert ras[0]["candidate_sha256"] == start_sha
+            if ras[1]["route"]["authorization_plan"] != arms_data["block_patch"][k]["agent_audit"]["round_audits"][1]["route"]["authorization_plan"]:
+                raise ValueError(f"R2 plan mismatch: {k} / {arm}")
             rd_by_r = {rd["round"]: rd for rd in rec["rounds"]}
 
             r1_src = rd_by_r[1].get("source", "")
@@ -222,8 +235,8 @@ def run_c1(out_dir: Path) -> None:
                 cand_syn = int(ra.get("candidate_syntax_errors") or 0)
                 cand_sha = str(ra.get("candidate_sha256") or "")
 
-                auth_targets = route.get("authorized_blocks") or route.get("authorized_targets") or []
-                plannable = bool(auth_targets) and dec != "ambiguous_authorization_scope"
+                # Planning precedes extraction and candidate validation.
+                plannable = has_patch_plan(route)
                 if rnd == 2 and plannable:
                     r2_plannable = True
                     st["r2_plannable_starts"] += 1
@@ -468,7 +481,10 @@ def run_c1(out_dir: Path) -> None:
         "",
         "## 1. 三臂总表（保留原始分母 `N=46`）",
         "",
-        "| 实验臂 | 终态通过 (/46) | 通过且人工核验保留 | 通过但检出结构成员缺失 (疑似有损) | 通过且无结构缺失 (待人工核验) | 编译未通过 | 协议失败轨迹 | 实际越界轨迹 | 范围歧义轨迹 | 加固版 S1 翻案(疑似旧误拒) | 总可见输出 (tokens) | 分叉后可见输出 (tokens) |",
+        "共享起点在选样时已要求可规划。逐起点核对三臂第 2 轮授权计划一致。下表仅反映入组后的条件结果。",
+        "共享首稿取自缓存，归档未计其可见输出，首轮计数 0 仅为复用占位。两列输出均为分叉后每条轨迹的平均可见 token。",
+        "",
+        "| 实验臂 | 终态通过 (/46) | 通过且人工核验保留 | 通过但检出结构成员缺失 (疑似有损) | 通过且无结构缺失 (待人工核验) | 编译未通过 | 协议失败轨迹 | 实际越界轨迹 | 范围歧义轨迹 | 加固版 S1 翻案(疑似旧误拒) | 本次记录可见输出 (tokens) | 分叉后可见输出 (tokens) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for arm in ARMS_ORDER:
@@ -487,14 +503,14 @@ def run_c1(out_dir: Path) -> None:
         "## 2. 两项受控配对对照（`N=46` 共享静态起点）",
         "",
         "### 2.1 B 对 A（`whole_file` vs `whole_file_basic`）：检验定位提示",
-        f"- **终态通过率**：A=`{b_vs_a['final_valid_x']}/46` vs B=`{b_vs_a['final_valid_y']}/46`（配对转移 `{b_vs_a['final_valid_paired_counts']}`，B 反而低 4 题，说明在全文输出下仅增加片段/行号定位提示未带来净通过率收益）。",
+        f"- **终态通过率**：A=`{b_vs_a['final_valid_x']}/46` vs B=`{b_vs_a['final_valid_y']}/46`（配对转移 `{b_vs_a['final_valid_paired_counts']}`，B 少通过 4 个起点，说明在全文输出下仅增加片段/行号定位提示未带来净通过率收益）。",
         f"- **共同通过子集（`N={b_vs_a['both_valid_n']}`）的结构成员缺失配对**：`{b_vs_a['both_valid_member_loss_paired']}`。",
         f"- **分叉后可见输出量**：A=`{b_vs_a['mean_post_fork_tokens_x']}` vs B=`{b_vs_a['mean_post_fork_tokens_y']}` tokens。",
         "",
         "### 2.2 C 对 B（`block_patch` vs `whole_file`）：检验返回协议",
-        f"- **终态通过率**：B=`{c_vs_b['final_valid_x']}/46` vs C=`{c_vs_b['final_valid_y']}/46`（配对转移 `{c_vs_b['final_valid_paired_counts']}`，局部补丁小幅回升 3 题，但仍略低于基础全文 A 的 32/46）。",
+        f"- **终态通过率**：B=`{c_vs_b['final_valid_x']}/46` vs C=`{c_vs_b['final_valid_y']}/46`（配对转移 `{c_vs_b['final_valid_paired_counts']}`，局部补丁多通过 3 个起点，但仍略低于基础全文 A 的 32/46）。",
         f"- **协议失败与越界代价**：`block_patch` 触发协议失败（`wrong_output_protocol` / `unbalanced_braces`）的轨迹增至 **{arm_summary['block_patch']['trajs_with_protocol_failure']} 条**（{arm_summary['block_patch']['protocol_failure_rounds']} 轮），实际越界轨迹 **{arm_summary['block_patch']['trajs_with_actual_out_of_scope']} 条**（B 为 {arm_summary['whole_file']['trajs_with_actual_out_of_scope']} 条，A 为 {arm_summary['whole_file_basic']['trajs_with_actual_out_of_scope']} 条）。",
-        f"- **分叉后可见输出量**：C=`{c_vs_b['mean_post_fork_tokens_y']}` tokens 显著低于 B=`{c_vs_b['mean_post_fork_tokens_x']}` tokens（约压缩 `{100*(1 - c_vs_b['mean_post_fork_tokens_y']/max(1, c_vs_b['mean_post_fork_tokens_x'])):.1f}%`），但这仅反映**可见输出 token 节省**，**不可据此推断工程语义保真更高**。",
+        f"- **分叉后可见输出量**：C=`{c_vs_b['mean_post_fork_tokens_y']}` tokens 均值低于 B=`{c_vs_b['mean_post_fork_tokens_x']}` tokens（约压缩 `{100*(1 - c_vs_b['mean_post_fork_tokens_y']/max(1, c_vs_b['mean_post_fork_tokens_x'])):.1f}%`），但这仅反映**可见输出 token 节省**，**不可据此推断工程语义保真更高**。",
         "",
         "## 3. 审慎边界声明",
         "",

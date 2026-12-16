@@ -59,8 +59,8 @@
       "new_in_edits+member_loss_in_edits+zero_resolved": 5
     },
     "disagreement_triage_dedup": {
-      "tradeoff_progress_with_local_new_error": 28,
-      "true_catch_member_loss_guard": 22
+      "member_signal_needs_source_review": 22,
+      "tradeoff_progress_with_local_new_error": 28
     }
   },
   "compiled_valid_static_advisories": {

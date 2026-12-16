@@ -2,7 +2,7 @@
 
 **2026-12-16 · 开发集 · 证据基准 `70a3f0b` · Gate 4 未冻结**
 
-**本轮先做 A1 和 B1。** A1 追查编译诊断在修改前后的去向，B1 从书面需求建立可独立核验的清单。两项都可离线开展。完成后在同一批修改上核对“编译取得进展”和“需求得到保留”是否同时成立。主实验在机制和评价协议稳定后启动。
+**本轮先核验需求证据，再运行完整对照。** [A1 源码复核](research/results/phase3_thesis_agent/a1_defect_evolution/A1_DEFECT_EVOLUTION_REPORT.md)已有 11 组绑定剥离线索，[B1 清单](research/results/phase3_thesis_agent/b1_obligations_v2/OBLIGATIONS_V2_REVIEW_GUIDE.md)的 152 项仍待独立核定。先按需求 ID 检查覆盖，再对照原句和前后源码核查损失。[A2](research/results/phase3_thesis_agent/a2_mechanism_audit/A2_MECHANISM_ANALYSIS_REPORT.md) 和 [C1](research/results/phase3_thesis_agent/c1_joint_outcomes/C1_JOINT_OUTCOMES_REPORT.md) 已有离线对照，须区分规则分歧、真实损失和完整轨迹效果。[C2](research/results/phase3_thesis_agent/c2_preflight/C2_PREFLIGHT_AUDIT.md) 仅完成零调用预检。
 
 [论文工作稿](research/docs/THESIS_DRAFT.md) · [研究口径与冻结要求](THESIS_GUIDE.md) · [算法规范](research/docs/THESIS_AGENT_ALGORITHM.md) · [离线复算与首批材料](research/results/phase3_thesis_agent/two_track_review/README.md)
 
@@ -24,7 +24,7 @@
 - [x] [28 份原件核验](research/results/offline_readiness/PHASE2_BASELINE_REBUILD_AUDIT.md)完成。75 条英文开发需求 × 7 模型 × 4 方法共 2,100 条轨迹。GCR 复用 525 份首稿。历史记录无法核实全部重试，只用于描述与选取开发案例。
 - [x] 已在第三章分开呈现语法阻塞、跨块新诊断、删减筛查与需求核验覆盖。归档的补跑、反事实回放和完整轨迹分开列示。
 - [ ] 从 A1 与 B1 各选一个可完整回放的开发案例，分别呈现需求原句、前后源码、Pilot 输出、保留决定和未解决问题。贯穿第三至第七章，附反例，避免只挑成功案例。
-- [ ] 对照 Req2SysMLv2、SysV2-Repair、SysMBench/SysMEval 等工作，逐项登记可核实的输入、验证器、预算、修复范围、评价对象和复现条件。文献方法无法复现时仅做方法定位。输出第二章差异表，说明本文新增的可检验问题。
+- [x] 完成[第二章正文](research/docs/THESIS_DRAFT.md#L31)与[独立修订表](research/docs/RELATED_WORK_COMPARISON_CH2_REVISED.md)，保留[原表](research/docs/RELATED_WORK_COMPARISON_CH2.md)。逐项登记输入、验证器、预算、可修改范围、评价对象和复现边界。Req2SysMLv2 已核代码，标准对齐验证区分期刊摘要与相关原型。外部效果复现及独立人工核验未完成。
 
 ### A1　从跨轮信号还原缺陷演化（立即执行）
 
@@ -122,10 +122,10 @@
 
 ### Stage 5：冻结留出验证与盲测解锁 — `[ ] 严格封存待 Gate 4`
 - [ ] 全部冻结后，在 `split1_dev_val`（19 条）一次性验证；
-- [ ] 解封 `Split 2A`（118 条）与 `Split 2B`（30 条）一次性盲测，执行统一公开三套评价标准：
+- [ ] 解封后对 `Split 2A`（118 条）与 `Split 2B`（30 条）进行一次性盲测，按冻结方案执行下列评价。
   1. **轨道一（编译与收敛）**：`CSR@1` / `CSR@4`、逐轮错误收敛、配对精确 **McNemar + Holm-Bonferroni**、配对 **Wilcoxon + 配对差 / 秩二列相关**（`Regress%` / `Del2Pass%` 仅作诊断指标）；
-  2. **轨道二（公开语义评价，冻结后介入、绝不回流 Agent）**：
-     - **`SysMEval-P / R / F1`**（[arXiv:2508.03215](https://arxiv.org/abs/2508.03215)，官方原文模板、双分母披露，由第 8 独立家族 Gemini 网页版 Neon + Test-Retest 执行，辅以非混元样本 `hy4-flash` 32K 交叉复核）；
-     - **实体与关系 `P / R / F1`**（Chen et al., *MODELS 2023*，见 [topo_metrics.py](research/eval/topo_metrics.py#L117)）；
-     - **基于 SEQUAL 的双人人工盲审**（直接对照书面需求与生成模型，独立双评后报告 Cohen's $\kappa$）。
+  2. **轨道二（参考一致性与需求核查，输出冻结后执行，结果不回流 Agent）**
+     - **`SysMEval-P / R / F1`**（[Jin 等](https://arxiv.org/abs/2508.03215)）。每对模型分别判断精度和召回，披露双零及失败分母。本文拟用第 8 独立家族 Gemini 网页版 Neon 重测，辅以非混元样本 `hy4-flash` 32K 交叉复核，另记实际请求。
+     - **实体与关系 `P / R / F1`**。借鉴 [Chen 等](https://doi.org/10.1109/MODELS58315.2023.00037)的专家参考模型对照思路，本文的类别、名称相似度和端点匹配规则见 [topo_metrics.py](research/eval/topo_metrics.py#L117)。
+     - **书面需求独立双评**。借鉴概念模型质量与 SEQUAL 的有效性、完整性维度。按本文冻结的义务清单核查新增、损失及未知，报告裁决前一致率、分歧表与可计算的 Cohen’s κ。
   3. **系统扩展**：`Split 2B` 上的 `SimpleHierarchicalLayout` 布局稳定率。

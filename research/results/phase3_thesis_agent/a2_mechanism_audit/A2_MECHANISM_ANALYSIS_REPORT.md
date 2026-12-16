@@ -26,24 +26,24 @@
 
 | 判据组合 | 全量行数 (`N=308`) | 去重唯一对 (`N=222`) | 占比（去重） | 说明 |
 |---|---:|---:|---:|---|
-| **双方接受** (`S0=1, S1=1`) | 23 | 18 | 8.1% | 其中 17 行由加固版 `target_progress` 从旧 `70a3f0b` 误拒（`targets=0`）中恢复 |
+| **双方接受** (`S0=1, S1=1`) | 23 | 18 | 8.1% | 其中 17 行由加固版 `target_progress` 从旧 `70a3f0b` 拒绝（`targets=0`）中恢复 |
 | **双方拒绝** (`S0=0, S1=0`) | 224 | 154 | 69.4% | 静态总错数未下降或引入语法错 |
 | **仅 S0 接受 / S1 拒绝** (`S0=1, S1=0`) | 61 | 50 | 22.5% | 唯一分歧集，见下方逐项分诊 |
 | **仅 S1 接受 / S0 拒绝** (`S0=0, S1=1`) | 0 | 0 | 0.0% | `S1` 严格强于 `S0` |
 
-### 2.1 50 对唯一分歧 (`S0=1, S1=0`) 独立分诊
+### 2.1 50 对唯一分歧 (`S0=1, S1=0`) 规则触发情况
 
 | 分诊类别 | 唯一对数 (/50) | 占比 | 判定解释 |
 |---|---:|---:|---|
 | `tradeoff_progress_with_local_new_error` | 28 | 56.0% | 详见 `acceptance_disagreements.csv` 逐条见证 |
-| `true_catch_member_loss_guard` | 22 | 44.0% | 详见 `acceptance_disagreements.csv` 逐条见证 |
+| `member_signal_needs_source_review` | 22 | 44.0% | 详见 `acceptance_disagreements.csv` 逐条见证 |
 
-- **关键权衡**：在 50 对分歧中，**22 对（44.0%）** 触发了 `member_loss_in_edits`（靠删减命名成员换取静态错下降，属于**有效拦截 / 真拦**）；而 **28 对（56.0%）** 已真实消解目标错、总错严格下降且**零成员缺失**，仅因改动块内出现新的替换性静态错（`new_in_edits > 0`）被 `S1` 拒绝（属于**保守权衡 / 潜在误拒**，静态单轮回放仅能证明决定变化，端到端终态收益须在同前态同预算分叉运行中验证）。
+- **判定边界**　优先按成员告警分组，可能同时触发其他规则。成员告警须排查改名、继承、等价替代或真实损失。未触发成员告警也可能改变关系和绑定。固定候选回放只能确定决定变化，不能直接估计误拒率和终态收益。
 
 ## 3. 单列：`compiled_valid` 直通但触发成员/类型告警的候选
 
 在全部 **263 行（去重 175 对）** 从静态态直接转为 `compiled_valid` 的候选中，加固版 `_compute_member_loss_in_edits` 旁路共检出 **41 对唯一候选**带告警：
-- **含命名成员缺失 (`member_loss_in_edits_advisory`)**：**34 对**（如 `dev_src04_001` 剥离热力学属性、`dev_src04_027` 剥离 `maxMass`、`dev_src05_087` 剥离 `competencyType` 与 `operatingMonth/periodStart/End`、`dev_src05_089` 剥离 `parsedFlow/thoughtFlow/agreementFlow/lawFlow`、`dev_src05_090` 剥离 `enterpriseName`）——已全部登记在 [`compiled_valid_member_advisories.csv`](compiled_valid_member_advisories.csv) 供 B2 核验。
+- **含命名成员缺失 (`member_loss_in_edits_advisory`)**：**34 对**（如 `dev_src04_001` 涉及热力学属性、`dev_src04_027` 涉及 `maxMass`、`dev_src05_087` 涉及 `competencyType` 与 `operatingMonth/periodStart/End`、`dev_src05_089` 涉及 `parsedFlow/thoughtFlow/agreementFlow/lawFlow`、`dev_src05_090` 涉及 `enterpriseName`）——已全部登记在 [`compiled_valid_member_advisories.csv`](compiled_valid_member_advisories.csv) 供 B2 核验。
 - **仅声明类别变化 (`kind_change_advisory`)**：**7 对**（如 `item def -> attribute def`、`attribute -> item`、`attribute -> ref` 等合法纠错或待核重构）。
 
 ## 4. 交付产物
