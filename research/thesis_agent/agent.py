@@ -91,6 +91,15 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "no_content_guard",
     "controlled_v2",
     "controlled_v2_unclustered",
+    "c2_candidate",
+    "c2_raw_flat",
+    "c2_clustered",
+    "c2_d4_off",
+    "c2_whole_file",
+    "c2_whole_file_basic",
+    "c2_no_pool0",
+    "c2_no_pre_repair",
+    "c2_no_content_guard",
     "no_semantic_polish",
     "raw_flat_diag",
     "staged_unclustered_diag",
@@ -627,14 +636,14 @@ async def run_thesis_agent_sample(
     last_call = llm_calls[-1] if llm_calls else None
     final_valid = bool(best_state is not None and best_state.valid)
     final_topo = (
-        compute_topology_metrics(best_state.semantic_model, ref_model)
-        if best_state is not None
-        else compute_topology_metrics(None, ref_model)
+        None
+        if ref_model is None
+        else compute_topology_metrics(best_state.semantic_model if best_state is not None else None, ref_model)
     )
     first_valid_topo = (
-        compute_topology_metrics(first_valid_state.semantic_model, ref_model)
-        if first_valid_state is not None
-        else None
+        None
+        if ref_model is None or first_valid_state is None
+        else compute_topology_metrics(first_valid_state.semantic_model, ref_model)
     )
     stability = compute_repair_stability_metrics(rounds)
 

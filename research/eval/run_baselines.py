@@ -39,6 +39,29 @@ DEFAULT_OUT_DIR = REPO_ROOT / "research" / "results" / "phase2_split1_diag"
 TOOLING_DIR = REPO_ROOT / "backend" / "tooling" / "sysml-validator"
 ALL_BASELINES = ("zero_shot", "few_shot", "cot", "vanilla_gcr")
 
+MODEL_DEFAULT_TEMPERATURES: dict[str, float] = {
+    "hy4": 1.0,
+    "moonshot/kimi-k3.1-pro": 1.0,
+}
+
+
+def resolve_model_temperature(model: str, temperature_override: float | None = None) -> float:
+    if temperature_override is not None:
+        return float(temperature_override)
+    return MODEL_DEFAULT_TEMPERATURES.get(model, 0.0)
+
+
+def is_reusable_zero_shot_record(zero_shot_rec: dict[str, Any] | None) -> bool:
+    """Only reuse a cached Round-1 zero_shot record if it succeeded and records explicit integer http_attempts >= 1."""
+    if not zero_shot_rec or zero_shot_rec.get("api_error") is not None:
+        return False
+    rounds = zero_shot_rec.get("rounds") or []
+    if not rounds or not isinstance(rounds[0], dict):
+        return False
+    r1_llm = rounds[0].get("llm") or {}
+    att = r1_llm.get("http_attempts")
+    return isinstance(att, int) and not isinstance(att, bool) and att >= 1
+
 
 def model_slug(model: str) -> str:
     return model.replace("/", "__").replace(":", "_")
@@ -283,7 +306,7 @@ async def _eval_vanilla_gcr(
     max_repair_rounds: int,
 ) -> dict[str, Any]:
     budget = RequestBudget(max_attempts=max_repair_rounds + 1)
-    if zero_shot_rec is None or zero_shot_rec.get("api_error") is not None:
+    if not is_reusable_zero_shot_record(zero_shot_rec):
         r1_base = await _eval_single_turn(
             sample=sample,
             ref_model=ref_model,
@@ -300,7 +323,7 @@ async def _eval_vanilla_gcr(
     else:
         r1_base = json.loads(json.dumps(zero_shot_rec))
         r1_llm = ((r1_base.get("rounds") or [{}])[0]).get("llm") or {}
-        r1_attempts = max(1, int(r1_llm.get("http_attempts") or 1))
+        r1_attempts = int(r1_llm["http_attempts"])
         for _ in range(r1_attempts):
             budget.consume(kind="reused_zero_shot_round1", model=model)
 
@@ -643,6 +666,7 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
 
                     async def _run_one(sample: dict[str, Any]) -> None:
                         sid = sample["sample_id"]
+                        eff_temp = resolve_model_temperature(model, args.temperature)
                         async with sem:
                             if baseline == "vanilla_gcr":
                                 rec = await _eval_vanilla_gcr(
@@ -653,7 +677,7 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
                                     client=client,
                                     validator=validator,
                                     val_lock=val_lock,
-                                    temperature=args.temperature,
+                                    temperature=eff_temp,
                                     max_tokens=args.max_tokens,
                                     seed=args.seed,
                                     max_repair_rounds=args.max_repair_rounds,
@@ -667,7 +691,7 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
                                     client=client,
                                     validator=validator,
                                     val_lock=val_lock,
-                                    temperature=args.temperature,
+                                    temperature=eff_temp,
                                     max_tokens=args.max_tokens,
                                     seed=args.seed,
                                 )
@@ -749,7 +773,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--max-tokens", type=int, default=65536)
     p.add_argument("--timeout", type=float, default=900.0)
     p.add_argument("--tpm-limit", type=int, default=500000)
-    p.add_argument("--temperature", type=float, default=0.0)
+    p.add_argument(
+        "--temperature",
+        type=float,
+        default=None,
+        help="Optional temperature override; defaults to per-model protocol (hy4=1.0, kimi=1.0, others=0.0).",
+    )
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--max-repair-rounds", type=int, default=3)
     p.add_argument("--concurrency", type=int, default=8)

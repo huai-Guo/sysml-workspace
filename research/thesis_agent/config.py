@@ -16,8 +16,42 @@ Ablatable flags & independent mechanism controls:
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
+
+C2_BASE_PRESET = "controlled_v2_unclustered"
+
+LEGACY_NON_PAIRED_PRESETS: tuple[str, ...] = (
+    "full",
+    "no_dynamic_pool0",
+    "no_trunc_recovery",
+    "no_pre_repair",
+    "no_scope_guard",
+    "no_content_guard",
+    "no_semantic_polish",
+    "raw_flat_diag",
+    "staged_unclustered_diag",
+    "whole_file_patch",
+)
+
+C2_DERIVED_OVERRIDES: dict[str, dict[str, Any]] = {
+    "c2_candidate": {},
+    "c2_raw_flat": {"diagnostic_mode": "raw_flat"},
+    "c2_clustered": {"diagnostic_mode": "staged_clustered"},
+    "c2_d4_off": {"enable_semantic_polish": False},
+    "c2_whole_file": {"patch_protocol": "whole_file"},
+    "c2_whole_file_basic": {"patch_protocol": "whole_file", "show_target_snippets": False},
+    "c2_no_pool0": {"enable_dynamic_pool0": False},
+    "c2_no_pre_repair": {"enable_deterministic_pre_repair": False},
+    "c2_no_content_guard": {"enable_content_guard": False},
+}
+
+
+def config_field_diff(base: ThesisAgentConfig, other: ThesisAgentConfig) -> dict[str, tuple[Any, Any]]:
+    """Return {field: (base_value, other_value)} for every differing field."""
+    d_base = base.to_dict()
+    d_other = other.to_dict()
+    return {k: (d_base[k], d_other[k]) for k in d_base if d_base[k] != d_other[k]}
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +94,9 @@ class ThesisAgentConfig:
             return cls(controlled_v2=True)
         if key == "controlled_v2_unclustered":
             return cls(controlled_v2=True, diagnostic_mode="staged_unclustered")
+        if key in C2_DERIVED_OVERRIDES:
+            base = cls(controlled_v2=True, diagnostic_mode="staged_unclustered")
+            return replace(base, **C2_DERIVED_OVERRIDES[key])
         if key == "full":
             return cls()
         if key == "no_dynamic_pool0":

@@ -1,0 +1,338 @@
+{
+  "c2_base_preset": "controlled_v2_unclustered",
+  "c2_base_config": {
+    "max_llm_calls": 4,
+    "enable_dynamic_pool0": true,
+    "enable_truncation_recovery": true,
+    "enable_deterministic_pre_repair": true,
+    "enable_scoped_repair_and_rollback": true,
+    "enable_content_guard": true,
+    "enable_semantic_polish": true,
+    "diagnostic_mode": "staged_unclustered",
+    "patch_protocol": "block_patch",
+    "max_pool0_cards": 3,
+    "max_path_a_cards": 2,
+    "max_path_bc_cards": 2,
+    "max_syntax_diagnostics_in_prompt": 12,
+    "max_semantic_diagnostics_in_prompt": 15,
+    "max_pre_repair_pilot_probes": 6,
+    "max_scope_block_ratio": 0.7,
+    "max_statement_drop_ratio": 0.25,
+    "min_modeling_statements_for_drop_guard": 5,
+    "extreme_statement_drop_ratio": 0.4,
+    "min_modeling_statements_for_extreme_drop": 8,
+    "critical_family_wipeout_drop_ratio": 0.15,
+    "pinned_pilot_version": "0.63.1",
+    "controlled_v2": true,
+    "show_target_snippets": true
+  },
+  "c2_derived_preset_diffs": {
+    "c2_candidate": {},
+    "c2_clustered": {
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "derived": "staged_clustered"
+      }
+    },
+    "c2_d4_off": {
+      "enable_semantic_polish": {
+        "base": true,
+        "derived": false
+      }
+    },
+    "c2_no_content_guard": {
+      "enable_content_guard": {
+        "base": true,
+        "derived": false
+      }
+    },
+    "c2_no_pool0": {
+      "enable_dynamic_pool0": {
+        "base": true,
+        "derived": false
+      }
+    },
+    "c2_no_pre_repair": {
+      "enable_deterministic_pre_repair": {
+        "base": true,
+        "derived": false
+      }
+    },
+    "c2_raw_flat": {
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "derived": "raw_flat"
+      }
+    },
+    "c2_whole_file": {
+      "patch_protocol": {
+        "base": "block_patch",
+        "derived": "whole_file"
+      }
+    },
+    "c2_whole_file_basic": {
+      "patch_protocol": {
+        "base": "block_patch",
+        "derived": "whole_file"
+      },
+      "show_target_snippets": {
+        "base": true,
+        "derived": false
+      }
+    }
+  },
+  "legacy_non_paired_preset_diffs": {
+    "full": {
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_dynamic_pool0": {
+      "enable_dynamic_pool0": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_trunc_recovery": {
+      "enable_truncation_recovery": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_pre_repair": {
+      "enable_deterministic_pre_repair": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_scope_guard": {
+      "enable_scoped_repair_and_rollback": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_content_guard": {
+      "enable_content_guard": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "no_semantic_polish": {
+      "enable_semantic_polish": {
+        "base": true,
+        "legacy": false
+      },
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "raw_flat_diag": {
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "raw_flat"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "staged_unclustered_diag": {
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    },
+    "whole_file_patch": {
+      "diagnostic_mode": {
+        "base": "staged_unclustered",
+        "legacy": "staged_clustered"
+      },
+      "patch_protocol": {
+        "base": "block_patch",
+        "legacy": "whole_file"
+      },
+      "controlled_v2": {
+        "base": true,
+        "legacy": false
+      }
+    }
+  },
+  "parity_checks": {
+    "models_7_match": [
+      "dashscope/deepseek-v4.1-flash",
+      "qwen4-max",
+      "zhipu/glm-5.4",
+      "moonshot/kimi-k3.1-pro",
+      "doubao-seed-2.1-pro",
+      "MiniMax-M3.1-Flash",
+      "hy4"
+    ],
+    "temperature_protocol_match": true,
+    "temperatures_by_model": {
+      "dashscope/deepseek-v4.1-flash": {
+        "agent": 0.0,
+        "baseline": 0.0,
+        "expected": 0.0
+      },
+      "qwen4-max": {
+        "agent": 0.0,
+        "baseline": 0.0,
+        "expected": 0.0
+      },
+      "zhipu/glm-5.4": {
+        "agent": 0.0,
+        "baseline": 0.0,
+        "expected": 0.0
+      },
+      "moonshot/kimi-k3.1-pro": {
+        "agent": 1.0,
+        "baseline": 1.0,
+        "expected": 1.0
+      },
+      "doubao-seed-2.1-pro": {
+        "agent": 0.0,
+        "baseline": 0.0,
+        "expected": 0.0
+      },
+      "MiniMax-M3.1-Flash": {
+        "agent": 0.0,
+        "baseline": 0.0,
+        "expected": 0.0
+      },
+      "hy4": {
+        "agent": 1.0,
+        "baseline": 1.0,
+        "expected": 1.0
+      }
+    },
+    "seed_parity": {
+      "agent_default": 42,
+      "baseline_default": 42,
+      "match": true
+    },
+    "max_tokens_parity": {
+      "agent_default": 65536,
+      "baseline_default": 65536,
+      "match": true
+    },
+    "stream_parity": {
+      "agent_default": true,
+      "baseline_default": true,
+      "match": true
+    },
+    "validator_pinned": {
+      "agent": "0.63.1",
+      "expected": "0.63.1",
+      "match": true
+    },
+    "budget_cap_4": {
+      "agent_max_llm_calls": 4,
+      "baseline_max_attempts": 4,
+      "match": true
+    },
+    "base_sysml_unified_via_task_prompt": true,
+    "legacy_cache_without_http_attempts_blocked": true
+  },
+  "mock_client_scenarios": {
+    "s1_first_draft_valid_d4_off": {
+      "passed": true,
+      "valid": true,
+      "http_attempts_total": 1,
+      "stop_reason": "compiled_valid"
+    },
+    "s2_retry_counted_in_budget": {
+      "passed": true,
+      "valid": true,
+      "http_attempts_total": 3,
+      "stop_reason": "compiled_valid"
+    },
+    "s3_rejection_and_feedback": {
+      "passed": true,
+      "valid": true,
+      "r2_rejected": true,
+      "r2_reason": "no_compile_progress",
+      "r3_saw_rejection_hint": true,
+      "http_attempts_total": 3
+    },
+    "s4a_d4_polish_rollback_preserves_valid": {
+      "passed": true,
+      "valid": true,
+      "d4_triggered": true,
+      "d4_rolled_back": true,
+      "r2_reason": "broke_valid_compilation",
+      "http_attempts_total": 2,
+      "stop_reason": "compiled_valid_after_polish_attempt"
+    },
+    "s4b_d4_polish_verified_gain_accepted": {
+      "passed": true,
+      "valid": true,
+      "d4_triggered": true,
+      "d4_accepted": true,
+      "r2_reason": "semantic_polish_verified_coverage_gain",
+      "http_attempts_total": 2,
+      "stop_reason": "compiled_valid_and_audit_clean"
+    },
+    "s5_hard_4_request_ceiling": {
+      "passed": true,
+      "valid": false,
+      "http_attempts_total": 4,
+      "stop_reason": "transport_error_after_candidate"
+    },
+    "s6_legacy_zero_shot_cache_guard": {
+      "passed": true,
+      "rejects_missing_http_attempts": true,
+      "accepts_explicit_http_attempts": true
+    }
+  },
+  "all_preflight_passed": true
+}
