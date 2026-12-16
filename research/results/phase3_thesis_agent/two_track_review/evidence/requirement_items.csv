@@ -1,0 +1,70 @@
+requirement,original_id,sentence
+dev_src04_007,OB_01,"Model an online product-selection association architecture featuring owned connection ends, specialized single-product variants, and customer usage bindings."
+dev_src04_007,OB_02,"Define three core domain items: selection information, a shopping cart, and a product."
+dev_src04_007,OB_03,"Specify a general product-selection connection carrying an owned selection-information attribute and linking zero or one shopping cart to zero or more nonunique selected products, alongside an equivalent named-end variant distinguishing cart and selected-product roles."
+dev_src04_007,OB_04,Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one.
+dev_src04_007,OB_05,"Finally, define an online customer entity owning one selection-information record, one shopping cart, and zero or more products, and instantiate two product-selection connections linking the customer cart to the products—one uncounted and one specifying one-to-one end multiplicities—both bound to the customer selection information."
+dev_src04_010,OB_01,Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements.
+dev_src04_010,OB_02,Define four component types—two causal entities and two affected entities—and a four-way multi-causation connection linking two cause ends to two effect ends.
+dev_src04_010,OB_03,Instantiate one part of each type and bind them through both typed and untyped multi-causation connections.
+dev_src04_010,OB_04,"Additionally, declare an occurrence, an item, a part, and an operational action, and connect them using both an inline multi-causation connection and named cause-and-effect role references where the occurrence and item act as causes and the part and action serve as effects."
+dev_src04_010,OB_05,"Finally, establish two direct pairwise causation links: one from the occurrence to the part, and another from the item to the action annotated with causation metadata specifying necessity as true and probability as 0.1."
+dev_src04_011,OB_01,Model a medical device failure causality chain linking subsystem battery faults to device malfunction and patient impact.
+dev_src04_011,OB_02,Represent a medical device assembly containing an internal battery component and referencing an external patient entity.
+dev_src04_011,OB_03,"Within the battery component, define two failure event occurrences: battery depletion and inability to be charged."
+dev_src04_011,OB_04,"At the medical device level, define a device-failure event occurrence, and within the referenced patient entity, define a therapy-delayed event occurrence."
+dev_src04_011,OB_05,Capture the fault propagation logic using two causal connections.
+dev_src04_011,OB_06,"First, establish a multi-causation relationship in which both the battery depletion event and the battery cannot-be-charged event jointly act as causes producing the device-failure effect."
+dev_src04_011,OB_07,"Second, define a direct causation link connecting the device-failure event to the patient therapy-delayed event."
+dev_src04_018,OB_01,Model a three-dimensional vehicle geometric assembly with nested coordinate-frame transformations and parametric bolt-pattern constraints.
+dev_src04_018,OB_02,"Define a chassis as a 4800x1840x1350 mm box, a lug bolt as a cylinder (14 mm radius, 40 mm height), and a wheel as a 220 mm wide cylinder whose radius equals half of 22 inches plus 110 mm of tire height."
+dev_src04_018,OB_03,Equip each wheel with one to five lug bolts constrained evenly over 360 degrees at 72-degree intervals along a 60 mm placement circle at -8 mm axial offset.
+dev_src04_018,OB_04,"Instantiate a vehicle with a millimeter datum at the chassis bottom center (+X forward, +Z upward), center the chassis via negative half-length and half-width translation, and mount four wheels—front at x=1670, rear at x=-1820, y=±720, and z=80 mm—oriented via 90-degree X-axis rotations."
+dev_src04_035,OB_01,Specify a Hybrid SUV requirements hierarchy named HSUVRequirements grounded in standard requirement check types.
+dev_src04_035,OB_02,"Define functional requirement UR1.1 Load containing three composite sub-requirements: Passengers, FuelCapacity, and Cargo."
+dev_src04_035,OB_03,"Define performance requirement UR1.2 EcoFriendliness containing sub-requirement URI1.2.1 Emissions, specifying that the car shall meet 2010 Kyoto Accord emissions standards as a regulatory limit."
+dev_src04_035,OB_04,"Define performance requirement UR1.3 Performance decomposing into Acceleration, Braking, Range, Power, and sub-requirement UR1.3.1 FuelEconomy, which stipulates that the user shall obtain fuel economy exceeding the threshold provided by 95% of cars built in 2004."
+dev_src04_035,OB_05,Also define requirement UR1.4 Ergonomics.
+dev_src04_035,OB_06,"Finally, establish a top-level requirement group named HybridSUVSpec that mandates Load, EcoFriendliness, Performance, and Ergonomics by reference so all four top-level stakeholder requirements must be satisfied."
+dev_src04_059,OB_01,This temporal architecture defines occurrence and lifetime structures for tracking system entities across discrete snapshots and continuous timeslices.
+dev_src04_059,OB_02,"A general occurrence type Occ contains an attribute a, a referenced occurrence occ1 of type Occ, an owned occurrence occ2 of type Occ, an item x, a part y, an individual snapshot s of type Ind, and a timeslice t."
+dev_src04_059,OB_03,"An instance occ of Occ further includes an owned occurrence o1 and a referenced occurrence o2, both typed as Occ, alongside an item z."
+dev_src04_059,OB_04,"To capture unique entity lifetimes, an individual occurrence type Ind encapsulates a snapshot s2 and a timeslice t2."
+dev_src04_059,OB_05,"An individual instance ind conforms to both Ind and Occ, incorporating a snapshot s3, an individual timeslice t3 derived from ind itself, and an individual snapshot s4 of type Ind."
+dev_src04_059,OB_06,"Finally, an untyped occurrence o1 nests a child occurrence o2."
+dev_src04_065,OB_01,This behavioral process defines a structured control-flow action operating on an integer attribute i initialized to 0 and a boolean attribute b.
+dev_src04_065,OB_02,"First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1."
+dev_src04_065,OB_03,A second conditional operation then increments i by 1 whenever i exceeds 0.
+dev_src04_065,OB_04,"Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true."
+dev_src04_065,OB_05,"Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds."
+dev_src04_065,OB_06,"Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step."
+dev_src04_074,OB_01,This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration.
+dev_src04_074,OB_02,An item type PwrCmd encapsulates an integer attribute pwrLevel.
+dev_src04_074,OB_03,"Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd."
+dev_src04_074,OB_04,"Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1."
+dev_src04_074,OB_05,"During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s, pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime."
+dev_src04_076,OB_01,This structural decomposition model (subclause 8.4.5 Constraining Decomposition) defines a Vehicle product architecture and two constrained configuration variants.
+dev_src04_076,OB_02,"Core component types include Vehicle, Chassis Assembly, Wheel, LugBolt, RollBar (extended by HeavyRollBar and LightRollBar), Engine, and Cylinder."
+dev_src04_076,OB_03,The baseline vehicle comprises 1 Chassis Assembly chs (housing 0 to 1 RollBar rb and 4 Wheels w each with 6 to 10 LugBolts lb) and 1 Engine eng containing 4 to 8 Cylinders cyl.
+dev_src04_076,OB_04,Two refined configurations extend this baseline by tightening multiplicities.
+dev_src04_076,OB_05,"Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24."
+dev_src04_076,OB_06,"Variant vehicle model 2 omits the roll bar (multiplicity 0 for rb), restricts each wheel to 6 to 7 lug bolts lb, and configures eng with 6 to 8 cylinders."
+dev_src04_083,OB_01,This behavioral workflow specification models a monitored activity with concurrent execution and forced termination control.
+dev_src04_083,OB_02,"The process relies on three reusable operations: monitoring a critical activity, executing the critical activity itself, and waiting for a timeout condition."
+dev_src04_083,OB_03,"Upon starting, the monitored activity immediately forks into two parallel branches that execute concurrently."
+dev_src04_083,OB_04,"The first branch performs the monitoring action and the critical activity operation, followed by an internal termination step."
+dev_src04_083,OB_05,The second branch performs the timeout wait action.
+dev_src04_083,OB_06,Both parallel paths transition directly to a shared stop step configured to terminate the enclosing monitored activity.
+dev_src04_083,OB_07,"Consequently, whether the critical task sequence finishes normally or the timeout branch elapses first, reaching the termination action halts all remaining concurrent execution within the overall workflow."
+dev_src04_084,OB_01,This behavioral specification models explicit lifecycle termination across a processing component and its associated workflow operations.
+dev_src04_084,OB_02,The architecture defines a workflow process action type alongside a processor component that owns an internal process action and maintains a reference to an active workflow process.
+dev_src04_084,OB_03,"To support external shutdown control, a dedicated termination operation named terminateProcessing accepts a target processor instance as an input parameter."
+dev_src04_084,OB_04,"When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities."
+dev_src04_084,OB_05,"Together, these elements demonstrate how a control step can cleanly shut down both referenced behavioral processes and the structural components hosting them."
+dev_src05_092,OB_01,"This specification defines a lawnmower assembly, its engine subcomponents, physical attributes, force ports, and grass-cutting operation."
+dev_src05_092,OB_02,"The lawnmower comprises a 190-mass engine, a 24-diameter 5-mass blade, a blue 50-mass deck, a handle, and four wheels with 5-diameter 2-width 4-mass rims and standard-tread 5-mass tires."
+dev_src05_092,OB_03,"Structural connections join engine to deck and blade, deck to handle, and four pins mounting each wheel to the deck."
+dev_src05_092,OB_04,"Behaviorally, the cutgrass action performs a three-step sequence: start engine, push mower, and shutoff mower."
+dev_src05_092,OB_05,"The iron engine (minimum operating temperature 0) contains a 1-diameter 3-mass piston, connecting rod, 5-mass crankshaft, 2-mass crankshaft bearing, and 6-mass engine block."
+dev_src05_092,OB_06,"Five directional connectors link mating output and input force ports in a closed loop from piston through connecting rod, crankshaft, and bearing to the block and back."
+dev_src05_092,OB_07,The connecting rod offers two length-2 bolt variants: 2.5-mass steel and 2.0-mass aluminum.

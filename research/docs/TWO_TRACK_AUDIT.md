@@ -1,5 +1,7 @@
 # 语法与语义两条主线的实验审查
 
+> **版本说明（2026-12-16）**　本文保留 12 月 12 日的历史起点和预检结果。新版四模型重跑、跨轮事件与 H3 评审复算见[开发集核验材料](../results/phase3_thesis_agent/two_track_review/README.md)。下一轮按[行动计划](../../RESEARCH_PLAN.md)执行 A1 与 B1。旧批次的提示预检、样本数与后续实测分开引用。
+
 2026-12-12。历史起点为 `bdfde32`。以下分析属于看过开发结果后的复核和新协议提案，不追溯宣称预注册。原始报告原样保留。参见[机器可读复核](../results/phase3_thesis_agent/STAGE_C_PROTOCOL_AUDIT.json)。
 
 ## 研究结构
