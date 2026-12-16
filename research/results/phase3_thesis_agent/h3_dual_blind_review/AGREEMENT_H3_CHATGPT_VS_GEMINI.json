@@ -1,0 +1,85 @@
+{
+  "elements": {
+    "n": 21,
+    "agreement": 0.9047619047619048,
+    "kappa": 0.7941176470588235,
+    "left": {
+      "B": 3,
+      "equal": 16,
+      "A": 2
+    },
+    "right": {
+      "B": 3,
+      "equal": 14,
+      "A": 2,
+      "mixed": 2
+    },
+    "disagreements": [
+      "H3V2_019",
+      "H3V2_021"
+    ]
+  },
+  "relations": {
+    "n": 21,
+    "agreement": 0.8571428571428571,
+    "kappa": 0.6111111111111109,
+    "left": {
+      "equal": 15,
+      "B": 4,
+      "mixed": 1,
+      "A": 1
+    },
+    "right": {
+      "equal": 18,
+      "B": 2,
+      "mixed": 1
+    },
+    "disagreements": [
+      "H3V2_003",
+      "H3V2_006",
+      "H3V2_018"
+    ]
+  },
+  "constraints": {
+    "n": 21,
+    "agreement": 0.9047619047619048,
+    "kappa": 0.8723404255319149,
+    "left": {
+      "equal": 4,
+      "mixed": 1,
+      "NA": 7,
+      "B": 4,
+      "A": 5
+    },
+    "right": {
+      "equal": 3,
+      "A": 7,
+      "NA": 7,
+      "B": 4
+    },
+    "disagreements": [
+      "H3V2_002",
+      "H3V2_014"
+    ]
+  },
+  "behavior": {
+    "n": 21,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "left": {
+      "NA": 9,
+      "equal": 4,
+      "B": 3,
+      "A": 3,
+      "mixed": 2
+    },
+    "right": {
+      "NA": 9,
+      "equal": 4,
+      "B": 3,
+      "A": 3,
+      "mixed": 2
+    },
+    "disagreements": []
+  }
+}

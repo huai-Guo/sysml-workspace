@@ -1,0 +1,1398 @@
+[
+  {
+    "id": "H3V2_001",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_001.txt",
+    "prompt_sha256": "c5df5ed0c9e02fa44954dfae1aff67fb1c9a63d690056c54313b0afe00cdbb88",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "L003     doc /*",
+      "asterisk_count_a": 2,
+      "asterisk_count_b": 2,
+      "asterisk_count_total": 4
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L010-L061",
+        "b_lines": "L010-L068",
+        "note": "Both candidates formally declare the baseline Vehicle architecture and two specializing configuration usages. Correctness of their individual refinements is assessed separately."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L010-L018",
+        "b_lines": "L010-L018",
+        "note": "Both declare all nine required component types, including HeavyRollBar and LightRollBar specializing RollBar."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L021-L031",
+        "b_lines": "L021-L031",
+        "note": "Both establish the required baseline decomposition, ownership hierarchy, role names, and multiplicities."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L036-L061",
+        "b_lines": "L037-L068",
+        "note": "Both specialize the baseline vehicle usage but use feature subsetting rather than redefinition for the nested components. Narrowing a subset does not necessarily narrow the inherited feature itself. Additionally, A introduces an incompatible per-wheel lug-bolt multiplicity of 24."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L036-L046",
+        "b_lines": "L037-L053",
+        "note": "A L040 specifies 24 lug bolts per wheel rather than 24 across four wheels, conflicting with the baseline upper bound of 10. B L041 preserves the correct per-wheel multiplicity, but L051 compares a lug-bolt feature with the integer 24 without computing its cardinality. Neither establishes the required aggregate count. Both also use subsetting rather than redefinition for the roll-bar and cylinder refinements."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L051-L061",
+        "b_lines": "L058-L068",
+        "note": "Both explicitly declare the requested local multiplicities of 0, 6..7, and 6..8. However, these declarations subset rather than redefine inherited features. An empty roll-bar subset does not prohibit an inherited roll bar, and the narrower lug-bolt and cylinder subsets do not necessarily constrain the complete inherited collections."
+      }
+    ],
+    "elements": "B",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "NA",
+    "evidence": "Both candidates have identical and correct core component definitions and baseline decompositions at L010-L031. B is superior in element multiplicity fidelity because B L041 preserves the baseline per-wheel lug-bolt range of 6..10, whereas A L040 incorrectly assigns 24 lug bolts to each wheel. B L050-L052 introduces an asserted constraint, but its expression does not compute aggregate cardinality and therefore does not satisfy the required total of 24. Neither candidate receives credit for the aggregate constraint. Both share the same feature-subsetting versus redefinition deficiency in their configuration refinements. No behavioral obligations apply.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_002",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_002.txt",
+    "prompt_sha256": "7341ed8ef275f3a4a601c240a8ae20befe324845e352eabcd5a3a2f5ceaa212b",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "L005     attribute zeroAngle : ScalarValues::Real = 0.0 * oneDegree;",
+      "a_asterisk_count": 95,
+      "b_asterisk_count": 95,
+      "total_asterisk_count": 190
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L028-L938",
+        "b_lines": "L028-L938",
+        "note": "Both formally declare three-dimensional geometry, coordinate frames, relative transformations, nested vehicle-wheel-bolt ownership, and parameter-dependent bolt positions. A additionally asserts the constraint expressions, whereas B declares non-asserted constraint usages. Coverage here concerns the existence of the assembly and parametric modeling structure, not global satisfiability."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L099-L308; L434-L459; L549-L578",
+        "b_lines": "L099-L308; L434-L459; L549-L578",
+        "note": "Both bind the chassis box dimensions to 4800 x 1840 x 1350 mm, the lug cylinder radius and height to 14 and 40 mm, and the wheel cylinder width to 220 mm. Both formally derive the wheel radius as 22 * 25.4 / 2 + 110 = 389.4 mm. B preserves these feature-value bindings despite removing the assertions."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L015-L026; L354-L395; L443-L547; L624-L698",
+        "b_lines": "L015-L026; L354-L395; L443-L547; L624-L698",
+        "note": "Both implement one mandatory and four optional lug-bolt slots, a nominal 72-degree angular increment, a 60 mm placement radius, and a -8 mm axial offset. A asserts angular, circle, and adjacency constraints, but its fixed decimal direction components contradict exact unit-circle and adjacency equalities. For example, the squared norm of the L019-L020 components is 0.9999999999999998788320437788237525, not 1.0 as asserted at L658. B avoids asserting these contradictory equalities but does not formally enforce exact angular spacing through its non-asserted constraint usages. Neither fully satisfies the strict geometric constraint obligation."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L002-L013; L149-L195; L591-L607; L701-L938",
+        "b_lines": "L002-L013; L149-L195; L591-L607; L701-L938",
+        "note": "Both instantiate the vehicle, specify the millimeter datum and axis directions, center the chassis by negative half-dimension translations, and bind all four wheel translations and nominal 90-degree X-axis rotations correctly. However, A asserts at L595 that wheelXAxisRotation equals 1.5707963267948966, whereas the binding at L013 evaluates to 1.570796326794896550 under exact real arithmetic. B retains the required rotation expression without asserting this conflicting equality."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "mixed",
+    "behavior": "NA",
+    "evidence": "The candidates differ exclusively in the removal of 173 assert keywords from A's constraint usages to produce B's corresponding declarations. Structural definitions, ownership, multiplicities, feature-value bindings, transformation attributes, and constraint expressions remain identical. A provides explicit assertion semantics absent from B, particularly at L354-L395 and L639-L698. However, A introduces unsatisfiable exact numerical assertions at L594-L596 and L654-L698, which B does not impose. Consequently, A has stronger explicit constraint enforcement but B avoids specific contradictory assertions. Both share string-valued frame endpoint identification rather than explicit frame-reference relationships, including the generic wheelFrame name at L464 and wheel-specific child frame names at L731, L747, L763, and L779. No executable behavior is required by the written requirement.",
+    "uncertainty": "Neither candidate contains a literal wildcard import token (::*); its absence is not evidence of character stripping because all 190 literal asterisks are preserved. This is a closed-book static semantic review without compiler or solver validation. The numerical assessment uses exact real arithmetic rather than an implementation-specific floating-point tolerance. Nominal degree-to-radian conversion is accepted as a numerical representation, but explicitly contradictory asserted equalities are not. Obligations are evaluated independently, so local dimensional coverage does not imply global model satisfiability. The one-to-five bolt requirement is interpreted as occupancy of five fixed 72-degree sites rather than redistribution of every possible occupied bolt count evenly around the full circumference."
+  },
+  {
+    "id": "H3V2_003",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_003.txt",
+    "prompt_sha256": "4cbb74175d01828754e1619f031f1942ddaf51cf1d992666e154b71cbd4ec6ba",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L001-L026",
+        "b_lines": "L001-L026",
+        "note": "A declares ordinary occurrences and individual occurrences without formal snapshot or timeslice semantics. B explicitly establishes temporal occurrence structures through snapshot and timeslice usages."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L001-L009",
+        "b_lines": "L001-L009",
+        "note": "Both candidates correctly declare a, referenced occ1, owned occ2, item x, and part y. However, A declares s and t as ordinary occurrence usages rather than an individual snapshot and a timeslice. B satisfies all required declarations."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L016-L020",
+        "b_lines": "L016-L020",
+        "note": "Both candidates declare occ typed by Occ, an owned occurrence o1 typed by Occ, a referenced occurrence o2 typed by Occ, and item z."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L011-L014",
+        "b_lines": "L011-L014",
+        "note": "Both declare Ind as an individual occurrence definition. A declares s2 and t2 as ordinary occurrences, whereas B formally declares them as snapshot and timeslice usages respectively."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L022-L026",
+        "b_lines": "L022-L026",
+        "note": "Both candidates declare individual occurrence ind with multiple typing by Ind and Occ and explicitly subset ind through t3. A does not establish the required snapshot or timeslice semantics for s3, t3, and s4. B correctly declares snapshot s3, individual timeslice t3 subsetting ind, and individual snapshot s4 typed by Ind."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L028-L030",
+        "b_lines": "L028-L030",
+        "note": "Both candidates identically declare occurrence o1 without explicit typing and nest occurrence o2 within it."
+      }
+    ],
+    "elements": "B",
+    "relations": "B",
+    "constraints": "NA",
+    "behavior": "NA",
+    "evidence": "B covers all six atomic obligations, whereas A covers only OB_03 and OB_06. A replaces seven required temporal usages with ordinary occurrence usages at L007-L008, L012-L013, and L023-L025, losing their formal snapshot and timeslice semantics. B preserves these temporal usage kinds and their associated semantic relationships to the containing occurrences. Explicit typing, ownership, reference declarations, and the subsetting relationship at L024 are otherwise preserved in both candidates. No independent constraint or executable behavior obligations are specified, so those dimensions are NA. Direct inspection of both code blocks confirms zero literal asterisks and no wildcard imports; the false wildcard readback indicates absence rather than detected character corruption.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_004",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_004.txt",
+    "prompt_sha256": "b98a6d246793ade9887ece103ceff3c5ea257ba0d8eb8033565c59566d740812",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count": 166,
+      "candidate_a_asterisk_count": 83,
+      "candidate_b_asterisk_count": 83,
+      "sample_asterisk_line": "L003     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L045-L484",
+        "b_lines": "L045-L484",
+        "note": "Both candidates formally define the lawnmower assembly, engine subcomponents, physical attributes, directional force ports, and performed CutGrass action. The relevant declarations are equivalent."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L128-L427",
+        "b_lines": "L128-L427",
+        "note": "Both specify the 190-mass engine (L225), 24-diameter and 5-mass blade (L290-L294), blue 50-mass deck (L296-L298), handle and four-wheel multiplicity (L418-L427), and all required rim and tire properties (L128-L142)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L423-L466",
+        "b_lines": "L423-L466",
+        "note": "Both declare four pins and identical formal engine-to-deck, engine-to-blade, deck-to-handle, wheel-to-pin, and pin-to-deck connections for all four named wheel positions."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L320-L362",
+        "b_lines": "L320-L362",
+        "note": "Both explicitly declare the three action usages and their ordered successions from start through startEngine, pushMower, and shutoffMower to done (L345-L353). Both perform CutGrass at L483."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L162-L237",
+        "b_lines": "L162-L237",
+        "note": "Both formally specify iron material, minimum operating temperature of 0 Celsius with the corresponding 273.15 K value, all five engine subcomponents, and the required piston diameter and component masses."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L245-L278",
+        "b_lines": "L245-L278",
+        "note": "Both declare five typed interfaces connecting the required output-to-input port pairs and explicit directional flows forming the closed loop. B additionally asserts the ClosedForceLoop constraint at L267, whereas A declares an unasserted constraint usage. This strengthens enforcement without changing connector coverage."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L169-L199",
+        "b_lines": "L169-L199",
+        "note": "Both define a formal bolt variation point with SteelBolt and AluminumBolt variants, each having length 2 and the required respective material and mass values of 2.5 and 2.0."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "B",
+    "behavior": "equal",
+    "evidence": "The candidates differ at exactly two lines. At L267, B changes 'constraint forceLoopClosed' to 'assert constraint forceLoopClosed', formally requiring the bound force-equality predicate to hold. At L472, B changes 'constraint assemblyMass' to 'assert constraint assemblyMass', formally requiring the assembly mass equation to hold. An ordinary constraint usage does not by itself assert that its Boolean result is true. B therefore strengthens constraint enforcement without introducing any corresponding loss. Both candidates cover all seven fixed atomic obligations. Their structural elements, connector endpoints, directional flows, multiplicities, bolt variants, action successions, and state transitions are otherwise identical. The constraint preference reflects stronger formal enforcement rather than additional atomic-obligation coverage. Assessment is closed-book and based on static semantic inspection, without parser or execution validation.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_005",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_005.txt",
+    "prompt_sha256": "699543f999b8f3c310dd8b9907de97b8d8b98ee6b618ff2e106910b1843aa67a",
+    "canary_verified": true,
+    "canary_readback": {
+      "literal_asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L010-L020",
+        "b_lines": "L010-L020",
+        "note": "A describes termination exclusively through comments. B formally declares termination actions targeting both the referenced workflow process and the processor component."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002-L008",
+        "b_lines": "L002-L008",
+        "note": "Both candidates define WorkflowProcess and Processor, with an owned internalProcess action and a reference action activeWorkflowProcess typed by WorkflowProcess."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L022-L023",
+        "b_lines": "L022-L023",
+        "note": "Both candidates formally define terminateProcessing with an input part targetProcessor typed by Processor."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L010-L031",
+        "b_lines": "L010-L031",
+        "note": "A supplies sequencing but no executable termination actions. B supplies formal termination actions at L013 and L019 and sequencing at L031. However, neither candidate binds the enclosing targetProcessor input at L023 to the respective termination subaction inputs declared at L011 and L017. B therefore does not formally guarantee sequential termination of the processor instance supplied to terminateProcessing."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L010-L032",
+        "b_lines": "L010-L032",
+        "note": "A lacks formal lifecycle termination behavior. B provides the necessary termination primitives and ordering but lacks the input bindings required to establish a complete shutdown operation targeting the supplied processor and its associated workflow."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "B",
+    "evidence": "Both candidates contain identical architectural definitions, ownership, reference declarations, operation parameters, subaction usages, and succession relationships at L002-L008, L010-L011, L016-L017, and L022-L031. The decisive behavioral difference is that B formally declares terminate targetProcessor.activeWorkflowProcess at L013 and terminate targetProcessor at L019, whereas A comments out both statements. B consequently provides stronger behavioral fidelity. Both candidates nevertheless omit bindings between the enclosing operation input and the subaction inputs. Neither contains applicable formal constraints. The delivery-chain inspection found exactly zero literal asterisks in each candidate code block. Neither contains a wildcard import, so wildcard integrity is not testable; no visible character-stripping anomaly was detected.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_006",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_006.txt",
+    "prompt_sha256": "68609c787ae29e215961a1b901f32a24daea0fe0f67c98d597339593c506e0a8",
+    "canary_verified": true,
+    "canary_readback": {
+      "literal_asterisk_count": 56,
+      "candidate_a_asterisk_count": 28,
+      "candidate_b_asterisk_count": 28,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. */",
+      "integrity_note": "Neither candidate contains a wildcard import. All 56 literal asterisks are preserved within documentation comment delimiters. No evidence of character stripping."
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L004",
+        "b_lines": "L001-L004",
+        "note": "Both candidates establish HSUVRequirements and formally specialize Requirements::RequirementCheck into FunctionalRequirement, PerformanceRequirement, and RegulatoryRequirement."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L006-L023",
+        "b_lines": "L006-L023",
+        "note": "Both define UR1.1 Load as a FunctionalRequirement containing three composite requirement usages typed by Passengers, FuelCapacity, and Cargo."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L025-L035",
+        "b_lines": "L025-L035",
+        "note": "Both define EcoFriendliness as a PerformanceRequirement containing Emissions, which specializes PerformanceRequirement and RegulatoryRequirement and formally requires the conjunction of the Kyoto Accord compliance predicate and regulatory-limit flag. Compliance is represented abstractly rather than through numerical emissions limits."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L037-L067",
+        "b_lines": "L037-L067",
+        "note": "Both define all five required composite sub-requirements and formally impose userFuelEconomy > thresholdFuelEconomy95Percent2004. The historical threshold is represented as a Real-valued parameter rather than a calculated percentile."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L069-L071",
+        "b_lines": "L069-L071",
+        "note": "Both formally define UR1.4 Ergonomics as a specialization of Requirements::RequirementCheck."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L073-L079",
+        "b_lines": "L073-L083",
+        "note": "A declares four reference requirement usages but does not formally impose them as required constraints. B additionally provides require load, require ecoFriendliness, require performance, and require ergonomics, explicitly mandating satisfaction of all four referenced requirements."
+      }
+    ],
+    "elements": "equal",
+    "relations": "B",
+    "constraints": "B",
+    "behavior": "NA",
+    "evidence": "Both candidates have identical requirement definitions, type specializations, composite decomposition structures, attributes, and substantive emissions and fuel-economy constraints at L001-L071. A establishes four non-composite requirement references at L075-L078 without making their satisfaction mandatory. B preserves these references and adds explicit required-constraint references at L076, L078, L080, and L082. B therefore provides stronger relational and constraint fidelity for HybridSUVSpec without losing any other obligation. Atomic coverage is A: 5/6 and B: 6/6. Executable behavior is outside the written requirement's scope.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_007",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_007.txt",
+    "prompt_sha256": "5682a4d94ad87cd923c2a72bc3f2f0dd1ef22417c3069e402e66d1641dc12fd8",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "total_asterisk_count": 2,
+      "candidate_a_asterisk_count": 1,
+      "candidate_b_asterisk_count": 1,
+      "sample_asterisk_line": "L045                     pwrCmd.pwrLevel == 2 * (elapseTime / 1.0 [SI::s])"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L054",
+        "b_lines": "L007-L054",
+        "note": "Both candidates formally represent temporal structure through Transport2, time attributes, timeslices, snapshots, and SI::s quantities. This covers the general temporal modeling obligation; enforcement of the specific attribute evolution is assessed separately under OB_04 and OB_05."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L005",
+        "b_lines": "L003-L005",
+        "note": "Both candidates define PwrCmd as an item definition containing a single-valued Integer attribute pwrLevel."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L009-L017",
+        "b_lines": "L009-L017",
+        "note": "Both candidates declare the required time attributes and typed output item. A explicitly asserts the clock equation at L015-L017. B declares an ordinary constraint usage without asserting its truth, so the required clock equality is not enforced."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L019-L026, L049-L054",
+        "b_lines": "L019-L026, L049-L054",
+        "note": "Both candidates specify the required start and done snapshot predicates, but these are ordinary, unasserted constraint usages. Consequently, the required endpoint values are not enforced. Additionally, the non-default binding elapseTime = 0 [SI::s] at L010 conflicts with the intended nonzero elapsed-time values."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L028-L047",
+        "b_lines": "L028-L047",
+        "note": "Both candidates provide the named intermediate timeslice, ordered snapshots, correct boundary predicates, and a dimensionally normalized multiplication expression. However, neither asserts the boundary constraints or the dynamic power equation. The fixed elapsed-time binding at L010 also prevents the intended elapsed-time evolution."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "equal",
+    "evidence": "The only textual difference is L015: A declares assert constraint clockEquation, whereas B declares constraint clockEquation. A therefore enforces the required clock equality while B merely defines its predicate. All item and part definitions, feature declarations, multiplicities, output direction, temporal structures, snapshot successions, and remaining constraint expressions are identical. Both candidates share deficiencies in enforcing snapshot values and dynamic power evolution. The preference for A is confined to the constraints dimension; neither candidate has a distinct advantage in structural elements, feature relations, or temporal execution structure.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_008",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_008.txt",
+    "prompt_sha256": "63b5bb214df45971d086d224ae373f75c91f9f927c7fff2edf797713ad6483b6",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "total_asterisk_count": 24,
+      "candidate_a_asterisk_count": 12,
+      "candidate_b_asterisk_count": 12,
+      "sample_asterisk_line": "L064             :>> radius = (22 / 2) * inch + 110;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L045-L183",
+        "b_lines": "L045-L183",
+        "note": "Both candidates formally represent hierarchical coordinate frames through parent references and translation/rotation attributes. A declares bolt-pattern constraint usages without asserting them. B explicitly asserts both constraints at L075 and L080, thereby imposing the parametric conditions on Wheel usages. B satisfies the assembly-level obligation at the parameterized frame-representation level, although individual bolt positioning remains incomplete under OB_03."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L005-L064",
+        "b_lines": "L005-L064",
+        "note": "Both candidates correctly declare the box and cylindrical geometry, all requested numerical dimensions, and the wheel-radius expression using the inch conversion factor of 25.4. However, the dimensional attributes lack formal quantity typing and millimeter unit assignments. The documented millimeter convention does not formally establish units under the strict coverage criterion."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L045-L087, L134-L180, L253-L273",
+        "b_lines": "L045-L087, L134-L180, L253-L273",
+        "note": "Both candidates declare LugBolt[1..5], a configured count of five, 72-degree spacing, a 60 mm placement-circle diameter represented numerically, and an axial offset of -8. B improves enforcement through asserted constraints. Neither candidate binds configuredBoltCount to the actual lugBolts cardinality, associates individual bolts with their corresponding boltFrames, or constrains individual bolt-frame coordinates and angular positions. The fixed configured count and spacing also prevent a genuinely variable evenly distributed pattern."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L090-L205, L220-L231, L275-L325",
+        "b_lines": "L090-L205, L220-L231, L275-L325",
+        "note": "Both candidates correctly encode the zero-origin datum, chassis translations of -2400 and -920, all four requested wheel coordinates, and 90-degree X-axis rotations. However, both stop at a Vehicle part definition without declaring a concrete vehicle usage or individual instance. Millimeter units and the +X forward/+Z upward axis conventions are not formally established. The separate requirement definitions do not remedy these omissions."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "B",
+    "behavior": "NA",
+    "evidence": "The substantive difference is at L075 and L080: A declares ordinary constraint usages, whereas B declares asserted constraint usages. Ordinary constraint usages define Boolean evaluations but do not independently require those evaluations to be true. B therefore provides stronger formal enforcement of the bolt-count and bolt-pattern conditions. Structural elements, multiplicities, parent references, feature bindings, geometry declarations, frame parameters, and requirement definitions are otherwise identical. Both candidates lack formal dimensional units, actual lug-bolt cardinality bindings, individual bolt-placement constraints, and a concrete vehicle instantiation. No executable behavior is required by the written requirement.",
+    "uncertainty": "Neither candidate contains a wildcard import of the form ::*. This is an absence in the supplied source rather than evidence of character stripping. All 24 literal asterisks are intact. The review is closed-book and does not include parser or execution validation. Coverage is interpreted strictly: documented unit conventions do not establish formal dimensional semantics, and a part definition alone does not satisfy an explicit vehicle-instantiation obligation."
+  },
+  {
+    "id": "H3V2_009",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_009.txt",
+    "prompt_sha256": "5b76a4d67a4aeddbe4f367290e0ede6423b66e9800e9a5890cf25f13f5e69622",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count_a": 5,
+      "asterisk_count_b": 3,
+      "asterisk_count_total": 8,
+      "sample_asterisk_line": "L008         end product : Product [0..*] nonunique;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L006-L049",
+        "b_lines": "L006-L049",
+        "note": "Both candidates provide the architectural structure, owned connection ends, specialization declarations, and customer bindings. However, neither formally realizes the required single-product association cross-multiplicity restrictions. A additionally violates the singleton multiplicity of connection end features."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002-L004",
+        "b_lines": "L002-L004",
+        "note": "Both formally define SelectionInformation as an attribute definition and ShoppingCart and Product as item definitions."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L006-L020",
+        "b_lines": "L006-L020",
+        "note": "Both define the general and named-end connections with owned selection-information attributes. A incorrectly places the requested association multiplicities after the end typing, thereby specifying end-feature multiplicities rather than cross multiplicities. B preserves singleton end-feature multiplicities but omits the required cross multiplicities. The auxiliary item usages in both candidates do not constrain the corresponding association ends."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L022-L032",
+        "b_lines": "L022-L032",
+        "note": "Both declare two specialized connection definitions. However, their selected-product end redefinitions specify singleton feature multiplicities rather than zero-or-one cross multiplicities. Restricting selectedProductsEndMultiplicity, an independent auxiliary item usage, does not restrict the association end."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L034-L050",
+        "b_lines": "L034-L050",
+        "note": "Both define the customer-owned features, two connection usages, endpoint references, and selection-information bindings. However, the explicit [1] multiplicities at L046-L047 specify end-feature multiplicities rather than one-to-one association cross multiplicities. Therefore, the complete obligation is not satisfied."
+      }
+    ],
+    "elements": "B",
+    "relations": "B",
+    "constraints": "NA",
+    "behavior": "NA",
+    "evidence": "The substantive differences are at L007-L008 and L015-L016. B replaces A's nonsingleton end-feature multiplicities with singleton multiplicities, preserving the required structural semantics of connection end features. Neither candidate supplies the required cross-multiplicity declarations. Both introduce independent auxiliary item usages at L010-L011 and L018-L019, whose multiplicities do not constrain the association ends. Their specialized definitions and customer usages are otherwise identical. B improves structural well-formedness without introducing an additional atomic-obligation coverage gain. No independent constraint or behavioral obligations are applicable. The delivery-chain check found exactly eight literal asterisks across both candidates; neither contains a wildcard import, and no asterisk stripping was detected. Assessment is closed-book without external specification lookup or compiler validation.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_010",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_010.txt",
+    "prompt_sha256": "1811870205acce9fcce3d2be9f459a431ffbccf4442d3eee2c7ab74c20a670b1",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L009-L028",
+        "b_lines": "L009-L030",
+        "note": "A declares and sequences termination-named actions without implementing lifecycle termination. B explicitly implements termination of both the workflow process and the processor."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002-L007",
+        "b_lines": "L002-L007",
+        "note": "Both define WorkflowProcess and Processor, with an owned internalProcess action and an activeWorkflow reference typed by WorkflowProcess with multiplicity [0..1]."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L017-L018",
+        "b_lines": "L019-L020",
+        "note": "Both define terminateProcessing with a directed input parameter named targetProcessor typed by Processor. B explicitly specifies reference semantics; A uses implicit reference semantics."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L009-L028",
+        "b_lines": "L009-L030",
+        "note": "A establishes execution order and target parameter bindings but provides no formal termination behavior. B explicitly terminates workflowProcess at L011 and processor at L016, supplies the corresponding targets at L023 and L027, and establishes the required sequence at L030. Terminating the processor terminates its owned processing activities."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L009-L029",
+        "b_lines": "L009-L031",
+        "note": "A does not formally realize shutdown despite its action names and succession. B combines explicit termination actions, target references, and ordered execution to realize shutdown of both the referenced behavior and its hosting component."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "B",
+    "evidence": "Both candidates preserve the required architectural elements, ownership, multiplicity, input parameters, target bindings, and execution order. A L009-L015 contains termination-named action definitions without executable termination semantics. B L011 and L016 add explicit terminate statements, providing the essential behavioral witnesses absent from A. B L030 preserves the succession established by A L028. B's explicit ref modifiers do not constitute an independent semantic improvement over the corresponding implicit reference usages in A. Neither candidate specifies handling of an absent activeWorkflow; coverage is assessed for the required scenario in which an active workflow exists. Direct inspection confirms zero literal asterisks in both candidate blocks. Neither contains a wildcard import, and no character-stripping anomaly was detected.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_011",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_011.txt",
+    "prompt_sha256": "ed1669dc44689aac94ff6192fd14966317439de587430232a82f58d83511f9ed",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count_total": 19,
+      "asterisk_count_a": 9,
+      "asterisk_count_b": 10,
+      "sample_asterisk_line": "L002 private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L004-L006",
+        "b_lines": "L004-L006",
+        "note": "Both candidates formally declare the action definition and correctly typed attributes i and b. However, '= 0' specifies a bound feature value rather than the initial value ':= 0' required for the subsequently mutable integer attribute."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L015-L031",
+        "b_lines": "L015-L041",
+        "note": "A declares Boolean expressions and subsidiary attributes without executable branching or assignment. B introduces actual nested if-else constructs and assignment actions at L032-L040, but the binding of i to 0 at L005 conflicts with the required mutable updates."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L034-L041",
+        "b_lines": "L044-L055",
+        "note": "A computes an incremented value without conditionally assigning it to i. B explicitly introduces a guarded assignment at L052-L054 and succession at L131, but the assignment conflicts with the bound value of i at L005."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L044-L052",
+        "b_lines": "L058-L072",
+        "note": "A provides a named action and guard-valued attributes without executable iteration. B introduces nested loop constructs, but the outer until condition is evaluated after completion of the entire inner while-loop, rather than after each decrement. This does not faithfully implement a single named loop with combined while and until semantics. The assignment also conflicts with L005."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L055-L070",
+        "b_lines": "L075-L098",
+        "note": "A declares separate actions containing computed decrement values without repetition, assignment or formal succession. B provides explicit while and unconditional-until loop constructs and their succession at L134, but the repeated assignments remain incompatible with the bound value of i at L005."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L073-L097",
+        "b_lines": "L101-L129",
+        "note": "A declares three separately named actions and multiplication-valued attributes without executable iteration or cumulative assignment. B attempts a for-loop over the required sequence at L126-L128, but the enclosing parentheses around the iteration-variable declaration and in-clause do not conform to SysML v2 for-loop syntax. The assignment additionally conflicts with L005."
+      }
+    ],
+    "elements": "equal",
+    "relations": "B",
+    "constraints": "B",
+    "behavior": "B",
+    "evidence": "Both candidates preserve the action definition, explicit attribute declarations, subsidiary actions and their computed values. Both share the incorrect bound-value encoding of mutable i at L005. B improves relational fidelity through explicit successions at L131-L135, which A represents only through comments at L008-L010. B also introduces operational guards and assignment actions at L032-L040 and L052-L054, and explicit iteration constructs at L067-L071, L082-L084 and L095-L097. These are meaningful formal improvements over A's descriptive decomposition, although they do not establish complete obligation coverage. B's nested-loop structure at L067-L071 changes the required termination semantics, and its for-loop header at L126 is nonconforming. Dimension preferences recognize local formal improvements independently of complete obligation satisfaction; comments receive no semantic credit.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_012",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_012.txt",
+    "prompt_sha256": "546c6592bfb9cb06b148966d5ced5b08b67b85647647e764f5ca182df0048e1f",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "total_literal_asterisks": 122,
+      "candidate_a_asterisks": 62,
+      "candidate_b_asterisks": 60,
+      "sample_asterisk_line": "L015 \tprivate import Actions::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L037-L085",
+        "b_lines": "L037-L082",
+        "note": "Both candidates formally model concurrent execution. A introduces a terminate action nested inside stop, but its implicit termination target is the immediately containing action, stop, rather than MonitoredActivity. B provides no formal termination action. Neither establishes forced termination of the monitored workflow."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L021-L057",
+        "b_lines": "L021-L057",
+        "note": "Both candidates declare three reusable action definitions and corresponding typed action usages for monitoring, critical activity execution, and timeout waiting."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L048-L083",
+        "b_lines": "L048-L080",
+        "note": "Both candidates establish an immediate succession from start to a fork node, with outgoing successions to monitor and waitTimeout."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L065-L080",
+        "b_lines": "L065-L077",
+        "note": "Both candidates establish monitor followed by executeCritical followed by stop. A additionally declares an actual terminate action within stop at L074, satisfying the existence of an internal termination step, although its termination scope is incorrect for OB_06 and OB_07. B's stop is an ordinary action with documentation only."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L057-L084",
+        "b_lines": "L057-L081",
+        "note": "Both candidates formally declare waitTimeout as a usage of WaitForTimeout and connect the fork directly to that action."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L065-L084",
+        "b_lines": "L065-L081",
+        "note": "Both candidates connect the branch endpoints directly to the shared stop action. However, A's unqualified terminate action is nested inside stop and does not formally designate MonitoredActivity as its termination target. B lacks any executable termination declaration."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L065-L084",
+        "b_lines": "L065-L081",
+        "note": "Neither candidate establishes termination of the enclosing monitored activity and its remaining concurrent execution. A's local termination action is insufficient to establish workflow-wide cancellation, while B has no termination action."
+      }
+    ],
+    "elements": "A",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "A",
+    "evidence": "Both candidates preserve the same reusable action definitions and typed usages (L021-L057), immediate fork (L048-L050), and branch succession topology (A L078-L084; B L075-L081). A additionally declares an executable terminate action at L074, whereas B's stop action contains documentation only (L065-L072). This gives A a formal termination element and corresponding behavioral advantage for OB_04. Nevertheless, A's termination action is nested within stop rather than directly within MonitoredActivity and does not explicitly target the enclosing workflow. Its documentation cannot override that formal scope. Neither candidate satisfies OB_01, OB_06, or OB_07. No applicable formal constraint obligations distinguish the candidates.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_013",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_013.txt",
+    "prompt_sha256": "e77f937ab8234a2caeb85739075be8952e6e0e9fb4c2362dc71a921339a7a4e1",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "literal_asterisk_count": 8,
+      "candidate_a_asterisk_count": 4,
+      "candidate_b_asterisk_count": 4,
+      "sample_asterisk_line": "L002     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L006-L007, L017-L020, L028-L058",
+        "b_lines": "L006-L007, L017-L020, L028-L058",
+        "note": "Both candidates provide temporal structure and second-valued quantity literals. However, Duration specializes dimensionless Real rather than a duration quantity type. Importing SI and using second-valued literals does not establish elapseTime as a dimensionally valid duration."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L009-L011",
+        "b_lines": "L009-L011",
+        "note": "Both formally define item PwrCmd containing an Integer attribute pwrLevel."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L013-L026",
+        "b_lines": "L013-L026",
+        "note": "Both declare the requested attributes and a port exposing an output item named pwrCmd of type PwrCmd. A explicitly asserts currentTime == startTime + elapseTime. B declares the same constraint without asserting it, so its satisfaction is not enforced. A's coverage recognizes the port-based output declaration; neither candidate binds that output to the separate part-owned pwrCmd."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L028-L039",
+        "b_lines": "L028-L039",
+        "note": "Both explicitly assert the requested snapshot conditions and power levels. However, their elapsed-time comparisons involve second-valued quantities against an attribute typed by a dimensionless Real specialization. The constrained part-owned pwrCmd is also not formally connected to the port output."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L041-L057",
+        "b_lines": "L041-L057",
+        "note": "Both declare transportPeriod, assert its requested boundary values, and specify the intended power-level equation. However, dividing dimensionless elapseTime by a one-second quantity does not yield the required dimensionless elapsed-time magnitude. Additionally, Integer pwrLevel cannot represent arbitrary intermediate fractional results if elapsed time varies continuously. Neither candidate establishes the necessary dimensional or output-feature correspondence."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "equal",
+    "evidence": "The sole textual difference is L024: A declares 'assert constraint currentTimeEquation', whereas B declares 'constraint currentTimeEquation'. A therefore requires satisfaction of the clock equation at L025; B does not. All element declarations, output interfaces, temporal structures, snapshot assertions, and transportPeriod assertions are otherwise identical. Both share the dimensionless Duration modeling defect at L007 and the absence of a binding between the port output at L014 and the part-owned item at L021. A is strictly preferable in constraint enforcement, with no corresponding loss in the other evaluated dimensions.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_014",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_014.txt",
+    "prompt_sha256": "ccc1a60dbf326d4ff2345692fc5b7ab68bc6911b90c8f17115dfcfab77771ac4",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 6,
+      "sample_asterisk_line": "L020             elapseTime == elapseTimeInSeconds * (1 [SI::s])"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L002-L021",
+        "b_lines": "L002-L021",
+        "note": "Both candidates introduce temporal attributes and second-denominated expressions, but define Duration as a specialization of Real rather than a unit-aware time quantity. A asserts the conversion equation, whereas B merely declares it. Neither resolves the underlying quantity typing defect."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L009",
+        "b_lines": "L007-L009",
+        "note": "Both formally define PwrCmd with a mandatory Integer attribute pwrLevel."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L011-L025",
+        "b_lines": "L011-L025",
+        "note": "Both declare startTime, elapseTime, currentTime and an output item pwrCmd typed by PwrCmd. The bound feature value at L015 establishes the required clock equation in both candidates. A additionally asserts the same equation."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L029-L046",
+        "b_lines": "L029-L046",
+        "note": "Both explicitly model portionOfLife and its start and done snapshots with the requested numerical values. However, the snapshot equations are ordinary constraint usages rather than asserted constraints or bound feature values. Their truth is therefore not formally enforced. The duration quantity typing defect also remains."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L048-L068",
+        "b_lines": "L048-L068",
+        "note": "Both declare transportPeriod, its requested endpoint expressions and two equivalent power-level equations. None of these constraints is asserted. Furthermore, Integer-valued pwrLevel cannot satisfy the specified relationship at arbitrary intermediate elapsed-time values, such as 1.25 seconds, which would require pwrLevel equal to 2.5."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "equal",
+    "evidence": "The only textual differences are at L019 and L023, where A uses assert constraint and B uses constraint. A consequently asserts two predicates that B merely declares. Nevertheless, the clock predicate is already established by the identical bound feature value at L015, while the seconds-conversion predicate retains the shared Real-versus-quantity typing defect originating at L003-L004. Thus, A's additional assertions do not establish an additional correctly satisfied requirement obligation. Both candidates have identical structural declarations, output direction, temporal nesting, snapshot constraints and power-level dynamics. The snapshot and dynamics constraints at L029-L068 remain unasserted in both. Exactly three literal asterisks occur in each candidate, at L020, L062 and L066. Neither candidate contains a wildcard import; its absence is not evidence of character stripping.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_015",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_015.txt",
+    "prompt_sha256": "5e8ae3107b02820234173abeca691c109dd4f8fc5943a5bffad41acff615bd7b",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE",
+      "candidate_a_asterisk_count": 0,
+      "candidate_b_asterisk_count": 0,
+      "total_asterisk_count": 0
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L083",
+        "b_lines": "L007-L083",
+        "note": "Both candidates formally define binary and multi-end causation connections and instantiate them across structural and behavioral elements."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L019-L029",
+        "b_lines": "L019-L029",
+        "note": "Both candidates define four component types and a four-way connection definition with two typed cause ends and two typed effect ends, each having multiplicity [1]."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L031-L048",
+        "b_lines": "L031-L048",
+        "note": "Both candidates instantiate all four component types and provide typed and untyped connections with explicit endpoint references."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L050-L069",
+        "b_lines": "L050-L069",
+        "note": "Both candidates declare the required occurrence, item, part, and action, and establish two multi-causation connections with the correct cause and effect role references. The explicit connection-body encoding is accepted as a semantically equivalent alternative to inline connection shorthand."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L071-L083",
+        "b_lines": "L071-L083",
+        "note": "Both candidates establish the required pairwise connections. A places CausationMetadata inside the item-to-action connection body, specifying necessity = true and probability = 0.1. B places the metadata usage at package scope without an explicit annotation target, so it does not annotate the required connection."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "A and B have identical component definitions, connection definitions, instances, multiplicities, and endpoint references at L001-L074. The decisive difference is metadata attachment: A L076-L083 nests the metadata usage within itemCausesOperationalAction, whereas B L076-L079 declares it separately at package scope before the connection at L080-L083. Both metadata values are preserved textually, but only A attaches them to the required connection. No executable behavior, execution ordering, or state transitions are required. Locally defined causation connection types are accepted because the written requirement does not explicitly mandate standard-library causation types.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_016",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_016.txt",
+    "prompt_sha256": "87a32eb92a23ab65152eb422526a6af49dd376ed47f20fa6627640935f6579b1",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "literal_asterisk_count": 0,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L008-L032",
+        "b_lines": "L008-L027",
+        "note": "A attempts a typed multicausation connection followed by a generic connection, but its multicausation usage is syntactically invalid and neither relationship establishes formal causation semantics. B establishes pairwise structural connections without formal causal semantics. Neither candidate formally realizes the complete failure causality chain."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L023-L025",
+        "b_lines": "L017-L019",
+        "note": "Both candidates declare an internally owned battery part and a referential patient usage within MedicalDevice, satisfying the assembly and external-reference requirements."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L014-L017",
+        "b_lines": "L008-L011",
+        "note": "A explicitly declares both required battery failures using event occurrence usages. B declares generic occurrence usages whose types do not formally establish event occurrence semantics. Event-oriented naming alone is insufficient."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L019-L027",
+        "b_lines": "L013-L021",
+        "note": "A explicitly declares therapyDelayed and deviceFailure as event occurrence usages in their required owning contexts. B preserves their names, types and ownership but declares only generic occurrence usages."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L029-L031",
+        "b_lines": "L023-L026",
+        "note": "A attempts two connections, but its first connection has invalid syntax and its second lacks formal causation semantics. B declares three generic binary connections rather than two causal connections."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L008-L012, L029",
+        "b_lines": "L023-L024",
+        "note": "A defines a ternary connection with two cause-named ends and one effect-named end. However, L029 does not use legal n-ary connection usage syntax or valid placement of the connection type. Furthermore, the custom connection definition does not formally establish joint causation semantics. B uses two independent binary connections, which do not express joint causation."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L031-L031",
+        "b_lines": "L026-L026",
+        "note": "Both candidates connect deviceFailure to patient.therapyDelayed using a generic connection. Neither supplies a causation-specific relationship type or another formal encoding establishing the required causal semantics."
+      }
+    ],
+    "elements": "A",
+    "relations": "mixed",
+    "constraints": "NA",
+    "behavior": "A",
+    "evidence": "A is superior in explicit event occurrence modeling at L015-L016, L020 and L027, compared with B's generic occurrences at L009-L010, L014 and L021. Relations are mixed: A introduces a formally declared ternary connection definition at L008-L012, preserving the intended three-role structure, but fails to instantiate it legally at L029. B provides structurally well-formed binary connections at L023-L024 but loses the joint relationship structure. A L031 and B L026 are equivalent generic connections without formal causation semantics. Neither candidate supplies the required complete causal chain. A is preferred in behavior solely for its explicit event occurrence representation, not for executable fault propagation. No independent constraint obligation applies. Primary obligation coverage: A 3/7; B 1/7. Exact local text inspection confirms zero literal asterisks across both candidate code blocks; neither contains a wildcard import.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_017",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_017.txt",
+    "prompt_sha256": "c9f02ccd7fa6137775994783aa75e70e645b20bcb06fdbe2f30298f698440f7d",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 130,
+      "candidate_a_asterisk_count": 65,
+      "candidate_b_asterisk_count": 65,
+      "saw_wildcard_import_intact": true,
+      "sample_asterisk_line": "L017     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L058-L079",
+        "b_lines": "L058-L073",
+        "note": "A explicitly specifies lifecycle termination of both behavioral and structural occurrences using terminate constructs. B declares termination action types and parameters but provides no formal termination behavior."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L022-L053",
+        "b_lines": "L022-L053",
+        "note": "Both candidates define WorkflowProcess and Processor, with an owned internalProcess performance declaration and a typed activeWorkflowProcess reference."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L084-L092; L151-L154",
+        "b_lines": "L078-L086; L139-L142",
+        "note": "Both candidates define TerminateProcessing with an input parameter typed by Processor and instantiate the explicitly named terminateProcessing action usage with its target bound to a processor occurrence."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L058-L079; L092-L120",
+        "b_lines": "L058-L073; L086-L108",
+        "note": "A formally specifies the required succession, binds the referenced workflow process as the first target, and explicitly terminates that process before terminating the processor. B preserves ordering and parameter bindings, including force = true, but neither action implements actual termination. A Boolean force parameter alone does not establish termination semantics."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L095-L120; L140-L155",
+        "b_lines": "L089-L108; L128-L143",
+        "note": "A provides a shutdown control usage connected to a processor and formal termination constructs addressing both lifecycle targets. B provides an equivalent demonstration context but lacks the termination effects needed to realize the shutdown."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "A",
+    "evidence": "The decisive difference is A's four explicit termination constructs at L065, L078, L106, and L114, which have no counterparts in B. Both candidates preserve the same architectural types, named structural and behavioral usages, workflow reference, parameter bindings, and shutdown succession. A L095-L098 and L118-L120 correspond to B L089-L092 and L106-L108. Both also preserve the force = true binding and substantially identical requirement and satisfaction declarations, without formal requirement predicates establishing termination. A's repeated termination constructs at the definition and usage levels are redundant and are not counted as separate obligation gains. B's descriptive action names, documentation, and satisfaction declaration cannot compensate for the absence of formal termination behavior. Architectural relations and constraints are rated independently of the behavioral termination effects. Assessment is based on closed-book semantic inspection rather than parser or execution validation.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_018",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_018.txt",
+    "prompt_sha256": "88a3a604475ac8299e6d39982a37f5688fddda1a96eea5b9c080fa1a67ba2cbf",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "total_asterisk_count": 209,
+      "candidate_a_asterisk_count": 105,
+      "candidate_b_asterisk_count": 104,
+      "sample_asterisk_line": "L019 \tprivate import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L036",
+        "b_lines": "L001-L036",
+        "note": "Both declare HSUVRequirements and a formal requirement-check type hierarchy comprising RequirementCheck, FunctionalRequirementCheck, and PerformanceRequirementCheck. These locally declared types are grounded in the implicit standard SysML requirement base semantics rather than explicit imports of standard check definitions."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L072-L109",
+        "b_lines": "L072-L109",
+        "note": "Both formally define UR1.1 Load as a FunctionalRequirementCheck containing three composite requirement usages: Passengers, FuelCapacity, and Cargo. Each child has a corresponding required capacity constraint."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L115-L133",
+        "b_lines": "L115-L133",
+        "note": "Both define UR1.2 EcoFriendliness containing URI1.2.1 Emissions, formally identify the 2010 Kyoto Accord through attributes, and impose vehicle.emissions <= regulatoryLimit. Coverage is parametric; neither candidate independently establishes the numerical regulatory limit or its provenance."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L139-L205",
+        "b_lines": "L139-L205",
+        "note": "Both define UR1.3 Performance with all five required composite children. FuelEconomy carries UR1.3.1, formally specifies benchmarkModelYear = 2004 and benchmarkPercentile = 95.0, and requires vehicle.fuelEconomy > fuelEconomyThreshold. Neither candidate formally derives the threshold from historical vehicle data."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L211-L215",
+        "b_lines": "L211-L215",
+        "note": "Both formally declare UR1.4 Ergonomics as a RequirementCheck with HybridSUV as its subject. No additional ergonomic acceptance criterion is specified by the written obligation."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L223-L243",
+        "b_lines": "L222-L237",
+        "note": "A declares all four referential requirement usages and explicitly mandates them through require statements at L239-L242. B declares the corresponding references at L233-L236 but does not establish their mandatory satisfaction through required requirement constraint memberships. Referential subsetting alone does not impose the requested conjunction of satisfaction conditions."
+      }
+    ],
+    "elements": "equal",
+    "relations": "A",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "Both candidates have identical formal declarations through L215, preserving the requirement hierarchy, identifiers, subjects, decomposition, and parametric acceptance constraints. A additionally establishes four required constraint memberships at L239-L242, connecting HybridSUVSpec to the satisfaction conditions of its referenced stakeholder requirements. B preserves the references at L233-L236 but omits explicit mandatory satisfaction semantics. A therefore has superior relational and constraint fidelity for OB_06 without sacrificing another obligation. Neither candidate is superior in element fidelity, and executable behavior is outside the written requirement.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_019",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_019.txt",
+    "prompt_sha256": "7c2ca0aa10b2578ea0fc77dd0aa92e8a120e0ade735db1da1c2614c9acf89637",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "literal_asterisk_count": 4,
+      "sample_asterisk_line": "L029         doc /* Reaching the shared stop step shall terminate the enclosing MonitoredActivity and halt all remaining concurrent execution. */"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L032-L046",
+        "b_lines": "L033-L047",
+        "note": "A formally models concurrent execution and enclosing-action termination through its fork and terminate action usage. B models concurrency but does not establish the enclosing activity as the termination target."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L010-L023",
+        "b_lines": "L010-L023",
+        "note": "Both candidates formally declare the three reusable action definitions: MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeout."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L032-L042",
+        "b_lines": "L033-L043",
+        "note": "Both candidates declare a fork immediately following start, with outgoing successions to the monitoring and timeout actions."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L025-L026; L034-L044",
+        "b_lines": "L025-L027; L035-L045",
+        "note": "Both candidates establish the required monitoring, execution, and internalTermination sequence. However, A's InternalTerminationStep is an empty action definition. B formally supplies an unqualified terminate action within that definition, providing internal termination behavior."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L037-L042",
+        "b_lines": "L038-L043",
+        "note": "Both candidates instantiate WaitForTimeout and connect it directly to the fork as the second concurrent branch."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L032-L046",
+        "b_lines": "L033-L047",
+        "note": "Both candidates connect the branch endpoints directly to stopStep. A uses the terminate action usage notation, whose implicit termination target is the enclosing activity. B merely types stopStep as Actions::TerminateAction without establishing the required termination target."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "unknown",
+        "b_status": "missing",
+        "a_lines": "L038-L046",
+        "b_lines": "L039-L047",
+        "note": "A establishes enclosing-action termination but whether the two incoming ordinary successions enable stopStep independently upon either branch completing is not conclusively established. B additionally lacks an established enclosing-activity termination target. Neither candidate explicitly models merge semantics."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "mixed",
+    "evidence": "Both candidates preserve the three reusable operation definitions, principal workflow roles, fork, explicit succession topology, requirement usage, and satisfaction relationship. A has superior enclosing-activity termination semantics through its specialized terminate action usage at L038. B has superior internal termination semantics through its nested terminate statement at L026, whereas A's corresponding definition at L025-L026 is empty. B's shared stop action at L039 does not establish the required termination target. These independent behavioral gains and losses warrant mixed rather than cancellation. Neither candidate's documentary requirement constitutes a formal executable termination constraint.",
+    "uncertainty": "The exact asterisk count is four, comprising two comment-delimiter asterisks in each candidate. No wildcard import occurs in either candidate; the false canary value indicates absence, not character corruption. No apparent asterisk stripping was detected. Under closed-book review, whether A's two ordinary incoming successions guarantee first-completer activation of stopStep cannot be established with sufficient confidence, so OB_07 for A is rated unknown. The secondary elements and relations ratings compare the principal structural declarations and explicit relationship topology; termination-specific differences are assessed under behavior."
+  },
+  {
+    "id": "H3V2_020",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_020.txt",
+    "prompt_sha256": "cd88b1f92f2a7b837bb073ee0351cb800fcc224afeea38149e890a6d026acb1c",
+    "canary_verified": true,
+    "canary_readback": {
+      "literal_asterisk_count": 0,
+      "candidate_a_asterisk_count": 0,
+      "candidate_b_asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L079",
+        "b_lines": "L003-L079",
+        "note": "Both candidates formally declare custom multi-causation and pairwise causation connection definitions and corresponding usages involving structural and behavioral elements."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L005-L020",
+        "b_lines": "L005-L020",
+        "note": "Both declare four component types and a four-ended MultiCausation connection definition containing two named cause ends and two named effect ends, all typed by CausalNode."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L027-L044",
+        "b_lines": "L027-L044",
+        "note": "Both instantiate one part of each component type and establish explicitly typed and untyped connection usages with reference-subsetted ends identifying the corresponding parts."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L046-L068",
+        "b_lines": "L046-L068",
+        "note": "Both declare the occurrence, item, part and action and provide two connection usages with the required cause/effect endpoint assignments. Both usages employ the same named-end reference-subsetting encoding rather than distinct inline connect and named-role syntactic forms. The equivalent endpoint encoding is accepted under the permitted semantic-equivalence rule."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L070-L079",
+        "b_lines": "L070-L079",
+        "note": "Both establish the required pairwise connections. A places the metadata usage inside itemToAction at L076, associating necessity=true and probability=0.1 with that connection. B places the standalone metadata usage at package scope at L075 without an explicit annotation target. Its preceding position does not establish annotation of the subsequent itemToAction connection."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "A and B are identical at L001-L074 and L077-L080. Their substantive difference is metadata placement at L075-L076. A owns the CausationMetadata usage within the itemToAction connection, whereas B declares it outside that connection without explicitly identifying the intended annotated element. Consequently, A better satisfies OB_05. Both candidates have equivalent structural elements, connection definitions and endpoint references. Neither specifies executable behavioral sequencing, which is not required by the written requirement.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_021",
+    "rater": "chatgpt",
+    "prompt_source": "prompts_chatgpt/H3V2_021.txt",
+    "prompt_sha256": "d611748bf0b93e3f8a3316038613d1ed8c5d76ef1810c105455442101a15bf24",
+    "canary_verified": true,
+    "canary_readback": {
+      "literal_asterisk_count": 0,
+      "candidate_a_asterisk_count": 0,
+      "candidate_b_asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE",
+      "delivery_chain_note": "Both original candidate code blocks contain zero literal asterisks. Neither contains a wildcard import. No evidence of character stripping was observed."
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L007-L039",
+        "b_lines": "L010-L033",
+        "note": "Both candidates model concurrent execution through an explicit fork. A's nested terminate actions target their respective containing action definitions rather than the overall monitored activity. B declares termination actions directly within MonitoredActivity, providing enclosing-activity termination control."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L005; L020-L024",
+        "b_lines": "L003-L005; L015-L019",
+        "note": "Both candidates formally declare the three reusable action definitions and instantiate corresponding typed action usages within MonitoredActivity."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L017-L018; L028-L036",
+        "b_lines": "L012-L013; L023-L031",
+        "note": "Both candidates formally fork into two concurrent branches. However, both introduce a separate initialStart action usage between the implicit start and the fork. Under a strict interpretation of immediately, this additional action prevents direct start-to-fork succession."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L009; L020-L022; L031-L033",
+        "b_lines": "L015-L017; L026-L028",
+        "note": "Both candidates formally sequence monitoring, critical activity execution, and an internal termination step. Their termination scopes differ: A terminates the local internal action, whereas B terminates MonitoredActivity itself. The downstream consequences are evaluated separately."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L024-L036",
+        "b_lines": "L019-L031",
+        "note": "Both candidates instantiate WaitForTimeoutCondition and formally connect the fork to that action usage as the second concurrent branch."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L011-L013; L026-L037",
+        "b_lines": "L017-L032",
+        "note": "A declares both incoming successions to the shared stop, but the terminate action inside TerminateEnclosingMonitoredActivity does not target the enclosing MonitoredActivity. B correctly scopes the shared stop termination to MonitoredActivity, but its preceding internalTermination action also terminates MonitoredActivity, preventing normal continuation to the shared stop."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L007-L013; L020-L037",
+        "b_lines": "L017-L032",
+        "note": "A does not establish cancellation of all remaining execution within MonitoredActivity. B provides enclosing-activity termination, but normal completion triggers premature termination at internalTermination instead of the required shared stop. Neither establishes the complete prescribed shared-stop termination behavior for both completion alternatives."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "mixed",
+    "evidence": "Both candidates preserve the three reusable operations (A L003-L005, B L003-L005), equivalent operational roles, and the same explicit succession topology (A L028-L037, B L023-L032). A better preserves the local scope of the internal termination step through its nested action definition (A L007-L009, L022), but incorrectly scopes the shared stop termination locally (A L011-L013, L026). B correctly places the shared terminate action directly within MonitoredActivity (B L021), but introduces premature enclosing-activity termination through internalTermination (B L017). These opposing behavioral advantages warrant mixed rather than cancelling one against the other. Both candidates also introduce an additional initialStart action. No independent constraint obligation is specified.",
+    "uncertainty": ""
+  }
+]

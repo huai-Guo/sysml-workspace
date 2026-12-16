@@ -1,0 +1,3254 @@
+{
+  "protocol": "H3 lossless external dual-blind evaluation (ChatGPT Web x Gemini Web, shared randomized A/B .txt prompts with literal '*' canary readback)",
+  "n_pairs": 21,
+  "n_requirements": 12,
+  "n_atomic_obligations": 118,
+  "historical_h3_rule_only_gains": 33,
+  "canary_integrity": {
+    "expected_asterisks_sum": 948,
+    "chatgpt_asterisks_sum": 948,
+    "gemini_asterisks_sum": 948,
+    "chatgpt_verified": 21,
+    "gemini_verified": 21,
+    "gemini_output_copyout_quirk_ids": [
+      "H3V2_006",
+      "H3V2_009",
+      "H3V2_013"
+    ]
+  },
+  "artifact_sha256": {
+    "blind_template_ids.csv": {
+      "raw": "3c72c3ea70ed48be3c6b13c22e7415fd3b6b802a544ca5d6f1254f7d6ea389d5",
+      "lf": "9e7f68b946404861b987221b4d4036eb1b488d80cb3af467b5aa90bd9b5a3c9e"
+    },
+    "manifest_chatgpt.json": {
+      "raw": "0600b7a17c562453ff39621097781e638c4769328b8c01728f9dba17ca38fd92",
+      "lf": "976de0228c08dc3eebc4e81b496473bd8128caa130fec38f6a96424e87cf1f70"
+    },
+    "ATOMIC_OBLIGATION_BANK_12REQS.json": {
+      "raw": "d01854301a75ec4aafb6e354bae9d2025b3b85c6a72c3b2b8de9a55f68ce4b83",
+      "lf": "3e1b9085c8fe6ee1312dd8dfd6044e26d6a136f02958c5f5922cfc4a1f51d705"
+    },
+    "ratings_chatgpt.json": {
+      "raw": "ae973e181fe95e195d53f35485d8a63fb3029846c7ef93be7fadbcd77fa46052",
+      "lf": "ac931c1a8316afc7f50c805a5b8f5172ef41e9e24a5a322f1cf86b5ac0aa60d2"
+    },
+    "ratings_gemini.json": {
+      "raw": "73b92cec0c2eea92519d35012b39c4664a6b27137ec4e4e9bae4b79b68df603a",
+      "lf": "b8bba3cfec6231dcfecfe4db18a64951c811d05b247becfc06799a8b48032f34"
+    },
+    "ratings_chatgpt.csv": {
+      "raw": "64af93bea4550205e1ac4c4d8c8dde1f407958d921986393fbf3c86f79055ad5",
+      "lf": "109c6127968ce488acbdd2cb86b9c0199f504dc3a8c2fc0bf146b4697c1eba27"
+    },
+    "ratings_gemini.csv": {
+      "raw": "9f74f318d41a5156a77e81030938e738c07786a9d72b21ba3c7b429c707cc4dc",
+      "lf": "91911b26d75ad5d2721a9b58ee967ed0523f058661c7ad0da836eeda3eab746d"
+    },
+    "unblinding_map_completed_h3.json": {
+      "raw": "9a0a6c6a85799da047382c755e559d9e368a4b193d3a20868f8645258da4a22a",
+      "lf": "8a648b3a65f53d9e284ed1954a25dbc3c78f39c3598b0a5fc18d8895082b9982"
+    },
+    "blind_pairs_h3_lossless.tar.xz": {
+      "raw": "7b23820f696dcd977c1c5d9cdd59fd0aea7e0323dd27b7c991e3c6e305a757e9",
+      "lf": "7b23820f696dcd977c1c5d9cdd59fd0aea7e0323dd27b7c991e3c6e305a757e9"
+    }
+  },
+  "atomic_obligation_agreement": {
+    "n_status_cells": 236,
+    "status_exact_matches": 203,
+    "status_agreement": 0.8602,
+    "status_kappa": 0.7055,
+    "n_obligations": 118,
+    "transition_exact_matches": 94,
+    "transition_agreement": 0.7966,
+    "transition_kappa": 0.6832,
+    "opposite_gain_vs_loss_conflicts": 0,
+    "chatgpt_transitions": {
+      "gain": 24,
+      "kept_covered": 54,
+      "loss": 2,
+      "stayed_missing": 37,
+      "unknown": 1
+    },
+    "gemini_transitions": {
+      "gain": 32,
+      "kept_covered": 65,
+      "loss": 2,
+      "stayed_missing": 19
+    }
+  },
+  "per_dimension_unblinded": {
+    "elements": {
+      "agreement": 0.9047619047619048,
+      "blind_ab_kappa": 0.7941176470588235,
+      "unblinded_before_after_kappa": 0.79,
+      "chatgpt": {
+        "candidate_after": 4,
+        "equal": 16,
+        "baseline_before": 1
+      },
+      "gemini": {
+        "candidate_after": 4,
+        "equal": 14,
+        "baseline_before": 1,
+        "mixed": 2
+      }
+    },
+    "relations": {
+      "agreement": 0.8571428571428571,
+      "blind_ab_kappa": 0.6111111111111109,
+      "unblinded_before_after_kappa": 0.618181818181818,
+      "chatgpt": {
+        "equal": 15,
+        "candidate_after": 4,
+        "baseline_before": 1,
+        "mixed": 1
+      },
+      "gemini": {
+        "equal": 18,
+        "baseline_before": 1,
+        "candidate_after": 1,
+        "mixed": 1
+      }
+    },
+    "constraints": {
+      "agreement": 0.9047619047619048,
+      "blind_ab_kappa": 0.8723404255319149,
+      "unblinded_before_after_kappa": 0.8505338078291815,
+      "chatgpt": {
+        "equal": 4,
+        "mixed": 1,
+        "NA": 7,
+        "candidate_after": 9
+      },
+      "gemini": {
+        "equal": 3,
+        "candidate_after": 11,
+        "NA": 7
+      }
+    },
+    "behavior": {
+      "agreement": 1.0,
+      "blind_ab_kappa": 1.0,
+      "unblinded_before_after_kappa": 1.0,
+      "chatgpt": {
+        "NA": 9,
+        "equal": 4,
+        "candidate_after": 6,
+        "mixed": 2
+      },
+      "gemini": {
+        "NA": 9,
+        "equal": 4,
+        "candidate_after": 6,
+        "mixed": 2
+      }
+    }
+  },
+  "dim_both_directional_cells": 22,
+  "dim_opposite_direction_conflicts": 0,
+  "denominators": {
+    "denom1_all_21_candidates": {
+      "n_pairs": 21,
+      "n_requirements": 12,
+      "chatgpt": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 14,
+          "net_loss_no_gain": 1,
+          "no_obligation_change": 5
+        },
+        "dim_pair_outcomes": {
+          "equal_or_NA": 1,
+          "improved": 15,
+          "mixed": 4,
+          "regressed": 1
+        },
+        "total_atomic_gains": 24,
+        "total_atomic_losses": 2
+      },
+      "gemini": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 2,
+          "net_gain_no_loss": 15,
+          "no_obligation_change": 4
+        },
+        "dim_pair_outcomes": {
+          "improved": 17,
+          "mixed": 3,
+          "regressed": 1
+        },
+        "total_atomic_gains": 32,
+        "total_atomic_losses": 2
+      },
+      "consensus": {
+        "both_raters_atomic_net_gain_no_loss": 13,
+        "any_rater_atomic_net_gain_no_loss": 16,
+        "both_raters_atomic_any_loss": 1,
+        "any_rater_atomic_any_loss": 3,
+        "both_raters_4dim_pure_improved": 15,
+        "both_raters_4dim_any_regression_or_mixed": 4,
+        "any_rater_4dim_any_regression_or_mixed": 5,
+        "both_raters_pure_improvement_ob_or_4dim_zero_loss": 15
+      }
+    },
+    "denom2a_both_valid_accepted_18": {
+      "n_pairs": 18,
+      "n_requirements": 9,
+      "chatgpt": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 13,
+          "net_loss_no_gain": 1,
+          "no_obligation_change": 3
+        },
+        "dim_pair_outcomes": {
+          "equal_or_NA": 1,
+          "improved": 13,
+          "mixed": 3,
+          "regressed": 1
+        },
+        "total_atomic_gains": 22,
+        "total_atomic_losses": 2
+      },
+      "gemini": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 14,
+          "no_obligation_change": 3
+        },
+        "dim_pair_outcomes": {
+          "improved": 15,
+          "mixed": 2,
+          "regressed": 1
+        },
+        "total_atomic_gains": 27,
+        "total_atomic_losses": 1
+      },
+      "consensus": {
+        "both_raters_atomic_net_gain_no_loss": 13,
+        "any_rater_atomic_net_gain_no_loss": 14,
+        "both_raters_atomic_any_loss": 1,
+        "any_rater_atomic_any_loss": 2,
+        "both_raters_4dim_pure_improved": 13,
+        "both_raters_4dim_any_regression_or_mixed": 3,
+        "any_rater_4dim_any_regression_or_mixed": 4,
+        "both_raters_pure_improvement_ob_or_4dim_zero_loss": 13
+      }
+    },
+    "denom2b_invalid_rolled_back_3": {
+      "n_pairs": 3,
+      "n_requirements": 3,
+      "chatgpt": {
+        "ob_pair_outcomes": {
+          "net_gain_no_loss": 1,
+          "no_obligation_change": 2
+        },
+        "dim_pair_outcomes": {
+          "improved": 2,
+          "mixed": 1
+        },
+        "total_atomic_gains": 2,
+        "total_atomic_losses": 0
+      },
+      "gemini": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 1,
+          "no_obligation_change": 1
+        },
+        "dim_pair_outcomes": {
+          "improved": 2,
+          "mixed": 1
+        },
+        "total_atomic_gains": 5,
+        "total_atomic_losses": 1
+      },
+      "consensus": {
+        "both_raters_atomic_net_gain_no_loss": 0,
+        "any_rater_atomic_net_gain_no_loss": 2,
+        "both_raters_atomic_any_loss": 0,
+        "any_rater_atomic_any_loss": 1,
+        "both_raters_4dim_pure_improved": 2,
+        "both_raters_4dim_any_regression_or_mixed": 1,
+        "any_rater_4dim_any_regression_or_mixed": 1,
+        "both_raters_pure_improvement_ob_or_4dim_zero_loss": 2
+      }
+    },
+    "denom3_final_post_rollback_21": {
+      "n_pairs": 21,
+      "n_requirements": 12,
+      "chatgpt": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 13,
+          "net_loss_no_gain": 1,
+          "no_obligation_change": 3,
+          "rolled_back_unchanged": 3
+        },
+        "dim_pair_outcomes": {
+          "equal_or_NA": 1,
+          "improved": 13,
+          "mixed": 3,
+          "regressed": 1,
+          "rolled_back_unchanged": 3
+        },
+        "total_atomic_gains": 22,
+        "total_atomic_losses": 2
+      },
+      "gemini": {
+        "ob_pair_outcomes": {
+          "mixed_gain_and_loss": 1,
+          "net_gain_no_loss": 14,
+          "no_obligation_change": 3,
+          "rolled_back_unchanged": 3
+        },
+        "dim_pair_outcomes": {
+          "improved": 15,
+          "mixed": 2,
+          "regressed": 1,
+          "rolled_back_unchanged": 3
+        },
+        "total_atomic_gains": 27,
+        "total_atomic_losses": 1
+      },
+      "consensus": {
+        "both_raters_atomic_net_gain_no_loss": 13,
+        "any_rater_atomic_net_gain_no_loss": 14,
+        "both_raters_atomic_any_loss": 1,
+        "any_rater_atomic_any_loss": 2,
+        "both_raters_4dim_pure_improved": 13,
+        "both_raters_4dim_any_regression_or_mixed": 3,
+        "any_rater_4dim_any_regression_or_mixed": 4,
+        "both_raters_pure_improvement_ob_or_4dim_zero_loss": 13
+      }
+    }
+  },
+  "pilot_ast_calibration_on_18_valid": {
+    "pilot_version": "0.63.1",
+    "before_valid_all21": 21,
+    "after_valid_all21": 18,
+    "before_covered_total": 11,
+    "before_covered_container": 2,
+    "before_covered_non_container": 9,
+    "before_unverifiable_total": 91,
+    "after_covered_total": 11,
+    "after_covered_container": 2,
+    "after_covered_non_container": 9,
+    "after_unverifiable_total": 91,
+    "pairs_with_ast_gain": 0,
+    "total_ast_gain_events": 0,
+    "total_ast_gain_non_container": 0,
+    "pairs_with_ast_loss": 0,
+    "pairs_with_ast_at_risk": 0,
+    "pairs_with_anchor_change": 1,
+    "binary_calibration": {
+      "AST gain vs 双评一致原子纯增益": {
+        "reference_def": "both raters net_gain_no_loss",
+        "tp": 0,
+        "fp": 0,
+        "fn": 13,
+        "tn": 5,
+        "precision": "undefined (denominator=0)",
+        "recall": 0.0
+      },
+      "AST gain vs 双评一致综合纯改进": {
+        "reference_def": "both raters ob/4dim improved & 0 reg",
+        "tp": 0,
+        "fp": 0,
+        "fn": 13,
+        "tn": 5,
+        "precision": "undefined (denominator=0)",
+        "recall": 0.0
+      },
+      "AST loss vs 双评一致退化/混杂": {
+        "reference_def": "both raters 4dim regressed/mixed",
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "tn": 15,
+        "precision": "undefined (denominator=0)",
+        "recall": 0.0
+      },
+      "AST loss|at_risk vs 任一退化/混杂": {
+        "reference_def": "any rater 4dim regressed/mixed",
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 14,
+        "precision": "undefined (denominator=0)",
+        "recall": 0.0
+      }
+    }
+  },
+  "leave_one_requirement_out_12reqs": {
+    "full_denom3_pure_improvement_rate": 0.619,
+    "denom3_pure_improvement_rate_min": 0.5556,
+    "denom3_pure_improvement_rate_max": 0.6667,
+    "denom3_by_omitted_req": {
+      "dev_src04_007": 0.65,
+      "dev_src04_010": 0.5789,
+      "dev_src04_011": 0.65,
+      "dev_src04_018": 0.6316,
+      "dev_src04_035": 0.5789,
+      "dev_src04_059": 0.6,
+      "dev_src04_065": 0.65,
+      "dev_src04_074": 0.6111,
+      "dev_src04_076": 0.65,
+      "dev_src04_083": 0.6667,
+      "dev_src04_084": 0.5556,
+      "dev_src05_092": 0.6
+    },
+    "full_denom2a_any_reg_rate": 0.1667,
+    "denom2a_any_reg_rate_min": 0.0667,
+    "denom2a_any_reg_rate_max": 0.2,
+    "denom2a_reg_by_omitted_req": {
+      "dev_src04_007": 0.1176,
+      "dev_src04_010": 0.1875,
+      "dev_src04_011": 0.1667,
+      "dev_src04_018": 0.1875,
+      "dev_src04_035": 0.1875,
+      "dev_src04_059": 0.1765,
+      "dev_src04_065": 0.1667,
+      "dev_src04_074": 0.2,
+      "dev_src04_076": 0.1667,
+      "dev_src04_083": 0.0667,
+      "dev_src04_084": 0.2,
+      "dev_src05_092": 0.1765
+    }
+  },
+  "pair_level": [
+    {
+      "id": "H3V2_001",
+      "sample_id": "dev_src04_076",
+      "model": "zhipu/glm-5.4",
+      "accepted": false,
+      "candidate_valid": false,
+      "denominator_bucket": "invalid_rolled_back_3",
+      "candidate_letter": "B",
+      "expected_asterisks": 4,
+      "n_obligations": 6,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 10,
+        "after_unverifiable_count": 10,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_002",
+      "sample_id": "dev_src04_018",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 190,
+      "n_obligations": 4,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "loss",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_loss_no_gain",
+        "n_ob_gain": 0,
+        "n_ob_loss": 1,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "mixed",
+          "behavior": "NA"
+        },
+        "dim_outcome": "mixed"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 4,
+        "after_unverifiable_count": 4,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_003",
+      "sample_id": "dev_src04_059",
+      "model": "zhipu/glm-5.4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 0,
+      "n_obligations": 6,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 4,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "candidate_after",
+          "constraints": "NA",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 4,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 1,
+          "container": 0,
+          "non_container": 1
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 0,
+          "non_container": 1
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 1,
+          "container": 0,
+          "non_container": 1
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_004",
+      "sample_id": "dev_src05_092",
+      "model": "qwen4-max",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 166,
+      "n_obligations": 7,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_07",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 7,
+        "after_unverifiable_count": 7,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_005",
+      "sample_id": "dev_src04_084",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 0,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_006",
+      "sample_id": "dev_src04_035",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 56,
+      "n_obligations": 6,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "candidate_after",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_007",
+      "sample_id": "dev_src04_074",
+      "model": "doubao-seed-2.1-pro",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 2,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "after_covered": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "before_unverifiable_count": 3,
+        "after_unverifiable_count": 3,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_008",
+      "sample_id": "dev_src04_018",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 24,
+      "n_obligations": 4,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 4,
+        "after_unverifiable_count": 4,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_009",
+      "sample_id": "dev_src04_007",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 8,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "baseline_before",
+          "relations": "baseline_before",
+          "constraints": "NA",
+          "behavior": "NA"
+        },
+        "dim_outcome": "regressed"
+      },
+      "gemini": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "baseline_before",
+          "relations": "baseline_before",
+          "constraints": "NA",
+          "behavior": "NA"
+        },
+        "dim_outcome": "regressed"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_010",
+      "sample_id": "dev_src04_084",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 0,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_011",
+      "sample_id": "dev_src04_065",
+      "model": "hy4",
+      "accepted": false,
+      "candidate_valid": false,
+      "denominator_bucket": "invalid_rolled_back_3",
+      "candidate_letter": "B",
+      "expected_asterisks": 19,
+      "n_obligations": 6,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "candidate_after",
+          "constraints": "candidate_after",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "candidate_after",
+          "constraints": "candidate_after",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 4,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 6,
+        "after_unverifiable_count": 6,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 2,
+        "anchor_changed_names": [
+          "i",
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "H3V2_012",
+      "sample_id": "dev_src04_083",
+      "model": "qwen4-max",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 122,
+      "n_obligations": 7,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_07",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 7,
+        "after_unverifiable_count": 7,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_013",
+      "sample_id": "dev_src04_074",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 8,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 2,
+          "container": 0,
+          "non_container": 2
+        },
+        "after_covered": {
+          "total": 2,
+          "container": 0,
+          "non_container": 2
+        },
+        "before_unverifiable_count": 4,
+        "after_unverifiable_count": 4,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 2,
+          "container": 0,
+          "non_container": 2
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_014",
+      "sample_id": "dev_src04_074",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 6,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "equal"
+        },
+        "dim_outcome": "equal_or_NA"
+      },
+      "gemini": {
+        "ob_outcome": "no_obligation_change",
+        "n_ob_gain": 0,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "equal"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "after_covered": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "before_unverifiable_count": 3,
+        "after_unverifiable_count": 3,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 3,
+          "container": 0,
+          "non_container": 3
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_015",
+      "sample_id": "dev_src04_010",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 0,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_016",
+      "sample_id": "dev_src04_011",
+      "model": "MiniMax-M3.1-Flash",
+      "accepted": false,
+      "candidate_valid": false,
+      "denominator_bucket": "invalid_rolled_back_3",
+      "candidate_letter": "A",
+      "expected_asterisks": 0,
+      "n_obligations": 7,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "missing",
+          "gemini_transition": "loss"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        },
+        {
+          "obligation_id": "OB_07",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "mixed",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "mixed"
+      },
+      "gemini": {
+        "ob_outcome": "mixed_gain_and_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 1,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "candidate_after",
+          "relations": "mixed",
+          "constraints": "NA",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "mixed"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": false,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 4,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 1,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 7,
+        "after_unverifiable_count": 7,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_017",
+      "sample_id": "dev_src04_084",
+      "model": "qwen4-max",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 130,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 3,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "candidate_after"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_018",
+      "sample_id": "dev_src04_035",
+      "model": "qwen4-max",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 209,
+      "n_obligations": 6,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "candidate_after",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 1,
+          "container": 1,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_019",
+      "sample_id": "dev_src04_083",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 4,
+      "n_obligations": 7,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "loss",
+          "gemini_before": "covered",
+          "gemini_after": "missing",
+          "gemini_transition": "loss"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_07",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "unknown",
+          "chatgpt_transition": "unknown",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "mixed_gain_and_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 1,
+        "n_ob_unknown": 1,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "mixed"
+        },
+        "dim_outcome": "mixed"
+      },
+      "gemini": {
+        "ob_outcome": "mixed_gain_and_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 1,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "mixed",
+          "relations": "equal",
+          "constraints": "equal",
+          "behavior": "mixed"
+        },
+        "dim_outcome": "mixed"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 7,
+        "after_unverifiable_count": 7,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_020",
+      "sample_id": "dev_src04_010",
+      "model": "dashscope/deepseek-v4.1-flash",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "A",
+      "expected_asterisks": 0,
+      "n_obligations": 5,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "candidate_after",
+          "behavior": "NA"
+        },
+        "dim_outcome": "improved"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 5,
+        "after_unverifiable_count": 5,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 0,
+        "anchor_changed_names": []
+      }
+    },
+    {
+      "id": "H3V2_021",
+      "sample_id": "dev_src04_083",
+      "model": "hy4",
+      "accepted": true,
+      "candidate_valid": true,
+      "denominator_bucket": "both_valid_18",
+      "candidate_letter": "B",
+      "expected_asterisks": 0,
+      "n_obligations": 7,
+      "obligations": [
+        {
+          "obligation_id": "OB_01",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "gain",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_02",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_03",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_04",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_05",
+          "chatgpt_before": "covered",
+          "chatgpt_after": "covered",
+          "chatgpt_transition": "kept_covered",
+          "gemini_before": "covered",
+          "gemini_after": "covered",
+          "gemini_transition": "kept_covered"
+        },
+        {
+          "obligation_id": "OB_06",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "covered",
+          "gemini_transition": "gain"
+        },
+        {
+          "obligation_id": "OB_07",
+          "chatgpt_before": "missing",
+          "chatgpt_after": "missing",
+          "chatgpt_transition": "stayed_missing",
+          "gemini_before": "missing",
+          "gemini_after": "missing",
+          "gemini_transition": "stayed_missing"
+        }
+      ],
+      "chatgpt": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 1,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "equal",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "mixed"
+        },
+        "dim_outcome": "mixed"
+      },
+      "gemini": {
+        "ob_outcome": "net_gain_no_loss",
+        "n_ob_gain": 2,
+        "n_ob_loss": 0,
+        "n_ob_unknown": 0,
+        "unblinded_dims": {
+          "elements": "mixed",
+          "relations": "equal",
+          "constraints": "NA",
+          "behavior": "mixed"
+        },
+        "dim_outcome": "mixed"
+      },
+      "pilot_ast": {
+        "before_valid": true,
+        "after_valid": true,
+        "before_syntax_errors": 0,
+        "after_syntax_errors": 0,
+        "before_semantic_errors": 0,
+        "after_semantic_errors": 0,
+        "before_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "after_covered": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "before_unverifiable_count": 7,
+        "after_unverifiable_count": 7,
+        "loss": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "at_risk": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "gain": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "preserved": {
+          "total": 0,
+          "container": 0,
+          "non_container": 0
+        },
+        "loss_keys": [],
+        "at_risk_keys": [],
+        "gain_keys": [],
+        "anchor_changed_count": 1,
+        "anchor_changed_names": [
+          "stop"
+        ]
+      }
+    }
+  ]
+}

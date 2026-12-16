@@ -1,0 +1,1387 @@
+[
+  {
+    "id": "H3V2_001",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_001.txt",
+    "prompt_sha256": "c5df5ed0c9e02fa44954dfae1aff67fb1c9a63d690056c54313b0afe00cdbb88",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_001.txt (same A/B orientation as ChatGPT H3V2_001); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 4,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "L003     doc /*"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L062",
+        "b_lines": "L001-L069",
+        "note": "Both define package VehicleArchitecture with baseline part vehicle : Vehicle (A/B L021-L031) and two variant usages vehicleModel1 :> vehicle and vehicleModel2 :> vehicle (A L036-L061; B L037-L068)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L010-L018",
+        "b_lines": "L010-L018",
+        "note": "Both declare all nine required part defs (Vehicle, ChassisAssembly, Wheel, LugBolt, RollBar, HeavyRollBar :> RollBar, LightRollBar :> RollBar, Engine, Cylinder) with valid specialization."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L021-L031",
+        "b_lines": "L021-L031",
+        "note": "Both accurately model baseline vehicle with chs : ChassisAssembly [1] (rb : RollBar [0..1], w : Wheel [4] containing lb : LugBolt [6..10]) and eng : Engine [1] (cyl : Cylinder [4..8])."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L036-L061",
+        "b_lines": "L037-L068",
+        "note": "Both variants declare nested parts (chs, rb, w, lb, eng, cyl) using subsetting (:>) rather than redefinition (:>>). In SysML v2, subsetting only constrains the subset and leaves inherited baseline upper multiplicities unconstrained; A L040 also contradicts baseline [6..10] with [24] per wheel."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L036-L046",
+        "b_lines": "L037-L053",
+        "note": "Both use :> instead of :>> on rb and cyl, failing to narrow inherited rb to LightRollBar or cap inherited cyl at 4. For the 24-lug-bolt total, A L040 puts [24] inside w : Wheel [4] (24 per wheel = 96 total, violating baseline [6..10]); B L050-L052 uses an ill-typed assert constraint (chs::w::lb == 24 uses :: instead of feature chaining chs.w.lb and compares LugBolt instances directly to integer 24 without size())."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L051-L061",
+        "b_lines": "L058-L068",
+        "note": "Both use subsetting (:>) instead of redefinition (:>>) on rb [0] (A L053, B L060), lb [6..7] (A L055, B L062), and cyl [6..8] (A L059, B L066). Because an empty or smaller subset satisfies subsetting without capping the superset, inherited vehicle::chs::rb can still hold 1 RollBar and vehicle::chs::w::lb can still hold 8..10 LugBolts per wheel."
+      }
+    ],
+    "elements": "B",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "NA",
+    "evidence": "A and B are identical except for vehicleModel1 lug-bolt handling (A L039-L041 vs B L040-L042, L050-L052). On elements, B is strictly better because B L041 preserves the valid baseline per-wheel multiplicity [6..10] on lb inside w : Wheel [4], whereas A L040 sets lb to [24] per wheel (96 total, contradicting baseline [6..10]). On relations, both share the same formal defect of using subsetting (:>) instead of redefinition (:>>) for all nested variant parts (A L037-L044, L052-L059; B L038-L045, L059-L066). On constraints, both fail to validly express the aggregate 24-lug-bolt count: A omits an assert constraint entirely, while B's assert constraint at L050-L052 (chs::w::lb == 24) is ill-typed/invalid in SysML v2 (using :: instead of . feature chaining and omitting SequenceFunctions::size). Behavior is NA for this purely structural model.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_002",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_002.txt",
+    "prompt_sha256": "7341ed8ef275f3a4a601c240a8ae20befe324845e352eabcd5a3a2f5ceaa212b",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_002.txt (same A/B orientation as ChatGPT H3V2_002); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 190,
+      "sample_asterisk_line": "L005     attribute zeroAngle : ScalarValues::Real = 0.0 * oneDegree;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L028-L097, L162-L195, L310-L431, L461-L547, L624-L698, L701-L790, L938",
+        "b_lines": "L050-L076, L094-L096, L354-L431, L624-L698",
+        "note": "Both A and B model the 3D vehicle assembly and nested CoordinateFrame/FrameTransform hierarchy (datum -> chassis/wheel -> lugBolt). A formally enforces frame and parametric bolt-pattern constraints via assert constraint (L050-L076, L094-L096, L354-L431, L624-L698); B replaces every assert constraint with an unasserted constraint usage, which in OMG SysML v2.0 declares a Boolean predicate feature without asserting it holds on instances."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L006, L099-L160, L197-L214, L286-L308, L345-L353, L434-L459, L549-L578",
+        "b_lines": "L006, L099-L160, L286-L308, L434-L459",
+        "note": "Both A and B formally define via part definitions and non-default feature value bindings (=): Chassis as a 4800x1840x1350 mm BoxGeometry (L149-L160), LugBolt as a 14 mm radius x 40 mm height CylinderGeometry (L286-L308), and Wheel as a 220 mm wide CylinderGeometry with radius = (22 * 25.4 mm)/2 + 110 mm = 389.4 mm (L006, L434-L459). A additionally asserts redundant checking constraints (L197-L214, L345-L353, L549-L578), whereas B leaves them unasserted."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L015-L026, L286-L432, L443-L450, L484-L547, L624-L698",
+        "b_lines": "L354-L431, L484-L547, L624-L698",
+        "note": "Both A and B equip Wheel with 1..5 lug bolts via multiplicities lugBoltAt0deg[1] and lugBoltAt72deg..288deg[0..1] (L484-L547) and bind 60 mm radius / -8 mm axial offset values (L449-L450). A formally constrains the 360-degree / 72-degree even spacing, placement circle equation, slot bounds, and axial offset using assert constraint in LugBolt (L354-L431) and Wheel (L624-L698). B uses only unasserted constraint declarations, failing to formally assert the bolt-pattern constraints in SysML v2.0."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L004-L013, L153-L195, L215-L283, L461-L482, L582-L623, L701-L938",
+        "b_lines": "L004-L013, L153-L195, L461-L482, L701-L790, L938",
+        "note": "Both A and B instantiate part vehicle : Vehicle; (L938) with a millimeter datum at chassis bottom center (+X forward, +Z upward) (L705-L724), center Chassis via -halfLength and -halfWidth translation bindings (L153-L154, L162-L195, L726), and mount four wheels at front x=1670, rear x=-1820, y=±720, z=80 mm with 90-degree +X rotations (L008-L013, L461-L482, L728-L790). A also asserts redundant verification constraints (L215-L283, L582-L623, L792-L935), while B leaves them unasserted."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "Candidate A and Candidate B are structurally identical across all 939 lines (same package, part definitions, part usages, multiplicities, attribute bindings, redefinitions, and vehicle instantiation) except for one systematic semantic difference: every constraint in Candidate A (L050-L076, L094-L096, L112-L120, L135-L146, L197-L283, L345-L431, L549-L698, L792-L935) is an asserted constraint (assert constraint), whereas Candidate B omits assert on every single constraint (constraint). Under OMG SysML v2.0 semantics, an unasserted ConstraintUsage inside a part def only defines a Boolean predicate feature without enforcing that it evaluates to true for instances of that part. Consequently, A satisfies all four obligations and wins decisively on constraints, while B fails OB_01 and OB_03 (which explicitly require formal parametric/bolt-pattern constraints). Neither model includes ::* wildcard imports (190 multiplication * characters appear intact across A+B), and neither contains behavioral specifications (behavior is NA).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_003",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_003.txt",
+    "prompt_sha256": "4cbb74175d01828754e1619f031f1942ddaf51cf1d992666e154b71cbd4ec6ba",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_003.txt (same A/B orientation as ChatGPT H3V2_003); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L001-L030",
+        "b_lines": "L001-L030",
+        "note": "A defines occurrence and individual structures (L001-L030) but replaces every snapshot and timeslice with plain occurrence (L007-L008, L012-L013, L023-L025), omitting SysML v2 portion kinds; B formally models occurrences, individuals, discrete snapshots (L007, L012, L023, L025), and continuous timeslices (L008, L013, L024)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L001-L009",
+        "b_lines": "L001-L009",
+        "note": "Both define occurrence def Occ with attribute a (L002), ref occurrence occ1 : Occ (L003), owned occurrence occ2 : Occ (L004), item x (L005), and part y (L006); B correctly declares individual snapshot s : Ind (L007) and timeslice t (L008), whereas A degrades them to individual occurrence s : Ind (L007) and occurrence t (L008)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L016-L020",
+        "b_lines": "L016-L020",
+        "note": "Both identically declare occurrence occ : Occ (L016) containing owned occurrence o1 : Occ (L017), ref occurrence o2 : Occ (L018), and item z (L019)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L011-L014",
+        "b_lines": "L011-L014",
+        "note": "Both declare individual occurrence def Ind (L011); B encapsulates snapshot s2 (L012) and timeslice t2 (L013), whereas A uses plain occurrence s2 (L012) and occurrence t2 (L013)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L022-L026",
+        "b_lines": "L022-L026",
+        "note": "Both declare individual occurrence ind : Ind, Occ (L022); B incorporates snapshot s3 (L023), individual timeslice t3 :> ind (L024), and individual snapshot s4 : Ind (L025), whereas A omits snapshot/timeslice keywords and uses plain occurrence on L023-L025."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L028-L030",
+        "b_lines": "L028-L030",
+        "note": "Both identically declare untyped occurrence o1 (L028) nesting child occurrence o2 (L029)."
+      }
+    ],
+    "elements": "B",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "NA",
+    "evidence": "Candidate B satisfies all 6 obligations by using proper SysML v2 temporal portion usages—snapshot (L007, L012, L023, L025) and timeslice (L008, L013, L024)—while Candidate A replaces all seven with plain occurrence usages, losing snapshot/timeslice semantics (failing OB_01, OB_02, OB_04, OB_05). Explicit references (ref at L003, L018), typings (:), subsetting (:> ind at L024), and non-portion occurrences (L016-L020, L028-L030) are identical; neither requirements nor candidates contain formal constraints or behavioral constructs.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_004",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_004.txt",
+    "prompt_sha256": "b98a6d246793ade9887ece103ceff3c5ea257ba0d8eb8033565c59566d740812",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_004.txt (same A/B orientation as ChatGPT H3V2_004); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 166,
+      "saw_wildcard_import_intact": true,
+      "sample_asterisk_line": "L003     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L045-L053, L128-L362, L413-L485, L655",
+        "b_lines": "L045-L053, L128-L362, L413-L485, L655",
+        "note": "Both A and B formally define LawnMower assembly (L413-L485, L655), Engine and its subcomponents (L162-L284), physical attributes across parts (L128-L314), ForceOutputPort/ForceInputPort (L045-L053), and CutGrass operation (L320-L362, L483)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L128-L150, L223-L225, L290-L314, L418-L427",
+        "b_lines": "L128-L150, L223-L225, L290-L314, L418-L427",
+        "note": "Both A and B specify Engine mass=190 (L225, L418), Blade diameter=24 and mass=5 (L290-L294, L419), blue Deck mass=50 (L296-L298, L420), Handle (L310-L314, L421), and four Wheels (L423-L427) with Rim diameter=5, width=2, mass=4 (L128-L132) and standardTread Tire mass=5 (L134-L137)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L070-L093, L152-L156, L429-L466",
+        "b_lines": "L070-L093, L152-L156, L429-L466",
+        "note": "Both A and B formally connect engine to deck (L438-L439), engine to blade (L441-L442), deck to handle (L444-L445), and four pins (L429-L433) each linking a wheel to the deck via WheelToPinMount and PinToDeckMount (L448-L466)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L320-L362, L483",
+        "b_lines": "L320-L362, L483",
+        "note": "Both A and B define StartEngine, PushMower, and ShutoffMower (L320-L336), sequence them in CutGrass via first start; then startEngine; then pushMower; then shutoffMower; then done; (L349-L353), and perform cutGrass in LawnMower (L483)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L162-L238, L281-L283",
+        "b_lines": "L162-L238, L281-L283",
+        "note": "Both A and B define iron Engine (L224, L281) with minimum operating temperature 0 C / 273.15 K (L228-L229, L282-L283) containing 1-diameter 3-mass Piston (L162-L167, L233), ConnectingRod (L190-L199, L234), 5-mass Crankshaft (L201-L205, L235), 2-mass CrankshaftBearing (L207-L211, L236), and 6-mass EngineBlock (L213-L217, L237)."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L045-L053, L063-L068, L245-L265, L611-L622",
+        "b_lines": "L045-L053, L063-L068, L245-L278, L611-L622",
+        "note": "Both A and B connect mating ForceOutputPort to ForceInputPort via five directional ForceTransferInterface usages (L245-L258) and five matching flows (L261-L265) in a closed loop piston->connectingRod->crankshaft->crankshaftBearing->engineBlock->piston; B additionally asserts forceLoopClosed inside Engine (L267)."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L169-L199, L578-L609",
+        "b_lines": "L169-L199, L578-L609",
+        "note": "Both A and B define abstract Bolt with length==2 (L169-L176), SteelBolt (length 2, mass 2.5, steel; L178-L182), AluminumBolt (length 2, mass 2.0, aluminum; L184-L188), and variation part bolt inside ConnectingRod offering both variants (L195-L198)."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "B",
+    "behavior": "equal",
+    "evidence": "Candidates A and B are identical across all 682 lines except for two constraint assertions: B uses assert constraint forceLoopClosed : ClosedForceLoop in Engine (L267) and assert constraint assemblyMass in LawnMower (L472), whereas A declares both as unasserted constraint usages (L267, L472). Under OMG SysML v2.0 semantics, an unasserted ConstraintUsage does not require instances of the owning definition to satisfy the expression, whereas AssertConstraintUsage formally enforces both invariants without introducing any contradiction. All elements, relations, and behavioral specifications are identical.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_005",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_005.txt",
+    "prompt_sha256": "699543f999b8f3c310dd8b9907de97b8d8b98ee6b618ff2e106910b1843aa67a",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_005.txt (same A/B orientation as ChatGPT H3V2_005); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L001-L033",
+        "note": "B formally models explicit lifecycle termination across Processor and WorkflowProcess using terminate actions at L013 and L019 sequenced in terminateProcessing (L022-L032); A comments out both terminate statements at L013 and L019, leaving no formal termination behavior."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002, L004-L008",
+        "b_lines": "L002, L004-L008",
+        "note": "Both A and B identically define action def WorkflowProcess (L002) and part def Processor (L004-L008) owning action internalProcess : WorkflowProcess (L005) and referencing ref action activeWorkflowProcess : WorkflowProcess (L006)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L022-L023",
+        "b_lines": "L022-L023",
+        "note": "Both A and B identically declare action def terminateProcessing (L022) with input parameter in part targetProcessor : Processor (L023)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L010-L020, L022-L032",
+        "note": "B formally performs both sequential termination steps via terminate targetProcessor.activeWorkflowProcess (L013) and terminate targetProcessor (L019), ordered by succession terminationSequence first forceTerminateWorkflowProcess then terminateProcessorComponent (L026, L029, L031) (though neither candidate explicitly binds terminateProcessing::targetProcessor at L023 to the sub-actions' in parameters at L026/L029). A has the same succession (L031) but comments out both terminate actions (L013, L019)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L002, L004-L008, L010-L020, L022-L032",
+        "note": "B integrates Processor and WorkflowProcess with executable terminate statements for both the referenced workflow process (L013) and the hosting processor component (L019) inside a sequenced control action (L022-L032); A only describes termination in comments (L013, L019) and fails to formally shut down either element."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "B",
+    "evidence": "Candidates A and B are identical across L001-L012, L014-L018, and L020-L033, including structural definitions (L002, L004-L008), parameter declarations (L011, L017, L023), step usages (L026, L029), succession ordering (L031), and the shared omission of explicit input-parameter bindings from L023 to L026/L029. The decisive difference is executable termination behavior: B formally declares terminate targetProcessor.activeWorkflowProcess; (L013) and terminate targetProcessor; (L019), whereas A leaves both lines commented out (// terminate ... at L013 and L019).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_006",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_006.txt",
+    "prompt_sha256": "68609c787ae29e215961a1b901f32a24daea0fe0f67c98d597339593c506e0a8",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_006.txt (same A/B orientation as ChatGPT H3V2_006); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 56/56 input asterisks; only its rendered prose output lost paired '*' on copy-out (use the Code Block Copy button when available).",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 56,
+      "sample_asterisk_line": "L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. /"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L004, L069, L073",
+        "b_lines": "L001-L004, L069, L073",
+        "note": "Both define package HSUVRequirements and ground abstract and concrete requirement definitions in standard library Requirements::RequirementCheck."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L006-L023",
+        "b_lines": "L006-L023",
+        "note": "Both define 'UR1.1 Load' specializing FunctionalRequirement with composite sub-requirements passengers : Passengers, fuelCapacity : FuelCapacity, and cargo : Cargo."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L025-L035",
+        "b_lines": "L025-L035",
+        "note": "Both define 'UR1.2 EcoFriendliness' specializing PerformanceRequirement with composite sub-requirement emissions : 'URI1.2.1 Emissions', which specializes PerformanceRequirement and RegulatoryRequirement and formally requires meets2010KyotoAccordEmissionsStandards and isRegulatoryLimit."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L037-L067",
+        "b_lines": "L037-L067",
+        "note": "Both define 'UR1.3 Performance' specializing PerformanceRequirement with composite sub-requirements Acceleration, Braking, Range, Power, and 'UR1.3.1 FuelEconomy', which formally requires userFuelEconomy > thresholdFuelEconomy95Percent2004."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L069-L071",
+        "b_lines": "L069-L071",
+        "note": "Both define requirement def 'UR1.4 Ergonomics' specializing Requirements::RequirementCheck."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L073-L079",
+        "b_lines": "L073-L083",
+        "note": "In SysML v2.0, non-composite ref requirement usages alone (A L075-L078) do not populate requiredConstraints; only composite subrequirements or explicit require constraint memberships enforce satisfaction. B adds require load, require ecoFriendliness, require performance, and require ergonomics (B L076, L078, L080, L082), formally mandating all four referenced requirements."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "B",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are identical across L001-L074, covering OB_01-OB_05 equally. They differ only in HybridSUVSpec: A (L075-L078) declares four non-composite ref requirement usages without requiring them (leaving the mandate in doc text only at L074), whereas B (L075-L082) pairs each ref requirement with an explicit require statement (L076, L078, L080, L082) to add all four referenced requirements to HybridSUVSpec's requiredConstraints under OMG SysML v2.0 semantics. No :: wildcard imports appear in either candidate; all 56 literal '' characters occur intact in / ... */ doc comments.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_007",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_007.txt",
+    "prompt_sha256": "5682a4d94ad87cd923c2a72bc3f2f0dd1ef22417c3069e402e66d1641dc12fd8",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_007.txt (same A/B orientation as ChatGPT H3V2_007); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 2,
+      "sample_asterisk_line": "L045                     pwrCmd.pwrLevel == 2 * (elapseTime / 1.0 [SI::s])"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001, L007, L009-L011, L019-L055",
+        "b_lines": "L001, L007, L009-L011, L019-L055",
+        "note": "Both declare package TemporalTransport2Spec and part def Transport2 with ISQ::time attributes, SI::s duration units, and timeslice/snapshot temporal evolution structure (though L010 binds elapseTime = 0 [SI::s] unconditionally)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L005",
+        "b_lines": "L003-L005",
+        "note": "Both formally define item def PwrCmd containing attribute pwrLevel : ScalarValues::Integer[1]."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L007-L017",
+        "b_lines": "L007-L017",
+        "note": "Both declare startTime, elapseTime, currentTime (:> ISQ::time) and out item pwrCmd : PwrCmd[1] (modeling currentTime directly rather than via localClock). Candidate A formally enforces currentTime == startTime + elapseTime with assert constraint clockEquation (L015-L017), whereas Candidate B uses an unasserted constraint clockEquation (L015-L017), which only defines an unconstrained boolean check feature in SysML v2.0."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L010, L019-L026, L049-L055",
+        "b_lines": "L010, L019-L026, L049-L055",
+        "note": "In both A and B, snapshot start (L022-L025) and snapshot done (L050-L053) use unasserted constraint blocks (lacking assert) rather than asserted constraints or attribute value redefinitions; L010 unconditionally binds elapseTime = 0 [SI::s] on Transport2 (not default = or :=), contradicting elapseTime == 2 [SI::s] at L051; and portionOfLife lacks startShot/endShot redefinitions or then successions ordering start, transportPeriod, and done."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L010, L028-L047",
+        "b_lines": "L010, L028-L047",
+        "note": "In both A and B, transportPeriod orders start before done via then snapshot done (L030-L042), but all three constraints—start (L031-L034), done (L038-L041), and powerVariesWithElapsedTime (L044-L046)—are unasserted constraint usages (missing assert), so neither boundary values nor the dynamic formula are formally enforced; additionally, L010 unconditionally binds elapseTime = 0 [SI::s], conflicting with 1 [SI::s], 1.5 [SI::s], and dynamic variation."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "equal",
+    "evidence": "Candidate A and Candidate B are identical on all lines except L015: Candidate A writes assert constraint clockEquation (L015-L017), formally asserting currentTime == startTime + elapseTime on Transport2, whereas Candidate B writes an unasserted constraint clockEquation (L015-L017), which has no constraining effect in OMG SysML v2.0. Both share the same remaining defects: unasserted constraint blocks inside snapshots and timeslices (L022, L031, L038, L044, L050), an unconditional feature binding elapseTime = 0 [SI::s] at L010 that conflicts with non-zero snapshot times, and missing temporal ordering between portionOfLife.start (L021), transportPeriod (L028), and portionOfLife.done (L049).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_008",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_008.txt",
+    "prompt_sha256": "63b5bb214df45971d086d224ae373f75c91f9f927c7fff2edf797713ad6483b6",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_008.txt (same A/B orientation as ChatGPT H3V2_008); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 24,
+      "sample_asterisk_line": "L064             :>> radius = (22 / 2) * inch + 110;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L183",
+        "b_lines": "L007-L183",
+        "note": "Both model a 3D vehicle assembly (Box, Cylinder, Chassis, LugBolt, Wheel, Vehicle), nested CoordinateFrame hierarchies via ref parent (L007-L016, L093-L182), and parametric BoltPatternConstraint (L045-L058); B formally asserts the bolt constraints in Wheel (L075-L087) whereas A leaves them unasserted."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L005, L018-L043, L060-L065",
+        "b_lines": "L005, L018-L043, L060-L065",
+        "note": "Both formally define Chassis with a 4800x1840x1350 Box (L029-L035), LugBolt with a radius=14, height=40 Cylinder (L037-L043), and Wheel with a height=220 Cylinder and radius=(22 / 2) * inch + 110 using inch=25.4 (L005, L062-L065); millimeter units are implicit rather than formally typed."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L045-L058, L067-L087",
+        "b_lines": "L045-L058, L067-L087",
+        "note": "Both declare lugBolts : LugBolt[1..5] (L073) and bolt-pattern parameters (5 bolts, 72 deg, 60 placement circle, -8 axial offset; L067-L071), but Candidate A uses unasserted constraint usages at L075 and L080 (and an unsatisfied requirement def at L253-L273), so the bolt-pattern constraints are not enforced in SysML v2.0. Candidate B formally enforces them via assert constraint at L075-L087 (though per-bolt boltFrames transforms are not populated)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L090-L183",
+        "b_lines": "L090-L183",
+        "note": "Both declare only part def Vehicle (L090-L183) with no part usage instantiating a vehicle, and leave the millimeter datum and +X forward/+Z upward orientation in doc comments only (L008, L091), although chassis boxFrame centering (-2400, -920, 0; L113-L121) and all four wheel mounts (x=1670/-1820, y=±720, z=80, rx=90; L124-L182) are formally specified inside part def Vehicle."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "B",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are verbatim identical across L001-L326 except for L075 and L080 in part def Wheel: Candidate A declares unasserted constraint boltCountRange (L075) and constraint boltPattern : BoltPatternConstraint (L080), which in OMG SysML v2.0 only define Boolean-valued constraint features without asserting they hold, whereas Candidate B uses assert constraint at L075 and L080 to formally enforce both invariants on Wheel. Both candidates share the same omissions: no part usage instantiating Vehicle (only part def Vehicle at L090-L183), unsatisfied requirement defs (L185-L325), doc-only unit/axis semantics (L008, L091), and unpopulated boltFrames coordinates (L134-L181).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_009",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_009.txt",
+    "prompt_sha256": "5b76a4d67a4aeddbe4f367290e0ede6423b66e9800e9a5890cf25f13f5e69622",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_009.txt (same A/B orientation as ChatGPT H3V2_009); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 8/8 input asterisks; paired '*' in rendered output prose were stripped on web copy-out.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 8,
+      "sample_asterisk_line": "L008         end product : Product [0..] nonunique;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L051",
+        "b_lines": "L001-L051",
+        "note": "Both model package OnlineProductSelection with connection definitions featuring owned ends, specialized single-product variants, and OnlineCustomer usage bindings; specific end-multiplicity compliance defects are captured under OB_03 and OB_04."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002-L004",
+        "b_lines": "L002-L004",
+        "note": "Identical in A and B: attribute def SelectionInformation (L002), item def ShoppingCart (L003), and item def Product (L004)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L006-L020",
+        "b_lines": "L006-L020",
+        "note": "Both declare ProductSelection and ProductSelectionWithNamedEnds with attribute selectionInfo[1] (L009, L017), but neither uses valid SysML v2.0 cross-multiplicities (end [0..1] / end [0..] nonunique). A places [0..1] and [0..] after the type as end own-multiplicities (L007-L008, L015-L016), formally violating the 1..1 own-multiplicity rule for binary connection ends; B uses valid [1] own-multiplicities on all ends (L007-L008, L015-L016) but omits end cross-multiplicities, putting [0..1]/[0..] only on unrelated owned item features (L010-L011, L018-L019, also present in A)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L022-L032",
+        "b_lines": "L022-L032",
+        "note": "Identical in A and B: SingleProductSelection :> ProductSelection (L022-L026) and SingleProductSelectionWithNamedEnds :> ProductSelectionWithNamedEnds (L028-L032) keep end :>> product / selectedProduct at [1] without [0..1] cross-multiplicity (L024, L030), placing [0..1] only on the non-end item feature selectedProductsEndMultiplicity (L025, L031)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L034-L050",
+        "b_lines": "L034-L050",
+        "note": "Identical in A and B: part def OnlineCustomer owns customerSelectionInfo[1] (L035), customerCart[1] (L036), and customerProducts[0..] nonunique (L037), and instantiates uncountedProductSelection (L039-L043) and oneToOneProductSelection with [1] on both ends (L045-L049), both linking customerCart to customerProducts and binding selectionInfo = customerSelectionInfo (L042, L048)."
+      }
+    ],
+    "elements": "B",
+    "relations": "B",
+    "constraints": "NA",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are identical except on L007-L008 and L015-L016. Both fail to encode SysML v2.0 cross-multiplicities (end [0..1] / end [0..]) on connection ends and instead add non-end item features (L010-L011, L018-L019, L025, L031). However, B conforms to the OMG SysML v2.0 1..1 own-multiplicity requirement on binary connection definition ends (L007-L008, L015-L016) and stays consistent with the [1] end redefinitions in L023-L024 and L029-L030, whereas A places [0..1] and [0..] as end own-multiplicities (violating BinaryConnection 1..1 end multiplicity) and then inconsistently narrows shoppingCart/cart from [0..1] to [1] and product/selectedProduct from [0..] to [1] in L023-L024 and L029-L030.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_010",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_010.txt",
+    "prompt_sha256": "1811870205acce9fcce3d2be9f459a431ffbccf4442d3eee2c7ab74c20a670b1",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_010.txt (same A/B orientation as ChatGPT H3V2_010); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L001-L032",
+        "note": "A names termination actions (L009-L015, L017-L029) but omits any formal SysML v2 terminate statements; B formally models explicit lifecycle termination via terminate actions in L011 and L016 across Processor and WorkflowProcess."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002-L007",
+        "b_lines": "L002-L007",
+        "note": "Both identically define action def WorkflowProcess (L002) and part def Processor (L004-L007) owning composite action internalProcess (L005) and ref action activeWorkflow : WorkflowProcess [0..1] (L006)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L017-L018",
+        "b_lines": "L019-L020",
+        "note": "Both define action def terminateProcessing accepting targetProcessor : Processor as an input parameter (A uses in at L018; B uses semantically equivalent explicit in ref at L020)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L009-L017, L022-L030",
+        "note": "A sequences terminateWorkflow then terminateProcessor (L020-L028), but TerminateWorkflowProcess (L009-L011) and TerminateProcessor (L013-L015) are empty stubs with no terminate behavior. B executes terminate workflowProcess (L011) bound to targetProcessor.activeWorkflow (L023) before terminate processor (L016) bound to targetProcessor (L027), ordered by first terminateWorkflow then terminateProcessor (L030)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L002-L031",
+        "note": "Without formal terminate actions in A (L009-L015), neither the referenced behavioral process nor the hosting structural component is actually shut down; B formally demonstrates shutting down both activeWorkflow (L011, L022-L024) and targetProcessor (L016, L026-L028) in sequence (L030)."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "B",
+    "evidence": "A and B share identical structural definitions (L001-L007), parameter bindings (A L021/L025 vs B L023/L027), and step succession (A L028 vs B L030), with semantically equivalent referential input parameters (A uses in at L010/L014/L018; B uses explicit in ref at L010/L015/L020). However, A leaves TerminateWorkflowProcess (L009-L011) and TerminateProcessor (L013-L015) as empty no-op stubs, whereas B formally implements executable SysML v2 TerminateActionUsages (terminate workflowProcess at L011 and terminate processor at L016).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_011",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_011.txt",
+    "prompt_sha256": "ed1669dc44689aac94ff6192fd14966317439de587430232a82f58d83511f9ed",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_011.txt (same A/B orientation as ChatGPT H3V2_011); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 19,
+      "saw_wildcard_import_intact": true,
+      "sample_asterisk_line": "L002     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L004-L006",
+        "b_lines": "L004-L006",
+        "note": "Both declare action def StructuredControlFlowAction with attribute i : Integer = 0 and attribute b : Boolean (note: both use binding '=' rather than initial-value ':=' for mutable i, and A lacks actual control flow)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L015-L018, L032-L041, L131",
+        "note": "A only comments the if/else-if/else (L012-L014) and defines passive attributes/sub-actions (L015-L031). B formally implements nested if/else with assign i := 0, assign i := 1, and assign i := i + 1 (L032-L040) sequenced first via L131."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L044-L045, L052-L055, L131",
+        "note": "A only comments the conditional increment (L033) with passive attributes/sub-actions (L034-L041). B formally implements if (condition_i_exceeds_0) { assign i := i + 1; } (L052-L054) following MultiBranchConditionalUpdate via L131."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "A has only comments (L043) and passive declarations (L044-L052). B sequences aLoop via L132, but L067-L071 nests a while-loop inside an outer loop...until instead of a single while...until loop; this violates termination semantics (b is never checked between decrements, and i <= 0 with !b loops infinitely) and uses bound attribute guards (L059-L060) rather than re-evaluated inline expressions."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L075-L076, L082-L085, L088-L089, L095-L098, L133-L134",
+        "note": "A has only comments (L054, L063) and passive declarations (L055-L070). B formally sequences SequentialWhileLoop (while loop decrementing i at L082-L084) then UnconditionalLoopUntilB (loop...until decrementing i at L095-L097) via L133-L134 (caveat: guards are bound attributes at L076/L089 rather than inline expressions i > 0 and b)."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "A has only comments (L072, L081, L087, L093) and unsequenced passive actions (L073-L097). B attempts a for-loop at L126-L128, but 'for (n : Integer in (1, 2, 3))' is invalid OMG SysML v2.0 ForLoopActionUsage syntax (enclosing parentheses around ForVariableDeclarationMember 'in' NodeParameterMember are illegal)."
+      }
+    ],
+    "elements": "equal",
+    "relations": "B",
+    "constraints": "B",
+    "behavior": "B",
+    "evidence": "A and B share identical package, action def, attribute, and named sub-action declarations (A L001-L099 vs B L001-L125). A leaves all control flow, assignments, and successions commented out (A L008-L014, L033, L043, L054, L063, L072). B adds formal top-level successions (B L131-L135), valid conditional branches and assignments (B L032-L040, L052-L054), and valid sequential while and loop...until constructs (B L082-L084, L095-L097), despite a semantic nesting error in aLoop (B L067-L071), a syntax error in FinalForLoop (B L126), and bound-attribute guards/initial '=' on i (B L005, L059-L060, L076, L089).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_012",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_012.txt",
+    "prompt_sha256": "546c6592bfb9cb06b148966d5ced5b08b67b85647647e764f5ca182df0048e1f",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_012.txt (same A/B orientation as ChatGPT H3V2_012); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count": 122,
+      "sample_asterisk_line": "L015 \tprivate import Actions::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L037-L085, L091-L093",
+        "b_lines": "none",
+        "note": "A formally models action def MonitoredActivity (L037-L085), its usage (L091-L093), concurrent forking (L050, L078, L083), and a formal terminate action (L074). B models the activity and fork identically (L037-L082, L088-L090) but omits terminate entirely, leaving action stop (L065-L072) doc-only with no formal forced termination control."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L021-L031, L053-L057",
+        "b_lines": "L021-L031, L053-L057",
+        "note": "Both A and B formally declare reusable action definitions MonitorCriticalActivity (L021-L023), ExecuteCriticalActivity (L025-L027), and WaitForTimeout (L029-L031), and type usages monitor (L053), executeCritical (L054), and waitTimeout (L057) with them."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L048-L050, L078, L083",
+        "b_lines": "L048-L050, L075, L080",
+        "note": "Both A (L048-L050, L078, L083) and B (L048-L050, L075, L080) transition immediately from start to fork forkConcurrentBranches, which splits into two concurrent outgoing branches to monitor and waitTimeout."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L053-L054, L065-L075, L078-L080",
+        "b_lines": "none",
+        "note": "A chains forkConcurrentBranches -> monitor -> executeCritical -> stop (L078-L080) where stop contains a formal terminate; action (L074). B has the same succession chain (L075-L077), but action stop (L065-L072) contains only a doc comment and no formal termination action."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L057, L083",
+        "b_lines": "L057, L080",
+        "note": "Both A (L057, L083) and B (L057, L080) execute waitTimeout : WaitForTimeout on the second parallel branch from forkConcurrentBranches."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "Both A (L080, L084) and B (L077, L081) transition both parallel branches directly to shared action stop, but neither formally configures stop to terminate the enclosing MonitoredActivity. In A, nesting an argumentless terminate; (L074) inside composite action stop { ... } (L065-L075) makes stop its immediately containing action, so under SysML v2.0 semantics terminate; terminates stop itself rather than MonitoredActivity (requiring e.g. action stop terminate; directly owned by MonitoredActivity or an explicit target). In B, action stop (L065-L072) is doc-only with no terminate action at all."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "Both A (L080, L084) and B (L077, L081) connect executeCritical and waitTimeout directly to stop without a merge node; under SysML v2.0 succession semantics, multiple incoming successions to an action impose conjunctive (implicit-join) happens-before constraints requiring both branches to complete before stop can start, contradicting first-to-finish termination. Additionally, A's nested terminate; (L074) only terminates stop rather than halting MonitoredActivity's sibling branch, and B omits terminate entirely (L065-L072)."
+      }
+    ],
+    "elements": "A",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "A",
+    "evidence": "Candidates A and B are identical except that A includes a formal TerminateActionUsage (terminate; at L074 inside action stop, L065-L075), whereas B deletes it and leaves action stop (L065-L072) as an empty action with only a doc comment. Consequently, A is preferred on elements and behavior (satisfying OB_01 and OB_04 where B fails). All imports, typings, and successions are identical (relations equal), and no formal constraints/guards/units/metadata appear (constraints NA). Both A and B fail OB_06 and OB_07: neither uses a merge node before stop (A L080/L084, B L077/L081), causing implicit-join semantics instead of first-branch-wins termination, and A's argumentless terminate; inside action stop { ... } terminates stop rather than the enclosing MonitoredActivity while B lacks terminate completely.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_013",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_013.txt",
+    "prompt_sha256": "e77f937ab8234a2caeb85739075be8952e6e0e9fb4c2362dc71a921339a7a4e1",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_013.txt (same A/B orientation as ChatGPT H3V2_013); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 8/8 input asterisks and verified saw_wildcard_import_intact=true; paired '*' in rendered output prose were stripped on web copy-out.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count": 8,
+      "sample_asterisk_line": "L002     private import ScalarValues::;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L007, L017, L028-L058",
+        "b_lines": "L001-L007, L017, L028-L058",
+        "note": "Both A and B import SI:: and Occurrences::, define Transport2 with timeslices/snapshots, and express durations in seconds ([s]). Shared modeling caveat: Duration specializes ScalarValues::Real (L007) rather than ISQ::DurationValue, creating a strict quantity-type mismatch with [s] literals."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L002, L009-L011",
+        "b_lines": "L002, L009-L011",
+        "note": "Both A and B import ScalarValues:: (L002) and formally define item def PwrCmd encapsulating attribute pwrLevel : Integer (L009-L011)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L013-L026",
+        "b_lines": "L013-L026",
+        "note": "Both declare startTime, elapseTime, currentTime, item pwrCmd : PwrCmd, and port pwrCmdOut : PwrCmdPort with out item pwrCmd : PwrCmd (though L021 pwrCmd is not bound to L022 pwrCmdOut.pwrCmd). However, A enforces currentTime == startTime + elapseTime via assert constraint at L024-L026, whereas B omits assert at L024, leaving currentTimeEquation as an unasserted constraint usage that does not formally constrain Transport2."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L028-L039",
+        "b_lines": "L028-L039",
+        "note": "Both declare timeslice portionOfLife with snapshot start asserting elapseTime == 0 [s] and pwrCmd.pwrLevel == 0 (L029-L033) and snapshot doneSnapshot asserting elapseTime == 2 [s] and pwrCmd.pwrLevel == 1 (L035-L039). Shared caveats: start/doneSnapshot are not formally bound to startShot/endShot, :>> Occurrence::portionOfLife at L028 is non-standard, and Duration :> Real clashes with [s]."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L041-L057",
+        "b_lines": "L041-L057",
+        "note": "Both nest timeslice transportPeriod with snapshot start asserting elapseTime == 1 [s] (L042-L046), snapshot doneSnapshot asserting elapseTime == 1.5 [s] (L048-L052), and assert constraint transportPwrLevelCondition asserting pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s]) (L054-L056). Shared caveat: Duration :> Real makes elapseTime / 1 [s] dimensionally mismatched in strict ISQ semantics."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "equal",
+    "evidence": "Candidates A and B are identical across L001-L023 and L027-L060, differing only at L024: Candidate A uses 'assert constraint currentTimeEquation' (L024-L026) to formally enforce currentTime == startTime + elapseTime on Transport2, whereas Candidate B uses an unasserted 'constraint currentTimeEquation' (L024-L026), which merely declares a boolean constraint usage without asserting it holds. Both share identical elements, relations, and temporal timeslice/snapshot structure (including the same shared caveats: Duration :> Real vs [s] quantity values, unbound L021 item pwrCmd vs L022 pwrCmdOut.pwrCmd, and start/doneSnapshot not bound to startShot/endShot).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_014",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_014.txt",
+    "prompt_sha256": "ccc1a60dbf326d4ff2345692fc5b7ab68bc6911b90c8f17115dfcfab77771ac4",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_014.txt (same A/B orientation as ChatGPT H3V2_014); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 6,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "L020             elapseTime == elapseTimeInSeconds * (1 [SI::s])"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L002-L005, L011-L021, L028-L070",
+        "b_lines": "L002-L005, L011-L021, L028-L070",
+        "note": "Both model Transport2 timeslices/snapshots and reference SI::s, but both locally define Time::Duration :> ScalarValues::Real (L004) rather than ISQ::DurationValue/ScalarQuantityValue, making all [SI::s] quantity expressions against elapseTime (L014, L020, L032, L041, L051, L057, L066) formally ill-typed in SysML v2.0; B also leaves L019-L021 unasserted."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L009",
+        "b_lines": "L007-L009",
+        "note": "Both formally define item def PwrCmd containing attribute pwrLevel : ScalarValues::Integer[1]."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L011-L017, L023-L025",
+        "b_lines": "L011-L017, L023-L025",
+        "note": "Both declare part def Transport2 with startTime (L012), elapseTime (L013), formal feature-value binding currentTime = startTime + elapseTime (L015), and out item pwrCmd : PwrCmd[1] (L017); A additionally asserts currentTime == startTime + elapseTime (L023-L025) while B leaves it unasserted. (Note: currentTime is a direct attribute rather than Occurrence::localClock.currentTime.)"
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L029-L046",
+        "b_lines": "L029-L046",
+        "note": "In both A and B, all four constraints in portionOfLife's start and done snapshots (L031-L036, L040-L045) are unasserted constraint usages (missing assert and without attribute redefinitions), elapseTime == 0 [SI::s] and 2 [SI::s] (L032, L041) are ill-typed against Time::Duration :> ScalarValues::Real, and start/done (L030, L039) neither redefine startShot/endShot nor have a temporal succession."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L048-L068",
+        "b_lines": "L048-L068",
+        "note": "In both A and B, all four constraints in transportPeriod (L050-L052, L056-L058, L061-L067) are unasserted constraint usages (missing assert), the [SI::s] expressions (L051, L057, L066, L014) are ill-typed against Time::Duration :> ScalarValues::Real, and start/done snapshots lack startShot/endShot redefinitions or temporal successions."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "equal",
+    "evidence": "Candidate A and Candidate B are verbatim identical on all lines except L019 and L023: A uses formal assert constraint for elapseTimeIsMeasuredInSeconds (L019-L021) and currentTimeIsStartTimePlusElapsedTime (L023-L025), whereas B declares both as unasserted constraint usages that do not enforce truth on Transport2. Both candidates share identical structure on elements, relations, and temporal behavior (L001-L018, L028-L071), and both share the same remaining defects: local Time::Duration :> ScalarValues::Real (L004) causing ill-typed [SI::s] quantity operations (L014, L020, L032, L041, L051, L057, L066), unasserted constraint usages throughout portionOfLife and transportPeriod (L031-L067), and start/done snapshots not bound to startShot/endShot or ordered by successions.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_015",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_015.txt",
+    "prompt_sha256": "5e8ae3107b02820234173abeca691c109dd4f8fc5943a5bffad41acff615bd7b",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_015.txt (same A/B orientation as ChatGPT H3V2_015); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L083",
+        "b_lines": "L007-L083",
+        "note": "Both define single-causation (Causation, L007-L010) and multi-causation (MultiCausation, L012-L017; FourWayMultiCausation, L024-L029) connections instantiated across structural (part, item, occurrence) and behavioral (action) elements (L031-L083)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L019-L029",
+        "b_lines": "L019-L029",
+        "note": "Both define four component part defs (CausalEntity1, CausalEntity2, AffectedEntity1, AffectedEntity2 at L019-L022) and four-way connection def FourWayMultiCausation linking two cause ends to two effect ends (L024-L029)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L031-L048",
+        "b_lines": "L031-L048",
+        "note": "Both instantiate one part of each type (L031-L034) and bind all four through typedFourWayMultiCausation : FourWayMultiCausation (L036-L041) and untyped untypedFourWayMultiCausation (L043-L048)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L050-L069",
+        "b_lines": "L050-L069",
+        "note": "Both declare sourceOccurrence, sourceItem, affectedPart, and operationalAction : OperationalAction (L050-L055) and connect them via inlineMultiCausation (L057-L062) and namedRoleMultiCausation (L064-L069) with sourceOccurrence/sourceItem as cause1/cause2 and affectedPart/operationalAction as effect1/effect2; both encode the inline connection using semantically equivalent block end-reference syntax rather than connect (...) shorthand."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L002-L005, L071-L083",
+        "b_lines": "L002-L005, L071-L083",
+        "note": "Both define occurrenceCausesPart : Causation (L071-L074) and itemCausesOperationalAction : Causation (A: L076-L083; B: L080-L083). Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside itemCausesOperationalAction (L077-L080), properly annotating the owning connection. Candidate B places @CausationMetadata { ... } outside the connection at package level without an about clause (L076-L079); in OMG SysML v2.0, @ MetadataUsage is not a prefix decorator (prefix metadata requires # without a body), so B's metadata implicitly annotates package CauseEffectExample rather than itemCausesOperationalAction."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are identical on L001-L075, covering OB_01 through OB_04 equally (including custom CausationMetadata, Causation, MultiCausation, FourWayMultiCausation, four part defs/usages, typed and untyped four-way connections, occurrence/item/part/action declarations, and two MultiCausation connections). They differ only at L076-L083: Candidate A validly embeds @CausationMetadata { necessity = true; probability = 0.1; } inside connection itemCausesOperationalAction (L076-L080), implicitly annotating that connection, whereas Candidate B places @CausationMetadata { ... } before the connection at package level without an about clause (L076-L079), which in SysML v2.0 annotates the owning package CauseEffectExample and leaves itemCausesOperationalAction (L080-L083) unannotated.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_016",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_016.txt",
+    "prompt_sha256": "87a32eb92a23ab65152eb422526a6af49dd376ed47f20fa6627640935f6579b1",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_016.txt (same A/B orientation as ChatGPT H3V2_016); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "none",
+        "b_lines": "L008-L027",
+        "note": "A attempts the end-to-end chain (L014-L031), but L029 is syntactically invalid SysML v2 (connect a, b to c : Type;), breaking the formal battery-to-device link. B validly links battery faults -> deviceFailure -> patient.therapyDelayed via legal directed binary connections (L023-L026), though using plain occurrences and untyped connections."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L014-L025",
+        "b_lines": "L008-L019",
+        "note": "Both define part def Battery, part def Patient, and part def MedicalDevice containing composite part battery : Battery; (A L024, B L018) and referential ref patient : Patient; (A L025, B L019)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L014-L017",
+        "b_lines": "none",
+        "note": "A formally declares both battery failure event occurrences using event occurrence (EventOccurrenceUsage, L015-L016). B uses plain composite occurrence (OccurrenceUsage, L009-L010), omitting event occurrence semantics."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L019-L027",
+        "b_lines": "none",
+        "note": "A formally declares event occurrence deviceFailure in MedicalDevice (L027) and event occurrence therapyDelayed in Patient (L020). B uses plain occurrence in both scopes (L014, L021) rather than event occurrence."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "A writes two connection statements (L029, L031), but L029 is syntactically invalid SysML v2, leaving only one valid untyped connection. B uses three separate untyped binary connections (L023, L024, L026) instead of two causal connections."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "none",
+        "b_lines": "none",
+        "note": "A validly defines 3-ary connection def Multicausation (L008-L012), but its usage at L029 (connect battery.batteryDepletion, battery.batteryCannotBeCharged to deviceFailure : Multicausation;) violates SysML v2 grammar (n-ary connect requires parenthesized comma-separated ends with no to, and : Multicausation must precede connect via connection : Multicausation connect (...)). B omits multi-causation entirely, splitting it into two independent binary connections (L023-L024)."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L031",
+        "b_lines": "L026",
+        "note": "Both validly declare the directed binary connection connect deviceFailure to patient.therapyDelayed; (A L031, B L026), though neither types it with CauseAndEffect::Causation or adds temporal succession (and B connects plain occurrences rather than event occurrences)."
+      }
+    ],
+    "elements": "A",
+    "relations": "mixed",
+    "constraints": "NA",
+    "behavior": "A",
+    "evidence": "A preserves SysML v2 event occurrence semantics on all four events (L015-L016, L020, L027) and defines a valid 3-ary connection def Multicausation with cause1/cause2/effect ends (L008-L012), but fails to validly instantiate it due to syntax errors on L029 (connect a, b to c : Multicausation;), leaving the battery-to-device link broken. B compiles cleanly and validly links battery faults -> deviceFailure -> patient.therapyDelayed via three binary connect statements (L023-L026), but downgrades all four event occurrences to plain occurrences (L009-L010, L014, L021) and drops joint multi-causation in favor of two separate binary links (L023-L024). Both share identical untyped direct links at A L031 / B L026 and contain no formal constraints.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_017",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_017.txt",
+    "prompt_sha256": "c9f02ccd7fa6137775994783aa75e70e645b20bcb06fdbe2f30298f698440f7d",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_017.txt (same A/B orientation as ChatGPT H3V2_017); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count": 130,
+      "sample_asterisk_line": "L017     private import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L022-L121",
+        "b_lines": "none",
+        "note": "A formally models explicit lifecycle termination across Processor and WorkflowProcess using SysML v2 terminate actions (A L065, L078, L106, L114). B omits all terminate statements (B L058-L109), leaving lifecycle termination solely in doc comments."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L022-L053",
+        "b_lines": "L022-L053",
+        "note": "Both A and B identically define action def WorkflowProcess (L022-L029) and part def Processor (L034-L053) owning perform action internalProcess : WorkflowProcess (L042-L044) and maintaining ref action activeWorkflowProcess : WorkflowProcess (L046-L052)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L084-L092, L151-L154",
+        "b_lines": "L078-L086, L139-L142",
+        "note": "Both A and B declare action def TerminateProcessing with in target : Processor (A L084, L092; B L078, L086) and instantiate action terminateProcessing : TerminateProcessing { in target = processor; } (A L151-L154; B L139-L142), though B lacks executable terminate behavior inside its sub-actions."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L058-L121",
+        "b_lines": "none",
+        "note": "A orders two steps (L095-L098, L118-L120) that formally execute SysML v2 terminate actions: first terminating target.activeWorkflowProcess (L065, L100-L107) and second terminating target (L078, L109-L115). B keeps the succession and parameter bindings (L089-L108) but has no terminate statements anywhere (B L058-L109)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L058-L121, L140-L155",
+        "b_lines": "none",
+        "note": "A's terminationContext (L140-L155) wires terminateProcessing to processor so invoking it executes sequential terminate actions on both the referenced workflow process and hosting processor component. B's terminationContext (L128-L143) invokes empty action definitions with no formal terminate behavior, leaving shutdown doc-only."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "A",
+    "evidence": "A and B are structurally identical across types, roles, parameter bindings, successions, requirement/satisfy blocks, and terminationContext (A L001-L062, L123-L171 vs B L001-L062, L111-L159). The decisive behavioral difference is that A formally implements SysML v2 lifecycle termination via terminate actions in TerminateWorkflowProcess (L065), TerminateProcessor (L078), and TerminateProcessing's two sequential steps (L106, L114; slightly redundant with the inherited definition bodies but valid SysML v2), whereas B deletes all four terminate statements (B L058-L109), leaving empty action stubs whose termination behavior exists only in doc comments.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_018",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_018.txt",
+    "prompt_sha256": "88a3a604475ac8299e6d39982a37f5688fddda1a96eea5b9c080fa1a67ba2cbf",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_018.txt (same A/B orientation as ChatGPT H3V2_018); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": true,
+      "asterisk_count": 209,
+      "sample_asterisk_line": "L019 \tprivate import ScalarValues::*;"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L036",
+        "b_lines": "L001-L036",
+        "note": "Both declare package HSUVRequirements (L001) and ground all requirements in RequirementCheck, FunctionalRequirementCheck, and PerformanceRequirementCheck (L026-L036), which implicitly specialize standard Requirements::RequirementCheck."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L072-L109",
+        "b_lines": "L072-L109",
+        "note": "Both identically define functional requirement <'UR1.1'> Load (L072) containing three composite sub-requirements Passengers (L077-L086), FuelCapacity (L088-L097), and Cargo (L099-L108) with formal require constraints."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L115-L133",
+        "b_lines": "L115-L133",
+        "note": "Both identically define performance requirement <'UR1.2'> EcoFriendliness (L115) with composite sub-requirement <'URI1.2.1'> Emissions (L120-L132) specifying 2010 Kyoto Accord emissions standards attributes (L125-L127) and formal constraint vehicle.emissions <= regulatoryLimit (L129-L131)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L139-L205",
+        "b_lines": "L139-L205",
+        "note": "Both identically define performance requirement <'UR1.3'> Performance (L139) decomposing into Acceleration (L144-L153), Braking (L155-L164), Range (L166-L175), Power (L177-L186), and <'UR1.3.1'> FuelEconomy (L188-L204) with 2004/95.0 benchmark attributes and strict inequality vehicle.fuelEconomy > fuelEconomyThreshold (L201-L203)."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L211-L215",
+        "b_lines": "L211-L215",
+        "note": "Both identically define requirement <'UR1.4'> Ergonomics : RequirementCheck (L211-L215)."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L223-L243",
+        "b_lines": "L222-L237",
+        "note": "Candidate A establishes HybridSUVSpec with referential usages (L234-L237) and explicit require RequirementConstraintMemberships (L239-L242) mandating satisfaction of all four requirements. Candidate B declares only non-composite ref requirement usages (L233-L236) without require; in SysML v2.0, non-composite FeatureMemberships are neither composite subrequirements nor requiredConstraints, so satisfaction is not formally mandated despite the doc comment (L224-L229)."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are identical across L001-L215, covering HSUVRequirements, check types, HybridSUV, and UR1.1 through UR1.4. They diverge solely in HybridSUVSpec: Candidate A (L234-L242) pairs the four ref requirement subsetting usages with formal require statements (require load; require ecoFriendliness; require performance; require ergonomics;), creating RequirementConstraintMemberships (kind=requirement) that formally mandate all four stakeholder requirements; Candidate B (L233-L236) omits the require statements, leaving only non-composite referential FeatureMemberships that do not populate requiredConstraint or subrequirements in SysML v2.0.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_019",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_019.txt",
+    "prompt_sha256": "7c2ca0aa10b2578ea0fc77dd0aa92e8a120e0ade735db1da1c2614c9acf89637",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_019.txt (same A/B orientation as ChatGPT H3V2_019); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 4,
+      "sample_asterisk_line": "L029         doc /* Reaching the shared stop step shall terminate the enclosing MonitoredActivity and halt all remaining concurrent execution. */"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001, L032-L046",
+        "b_lines": "L001, L025-L027, L033-L047",
+        "note": "Both model MonitoredActivityWorkflow containing MonitoredActivity with concurrent forking (startFork) and termination constructs (stopStep in both; InternalTerminationStep terminate in B)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L010-L023, L034-L035, L037",
+        "b_lines": "L010-L023, L035-L036, L038",
+        "note": "Both identically define and reuse three action defs: MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeout."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L033, L040-L042",
+        "b_lines": "L034, L041-L043",
+        "note": "Both transition immediately from start to fork startFork and fork concurrently to monitor and waitTimeout."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L025-L026, L034-L036, L041, L043-L044",
+        "b_lines": "L025-L027, L035-L037, L042, L044-L045",
+        "note": "Both sequence monitor -> execute -> internalTermination on branch 1, but A leaves InternalTerminationStep completely empty (L025-L026) with no formal termination behavior, whereas B formally includes terminate; inside InternalTerminationStep (L026), terminating the internal step itself."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L037, L042",
+        "b_lines": "L038, L043",
+        "note": "Both execute waitTimeout : WaitForTimeout on the second forked branch."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L038, L045-L046",
+        "b_lines": "L039, L046-L047",
+        "note": "Both connect internalTermination and waitTimeout directly to stopStep. A uses valid SysML v2 TerminateActionUsage syntax (action stopStep terminate; at L038), whose omitted target defaults to terminating the enclosing MonitoredActivity. B declares a plain ActionUsage typed by Actions::TerminateAction (L039) without binding its in terminatedOccurrence parameter to MonitoredActivity."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L028-L030, L038, L045-L046, L048-L049",
+        "b_lines": "L029-L031, L039, L046-L047, L049-L050",
+        "note": "In OMG SysML v2.0, two unconditional direct incoming successions to stopStep (A L045-L046; B L046-L047) without a merge node or [0..1] source multiplicity form an implicit join requiring both branches to finish before stopStep can start, failing the whichever-finishes-first preemption semantics. Additionally, B L039 fails to bind terminatedOccurrence to MonitoredActivity, and TerminationHaltsExecution (A L028-L030; B L029-L031) is doc-only."
+      }
+    ],
+    "elements": "mixed",
+    "relations": "equal",
+    "constraints": "equal",
+    "behavior": "mixed",
+    "evidence": "Candidates A and B are identical except in two places: (1) InternalTerminationStep is an empty action def in A (L025-L026) but formally owns a TerminateActionUsage (terminate;) in B (L025-L027), so B covers OB_04 while A misses it; (2) stopStep in A is a TerminateActionUsage (action stopStep terminate;, L038) defaulting its target to the enclosing MonitoredActivity, whereas B uses a plain ActionUsage typed by Actions::TerminateAction (L039) with terminatedOccurrence unbound, so A covers OB_06 while B misses it. Both share identical explicit successions, doc-only requirement TerminationHaltsExecution, and the implicit-join flaw on the two direct incoming successions to stopStep (A L045-L046; B L046-L047) that prevents either branch from preempting the other (OB_07).",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_020",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_020.txt",
+    "prompt_sha256": "cd88b1f92f2a7b837bb073ee0351cb800fcc224afeea38149e890a6d026acb1c",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_020.txt (same A/B orientation as ChatGPT H3V2_020); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "asterisk_count": 0,
+      "saw_wildcard_import_intact": false,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L001-L080",
+        "b_lines": "L001-L080",
+        "note": "Both define CauseAndEffectExample with single-causation (Causation, L010-L013) and multi-causation (MultiCausation, L015-L020) connections spanning structural (part, item, occurrence) and behavioral (action) elements."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L008, L015-L020",
+        "b_lines": "L003-L008, L015-L020",
+        "note": "Both define four part defs (CausalEntityA, CausalEntityB, AffectedEntityA, AffectedEntityB) specializing CausalNode (L003-L008) and the 4-way MultiCausation connection def with cause1, cause2, effect1, and effect2 ends (L015-L020)."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L027-L044",
+        "b_lines": "L027-L044",
+        "note": "Both instantiate causalA, causalB, affectedA, and affectedB (L027-L030) and bind them through both typedMultiCausation : MultiCausation (L032-L037) and untypedMultiCausation (L039-L044)."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L046-L068",
+        "b_lines": "L046-L068",
+        "note": "Both declare operationalOccurrence, operationalItem, operationalPart, and operationalAction (L046-L054) and link occurrence/item as cause1/cause2 to part/action as effect1/effect2 via two MultiCausation connections (L056-L061, L063-L068); inlineMultiCausation uses semantically equivalent block-body end syntax rather than connect (...) shorthand."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "missing",
+        "a_lines": "L022-L025, L070-L079",
+        "b_lines": "L022-L025, L070-L079",
+        "note": "Both establish occurrenceToPart (L070-L073) and itemToAction (A: L075-L079; B: L076-L079). Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside itemToAction's body (L076), formally annotating itemToAction. Candidate B places @CausationMetadata outside as a sibling package member at L075 without an 'about itemToAction' clause (and '@' with a body is not SysML v2 '#' prefix metadata), so under SysML v2 semantics it annotates the owning package CauseAndEffectExample rather than itemToAction."
+      }
+    ],
+    "elements": "equal",
+    "relations": "equal",
+    "constraints": "A",
+    "behavior": "NA",
+    "evidence": "Candidates A and B are identical across L001-L074 and L080, differing only in metadata placement on L075-L076. Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside connection itemToAction (L075-L079), properly attaching the metadata to itemToAction per OMG SysML v2.0 semantics. Candidate B places @CausationMetadata at package scope above itemToAction without an 'about' clause (L075), which annotates package CauseAndEffectExample instead of itemToAction (prefix annotations in SysML v2 require '#' and cannot take a value body), causing OB_05 to fail in B.",
+    "uncertainty": ""
+  },
+  {
+    "id": "H3V2_021",
+    "rater": "gemini",
+    "prompt_source": "prompts_chatgpt/H3V2_021.txt",
+    "prompt_sha256": "d611748bf0b93e3f8a3316038613d1ed8c5d76ef1810c105455442101a15bf24",
+    "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_021.txt (same A/B orientation as ChatGPT H3V2_021); preserved verbatim with exact prompt_sha256.",
+    "canary_verified": true,
+    "canary_readback": {
+      "saw_wildcard_import_intact": false,
+      "asterisk_count": 0,
+      "sample_asterisk_line": "NONE"
+    },
+    "obligations": [
+      {
+        "obligation_id": "OB_01",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L007-L013, L015-L038",
+        "b_lines": "L001, L010-L033",
+        "note": "Both model MonitoredActivity with concurrent fork execution, but A wraps untargeted terminate; inside helper action defs (L007-L013), which only terminate those helper actions and provide no forced termination control over MonitoredActivity; B declares TerminateActionUsages directly inside MonitoredActivity (L017, L021)."
+      },
+      {
+        "obligation_id": "OB_02",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L003-L005, L020-L021, L024",
+        "b_lines": "L003-L005, L015-L016, L019",
+        "note": "Both define reusable action defs MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeoutCondition and instantiate them inside MonitoredActivity."
+      },
+      {
+        "obligation_id": "OB_03",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L017-L018, L028-L029, L031, L036",
+        "b_lines": "L012-L013, L023-L024, L026, L031",
+        "note": "Both transition from start through an empty initialStart step to fork initialFork, branching concurrently to monitorCriticalActivity and waitForTimeout."
+      },
+      {
+        "obligation_id": "OB_04",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L007-L009, L020-L022, L031-L033",
+        "b_lines": "L015-L017, L026-L028",
+        "note": "Both sequence monitorCriticalActivity -> executeCriticalActivity -> internalTermination on branch 1. In A, internalTermination : InternalTerminationStep (L007-L009, L022) terminates only that local step so execution can proceed to stop; in B, action internalTermination terminate; (L017) is directly owned by MonitoredActivity, so its untargeted terminate; prematurely terminates MonitoredActivity itself before L029 can reach stop."
+      },
+      {
+        "obligation_id": "OB_05",
+        "a_status": "covered",
+        "b_status": "covered",
+        "a_lines": "L024, L036",
+        "b_lines": "L019, L031",
+        "note": "Both execute waitForTimeout : WaitForTimeoutCondition on the second branch from initialFork."
+      },
+      {
+        "obligation_id": "OB_06",
+        "a_status": "missing",
+        "b_status": "covered",
+        "a_lines": "L011-L013, L026, L034, L037",
+        "b_lines": "L021, L029, L032",
+        "note": "Both connect both branches directly via successions to stop, but in A stop : TerminateEnclosingMonitoredActivity (L026) invokes an untargeted terminate; inside TerminateEnclosingMonitoredActivity (L011-L013), which under SysML v2.0 defaults terminatedOccurrence to that (TerminateEnclosingMonitoredActivity itself), NOT MonitoredActivity. In B, action stop terminate; (L021) is directly inside MonitoredActivity, properly targeting MonitoredActivity (though L017 already terminates MonitoredActivity on branch 1)."
+      },
+      {
+        "obligation_id": "OB_07",
+        "a_status": "missing",
+        "b_status": "missing",
+        "a_lines": "L007-L013, L022, L026, L034, L037",
+        "b_lines": "L017, L021, L029, L032",
+        "note": "In A, neither internalTermination nor stop terminates MonitoredActivity, and stop lacks a merge node. In B, although L017 and L021 target MonitoredActivity, two direct incoming successions (L029, L032) into ActionUsage stop without a merge node impose implicit AND-join semantics in SysML v2.0; thus if waitForTimeout elapses first, stop cannot execute until internalTermination also completes (which itself terminates MonitoredActivity before L029 reaches stop), failing timeout-first preemption."
+      }
+    ],
+    "elements": "mixed",
+    "relations": "equal",
+    "constraints": "NA",
+    "behavior": "mixed",
+    "evidence": "All 8 successions and the 3 reusable operations are identical across A and B. Key differences: (1) Enclosing termination scope (B wins): B declares action stop terminate; directly in MonitoredActivity (L021), properly defaulting terminatedOccurrence to MonitoredActivity, whereas A wraps terminate; inside action def TerminateEnclosingMonitoredActivity (L011-L013, L026), which only terminates stop itself and fails OB_01/OB_06. (2) Internal termination & clean typing (A wins): A types internalTermination with InternalTerminationStep { terminate; } (L007-L009, L022) so branch 1 can actually transition via L034 to stop without dead defs; B places action internalTermination terminate; directly in MonitoredActivity (L017), prematurely terminating MonitoredActivity before L029 reaches stop, and leaves InternalTerminationStep {} and TerminateEnclosingMonitoredActivity {} (L007-L008) empty and unused. (3) Shared behavioral defect: neither uses a merge node before stop (A L034/L037, B L029/L032), creating an implicit AND-join that blocks timeout-first termination (OB_07).",
+    "uncertainty": ""
+  }
+]

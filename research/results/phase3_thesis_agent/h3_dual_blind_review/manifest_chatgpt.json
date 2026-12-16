@@ -1,0 +1,233 @@
+{
+  "H3V2_001": {
+    "file": "H3V2_001.txt",
+    "sha256": "c5df5ed0c9e02fa44954dfae1aff67fb1c9a63d690056c54313b0afe00cdbb88",
+    "n_obligations": 6,
+    "canary": {
+      "asterisks_total": 4,
+      "wildcard_imports": 0,
+      "block_comment_opens": 2,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_002": {
+    "file": "H3V2_002.txt",
+    "sha256": "7341ed8ef275f3a4a601c240a8ae20befe324845e352eabcd5a3a2f5ceaa212b",
+    "n_obligations": 4,
+    "canary": {
+      "asterisks_total": 190,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_003": {
+    "file": "H3V2_003.txt",
+    "sha256": "4cbb74175d01828754e1619f031f1942ddaf51cf1d992666e154b71cbd4ec6ba",
+    "n_obligations": 6,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_004": {
+    "file": "H3V2_004.txt",
+    "sha256": "b98a6d246793ade9887ece103ceff3c5ea257ba0d8eb8033565c59566d740812",
+    "n_obligations": 7,
+    "canary": {
+      "asterisks_total": 166,
+      "wildcard_imports": 6,
+      "block_comment_opens": 50,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_005": {
+    "file": "H3V2_005.txt",
+    "sha256": "699543f999b8f3c310dd8b9907de97b8d8b98ee6b618ff2e106910b1843aa67a",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_006": {
+    "file": "H3V2_006.txt",
+    "sha256": "68609c787ae29e215961a1b901f32a24daea0fe0f67c98d597339593c506e0a8",
+    "n_obligations": 6,
+    "canary": {
+      "asterisks_total": 56,
+      "wildcard_imports": 0,
+      "block_comment_opens": 28,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_007": {
+    "file": "H3V2_007.txt",
+    "sha256": "5682a4d94ad87cd923c2a72bc3f2f0dd1ef22417c3069e402e66d1641dc12fd8",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_008": {
+    "file": "H3V2_008.txt",
+    "sha256": "63b5bb214df45971d086d224ae373f75c91f9f927c7fff2edf797713ad6483b6",
+    "n_obligations": 4,
+    "canary": {
+      "asterisks_total": 24,
+      "wildcard_imports": 0,
+      "block_comment_opens": 10,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_009": {
+    "file": "H3V2_009.txt",
+    "sha256": "5b76a4d67a4aeddbe4f367290e0ede6423b66e9800e9a5890cf25f13f5e69622",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 8,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 8
+    }
+  },
+  "H3V2_010": {
+    "file": "H3V2_010.txt",
+    "sha256": "1811870205acce9fcce3d2be9f459a431ffbccf4442d3eee2c7ab74c20a670b1",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_011": {
+    "file": "H3V2_011.txt",
+    "sha256": "ed1669dc44689aac94ff6192fd14966317439de587430232a82f58d83511f9ed",
+    "n_obligations": 6,
+    "canary": {
+      "asterisks_total": 19,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_012": {
+    "file": "H3V2_012.txt",
+    "sha256": "546c6592bfb9cb06b148966d5ced5b08b67b85647647e764f5ca182df0048e1f",
+    "n_obligations": 7,
+    "canary": {
+      "asterisks_total": 122,
+      "wildcard_imports": 2,
+      "block_comment_opens": 33,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_013": {
+    "file": "H3V2_013.txt",
+    "sha256": "e77f937ab8234a2caeb85739075be8952e6e0e9fb4c2362dc71a921339a7a4e1",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 8,
+      "wildcard_imports": 6,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_014": {
+    "file": "H3V2_014.txt",
+    "sha256": "ccc1a60dbf326d4ff2345692fc5b7ab68bc6911b90c8f17115dfcfab77771ac4",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 6,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_015": {
+    "file": "H3V2_015.txt",
+    "sha256": "5e8ae3107b02820234173abeca691c109dd4f8fc5943a5bffad41acff615bd7b",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_016": {
+    "file": "H3V2_016.txt",
+    "sha256": "87a32eb92a23ab65152eb422526a6af49dd376ed47f20fa6627640935f6579b1",
+    "n_obligations": 7,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_017": {
+    "file": "H3V2_017.txt",
+    "sha256": "c9f02ccd7fa6137775994783aa75e70e645b20bcb06fdbe2f30298f698440f7d",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 130,
+      "wildcard_imports": 2,
+      "block_comment_opens": 30,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_018": {
+    "file": "H3V2_018.txt",
+    "sha256": "88a3a604475ac8299e6d39982a37f5688fddda1a96eea5b9c080fa1a67ba2cbf",
+    "n_obligations": 6,
+    "canary": {
+      "asterisks_total": 209,
+      "wildcard_imports": 4,
+      "block_comment_opens": 58,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_019": {
+    "file": "H3V2_019.txt",
+    "sha256": "7c2ca0aa10b2578ea0fc77dd0aa92e8a120e0ade735db1da1c2614c9acf89637",
+    "n_obligations": 7,
+    "canary": {
+      "asterisks_total": 4,
+      "wildcard_imports": 0,
+      "block_comment_opens": 2,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_020": {
+    "file": "H3V2_020.txt",
+    "sha256": "cd88b1f92f2a7b837bb073ee0351cb800fcc224afeea38149e890a6d026acb1c",
+    "n_obligations": 5,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H3V2_021": {
+    "file": "H3V2_021.txt",
+    "sha256": "d611748bf0b93e3f8a3316038613d1ed8c5d76ef1810c105455442101a15bf24",
+    "n_obligations": 7,
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  }
+}
