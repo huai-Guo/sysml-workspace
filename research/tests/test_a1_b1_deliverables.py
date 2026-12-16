@@ -99,3 +99,74 @@ def test_b1_obligations_v2_artifacts_and_dag_valid() -> None:
     # Verify dev_src04_007 / OB_05 decomposed into 05a..05k (11 atomic items)
     ob05_ids = [r["new_id"] for r in ob_rows if r["requirement"] == "dev_src04_007" and r["original_id"] == "OB_05"]
     assert len(ob05_ids) == 11
+
+
+def test_ast_blocks_doc_comment_rep_statement_boundaries() -> None:
+    """Regression for A1 discovery: semicolon-less doc/comment/rep must not swallow next declaration."""
+    from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
+
+    src = """package MinimalAnnotationDocModel {
+    doc /* Top-level documentation without semicolon. */
+    comment standaloneNote /* Standalone comment without braces or semicolon. */
+    comment secondaryNote about standaloneNote locale "en_US" /* Cross-referenced comment. */
+
+    part def C {
+        doc /* Internal doc for C. */
+        comment /* Unnamed local comment inside C. */
+    }
+
+    part def /* inline note */ D {
+        rep inOCL language "OCL" /* self.x > 0 */
+        attribute x : Real;
+    }
+}
+"""
+    blocks = {b.qualified_name: b for b in scan_sysml_blocks(src)}
+    assert "MinimalAnnotationDocModel" in blocks
+    assert "MinimalAnnotationDocModel::C" in blocks
+    assert blocks["MinimalAnnotationDocModel::C"].kind == "PartDefinition"
+    assert "MinimalAnnotationDocModel::D" in blocks
+    assert "MinimalAnnotationDocModel::D::x" in blocks
+
+
+def test_a2_c1_b2_deliverables_consistent() -> None:
+    a2_dir = REPO_ROOT / "research/results/phase3_thesis_agent/a2_mechanism_audit"
+    c1_dir = REPO_ROOT / "research/results/phase3_thesis_agent/c1_joint_outcomes"
+    b2_dir = REPO_ROOT / "research/results/phase3_thesis_agent/b2_h3_deep_trace"
+
+    a2_sum = json.loads((a2_dir / "a2_summary.json").read_text(encoding="utf-8"))
+    with (a2_dir / "feedback_transitions.csv").open(encoding="utf-8") as f:
+        fb_rows = list(csv.DictReader(f))
+    with (a2_dir / "acceptance_disagreements.csv").open(encoding="utf-8") as f:
+        dis_rows = list(csv.DictReader(f))
+    assert len(fb_rows) == 123
+    assert a2_sum["h1_123_pairs"]["changed_flat_only_r2_pass"] == 18
+    assert a2_sum["h1_123_pairs"]["changed_staged_only_r2_pass"] == 2
+    assert len(dis_rows) == 50
+    assert a2_sum["m5_static_progress_counterfactual"]["two_by_two_dedup_unique_pairs"] == {
+        "S0=0_S1=0": 154,
+        "S0=1_S1=0": 50,
+        "S0=1_S1=1": 18,
+    }
+
+    c1_sum = json.loads((c1_dir / "c1_summary.json").read_text(encoding="utf-8"))
+    with (c1_dir / "joint_outcomes_trajectory_138.csv").open(encoding="utf-8") as f:
+        c1_trajs = list(csv.DictReader(f))
+    assert len(c1_trajs) == 138
+    assert c1_sum["arms"]["whole_file_basic"]["final_valid"] == 32
+    assert c1_sum["arms"]["whole_file"]["final_valid"] == 28
+    assert c1_sum["arms"]["block_patch"]["final_valid"] == 31
+    for arm in ("whole_file_basic", "whole_file", "block_patch"):
+        a = c1_sum["arms"][arm]
+        assert a["joint_valid_and_retained_human_verified"] == 0
+        assert (
+            a["joint_valid_with_suspected_structural_loss"]
+            + a["joint_valid_unverified_needs_human_review"]
+            + a["joint_invalid_failed"]
+            == 46
+        )
+
+    b2_trace = json.loads((b2_dir / "h3_six_pair_trace.json").read_text(encoding="utf-8"))
+    assert [t["pair_id"] for t in b2_trace] == ["H3V2_004", "H3V2_008", "H3V2_009", "H3V2_019", "H3V2_021", "H3V2_002"]
+
+

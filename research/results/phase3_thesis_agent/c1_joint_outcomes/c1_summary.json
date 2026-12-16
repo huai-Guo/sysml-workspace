@@ -1,0 +1,150 @@
+{
+  "evidence_baseline": "70a3f0b",
+  "stage_c_archive_sha256": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+  "n_shared_static_starts": 46,
+  "n_unique_requirements": 32,
+  "n_starts_in_b1_12req_bank": 13,
+  "n_round_rows": 217,
+  "arms": {
+    "whole_file_basic": {
+      "arm_label": "A_whole_file_basic",
+      "n_shared_starts": 46,
+      "n_starts_in_b1_12req_bank": 13,
+      "r2_plannable_starts": 0,
+      "final_valid": 32,
+      "final_invalid": 14,
+      "joint_valid_and_retained_human_verified": 0,
+      "joint_valid_with_suspected_structural_loss": 7,
+      "joint_valid_unverified_needs_human_review": 25,
+      "joint_invalid_failed": 14,
+      "trajs_with_protocol_failure": 1,
+      "trajs_with_actual_out_of_scope": 1,
+      "trajs_with_ambiguous_scope": 0,
+      "trajs_with_hardened_s1_overturn_false_rej": 1,
+      "post_fork_round_count": 70,
+      "protocol_failure_rounds": 1,
+      "actual_oos_rounds": 1,
+      "hardened_s1_overturn_rounds": 1,
+      "mean_total_visible_output_tokens": 1010.1,
+      "mean_post_fork_visible_output_tokens": 1010.1,
+      "r2_decision_counts": {
+        "compiled_valid": 26,
+        "mismatched_block_name": 1,
+        "no_compile_progress": 17,
+        "static_progress_unverified": 2
+      },
+      "stop_reason_counts": {
+        "budget_exhausted": 14,
+        "compiled_valid": 32
+      }
+    },
+    "whole_file": {
+      "arm_label": "B_whole_file_localized",
+      "n_shared_starts": 46,
+      "n_starts_in_b1_12req_bank": 13,
+      "r2_plannable_starts": 0,
+      "final_valid": 28,
+      "final_invalid": 18,
+      "joint_valid_and_retained_human_verified": 0,
+      "joint_valid_with_suspected_structural_loss": 3,
+      "joint_valid_unverified_needs_human_review": 25,
+      "joint_invalid_failed": 18,
+      "trajs_with_protocol_failure": 0,
+      "trajs_with_actual_out_of_scope": 1,
+      "trajs_with_ambiguous_scope": 0,
+      "trajs_with_hardened_s1_overturn_false_rej": 1,
+      "post_fork_round_count": 73,
+      "protocol_failure_rounds": 0,
+      "actual_oos_rounds": 2,
+      "hardened_s1_overturn_rounds": 2,
+      "mean_total_visible_output_tokens": 1161.8,
+      "mean_post_fork_visible_output_tokens": 1161.8,
+      "r2_decision_counts": {
+        "compiled_valid": 24,
+        "no_compile_progress": 17,
+        "out_of_scope_modification": 1,
+        "semantic_errors_reduced": 1,
+        "static_progress_unverified": 3
+      },
+      "stop_reason_counts": {
+        "budget_exhausted": 18,
+        "compiled_valid": 28
+      }
+    },
+    "block_patch": {
+      "arm_label": "C_block_patch",
+      "n_shared_starts": 46,
+      "n_starts_in_b1_12req_bank": 13,
+      "r2_plannable_starts": 0,
+      "final_valid": 31,
+      "final_invalid": 15,
+      "joint_valid_and_retained_human_verified": 0,
+      "joint_valid_with_suspected_structural_loss": 4,
+      "joint_valid_unverified_needs_human_review": 27,
+      "joint_invalid_failed": 15,
+      "trajs_with_protocol_failure": 4,
+      "trajs_with_actual_out_of_scope": 2,
+      "trajs_with_ambiguous_scope": 0,
+      "trajs_with_hardened_s1_overturn_false_rej": 1,
+      "post_fork_round_count": 74,
+      "protocol_failure_rounds": 4,
+      "actual_oos_rounds": 3,
+      "hardened_s1_overturn_rounds": 2,
+      "mean_total_visible_output_tokens": 383.7,
+      "mean_post_fork_visible_output_tokens": 383.7,
+      "r2_decision_counts": {
+        "compiled_valid": 23,
+        "no_compile_progress": 15,
+        "patch_target_out_of_scope": 1,
+        "static_progress_unverified": 3,
+        "unbalanced_braces": 2,
+        "wrong_output_protocol": 2
+      },
+      "stop_reason_counts": {
+        "budget_exhausted": 15,
+        "compiled_valid": 31
+      }
+    }
+  },
+  "paired_contrasts": {
+    "B_vs_A_localization_hints": {
+      "contrast": "B_whole_file_localized vs A_whole_file_basic",
+      "n_starts": 46,
+      "final_valid_x": 32,
+      "final_valid_y": 28,
+      "final_valid_paired_counts": {
+        "0->0": 14,
+        "1->0": 4,
+        "1->1": 28
+      },
+      "both_valid_n": 28,
+      "both_valid_member_loss_paired": {
+        "0->0": 23,
+        "1->0": 2,
+        "1->1": 3
+      },
+      "mean_post_fork_tokens_x": 1010.1,
+      "mean_post_fork_tokens_y": 1161.8
+    },
+    "C_vs_B_return_protocol": {
+      "contrast": "C_block_patch vs B_whole_file_localized",
+      "n_starts": 46,
+      "final_valid_x": 28,
+      "final_valid_y": 31,
+      "final_valid_paired_counts": {
+        "0->0": 13,
+        "0->1": 5,
+        "1->0": 2,
+        "1->1": 26
+      },
+      "both_valid_n": 26,
+      "both_valid_member_loss_paired": {
+        "0->0": 23,
+        "1->1": 3
+      },
+      "mean_post_fork_tokens_x": 1161.8,
+      "mean_post_fork_tokens_y": 383.7
+    }
+  },
+  "human_obligation_audit_status": "Zero trajectories in H2a have completed dual-human written-obligation scoring yet; therefore all compiled-valid outputs without detected structural member loss are strictly reported under `valid_unverified_needs_human_review`, NOT as verified fidelity preservation."
+}

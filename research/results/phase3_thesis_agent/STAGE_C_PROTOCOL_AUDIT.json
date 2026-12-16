@@ -40,7 +40,7 @@
       "different_syntax_windows": 74,
       "mixed": 78,
       "old_multiline_clusters_present": 40,
-      "revised_display_changed": 65,
+      "revised_display_changed": 66,
       "revised_multiline_clusters_present": 0,
       "syntax_blocked": 100,
       "syntax_clear_semantic": 68,

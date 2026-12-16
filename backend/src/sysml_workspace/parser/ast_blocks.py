@@ -126,7 +126,17 @@ _HEADER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def _mask_comments_and_strings(source: str, *, mask_single_quotes: bool = True) -> str:
+_COMMENT_TERMINATED_STMT_RE = re.compile(
+    r"^(?:(?:public|private|protected)\s+)?(?:doc|comment|rep)\b"
+)
+
+
+def _mask_comments_and_strings(
+    source: str,
+    *,
+    mask_single_quotes: bool = True,
+    block_comment_ends: dict[int, int] | None = None,
+) -> str:
     chars = list(source)
     i = 0
     n = len(chars)
@@ -162,6 +172,7 @@ def _mask_comments_and_strings(source: str, *, mask_single_quotes: bool = True) 
                 i += 1
             continue
         if c == "/" and nxt == "*":
+            comment_start = i
             chars[i] = " "
             chars[i + 1] = " "
             i += 2
@@ -172,6 +183,8 @@ def _mask_comments_and_strings(source: str, *, mask_single_quotes: bool = True) 
             if i + 1 < n:
                 chars[i] = " "
                 chars[i + 1] = " "
+                if block_comment_ends is not None:
+                    block_comment_ends[i + 1] = comment_start
                 i += 2
             continue
         if c == '"':
@@ -233,7 +246,10 @@ def _classify_header(header_text: str) -> tuple[str, str] | None:
 
 def scan_sysml_blocks(source: str) -> list[SysMLBlockSpan]:
     """Scan SysML v2 source into brace-balanced container/declaration spans (1-based lines)."""
-    struct_masked = _mask_comments_and_strings(source, mask_single_quotes=True)
+    block_comment_ends: dict[int, int] = {}
+    struct_masked = _mask_comments_and_strings(
+        source, mask_single_quotes=True, block_comment_ends=block_comment_ends
+    )
     header_masked = _mask_comments_and_strings(source, mask_single_quotes=False)
     starts = _line_starts(source)
     results: list[dict[str, Any]] = []
@@ -256,6 +272,11 @@ def scan_sysml_blocks(source: str) -> list[SysMLBlockSpan]:
 
     stmt_start = 0
     for i, ch in enumerate(struct_masked):
+        if i in block_comment_ends:
+            prefix = header_masked[stmt_start : block_comment_ends[i]].lstrip()
+            if _COMMENT_TERMINATED_STMT_RE.match(prefix):
+                stmt_start = i + 1
+            continue
         if ch == "{":
             header_slice = header_masked[stmt_start:i]
             m_ws = re.search(r"\S", header_slice)
