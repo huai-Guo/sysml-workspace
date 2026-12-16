@@ -148,6 +148,26 @@
           0.05714285714285714,
           0.11428571428571428
         ]
+      },
+      "heavy_minus_low_interaction_r2": {
+        "union_requirements": 56,
+        "low_requirements": 36,
+        "high_requirements": 36,
+        "delta": 0.16435185185185186,
+        "interval": [
+          -0.012254901960784312,
+          0.3378188954303336
+        ]
+      },
+      "heavy_minus_low_interaction_final": {
+        "union_requirements": 56,
+        "low_requirements": 36,
+        "high_requirements": 36,
+        "delta": 0.17129629629629628,
+        "interval": [
+          -0.06722689075630253,
+          0.4027614571092832
+        ]
       }
     },
     "heavy_cutoff_sensitivity": {
@@ -891,31 +911,37 @@
         "reclassified_progress": 15,
         "reclassified_unique_model_sample_pairs": 7,
         "reclassified_unique_requirements": 4,
-        "still_blocked_new_in_edits": 43,
-        "still_blocked_member_loss": 6,
+        "still_blocked_only_new_in_edits": 30,
+        "still_blocked_only_member_loss": 6,
+        "still_blocked_both_new_and_member_loss": 13,
+        "still_blocked_any_new_in_edits": 43,
+        "still_blocked_any_member_loss": 19,
         "still_blocked_unverified": 0,
         "by_model": {
           "dashscope/deepseek-v4.1-flash": {
             "total": 11,
             "reclassified_progress": 1,
-            "still_blocked_new_in_edits": 9,
-            "still_blocked_member_loss": 1
+            "still_blocked_only_new_in_edits": 8,
+            "still_blocked_both_new_and_member_loss": 1,
+            "still_blocked_only_member_loss": 1
           },
           "moonshot/kimi-k3.1-pro": {
             "total": 8,
             "reclassified_progress": 3,
-            "still_blocked_new_in_edits": 5
+            "still_blocked_only_new_in_edits": 5
           },
           "qwen4-max": {
             "total": 21,
-            "still_blocked_new_in_edits": 13,
-            "still_blocked_member_loss": 5,
-            "reclassified_progress": 3
+            "still_blocked_both_new_and_member_loss": 11,
+            "still_blocked_only_member_loss": 5,
+            "reclassified_progress": 3,
+            "still_blocked_only_new_in_edits": 2
           },
           "zhipu/glm-5.4": {
             "total": 24,
-            "still_blocked_new_in_edits": 16,
-            "reclassified_progress": 8
+            "still_blocked_both_new_and_member_loss": 1,
+            "reclassified_progress": 8,
+            "still_blocked_only_new_in_edits": 15
           }
         }
       },
@@ -924,8 +950,11 @@
         "reclassified_progress": 7,
         "reclassified_unique_model_sample_pairs": 4,
         "reclassified_unique_requirements": 4,
-        "still_blocked_new_in_edits": 2,
-        "still_blocked_member_loss": 1,
+        "still_blocked_only_new_in_edits": 2,
+        "still_blocked_only_member_loss": 1,
+        "still_blocked_both_new_and_member_loss": 0,
+        "still_blocked_any_new_in_edits": 2,
+        "still_blocked_any_member_loss": 1,
         "still_blocked_unverified": 0,
         "by_model": {
           "moonshot/kimi-k3.1-pro": {
@@ -935,30 +964,36 @@
           "qwen4-max": {
             "total": 7,
             "reclassified_progress": 4,
-            "still_blocked_member_loss": 1,
-            "still_blocked_new_in_edits": 2
+            "still_blocked_only_member_loss": 1,
+            "still_blocked_only_new_in_edits": 2
           }
         }
       },
       "v3_partial_qwen_kimi": {
         "total_historical_rejects": 44,
-        "reclassified_progress": 13,
-        "reclassified_unique_model_sample_pairs": 6,
-        "reclassified_unique_requirements": 6,
-        "still_blocked_new_in_edits": 23,
-        "still_blocked_member_loss": 8,
+        "reclassified_progress": 12,
+        "reclassified_unique_model_sample_pairs": 5,
+        "reclassified_unique_requirements": 5,
+        "still_blocked_only_new_in_edits": 13,
+        "still_blocked_only_member_loss": 9,
+        "still_blocked_both_new_and_member_loss": 10,
+        "still_blocked_any_new_in_edits": 23,
+        "still_blocked_any_member_loss": 19,
         "still_blocked_unverified": 0,
         "by_model": {
           "moonshot/kimi-k3.1-pro": {
             "total": 13,
-            "reclassified_progress": 8,
-            "still_blocked_new_in_edits": 5
+            "reclassified_progress": 7,
+            "still_blocked_only_new_in_edits": 2,
+            "still_blocked_both_new_and_member_loss": 3,
+            "still_blocked_only_member_loss": 1
           },
           "qwen4-max": {
             "total": 31,
-            "still_blocked_member_loss": 8,
-            "still_blocked_new_in_edits": 18,
-            "reclassified_progress": 5
+            "still_blocked_only_member_loss": 8,
+            "still_blocked_both_new_and_member_loss": 7,
+            "reclassified_progress": 5,
+            "still_blocked_only_new_in_edits": 11
           }
         }
       },
@@ -967,95 +1002,117 @@
         "reclassified_progress": 9,
         "reclassified_unique_model_sample_pairs": 2,
         "reclassified_unique_requirements": 2,
-        "still_blocked_new_in_edits": 23,
-        "still_blocked_member_loss": 5,
+        "still_blocked_only_new_in_edits": 14,
+        "still_blocked_only_member_loss": 5,
+        "still_blocked_both_new_and_member_loss": 9,
+        "still_blocked_any_new_in_edits": 23,
+        "still_blocked_any_member_loss": 14,
         "still_blocked_unverified": 0,
         "by_model": {
           "dashscope/deepseek-v4.1-flash": {
             "total": 2,
-            "still_blocked_new_in_edits": 2
+            "still_blocked_only_new_in_edits": 2
           },
           "moonshot/kimi-k3.1-pro": {
             "total": 12,
             "reclassified_progress": 7,
-            "still_blocked_new_in_edits": 5
+            "still_blocked_only_new_in_edits": 4,
+            "still_blocked_both_new_and_member_loss": 1
           },
           "qwen4-max": {
             "total": 14,
-            "still_blocked_new_in_edits": 9,
-            "still_blocked_member_loss": 5
+            "still_blocked_both_new_and_member_loss": 7,
+            "still_blocked_only_new_in_edits": 2,
+            "still_blocked_only_member_loss": 5
           },
           "zhipu/glm-5.4": {
             "total": 9,
             "reclassified_progress": 2,
-            "still_blocked_new_in_edits": 7
+            "still_blocked_only_new_in_edits": 6,
+            "still_blocked_both_new_and_member_loss": 1
           }
         }
       }
     },
     "primary_3source_subset": {
       "total_historical_rejects": 118,
-      "reclassified_progress": 35,
-      "reclassified_unique_model_sample_pairs": 16,
-      "reclassified_unique_requirements": 12,
-      "still_blocked_new_in_edits": 68,
-      "still_blocked_member_loss": 15,
+      "reclassified_progress": 34,
+      "reclassified_unique_model_sample_pairs": 15,
+      "reclassified_unique_requirements": 11,
+      "still_blocked_only_new_in_edits": 45,
+      "still_blocked_only_member_loss": 16,
+      "still_blocked_both_new_and_member_loss": 23,
+      "still_blocked_any_new_in_edits": 68,
+      "still_blocked_any_member_loss": 39,
       "still_blocked_unverified": 0,
       "by_model": {
         "dashscope/deepseek-v4.1-flash": {
           "total": 11,
           "reclassified_progress": 1,
-          "still_blocked_new_in_edits": 9,
-          "still_blocked_member_loss": 1
+          "still_blocked_only_new_in_edits": 8,
+          "still_blocked_both_new_and_member_loss": 1,
+          "still_blocked_only_member_loss": 1
         },
         "moonshot/kimi-k3.1-pro": {
           "total": 24,
-          "reclassified_progress": 14,
-          "still_blocked_new_in_edits": 10
+          "reclassified_progress": 13,
+          "still_blocked_only_new_in_edits": 7,
+          "still_blocked_both_new_and_member_loss": 3,
+          "still_blocked_only_member_loss": 1
         },
         "qwen4-max": {
           "total": 59,
-          "still_blocked_new_in_edits": 33,
-          "still_blocked_member_loss": 14,
-          "reclassified_progress": 12
+          "still_blocked_both_new_and_member_loss": 18,
+          "still_blocked_only_member_loss": 14,
+          "reclassified_progress": 12,
+          "still_blocked_only_new_in_edits": 15
         },
         "zhipu/glm-5.4": {
           "total": 24,
-          "still_blocked_new_in_edits": 16,
-          "reclassified_progress": 8
+          "still_blocked_both_new_and_member_loss": 1,
+          "reclassified_progress": 8,
+          "still_blocked_only_new_in_edits": 15
         }
       }
     },
     "all_4source_archived_total": {
       "total_historical_rejects": 155,
-      "reclassified_progress": 44,
-      "reclassified_unique_model_sample_pairs": 16,
-      "reclassified_unique_requirements": 12,
-      "still_blocked_new_in_edits": 91,
-      "still_blocked_member_loss": 20,
+      "reclassified_progress": 43,
+      "reclassified_unique_model_sample_pairs": 15,
+      "reclassified_unique_requirements": 11,
+      "still_blocked_only_new_in_edits": 59,
+      "still_blocked_only_member_loss": 21,
+      "still_blocked_both_new_and_member_loss": 32,
+      "still_blocked_any_new_in_edits": 91,
+      "still_blocked_any_member_loss": 53,
       "still_blocked_unverified": 0,
       "by_model": {
         "dashscope/deepseek-v4.1-flash": {
           "total": 13,
           "reclassified_progress": 1,
-          "still_blocked_new_in_edits": 11,
-          "still_blocked_member_loss": 1
+          "still_blocked_only_new_in_edits": 10,
+          "still_blocked_both_new_and_member_loss": 1,
+          "still_blocked_only_member_loss": 1
         },
         "moonshot/kimi-k3.1-pro": {
           "total": 36,
-          "reclassified_progress": 21,
-          "still_blocked_new_in_edits": 15
+          "reclassified_progress": 20,
+          "still_blocked_only_new_in_edits": 11,
+          "still_blocked_both_new_and_member_loss": 4,
+          "still_blocked_only_member_loss": 1
         },
         "qwen4-max": {
           "total": 73,
-          "still_blocked_new_in_edits": 42,
-          "still_blocked_member_loss": 19,
-          "reclassified_progress": 12
+          "still_blocked_both_new_and_member_loss": 25,
+          "still_blocked_only_member_loss": 19,
+          "reclassified_progress": 12,
+          "still_blocked_only_new_in_edits": 17
         },
         "zhipu/glm-5.4": {
           "total": 33,
-          "still_blocked_new_in_edits": 23,
-          "reclassified_progress": 10
+          "still_blocked_both_new_and_member_loss": 2,
+          "reclassified_progress": 10,
+          "still_blocked_only_new_in_edits": 21
         }
       }
     }

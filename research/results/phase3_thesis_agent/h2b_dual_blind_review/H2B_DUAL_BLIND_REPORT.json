@@ -28,7 +28,34 @@
       "lf": "caea263f93d1d0272758a7c910f12070e153275a2a8a761366cd39f69cd85bf4"
     }
   },
-  "known_delivery_anomaly": "Independent audit (audit-72e89dc/text_checks.csv) found 18 pairs where Gemini's evidence reported missing '*' characters (::*, /* */, [0..*], [1..*]) due to unfenced .md prompt rendering. First-round ratings are preserved verbatim for provenance; lossless .txt re-verification is required before using H2b ratings for gate calibration.",
+  "asterisk_consistency_summary": {
+    "gemini_contradiction_count": 20,
+    "chatgpt_contradiction_count": 0,
+    "overlap_with_10_broad_consensus_reg": 6,
+    "gemini_contradiction_pairs": [
+      "PAIR_002",
+      "PAIR_003",
+      "PAIR_005",
+      "PAIR_008",
+      "PAIR_009",
+      "PAIR_010",
+      "PAIR_011",
+      "PAIR_012",
+      "PAIR_014",
+      "PAIR_015",
+      "PAIR_016",
+      "PAIR_017",
+      "PAIR_019",
+      "PAIR_022",
+      "PAIR_023",
+      "PAIR_026",
+      "PAIR_030",
+      "PAIR_031",
+      "PAIR_032",
+      "PAIR_038"
+    ]
+  },
+  "known_evidence_contradiction": "In-repo consistency check (ASTERISK_CONSISTENCY_CHECK.json) identifies pairs where Gemini's evidence claims missing '*' tokens (::*, /* */, [0..*], [1..*]) while the archived source preserves them intact. Likely related to delivery or web rendering, though external web-UI receipt is not stored in Git and root cause is not proven solely from repository artifacts. First-round ratings are preserved verbatim for case discovery only and must not be used for gate calibration.",
   "n_pairs": 38,
   "n_dim_judgments": 152,
   "both_directional_cells": 43,

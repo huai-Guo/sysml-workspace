@@ -85,12 +85,13 @@ def _verified_prior_http_attempts(rec: dict[str, Any]) -> int:
             f"Budget mismatch for {rec.get('sample_id')}: nested={nested_int} != sum(rounds)={sum(round_attempts)}"
         )
     events = audit.get("budget_events")
-    if isinstance(events, list) and events:
-        event_sum = sum(int(e.get("http_attempts", 1)) for e in events if isinstance(e, dict))
-        if event_sum != nested_int:
-            raise ValueError(
-                f"Budget mismatch for {rec.get('sample_id')}: nested={nested_int} != budget_events={event_sum}"
-            )
+    if not isinstance(events, list) or not events:
+        raise ValueError(f"Missing or empty budget_events for {rec.get('sample_id')}: cannot perform 3-way verification")
+    event_sum = sum(int(e.get("http_attempts", 1)) for e in events if isinstance(e, dict))
+    if event_sum != nested_int:
+        raise ValueError(
+            f"Budget mismatch for {rec.get('sample_id')}: nested={nested_int} != budget_events={event_sum}"
+        )
     return nested_int
 
 

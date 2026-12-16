@@ -156,7 +156,12 @@ def build_markdown(report: dict) -> str:
     lines.append("> **方法学口径与已知交付异常声明**：")
     lines.append("> 1. 本次评测为**两个异构 Web 大模型对匿名 A/B 材料的平行评审**（Rater 1: ChatGPT Web；Rater 2: Gemini Web，按闭卷规程执行，但过程独立性无外部服务端签名留痕），**明确区别于人类双评**。")
     lines.append("> 2. 样本集合为 `stage_c_controls`（原报告 1,357 候选；当前可回放 1,356、符合抽样条件 1,351、含 1,002 个独特文本三元组）的**分层抽样**（`N=38`：`trigger=2`、`decrease=12`、`masked=12`、`no_count_warning=12`）。**不可将 38 对的未加权比例外推为总体发生率、总漏检率或误拒率**。")
-    lines.append("> 3. **已知字符交付异常（首轮保留、不静默改写）**：事后独立审核（`audit-72e89dc/text_checks.csv`）发现，因首轮单题导出文件为未加代码围栏的 `.md`，成对星号（`::*`、`/* */`、`[0..*]`、`[1..*]`）在进入 Gemini 网页端时被按 Markdown 斜体规则剥离，导致 Gemini 在 **18/38 对**中的部分星号证据与归档源码矛盾（其中 5 对落在 10 对宽口径共识提示内）。本报告**完整保留首轮原始评分不删改**；所有结论仅作案例发现，不用于校准门禁，后续须在纯文本 `.txt` + 代码围栏无损交付链下重新验证。")
+    n_gm_ast = report["asterisk_consistency_summary"]["gemini_contradiction_count"]
+    n_cg_ast = report["asterisk_consistency_summary"]["chatgpt_contradiction_count"]
+    n_cons_ast = report["asterisk_consistency_summary"]["overlap_with_10_broad_consensus_reg"]
+    lines.append(
+        f"> 3. **已知星号证据矛盾（首轮保留、不静默改写）**：仓库内自动化核对（`ASTERISK_CONSISTENCY_CHECK.json`）发现，Gemini 评分证据中共有 **{n_gm_ast}/38 对**（ChatGPT 为 {n_cg_ast}/38 对）声称缺少星号或引用了缺星号的 `::;`、`[0..]`、`[1..]`、`doc / ... /`，但归档盲包源码中对应星号实际完整存在（其中 {n_cons_ast} 对落在 10 对宽口径共识提示内）。该字符级矛盾疑与评审材料交付或网页端渲染有关，仓库内未保存外部网页端实际收件快照，故尚不能唯一归因。本报告**完整保留首轮原始评分不删改**；首轮结果仅作案例发现，不用于门禁校准，后续须在带字符回读金丝雀的纯文本 `.txt` 无损交付链下重新验证。"
+    )
     lines.append("> 4. H3 盲评数据包与映射表保持完全未触碰与密封状态。")
     lines.append("")
     lines.append("## 1. 复现与校验指纹（原始字节 & 规范化 LF SHA-256）")
@@ -311,6 +316,45 @@ def main() -> None:
     )
 
     pairs = load_blind_pairs(arc_path)
+    # Deterministic in-repo asterisk-evidence consistency check (reproducible directly from Git)
+    ast_claim_re = re.compile(
+        r"(missing\s+(?:wildcard|unbounded|['\"]?\*['\"]?|asterisk)|"
+        r"omit\s+(?:wildcard\s+)?['\"]?\*['\"]?|"
+        r"\*\s*strip|stripped|::;|\[0\.\.\]|\[1\.\.\]|doc\s+/\s)",
+        re.IGNORECASE,
+    )
+    asterisk_check_rows = []
+    for pid in sorted(expected_ids):
+        _req, code_a, code_b = pairs[pid]
+        has_wild = ("::*" in code_a) or ("::*" in code_b)
+        has_mult = bool(re.search(r"\[\d+\.\.\*\]", code_a + "\n" + code_b))
+        has_doc = ("/*" in code_a) or ("/*" in code_b)
+        gm_ev = str(gm[pid].get("evidence") or "")
+        cg_ev = str(cg[pid].get("evidence") or "")
+        gm_flag = bool(ast_claim_re.search(gm_ev)) and (has_wild or has_mult or has_doc)
+        cg_flag = bool(ast_claim_re.search(cg_ev)) and (has_wild or has_mult or has_doc)
+        if gm_flag or cg_flag:
+            asterisk_check_rows.append({
+                "id": pid,
+                "gemini_mentions_missing_asterisk": gm_flag,
+                "chatgpt_mentions_missing_asterisk": cg_flag,
+                "archive_has_wildcard_import": has_wild,
+                "archive_has_unbounded_mult": has_mult,
+                "archive_has_block_comment": has_doc,
+            })
+    (H2B_DIR / "ASTERISK_CONSISTENCY_CHECK.json").write_text(
+        json.dumps(
+            {
+                "n_pairs_checked": len(expected_ids),
+                "gemini_contradiction_pairs": [r["id"] for r in asterisk_check_rows if r["gemini_mentions_missing_asterisk"]],
+                "chatgpt_contradiction_pairs": [r["id"] for r in asterisk_check_rows if r["chatgpt_mentions_missing_asterisk"]],
+                "rows": asterisk_check_rows,
+            },
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
+        encoding="utf-8",
+    )
     ast_by_pid = asyncio.run(run_pilot_ast_crosscheck(pairs, unblind_map))
 
     disagree_types: Counter = Counter()
@@ -503,6 +547,9 @@ def main() -> None:
         ),
     }
 
+    gm_ast_ids = [r["id"] for r in asterisk_check_rows if r["gemini_mentions_missing_asterisk"]]
+    cg_ast_ids = [r["id"] for r in asterisk_check_rows if r["chatgpt_mentions_missing_asterisk"]]
+    cons_reg_ids = {r["id"] for r in cons_reg}
     report = {
         "evaluation_type": "external_heterogeneous_llm_dual_blind",
         "raters": ["chatgpt_web_closed_book", "gemini_web_closed_book"],
@@ -518,11 +565,18 @@ def main() -> None:
             "unblinding_map_completed_h2b.json": {"raw": sha256_file(key_path), "lf": sha256_lf_normalized(key_path)},
             "blind_pairs_h2b.tar.xz": {"raw": sha256_file(arc_path), "lf": sha256_file(arc_path)},
         },
-        "known_delivery_anomaly": (
-            "Independent audit (audit-72e89dc/text_checks.csv) found 18 pairs where Gemini's evidence reported "
-            "missing '*' characters (::*, /* */, [0..*], [1..*]) due to unfenced .md prompt rendering. "
-            "First-round ratings are preserved verbatim for provenance; lossless .txt re-verification is required "
-            "before using H2b ratings for gate calibration."
+        "asterisk_consistency_summary": {
+            "gemini_contradiction_count": len(gm_ast_ids),
+            "chatgpt_contradiction_count": len(cg_ast_ids),
+            "overlap_with_10_broad_consensus_reg": len(set(gm_ast_ids) & cons_reg_ids),
+            "gemini_contradiction_pairs": gm_ast_ids,
+        },
+        "known_evidence_contradiction": (
+            "In-repo consistency check (ASTERISK_CONSISTENCY_CHECK.json) identifies pairs where Gemini's evidence "
+            "claims missing '*' tokens (::*, /* */, [0..*], [1..*]) while the archived source preserves them intact. "
+            "Likely related to delivery or web rendering, though external web-UI receipt is not stored in Git and "
+            "root cause is not proven solely from repository artifacts. First-round ratings are preserved verbatim "
+            "for case discovery only and must not be used for gate calibration."
         ),
         "n_pairs": len(expected_ids),
         "n_dim_judgments": len(expected_ids) * len(DIMS),

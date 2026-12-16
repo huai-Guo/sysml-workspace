@@ -1,0 +1,188 @@
+{
+  "n_pairs_checked": 38,
+  "gemini_contradiction_pairs": [
+    "PAIR_002",
+    "PAIR_003",
+    "PAIR_005",
+    "PAIR_008",
+    "PAIR_009",
+    "PAIR_010",
+    "PAIR_011",
+    "PAIR_012",
+    "PAIR_014",
+    "PAIR_015",
+    "PAIR_016",
+    "PAIR_017",
+    "PAIR_019",
+    "PAIR_022",
+    "PAIR_023",
+    "PAIR_026",
+    "PAIR_030",
+    "PAIR_031",
+    "PAIR_032",
+    "PAIR_038"
+  ],
+  "chatgpt_contradiction_pairs": [],
+  "rows": [
+    {
+      "id": "PAIR_002",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_003",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_005",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_008",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_009",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_010",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_011",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_012",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_014",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_015",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_016",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_017",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_019",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_022",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_023",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_026",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": false
+    },
+    {
+      "id": "PAIR_030",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_031",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_032",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": false,
+      "archive_has_block_comment": true
+    },
+    {
+      "id": "PAIR_038",
+      "gemini_mentions_missing_asterisk": true,
+      "chatgpt_mentions_missing_asterisk": false,
+      "archive_has_wildcard_import": true,
+      "archive_has_unbounded_mult": true,
+      "archive_has_block_comment": true
+    }
+  ]
+}

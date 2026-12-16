@@ -52,14 +52,14 @@ _DECL_STMT_RE = re.compile(
     r"(?P<is_def>\s+def\b)?"
     r"(?:\s*<[^>]+>)?"
     r"(?:\s*(?::>>|redefines|:>|subsets))?"
-    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*|'[^']+')\b"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'[^']+')"
 )
 _BARE_ROLE_DECL_RE = re.compile(
     r"^(?:(?:public|private|protected|abstract|readonly|derived|constant)\s+)*"
     r"(?P<kind>ref|in|out|inout|end|subject|actor|objective|stakeholder|snapshot|timeslice|event)\b"
     r"(?:\s*<[^>]+>)?"
     r"(?:\s*(?::>>|redefines|:>|subsets))?"
-    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*|'[^']+')\b"
+    r"\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*\b|'[^']+')"
 )
 _NON_NAME_KEYWORDS = frozenset({
     "def", "to", "from", "of", "by", "about", "first", "then", "if", "else",
@@ -499,13 +499,16 @@ def _is_valid_package_statement_replacement(
 
     if original_text is not None:
         orig_stmts = extract_depth0_statements(original_text)
-        orig_names = Counter(st["name"] for st in orig_stmts if st["name"])
-        repl_names = Counter(st["name"] for st in repl_stmts if st["name"])
-        # Reject any unauthorized new top-level sibling declaration or silent rename
-        if repl_names - orig_names:
+        orig_ids = Counter((st["is_def"], st["name"]) for st in orig_stmts if st["name"])
+        repl_ids = Counter((st["is_def"], st["name"]) for st in repl_stmts if st["name"])
+        # Reject adding extra top-level statements (named, quoted, or anonymous)
+        if len(repl_stmts) > len(orig_stmts):
+            return False, "unauthorized_sibling_declaration"
+        # Reject any unauthorized new top-level sibling declaration, def/usage flip, or silent rename
+        if repl_ids - orig_ids:
             return False, "unauthorized_sibling_declaration"
         # Reject dropping any original named declaration from the editable package span
-        if orig_names - repl_names:
+        if orig_ids - repl_ids:
             return False, "unauthorized_statement_deletion"
         # Reject dropping statements inside a merged multi-statement span
         if len(orig_stmts) > 1 and len(repl_stmts) < len(orig_stmts):

@@ -17,6 +17,7 @@
 - All starts (`N=300`, `75` reqs) final CSR@4: **`-2.00 pp`**, 95% CI `[-6.33, +2.00]`.
 - Exploratory heavy syntax (`≥4`, `N=70`) R2 clear: `+11.81 pp` `[-0.93, +24.31]`; final: `+8.33 pp` `[-6.48, +23.61]`.
 - Exploratory low syntax (`1–3`, `N=53`) final: `-8.80 pp` `[-23.61, +6.48]`.
+- Joint requirement-clustered interaction (`heavy - low`, `56` union reqs): R2 clear `+16.44 pp` `[-1.23, +33.78]`; final `+17.13 pp` `[-6.72, +40.28]`.
 - Cutoff sensitivity on final net wins (`staged_unclustered - raw_flat`): `≥3` (N=92): `+0`, `≥4` (N=70): `+3`, `≥5` (N=52): `-2`, `≥6` (N=42): `-2`.
 
 ### Discordant Pair Autopsy (`raw_flat` vs `staged_unclustered`)
@@ -34,11 +35,11 @@
 
 > **Scope & Interpretation**: Candidate-level offline re-evaluation on fixed historical `static_progress_unverified` candidates (does NOT simulate downstream rounds or prove absence of all semantic defects). Reclassified candidates satisfy: `resolved > 0`, `new_in_edits == 0` under current diagnostic identity keys, and `member_loss_in_edits == {}`.
 
-| Source Group | Historical Rejects | Reclassified Progress (Pairs / Reqs) | Still Blocked: `new_in_edits` | Still Blocked: `member_loss` | Still Blocked: Unverified |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `v2` H1 3 arms | 64 | **15** (7 pairs / 4 reqs) | 43 | 6 | 0 |
-| Step 3.6 pkg followup | 10 | **7** (4 pairs / 4 reqs) | 2 | 1 | 0 |
-| `v3` partial Qwen/Kimi | 44 | **13** (6 pairs / 6 reqs) | 23 | 8 | 0 |
-| `v2` H2a + `no_content_guard` | 37 | **9** (2 pairs / 2 reqs) | 23 | 5 | 0 |
-| **3-source subset (H1 + followup + v3)** | **118** | **35** (16 pairs / 12 reqs) | **68** | **15** | **0** |
-| **All 4 archived sources combined** | **155** | **44** (16 pairs / 12 reqs) | **91** | **20** | **0** |
+| Source Group | Historical Rejects | Reclassified Progress (Pairs / Reqs) | Only `new_in_edits` | Only `member_loss` | Both `new` & `member_loss` | Any `member_loss` (lexical flag) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v2` H1 3 arms | 64 | **15** (7 pairs / 4 reqs) | 30 | 6 | 13 | 19 |
+| Step 3.6 pkg followup | 10 | **7** (4 pairs / 4 reqs) | 2 | 1 | 0 | 1 |
+| `v3` partial Qwen/Kimi | 44 | **12** (5 pairs / 5 reqs) | 13 | 9 | 10 | 19 |
+| `v2` H2a + `no_content_guard` | 37 | **9** (2 pairs / 2 reqs) | 14 | 5 | 9 | 14 |
+| **3-source subset (H1 + followup + v3)** | **118** | **34** (15 pairs / 11 reqs) | **45** | **16** | **23** | **39** |
+| **All 4 archived sources combined** | **155** | **43** (15 pairs / 11 reqs) | **59** | **21** | **32** | **53** |

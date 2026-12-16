@@ -397,13 +397,113 @@ def test_block_member_deletion_or_rename_gets_no_static_progress():
     dec_ren = evaluate_candidate_acceptance(best=best, cand=cand_ren, route_info={}, config=cfg)
     assert dec_ren["accepted"] is False and dec_ren["reason"] == "static_progress_unverified"
 
-    # 3. Legitimate partial fix (`part p : Safe; part q : Gone;`) -> accepted!
+    # 3. Same-name kind downgrade (`part p : Gone;` -> `attribute p;`) -> MUST NOT get static progress
+    src_kind = src.replace("part p : Gone;", "attribute p;")
+    cand_kind = _snap(src_kind, [_diag_at(src_kind, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_kind = target_progress(best, cand_kind)
+    assert tp_kind["resolved"] == 0
+    assert tp_kind["member_loss_in_edits"] == {"P::Outer": ["part->attribute:p"]}
+    dec_kind = evaluate_candidate_acceptance(best=best, cand=cand_kind, route_info={}, config=cfg)
+    assert dec_kind["accepted"] is False and dec_kind["reason"] == "static_progress_unverified"
+
+    # 4. Legitimate SysML typing fix (`attribute sel : Bad;` -> `item sel : Good;`) MUST NOT be falsely rejected
+    src_attr = "package P {\n  item def Good {}\n  part def C {\n    attribute sel : Good;\n    part q : Gone;\n  }\n}\n"
+    src_item = src_attr.replace("attribute sel : Good;", "item sel : Good;")
+    b_attr = _snap(
+        src_attr,
+        [
+            _diag_at(src_attr, "attribute sel : Good;", "An attribute must be typed by attribute definitions."),
+            _diag_at(src_attr, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+        ],
+        1,
+    )
+    c_item = _snap(src_item, [_diag_at(src_item, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_item = target_progress(b_attr, c_item)
+    assert tp_item["resolved"] == 1 and not tp_item["member_loss_in_edits"]
+    assert tp_item["kind_change_advisory"] == {"P::C": ["attribute->item:sel"]}
+    assert evaluate_candidate_acceptance(best=b_attr, cand=c_item, route_info={}, config=cfg)["accepted"] is True
+
+    # 4. Legitimate partial fix (`part p : Safe; part q : Gone;`) -> accepted!
     src_ok = src.replace("part p : Gone;", "part p : Safe;")
     cand_ok = _snap(src_ok, [_diag_at(src_ok, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
     tp_ok = target_progress(best, cand_ok)
     assert tp_ok["resolved"] == 1 and tp_ok["new_in_edits"] == 0 and not tp_ok["member_loss_in_edits"]
     dec_ok = evaluate_candidate_acceptance(best=best, cand=cand_ok, route_info={}, config=cfg)
     assert dec_ok["accepted"] is True and dec_ok["reason"] == "semantic_errors_reduced"
+
+
+def test_quoted_identifiers_anti_cheat_in_package_and_block():
+    """Defend against the 2 quoted-identifier counterexamples from audit-7593a2a/REVIEW.md."""
+    cfg = ThesisAgentConfig(controlled_v2=True, enable_semantic_polish=False)
+
+    # 1. Quoted member deleted inside block `Outer`: `part 'left part' : Gone;` dropped -> rejected
+    blk_src = (
+        "package P {\n"
+        "  part def Safe {}\n"
+        "  part def Outer {\n"
+        "    part 'left part' : Gone;\n"
+        "    part 'right part' : Gone;\n"
+        "  }\n"
+        "}\n"
+    )
+    b_best = _snap(
+        blk_src,
+        [
+            _diag_at(blk_src, "part 'left part' : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            _diag_at(blk_src, "part 'right part' : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+        ],
+        1,
+    )
+    blk_del = blk_src.replace("    part 'left part' : Gone;\n", "")
+    b_cand = _snap(blk_del, [_diag_at(blk_del, "part 'right part' : Gone;", "Couldn't resolve reference to Type 'Gone'.")], 2)
+    tp_q = target_progress(b_best, b_cand)
+    assert tp_q["resolved"] == 0
+    assert tp_q["member_loss_in_edits"] == {"P::Outer": ["'left part'"]}
+    assert evaluate_candidate_acceptance(best=b_best, cand=b_cand, route_info={}, config=cfg)["accepted"] is False
+
+    # 2. Adding a quoted sibling `part 'added part' : Safe;` into a merged package statement span -> rejected
+    pkg_src = "package P {\n  part def Safe {}\n  part p : Gone;\n  part q : Gone;\n}\n"
+    val_pkg = SysMLValidationResult(
+        valid=False,
+        diagnostics=(
+            _diag_at(pkg_src, "part p : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+            _diag_at(pkg_src, "part q : Gone;", "Couldn't resolve reference to Type 'Gone'."),
+        ),
+    )
+    plan = build_authorization_plan(source=pkg_src, val_result=val_pkg, config=cfg)
+    qname = next(iter(plan["target_spans"].keys()))
+    bad_repl = "part p : Safe;\n  part q : Safe;\n  part 'added part' : Safe;"
+    _, meta_bp = apply_block_patch_plan(
+        original_source=pkg_src,
+        raw_content=f"<<<BLOCK {qname}>>>\n{bad_repl}\n<<<END>>>",
+        plan=plan,
+        patch_protocol="block_patch",
+        truncated=False,
+        controlled_v2=True,
+    )
+    assert meta_bp["ok"] is False and meta_bp["reason"] == "unauthorized_sibling_declaration"
+    cand_wf = pkg_src.replace("part p : Gone;\n  part q : Gone;", bad_repl)
+    _, meta_wf = apply_block_patch_plan(
+        original_source=pkg_src,
+        raw_content=f"```sysml\n{cand_wf}\n```",
+        plan=plan,
+        patch_protocol="whole_file",
+        truncated=False,
+        controlled_v2=True,
+    )
+    assert meta_wf["ok"] is False and meta_wf["reason"] == "unauthorized_sibling_declaration"
+
+    # 3. Missing budget_events must fail 3-way verification strictly
+    import pytest
+    from research.analysis.run_stage_c_pkg_scope_followup import _verified_prior_http_attempts
+
+    missing_events = {
+        "sample_id": "s3",
+        "rounds": [{"llm": {"http_attempts": 1}}],
+        "agent_audit": {"llm_http_attempts_total": 1},
+    }
+    with pytest.raises(ValueError, match="Missing or empty budget_events"):
+        _verified_prior_http_attempts(missing_events)
 
 
 def test_verified_prior_http_attempts_three_way_check():

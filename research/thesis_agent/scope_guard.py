@@ -913,8 +913,8 @@ def _package_sha256_map(source: str) -> dict[str, str]:
     }
 
 
-def _scope_member_names(source: str) -> dict[str, Counter[str]]:
-    """Map uniquely-named block and package scopes to their direct depth-1 declared member names."""
+def _scope_member_identities(source: str) -> dict[str, Counter[tuple[bool, str, str]]]:
+    """Map uniquely-named block and package scopes to their direct depth-1 `(is_def, kind, name)` identities."""
     if not source.strip():
         return {}
     all_spans = scan_sysml_blocks(source)
@@ -923,7 +923,7 @@ def _scope_member_names(source: str) -> dict[str, Counter[str]]:
     b_counts = Counter(s.qualified_name for s in block_spans)
     p_counts = Counter(s.qualified_name for s in pkg_spans)
 
-    out: dict[str, Counter[str]] = {}
+    out: dict[str, Counter[tuple[bool, str, str]]] = {}
     for sp, key in (
         [(s, s.qualified_name) for s in block_spans if b_counts[s.qualified_name] == 1]
         + [(s, f"pkg:{s.qualified_name}") for s in pkg_spans if p_counts[s.qualified_name] == 1]
@@ -936,8 +936,66 @@ def _scope_member_names(source: str) -> dict[str, Counter[str]]:
             continue
         body = txt[open_idx + 1 : close_idx]
         stmts = extract_depth0_statements(body)
-        out[key] = Counter(st["name"] for st in stmts if st["name"])
+        out[key] = Counter(
+            (bool(st["is_def"]), str(st["kind"]), str(st["name"]))
+            for st in stmts
+            if st["name"]
+        )
     return out
+
+
+_STRUCTURAL_BEHAVIORAL_USAGE_KINDS = frozenset({
+    "part", "port", "action", "state", "calc", "constraint", "requirement",
+    "concern", "case", "analysis", "verification", "use case",
+    "connection", "interface", "allocation", "flow", "occurrence",
+})
+
+
+def _compute_member_loss_in_edits(
+    best_source: str,
+    best_scopes: dict[str, str],
+    cand_source: str,
+    cand_scopes: dict[str, str],
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Compare direct declared `(is_def, kind, name)` identities in edited scopes.
+
+    Returns `(member_loss_in_edits, kind_change_advisory)`:
+      - `member_loss_in_edits`: flags deleted/renamed `(is_def, name)` members AND
+        suspicious downgrades of structural/behavioral occurrence usages (e.g., `part p`)
+        into scalar `attribute` usages (`attribute p`).
+      - `kind_change_advisory`: logs non-downgrade same-name kind transitions (e.g.,
+        legitimate `attribute <-> item` or `attribute def <-> item def` SysML typing fixes)
+        without falsely rejecting static progress.
+    """
+    best_members = _scope_member_identities(best_source)
+    cand_members = _scope_member_identities(cand_source)
+    member_loss_in_edits: dict[str, list[str]] = {}
+    kind_change_advisory: dict[str, list[str]] = {}
+    for sc, old_hash in best_scopes.items():
+        if sc in cand_scopes and cand_scopes[sc] != old_hash:
+            bm = best_members.get(sc, Counter())
+            cm = cand_members.get(sc, Counter())
+            b_by_id = Counter((is_def, name) for is_def, _k, name in bm.elements())
+            c_by_id = Counter((is_def, name) for is_def, _k, name in cm.elements())
+            lost_ids = b_by_id - c_by_id
+            losses: list[str] = [
+                f"{'def:' if is_def else ''}{name}" for is_def, name in sorted(lost_ids.elements())
+            ]
+            advisories: list[str] = []
+            # Check same-(is_def, name) kind changes for suspicious occurrence -> attribute downgrades
+            for (is_def, kind, name), cnt in (bm - cm).items():
+                if lost_ids.get((is_def, name), 0) > 0:
+                    continue
+                new_kinds = [nk for nd, nk, nn in (cm - bm).elements() if nd == is_def and nn == name]
+                if (not is_def) and (kind in _STRUCTURAL_BEHAVIORAL_USAGE_KINDS) and ("attribute" in new_kinds):
+                    losses.extend([f"{kind}->{ 'attribute' }:{name}"] * cnt)
+                elif new_kinds:
+                    advisories.append(f"{'def:' if is_def else ''}{kind}->{new_kinds[0]}:{name}")
+            if losses:
+                member_loss_in_edits[sc] = sorted(losses)
+            if advisories:
+                kind_change_advisory[sc] = sorted(set(advisories))
+    return member_loss_in_edits, kind_change_advisory
 
 
 def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[str, Any]:
@@ -946,8 +1004,9 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     Tracks both uniquely-scoped non-Package blocks (`block_sha256`) and uniquely-scoped
     Package containers (`pkg:<PkgName>`), including semantic diagnostics without quoted
     target symbols (`k[1] or k[2] or k[3]`), and credits multiset error reduction only
-    while the owning block/package AND its direct declared member identities still exist
-    in `cand` and no new error is introduced inside edited scopes.
+    while the owning block/package AND its direct declared `(is_def, name)` identities
+    (plus protection against structural/behavioral usage -> attribute downgrades) still
+    exist in `cand` and no new error is introduced inside edited scopes.
     """
     def errors(snap):
         return diagnostic_identity_counter(snap.source, snap.diagnostics)
@@ -955,18 +1014,12 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
     before, after = errors(best), errors(cand)
     best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
     cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
-    best_members = _scope_member_names(best.source)
-    cand_members = _scope_member_names(cand.source)
+    member_loss_in_edits, kind_change_advisory = _compute_member_loss_in_edits(
+        best.source, best_scopes, cand.source, cand_scopes
+    )
 
-    member_loss_in_edits: dict[str, list[str]] = {}
-    for sc, old_hash in best_scopes.items():
-        if sc in cand_scopes and cand_scopes[sc] != old_hash:
-            lost = best_members.get(sc, Counter()) - cand_members.get(sc, Counter())
-            if lost:
-                member_loss_in_edits[sc] = sorted(lost.elements())
-
-    # No credit for disappearing declarations/packages, disappearing members inside an edited scope,
-    # anonymous empty errors, or parser failure.
+    # No credit for disappearing declarations/packages, disappearing/downgraded members inside
+    # an edited scope, anonymous empty errors, or parser failure.
     targets = {
         k
         for k in before
@@ -989,6 +1042,7 @@ def target_progress(best: CandidateSnapshot, cand: CandidateSnapshot) -> dict[st
         "resolved": resolved_count if not cand.syntax_errors and cand.extracted_ok and not cand.truncated else 0,
         "new_in_edits": new_in_edits,
         "member_loss_in_edits": member_loss_in_edits,
+        "kind_change_advisory": kind_change_advisory,
     }
 
 
@@ -1262,7 +1316,16 @@ def evaluate_candidate_acceptance(
         return {"accepted": False, "reason": "semantic_polish_no_improvement", "details": {}, "block_audit": block_audit}
 
     if cand.valid:
-        return {"accepted": True, "reason": "compiled_valid", "details": {}, "block_audit": block_audit}
+        valid_details: dict[str, Any] = {}
+        if best is not None and best.syntax_errors == 0:
+            best_scopes = {**best.block_sha256, **_package_sha256_map(best.source)}
+            cand_scopes = {**cand.block_sha256, **_package_sha256_map(cand.source)}
+            mloss, kadvisory = _compute_member_loss_in_edits(best.source, best_scopes, cand.source, cand_scopes)
+            if mloss:
+                valid_details["member_loss_in_edits_advisory"] = mloss
+            if kadvisory:
+                valid_details["kind_change_advisory"] = kadvisory
+        return {"accepted": True, "reason": "compiled_valid", "details": valid_details, "block_audit": block_audit}
 
     # Syntax-unblock priority: clearing syntax errors is genuine progress even if downstream errors appear.
     if best.syntax_errors > 0 and cand.syntax_errors == 0:

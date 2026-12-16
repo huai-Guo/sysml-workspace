@@ -13,6 +13,7 @@ hardcodes sample counts in generated Markdown.
 from __future__ import annotations
 
 import json
+import random
 import sys
 import tarfile
 from collections import Counter, defaultdict
@@ -139,13 +140,16 @@ def _replay_rejections(rows: list[dict[str, Any]], source_group: str) -> list[di
                     ),
                 )
                 ev = target_progress(bs, cs)
+                has_new = ev["new_in_edits"] > 0
                 has_member_loss = bool(ev.get("member_loss_in_edits"))
-                if ev["resolved"] > 0 and ev["new_in_edits"] == 0 and not has_member_loss:
+                if ev["resolved"] > 0 and not has_new and not has_member_loss:
                     outcome = "reclassified_progress"
-                elif ev["new_in_edits"] > 0:
-                    outcome = "still_blocked_new_in_edits"
+                elif has_new and has_member_loss:
+                    outcome = "still_blocked_both_new_and_member_loss"
+                elif has_new:
+                    outcome = "still_blocked_only_new_in_edits"
                 elif has_member_loss:
-                    outcome = "still_blocked_member_loss"
+                    outcome = "still_blocked_only_member_loss"
                 else:
                     outcome = "still_blocked_unverified"
                 out.append({
@@ -154,6 +158,8 @@ def _replay_rejections(rows: list[dict[str, Any]], source_group: str) -> list[di
                     "sample_id": sid,
                     "round": idx + 1,
                     "outcome": outcome,
+                    "has_new_in_edits": has_new,
+                    "has_member_loss": has_member_loss,
                     "targets": ev["targets"],
                     "resolved": ev["resolved"],
                     "new_in_edits": ev["new_in_edits"],
@@ -178,10 +184,51 @@ def _summarize_replay(items: list[dict[str, Any]]) -> dict[str, Any]:
         "reclassified_progress": counts["reclassified_progress"],
         "reclassified_unique_model_sample_pairs": len({(x["model"], x["sample_id"]) for x in recl}),
         "reclassified_unique_requirements": len({x["sample_id"] for x in recl}),
-        "still_blocked_new_in_edits": counts["still_blocked_new_in_edits"],
-        "still_blocked_member_loss": counts["still_blocked_member_loss"],
+        "still_blocked_only_new_in_edits": counts["still_blocked_only_new_in_edits"],
+        "still_blocked_only_member_loss": counts["still_blocked_only_member_loss"],
+        "still_blocked_both_new_and_member_loss": counts["still_blocked_both_new_and_member_loss"],
+        "still_blocked_any_new_in_edits": sum(1 for x in items if x["has_new_in_edits"]),
+        "still_blocked_any_member_loss": sum(1 for x in items if x["has_member_loss"]),
         "still_blocked_unverified": counts["still_blocked_unverified"],
         "by_model": {m: dict(c) for m, c in sorted(by_model.items())},
+    }
+
+
+def _joint_interaction_bootstrap(
+    low_rows: list[tuple[str, str, bool, bool]],
+    high_rows: list[tuple[str, str, bool, bool]],
+    *,
+    draws: int = 5000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Joint requirement-clustered bootstrap for (high_stratum_delta - low_stratum_delta)."""
+    low_by_req: dict[str, list[int]] = defaultdict(list)
+    high_by_req: dict[str, list[int]] = defaultdict(list)
+    for sid, _m, a, b in low_rows:
+        low_by_req[sid].append(int(b) - int(a))
+    for sid, _m, a, b in high_rows:
+        high_by_req[sid].append(int(b) - int(a))
+    low_means = {k: sum(v) / len(v) for k, v in low_by_req.items()}
+    high_means = {k: sum(v) / len(v) for k, v in high_by_req.items()}
+    union_reqs = sorted(set(low_means) | set(high_means))
+    point = (sum(high_means.values()) / len(high_means)) - (sum(low_means.values()) / len(low_means))
+    rng = random.Random(seed)
+    boot: list[float] = []
+    n = len(union_reqs)
+    for _ in range(draws):
+        sampled = rng.choices(union_reqs, k=n)
+        hi_vals = [high_means[r] for r in sampled if r in high_means]
+        lo_vals = [low_means[r] for r in sampled if r in low_means]
+        if hi_vals and lo_vals:
+            boot.append((sum(hi_vals) / len(hi_vals)) - (sum(lo_vals) / len(lo_vals)))
+    boot.sort()
+    ci = [boot[int(len(boot) * 0.025)], boot[int(len(boot) * 0.975)]]
+    return {
+        "union_requirements": n,
+        "low_requirements": len(low_means),
+        "high_requirements": len(high_means),
+        "delta": point,
+        "interval": ci,
     }
 
 
@@ -383,6 +430,12 @@ def main() -> None:
         "low_syntax_1_to_3_final": paired(paired_final_by_stratum["low_syntax_1_to_3"]),
         "heavy_syntax_4_plus_r2": paired(paired_r2_by_stratum["heavy_syntax_4_plus"]),
         "heavy_syntax_4_plus_final": paired(paired_final_by_stratum["heavy_syntax_4_plus"]),
+        "heavy_minus_low_interaction_r2": _joint_interaction_bootstrap(
+            paired_r2_by_stratum["low_syntax_1_to_3"], paired_r2_by_stratum["heavy_syntax_4_plus"]
+        ),
+        "heavy_minus_low_interaction_final": _joint_interaction_bootstrap(
+            paired_final_by_stratum["low_syntax_1_to_3"], paired_final_by_stratum["heavy_syntax_4_plus"]
+        ),
     }
 
     report = {
@@ -436,6 +489,8 @@ def main() -> None:
     ci_hi_r2 = req_clustered_ci["heavy_syntax_4_plus_r2"]
     ci_hi_fin = req_clustered_ci["heavy_syntax_4_plus_final"]
     ci_lo_fin = req_clustered_ci["low_syntax_1_to_3_final"]
+    ci_int_r2 = req_clustered_ci["heavy_minus_low_interaction_r2"]
+    ci_int_fin = req_clustered_ci["heavy_minus_low_interaction_final"]
 
     md = [
         "# Offline Cross-Round Defect Evolution & Engineering Calibration Report (`split1_dev_diag`)",
@@ -476,6 +531,7 @@ def main() -> None:
         f"- All starts (`N={ci_fin['pairs']}`, `{ci_fin['requirements']}` reqs) final CSR@4: **`{ci_fin['delta']*100:+.2f} pp`**, 95% CI `[{ci_fin['interval'][0]*100:+.2f}, {ci_fin['interval'][1]*100:+.2f}]`.",
         f"- Exploratory heavy syntax (`≥4`, `N={ci_hi_r2['pairs']}`) R2 clear: `{ci_hi_r2['delta']*100:+.2f} pp` `[{ci_hi_r2['interval'][0]*100:+.2f}, {ci_hi_r2['interval'][1]*100:+.2f}]`; final: `{ci_hi_fin['delta']*100:+.2f} pp` `[{ci_hi_fin['interval'][0]*100:+.2f}, {ci_hi_fin['interval'][1]*100:+.2f}]`.",
         f"- Exploratory low syntax (`1–3`, `N={ci_lo_fin['pairs']}`) final: `{ci_lo_fin['delta']*100:+.2f} pp` `[{ci_lo_fin['interval'][0]*100:+.2f}, {ci_lo_fin['interval'][1]*100:+.2f}]`.",
+        f"- Joint requirement-clustered interaction (`heavy - low`, `{ci_int_fin['union_requirements']}` union reqs): R2 clear `{ci_int_r2['delta']*100:+.2f} pp` `[{ci_int_r2['interval'][0]*100:+.2f}, {ci_int_r2['interval'][1]*100:+.2f}]`; final `{ci_int_fin['delta']*100:+.2f} pp` `[{ci_int_fin['interval'][0]*100:+.2f}, {ci_int_fin['interval'][1]*100:+.2f}]`.",
         "- Cutoff sensitivity on final net wins (`staged_unclustered - raw_flat`): "
         + ", ".join(
             f"`≥{k}` (N={cutoff_sensitivity[f'ge_{k}']['n']}): `{cutoff_sensitivity[f'ge_{k}']['net_unclustered_minus_raw']:+d}`"
@@ -506,8 +562,8 @@ def main() -> None:
         "",
         "> **Scope & Interpretation**: Candidate-level offline re-evaluation on fixed historical `static_progress_unverified` candidates (does NOT simulate downstream rounds or prove absence of all semantic defects). Reclassified candidates satisfy: `resolved > 0`, `new_in_edits == 0` under current diagnostic identity keys, and `member_loss_in_edits == {}`.",
         "",
-        "| Source Group | Historical Rejects | Reclassified Progress (Pairs / Reqs) | Still Blocked: `new_in_edits` | Still Blocked: `member_loss` | Still Blocked: Unverified |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+        "| Source Group | Historical Rejects | Reclassified Progress (Pairs / Reqs) | Only `new_in_edits` | Only `member_loss` | Both `new` & `member_loss` | Any `member_loss` (lexical flag) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ])
     for key_name, label in (
         ("v2_h1_arms", "`v2` H1 3 arms"),
@@ -519,19 +575,22 @@ def main() -> None:
         md.append(
             f"| {label} | {s['total_historical_rejects']} | "
             f"**{s['reclassified_progress']}** ({s['reclassified_unique_model_sample_pairs']} pairs / {s['reclassified_unique_requirements']} reqs) | "
-            f"{s['still_blocked_new_in_edits']} | {s['still_blocked_member_loss']} | {s['still_blocked_unverified']} |"
+            f"{s['still_blocked_only_new_in_edits']} | {s['still_blocked_only_member_loss']} | "
+            f"{s['still_blocked_both_new_and_member_loss']} | {s['still_blocked_any_member_loss']} |"
         )
     s3 = replay_summary["primary_3source_subset"]
     s4 = replay_summary["all_4source_archived_total"]
     md.append(
         f"| **3-source subset (H1 + followup + v3)** | **{s3['total_historical_rejects']}** | "
         f"**{s3['reclassified_progress']}** ({s3['reclassified_unique_model_sample_pairs']} pairs / {s3['reclassified_unique_requirements']} reqs) | "
-        f"**{s3['still_blocked_new_in_edits']}** | **{s3['still_blocked_member_loss']}** | **{s3['still_blocked_unverified']}** |"
+        f"**{s3['still_blocked_only_new_in_edits']}** | **{s3['still_blocked_only_member_loss']}** | "
+        f"**{s3['still_blocked_both_new_and_member_loss']}** | **{s3['still_blocked_any_member_loss']}** |"
     )
     md.append(
         f"| **All 4 archived sources combined** | **{s4['total_historical_rejects']}** | "
         f"**{s4['reclassified_progress']}** ({s4['reclassified_unique_model_sample_pairs']} pairs / {s4['reclassified_unique_requirements']} reqs) | "
-        f"**{s4['still_blocked_new_in_edits']}** | **{s4['still_blocked_member_loss']}** | **{s4['still_blocked_unverified']}** |"
+        f"**{s4['still_blocked_only_new_in_edits']}** | **{s4['still_blocked_only_member_loss']}** | "
+        f"**{s4['still_blocked_both_new_and_member_loss']}** | **{s4['still_blocked_any_member_loss']}** |"
     )
 
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
