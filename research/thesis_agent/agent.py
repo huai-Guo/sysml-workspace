@@ -44,7 +44,6 @@ from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.cross_decl_repair import (
     adjudicate_cross_decl_candidate,
     build_cross_decl_guidance,
-    run_cross_decl_deterministic_probe,
 )
 from research.thesis_agent.fidelity import FidelityLedger
 from research.thesis_agent.patch_engine import apply_block_patch_plan
@@ -286,9 +285,12 @@ async def run_thesis_agent_sample(
                 truncated=init_trunc,
                 val_result=init_val,
             )
-            if cfg.enable_cross_decl_repair and not best_state.valid:
-                best_state, probes = await run_cross_decl_deterministic_probe(
-                    best_state, validator, val_lock, cfg
+            if cfg.enable_cross_decl_repair and cfg.enable_deterministic_pre_repair and not best_state.valid:
+                best_state, probes = await run_deterministic_pre_repair(
+                    snap=best_state,
+                    validator=validator,
+                    val_lock=val_lock,
+                    config=cfg,
                 )
                 pilot_calls_used += probes
             elif cfg.enable_binding_repair and not best_state.valid:

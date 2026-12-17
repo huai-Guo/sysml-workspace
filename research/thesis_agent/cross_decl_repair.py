@@ -138,7 +138,7 @@ def _propose_batched_reference_unblocks(
     return [*batched, *atomic]
 
 
-async def run_cross_decl_deterministic_probe(
+async def run_cross_decl_syntax_probe(
     snap: Any,
     validator: Any,
     val_lock: asyncio.Lock,
@@ -146,25 +146,17 @@ async def run_cross_decl_deterministic_probe(
     *,
     max_probes: int | None = None,
 ) -> tuple[Any, int]:
-    """Run strictly unique, rollback-gated Stage 1+2 deterministic cascade.
-
-    Order:
-    1. Syntax unblock probe (only when `syntax_errors > 0`; requires strict syntax drop)
-    2. Reference unblock probe (only when `syntax_errors == 0`; strict zero-new-error gate)
-    3. `binding_repair_v1` probe (only when `syntax_errors == 0` and `enable_binding_repair`)
-
-    Strictly a no-op on already-valid, truncated, or unextracted snapshots.
-    """
+    """Phase A: High-confidence localized syntax unblock (up to 2 steps within budget)."""
     from research.thesis_agent.scope_guard import (
         _validate_locked,
         build_candidate_snapshot,
-        run_binding_probe,
     )
 
     if (
         not config.enable_cross_decl_repair
         or not config.enable_deterministic_pre_repair
         or snap.valid
+        or snap.syntax_errors <= 0
         or not snap.extracted_ok
         or snap.truncated
         or not snap.source.strip()
@@ -181,9 +173,8 @@ async def run_cross_decl_deterministic_probe(
     cur_val = _snapshot_to_val_result(cur)
     ops_log: list[dict[str, Any]] = list(cur.pre_repair_ops or [])
     probes_used = 0
-
-    # Phase A: High-confidence localized syntax unblock (up to 2 steps within budget)
     syntax_steps = 0
+
     while cur.syntax_errors > 0 and probes_used < budget and syntax_steps < 2:
         proposal = propose_syntax_unblock(cur.source, cur_val)
         if not proposal:
@@ -239,7 +230,47 @@ async def run_cross_decl_deterministic_probe(
         if cur.valid:
             return cur, probes_used
 
-    # Phase B: Syntax-clean zero-new-error reference unblock probes
+    cur.pre_repair_ops = list(ops_log)
+    return cur, probes_used
+
+
+async def run_cross_decl_semantic_probe(
+    snap: Any,
+    validator: Any,
+    val_lock: asyncio.Lock,
+    config: ThesisAgentConfig,
+    *,
+    max_probes: int | None = None,
+) -> tuple[Any, int]:
+    """Phase B+C: Syntax-clean zero-new-error reference unblock + binding_repair_v1."""
+    from research.thesis_agent.scope_guard import (
+        _validate_locked,
+        build_candidate_snapshot,
+        run_binding_probe,
+    )
+
+    if (
+        not config.enable_cross_decl_repair
+        or not config.enable_deterministic_pre_repair
+        or snap.valid
+        or snap.syntax_errors > 0
+        or not snap.extracted_ok
+        or snap.truncated
+        or not snap.source.strip()
+    ):
+        return snap, 0
+
+    budget = (
+        config.max_pre_repair_pilot_probes if max_probes is None else max(0, max_probes)
+    )
+    if budget <= 0:
+        return snap, 0
+
+    cur = snap
+    cur_val = _snapshot_to_val_result(cur)
+    ops_log: list[dict[str, Any]] = list(cur.pre_repair_ops or [])
+    probes_used = 0
+
     tried_keys: set[str] = set()
     while not cur.valid and cur.syntax_errors == 0 and probes_used < budget:
         proposals = _propose_batched_reference_unblocks(cur.source, cur_val)
@@ -316,7 +347,6 @@ async def run_cross_decl_deterministic_probe(
 
     cur.pre_repair_ops = list(ops_log)
 
-    # Phase C: Existing binding_repair_v1 probe (if budget remains & syntax is clean)
     if (
         config.enable_binding_repair
         and not cur.valid
@@ -327,6 +357,29 @@ async def run_cross_decl_deterministic_probe(
         probes_used += bind_used
 
     return cur, probes_used
+
+
+async def run_cross_decl_deterministic_probe(
+    snap: Any,
+    validator: Any,
+    val_lock: asyncio.Lock,
+    config: ThesisAgentConfig,
+    *,
+    max_probes: int | None = None,
+) -> tuple[Any, int]:
+    """Run full Phase A (syntax) -> Phase B (reference) -> Phase C (binding) cascade."""
+    budget = (
+        config.max_pre_repair_pilot_probes if max_probes is None else max(0, max_probes)
+    )
+    cur, used_a = await run_cross_decl_syntax_probe(
+        snap, validator, val_lock, config, max_probes=budget
+    )
+    if cur.valid or cur.syntax_errors > 0 or used_a >= budget:
+        return cur, used_a
+    cur, used_bc = await run_cross_decl_semantic_probe(
+        cur, validator, val_lock, config, max_probes=budget - used_a
+    )
+    return cur, used_a + used_bc
 
 
 def build_cross_decl_guidance(

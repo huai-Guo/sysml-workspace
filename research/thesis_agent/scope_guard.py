@@ -755,6 +755,31 @@ async def run_deterministic_pre_repair(
                 )
                 cur.pre_repair_ops = list(ops)
 
+    # Stage 1b: High-confidence localized syntax unblock for `cross_decl_v1` BEFORE
+    # returning early on syntax errors so normal-generation and shared-start paths match.
+    if (
+        config.enable_cross_decl_repair
+        and not cur.valid
+        and cur.syntax_errors > 0
+        and probes_used < max_probes
+        and not enforce_plan
+        and authorization_plan is None
+        and original_protected_source is None
+    ):
+        from research.thesis_agent.cross_decl_repair import (
+            run_cross_decl_syntax_probe,
+        )
+
+        cur, syn_used = await run_cross_decl_syntax_probe(
+            cur,
+            validator,
+            val_lock,
+            config,
+            max_probes=max_probes - probes_used,
+        )
+        probes_used += syn_used
+        ops = list(cur.pre_repair_ops)
+
     # Stage 2: Per-package, per-library/symbol probe ONLY when syntax is clear
     if cur.valid or cur.syntax_errors > 0 or probes_used >= max_probes:
         return cur, probes_used
@@ -902,10 +927,10 @@ async def run_deterministic_pre_repair(
         and original_protected_source is None
     ):
         from research.thesis_agent.cross_decl_repair import (
-            run_cross_decl_deterministic_probe,
+            run_cross_decl_semantic_probe,
         )
 
-        cur, used = await run_cross_decl_deterministic_probe(
+        cur, used = await run_cross_decl_semantic_probe(
             cur,
             validator,
             val_lock,

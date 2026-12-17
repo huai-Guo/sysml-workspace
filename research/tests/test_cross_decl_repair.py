@@ -262,3 +262,82 @@ def test_scope_insufficient_and_semantic_conflict_rollback():
         assert rec_rb["rolled_back_for_semantics"]
 
     check_with_pilot(verify)
+
+
+def test_shared_start_and_normal_generation_parity():
+    """Shared-start (`initial_state`) and normal round-1 generation must match identically."""
+
+    async def verify(compile_source, pilot):
+        cases = [
+            (
+                "assoc_syntax",
+                """package SynP {
+                  part def A;
+                  assoc def Link { end x : A; end y : A; }
+                }""",
+            ),
+            (
+                "datatype_syntax",
+                """package DtP {
+                  datatype def Label;
+                }""",
+            ),
+            (
+                "parallel_syntax",
+                """package StateP {
+                  parallel state s {
+                    state a;
+                    state b;
+                  }
+                }""",
+            ),
+            (
+                "sibling_import",
+                """package Lib { part def Gear; }
+                package App { part def Drive { part g : Gear; } }""",
+            ),
+        ]
+        cfg = replace(
+            ThesisAgentConfig.from_ablation("cross_decl_v1"),
+            max_llm_calls=1,
+            enable_semantic_polish=False,
+        )
+        for name, src in cases:
+            sample = {
+                "sample_id": f"parity_{name}",
+                "input": {"requirement_prompt": f"Define {name}."},
+            }
+            shared = await run_thesis_agent_sample(
+                sample=sample,
+                ref_model=None,
+                model="offline",
+                client=None,
+                validator=pilot,
+                val_lock=asyncio.Lock(),
+                initial_state={"source": src, "requests_used": 1},
+                config=cfg,
+            )
+            normal = await run_thesis_agent_sample(
+                sample=sample,
+                ref_model=None,
+                model="offline",
+                client=ScriptedMockLLMClient([{"content": f"```sysml\n{src}\n```"}]),
+                validator=pilot,
+                val_lock=asyncio.Lock(),
+                config=cfg,
+            )
+            assert shared["valid"] is True and normal["valid"] is True
+            assert (
+                shared["agent_audit"]["final_source_sha256"]
+                == normal["agent_audit"]["final_source_sha256"]
+            )
+            assert (
+                shared["agent_audit"]["pilot_calls_used"]
+                == normal["agent_audit"]["pilot_calls_used"]
+            )
+            assert (
+                shared["agent_audit"]["round_audits"][0]["pre_repair_ops"]
+                == normal["agent_audit"]["round_audits"][0]["pre_repair_ops"]
+            )
+
+    check_with_pilot(verify)
