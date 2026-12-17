@@ -13,6 +13,7 @@ from research.tests.test_fidelity import check_with_pilot
 from research.thesis_agent.semantic_checks import (
     compare_semantic_reports,
     evaluate_semantic_specs,
+    extract_semantic_specs,
 )
 
 
@@ -376,5 +377,95 @@ def test_renaming_nesting_shadowing_order_and_preexisting_diff():
 
         diff_fixed = compare_semantic_reports(rep_shift, rep_qual)
         assert diff_fixed["newly_satisfied"] == ["nested_scope"]
+
+    check_with_pilot(verify)
+
+
+def test_nl_extract_semantic_specs_and_succession_flow_compatibility():
+    async def verify(compile_source, pilot):
+        # 1. Pure-NL extraction across all 6 families without manual semantic_specs
+        prompt = (
+            "Concrete instances l and p instantiate Logical and Physical, with physical "
+            "instance p internally binding the logical component of l to its local assembly element, "
+            "supplemented by a direct allocation from l.component to p.assembly.element. "
+            "B routes a sequential flow from x.p to a1.aa.receiver, performs actions a1 and a2. "
+            "Define a reusable requirement type named MassReq with a required constraint stating "
+            "that mass must be less than or equal to massLimit. "
+            "Instance a has an exact multiplicity of 1, instance b ranges from 0 to 2. "
+            "Calculation Increment invokes operation incr. "
+            "Model consumerBehavior performing subscribe then delivery. "
+            "S1 transitions to S2 when triggered by signal s of Sig."
+        )
+        specs = extract_semantic_specs(prompt)
+        fams = {s["family"] for s in specs}
+        assert fams == {
+            "relation",
+            "constraint",
+            "multiplicity",
+            "invocation",
+            "ordering",
+            "transition",
+        }
+        ids = {s["id"] for s in specs}
+        assert "rel:bind:p:l.component=assembly.element" in ids
+        assert "rel:alloc:*:l.component->p.assembly.element" in ids
+        assert "rel:flow:B:x.p->a1.aa.receiver" in ids
+        assert "cst:require:MassReq:mass<=massLimit" in ids
+        assert "mult:a:1..1" in ids
+        assert "mult:b:0..2" in ids
+        assert "inv:Increment:incr" in ids
+        assert "inv:B:a1" in ids and "inv:B:a2" in ids
+        assert "ord:consumerBehavior:subscribe->delivery" in ids
+        assert "tr:S1->S2:Sig" in ids
+
+        # Prose-only sentence must NOT produce spurious specs
+        prose_only = (
+            "The user performs sending the command while the vehicle performs power provision "
+            "and the first branch performs the monitoring action followed by a publishing loop."
+        )
+        assert extract_semantic_specs(prose_only) == []
+
+        # 2. SuccessionFlowUsage is a valid refinement of FlowUsage (zero false positive!)
+        flow_prompt = "B routes a sequential flow from x.p to a1.aa.receiver."
+        flow_specs = extract_semantic_specs(flow_prompt)
+        assert len(flow_specs) == 1
+        succ_flow_model = """package SeqFlowLab {
+          item def S;
+          port def P { out item s : S; }
+          port def C { port p : P; }
+          part def B {
+            port x : C;
+            action a1 {
+              action aa { in item receiver : S; }
+            }
+            succession flow from x.p.s to a1.aa.receiver;
+          }
+        }"""
+        rep_succ = evaluate_semantic_specs(
+            flow_specs, await compile_source(succ_flow_model)
+        )
+        assert rep_succ["counts"] == {"satisfied": 1, "conflict": 0, "unknown": 0}
+
+        # Plain connection replacing sequential flow STILL conflicts
+        port_flow_prompt = "B routes a sequential flow from x.p to y.q."
+        port_flow_specs = extract_semantic_specs(port_flow_prompt)
+        assert len(port_flow_specs) == 1
+        conn_model = """package ConnFlowLab {
+          item def S;
+          port def OutP { out item s : S; }
+          port def InP { in item s : S; }
+          part def Src { port p : OutP; }
+          part def Dst { port q : InP; }
+          part def B {
+            part x : Src;
+            part y : Dst;
+            connect x.p to y.q;
+          }
+        }"""
+        rep_conn = evaluate_semantic_specs(
+            port_flow_specs, await compile_source(conn_model)
+        )
+        assert rep_conn["results"][0]["status"] == "conflict"
+        assert rep_conn["results"][0]["reason"] == "connection_replaces_flow"
 
     check_with_pilot(verify)

@@ -18,7 +18,291 @@ from research.thesis_agent.dependencies import (
     trace_limits,
 )
 from research.thesis_agent.fidelity_graph import COVERAGE, _tokens, project
-from research.thesis_agent.structural_evidence import _parse_multiplicity, _source_text
+from research.thesis_agent.structural_evidence import (
+    _OP_MAP,
+    _RE_INEQUALITY,
+    _parse_multiplicity,
+    _source_text,
+)
+
+# Strictly grammatical English stopwords (articles, prepositions, auxiliaries,
+# quantifiers, and generic prose adjectives — never domain/SysML feature names
+# like `component`, `element`, `mass`, `vehicle`, `engine`, or `count`).
+_GRAMMAR_STOPWORDS = {
+    "an", "and", "another", "any", "are", "as", "at", "be", "both", "by",
+    "can", "could", "each", "either", "every", "false", "first", "for",
+    "from", "has", "have", "in", "into", "is", "it", "its", "may", "must",
+    "neither", "no", "none", "not", "null", "of", "on", "one", "only", "or",
+    "other", "same", "second", "shall", "should", "some", "such", "that",
+    "the", "their", "then", "there", "these", "third", "this", "those",
+    "three", "to", "true", "two", "four", "five", "six", "seven", "eight",
+    "nine", "ten", "zero", "using", "via", "when", "where", "which", "while",
+    "who", "whose", "will", "with", "within", "without", "would", "also",
+    "well", "own", "owned", "new", "all",
+    # Generic English modifiers that cannot stand alone as a SysML identifier
+    "abstract", "analytical", "arbitrary", "baseline", "behavioral",
+    "bidirectional", "bounded", "concrete", "concurrent", "conjugated",
+    "constant", "continuous", "corresponding", "default", "derived",
+    "direct", "directional", "dynamic", "exact", "explicit", "external",
+    "final", "formal", "functional", "general", "generic", "individual",
+    "initial", "internal", "local", "logical", "matching", "mating",
+    "maximum", "minimum", "multiple", "named", "nested", "operational",
+    "optional", "overall", "parallel", "physical", "private", "protected",
+    "public", "readonly", "reusable", "reversed", "sequential", "simple",
+    "single", "specific", "standalone", "standard", "static", "strict",
+    "structural", "typed", "unbounded", "unidirectional", "unique",
+}
+# Additional prose meta-nouns and article "a" rejected only in unprefixed slots
+# (allowed when preceded by an explicit keyword like `instance a` or inside a
+# dotted path like `l.component` or `f.a`).
+_FREE_ONLY_STOPWORDS = {
+    "action", "actions", "activity", "analysis", "assembly", "attribute",
+    "attributes", "behavior", "behaviors", "block", "blocks", "branch",
+    "branches", "calc", "calculation", "calculations", "component",
+    "components", "concern", "concerns", "connection", "connections",
+    "connector", "connectors", "constraint", "constraints", "context", "data",
+    "definition", "definitions", "domain", "element", "elements", "end",
+    "ends", "entity", "entities", "event", "events", "feature", "features",
+    "file", "flow", "flows", "group", "in", "inout", "input", "inputs",
+    "instance", "instances", "interface", "interfaces", "item", "items",
+    "kind", "limit", "link", "links", "machine", "machines", "member",
+    "members", "message", "messages", "metadata", "method", "model", "module",
+    "namespace", "node", "nodes", "objective", "occurrence", "occurrences",
+    "operation", "operations", "out", "output", "outputs", "package",
+    "packages", "parameter", "parameters", "parent", "part", "parts", "path",
+    "plan", "port", "ports", "process", "property", "properties", "quantity",
+    "quantities", "reference", "references", "relation", "relations",
+    "rendering", "requirement", "requirements", "result", "results", "role",
+    "roles", "rule", "rules", "scope", "sequence", "signal", "signals",
+    "snapshot", "source", "specification", "state", "states", "step", "steps",
+    "study", "sub", "subject", "subsystem", "system", "target", "threshold",
+    "time", "timeslice", "transition", "transitions", "trigger", "triggers",
+    "type", "types", "unit", "units", "usage", "usages", "value", "values",
+    "variant", "view", "viewpoint", "workflow",
+}
+_UNIT_ALIAS = {
+    "kg": "kg",
+    "kilogram": "kg",
+    "kilograms": "kg",
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "mm": "mm",
+    "millimeter": "mm",
+    "millimeters": "mm",
+    "m": "m",
+    "meter": "m",
+    "meters": "m",
+    "s": "s",
+    "sec": "s",
+    "second": "s",
+    "seconds": "s",
+    "km": "km",
+    "lb": "lb",
+    "pounds": "lb",
+    "mph": "mph",
+    "mpg": "mpg",
+    "hp": "hp",
+}
+_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_PATH_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
+_ID = r"[A-Za-z_][A-Za-z0-9_]*"
+_PTH = rf"{_ID}(?:\.{_ID})*"
+_NLP_OP_MAP = {
+    **_OP_MAP,
+    "<=": "<=",
+    ">=": ">=",
+    "==": "==",
+    "!=": "!=",
+    "<": "<",
+    ">": ">",
+    "less than or equal to": "<=",
+    "greater than or equal to": ">=",
+    "strictly less than": "<",
+    "strictly greater than": ">",
+    "at most": "<=",
+    "at least": ">=",
+    "less than": "<",
+    "greater than": ">",
+    "below": "<",
+    "above": ">",
+    "equals": "==",
+    "equal to": "==",
+}
+_NLP_OP_PAT = (
+    r"<=|>=|==|!=|<|>|"
+    r"less\s+than\s+or\s+equal\s+to|greater\s+than\s+or\s+equal\s+to|"
+    r"strictly\s+less\s+than|strictly\s+greater\s+than|"
+    r"at\s+most|at\s+least|less\s+than|greater\s+than|"
+    r"below|above|equal\s+to|equals"
+)
+_CLAUSE = r"(?:[^.;]|\.[A-Za-z_])"
+_RE_SCOPED_INEQ = re.compile(
+    rf"\bIn\s+(?P<owner>{_ID}),\s+{_RE_INEQUALITY.pattern}"
+    rf"(?:\s+(?P<unit>[A-Za-z_][\w:]*)|\s*\[(?P<bracket>[A-Za-z_][\w:]*)\])?",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_REQ_CONSTRAINT = re.compile(
+    rf"\brequirement(?:\s+type)?\s+(?:named\s+)?(?P<owner>{_ID})\b{_CLAUSE}{{0,200}}?"
+    rf"\brequired\s+constraint\s+stating\s+that\s+(?:the\s+)?(?:attribute\s+)?(?P<left>{_ID})\s+"
+    rf"(?:must|shall)\s+(?:be\s+|remain\s+)?(?P<op>{_NLP_OP_PAT})\s+"
+    rf"(?P<right>{_NUMBER}|{_ID})"
+    rf"(?:\s+(?P<unit>[A-Za-z_][\w:]*)|\s*\[(?P<bracket>[A-Za-z_][\w:]*)\])?",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_ASSERT_CONSTRAINT = re.compile(
+    rf"\b(?:item|part|component|block|constraint)(?:\s+type)?\s+(?:named\s+)?(?P<owner>{_ID})\b"
+    rf"{_CLAUSE}{{0,200}}?\b(?:enforces?\s+an?\s+asserted\s+constraint|asserts?\s+constraint)"
+    rf"(?:{_CLAUSE}{{0,80}}?\.\s+That\s+constraint)?{_CLAUSE}{{0,140}}?"
+    rf"(?:specifying|requiring|stating)\s+that\s+(?:the\s+)?(?:attribute\s+)?(?P<left>{_ID})"
+    rf"(?:\s+of\s+(?:the\s+)?\w+)?\s+(?:must|shall)\s+(?:be\s+|remain\s+)?(?P<op>{_NLP_OP_PAT})\s+"
+    rf"(?P<right>{_NUMBER}|{_ID})"
+    rf"(?:\s+(?P<unit>[A-Za-z_][\w:]*)|\s*\[(?P<bracket>[A-Za-z_][\w:]*)\])?",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_FLOW_FROM_TO = re.compile(
+    rf"(?:\b(?P<scope>{_ID})\s+(?:routes|establishes|defines)\s+(?:an?\s+)?)?"
+    rf"(?:(?:sequential|data|item|signal|continuous|unidirectional|direct|internal|explicit)\s+)*"
+    rf"flow(?:s|ing)?\s+(?:(?:of\s+{_ID}\s+|transfers?\s+(?:items?\s+)?|routes?\s+[\w,\s]{{0,60}}?\s+))?"
+    rf"from\s+(?P<a>{_PTH})\s+(?:directly\s+)?(?:to|into)\s+(?P<b>{_PTH})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_FLOW_ROUTING = re.compile(
+    rf"\brouting\s+[A-Za-z0-9_,\s]{{1,70}}?\s+from\s+(?P<a>{_PTH})\s+(?:directly\s+)?to\s+(?P<b>{_PTH})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_FLOW_TRANSFER = re.compile(
+    rf"\bflow(?:s)?\s+transfer(?:s|ring)?\s+(?P<a>{_PTH})\s+(?:directly\s+)?(?:to|into)\s+"
+    rf"(?:(?:input|output|port|parameter)\s+(?P<fb>{_ID})\s+of\s+(?:(?:action|part|component|block|state)\s+)?(?P<ob>{_ID})|(?P<b>{_PTH}))"
+    rf"(?:\s+and\s+(?P<a2>{_PTH})\s+(?:directly\s+)?(?:to|into)\s+"
+    rf"(?:(?:input|output|port|parameter)\s+(?P<fb2>{_ID})\s+of\s+(?:(?:action|part|component|block|state)\s+)?(?P<ob2>{_ID})|(?P<b2>{_PTH})))?\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_CONNECT_TO = re.compile(
+    rf"\bconnect(?:s|ing)?\s+(?P<a>{_PTH})\s+(?:directly\s+)?to\s+(?P<b>{_PTH})"
+    rf"(?:\s+using\s+an?\s+(?P<iface>interface)\b)?",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_CONNECT_PORTS_ON = re.compile(
+    rf"(?:\b(?P<iface>interface)\s+(?:connector\s+{_ID}\s+(?:of\s+type\s+{_ID}\s+)?)?links?|"
+    rf"\blinks?\s+from)\s+port\s+(?P<pa>{_ID})\s+on\s+(?P<oa>{_ID})\s+(?:directly\s+)?to\s+"
+    rf"port\s+(?P<pb>{_ID})\s+on\s+(?P<ob>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_CONNECT_BETWEEN = re.compile(
+    rf"\b(?:structural\s+)?connection(?:\s+and\s+an?\s+\w+\s+binding)?\s+between\s+"
+    rf"(?P<a>{_PTH})\s+and\s+(?P<b>{_PTH})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_ALLOC_TO = re.compile(
+    rf"(?:\bIn\s+(?P<scope>{_ID}),\s+)?"
+    rf"\b(?:allocat(?:e|es|ing)|direct\s+allocation\s+from)\s+(?P<a>{_PTH})\s+to\s+(?P<b>{_PTH})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_BIND_TO = re.compile(
+    rf"(?:\bIn\s+(?P<scope>{_ID}),\s+)?"
+    rf"(?:\bbind(?:s|ing)?\s+(?P<a>{_PTH})\s+(?:directly\s+)?(?:to|with|=)\s+(?P<b>{_PTH})\b|"
+    rf"\b(?:equivalence\s+)?binding\s+between\s+(?P<a2>{_PTH})\s+and\s+(?P<b2>{_PTH})\b)",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_INTERNAL_BIND = re.compile(
+    rf"\b(?P<scope>{_ID})\s+internally\s+binding\s+(?:the\s+)?(?:[a-z]+\s+)?"
+    rf"(?P<fa>{_ID})\s+of\s+(?P<oa>{_ID})\s+to\s+(?:its\s+)?(?:local\s+)?"
+    rf"(?P<ob>{_ID})\s+(?P<fb>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_EXACT = re.compile(
+    rf"\b(?:instance|part|attribute|port|item|component|feature|sub-?part)\s+(?P<feat>{_ID})"
+    rf"(?:\s+of\s+(?:type\s+)?{_ID})?\s+(?:has\s+an?\s+exact\s+multiplicity\s+of|holds\s+exactly)\s+(?P<n>\d+)\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_RANGE = re.compile(
+    rf"\b(?:instance|part|attribute|port|item|component|feature|sub-?part|rendering|abstract)\s+(?P<feat>{_ID})"
+    rf"(?:\s+of\s+(?:type\s+)?{_ID})?\s*"
+    rf"(?:(?:ranges\s+from|with\s+multiplicity)\s+(?P<lo>\d+)\s+(?:to|\.\.)\s+(?P<hi>\d+|\*)|"
+    rf"\(\s*(?:multiplicity\s+)?(?P<lo2>\d+)\s+(?:to|\.\.)\s+(?P<hi2>\d+|\*)\s*\))",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_PAIR_PAREN = re.compile(
+    rf"\b(?:subcollections?|parts?|attributes?|ports?|items?|features?)\s+"
+    rf"(?P<f1>{_ID})\s+and\s+(?P<f2>{_ID})\s*\(\s*(?:multiplicity\s+)?(?P<lo>\d+)\s+(?:to|\.\.)\s+(?P<hi>\d+|\*)\s*\)",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_UNBOUNDED = re.compile(
+    rf"\b(?:instance|part|attribute|port|item|component|feature)\s+(?P<feat>{_ID})"
+    rf"(?:\s+of\s+(?:type\s+)?{_ID})?\s+"
+    rf"(?:(?:requires|holds)\s+at\s+least\s+(?P<lo>\d+)\s+(?:units\s+)?with\s+no\s+upper\s+bound|"
+    rf"(?P<any>allows\s+any\s+arbitrary\s+count))\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_ZERO_OR_MORE_OWNER = re.compile(
+    rf"\b(?:requirement|calc(?:ulation)?|part|component|view)(?:\s+type)?\s+(?P<scope>{_ID})\b(?P<body>[^.]+)",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_ZERO_OR_MORE_ITEM = re.compile(
+    rf"\b(?:assumes|requires|frames|nests|accepts)\s+(?:an?\s+unbounded\s+multiplicity\s+of\s+)?"
+    rf"zero\s+or\s+more\s+(?:instances\s+of\s+)?"
+    rf"(?:constraint|concern|sub-?views?|component\s+mass\s+values\s+in|part|attribute|item)\s+(?P<feat>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_MULT_BRACKET_SCOPED = re.compile(
+    rf"\b(?P<feat>{_ID})\s*\[\s*(?P<lo>\d+|\*)\s*(?:\.\.\s*(?P<hi>\d+|\*))?\s*\]",
+    re.ASCII,
+)
+_RE_INVOKE_LIST = re.compile(
+    rf"\b(?P<scope>{_ID})(?:\s+of\s+type\s+{_ID})?\s+"
+    rf"(?:(?:routes|includes|contains|holds|defines|targets|evaluates){_CLAUSE}{{0,120}}?(?:,\s+|\s+and\s+))?"
+    rf"(?:performs?|executes?|invokes?|calls?)\s+"
+    rf"(?:the\s+)?(?:nested\s+)?(?:continuous\s+state-space\s+dynamics\s+)?"
+    rf"(?:actions?|calcs?|calculations?|operations?|study)\s+"
+    rf"(?P<c1>{_ID})(?:\s*\([^)]*\))?(?:\s+and\s+(?P<c2>{_ID}))?\b",
+    re.ASCII,
+)
+_RE_INVOKE_DIRECT = re.compile(
+    rf"\b(?:(?:calculation|calc|analysis|verification|component|part|context|action)\s+(?:instance\s+)?)?"
+    rf"(?P<scope>{_ID})(?:\s+assembly)?\s+(?:invokes|executes)\s+(?P<callee>{_ID})\b",
+    re.ASCII,
+)
+_RE_INVOKE_IN = re.compile(
+    rf"\bIn\s+(?P<scope>{_ID}),\s+(?:must\s+|shall\s+)?(?:invoke|call|perform)\s+"
+    rf"(?:action\s+|calc\s+)?(?P<callee>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_ORDER_PERFORM = re.compile(
+    rf"\b(?P<scope>{_ID})\s+(?:performing|executing)\s+(?P<a1>{_ID})\s+(?:then|followed\s+by)\s+(?P<a2>{_ID})\b",
+    re.ASCII,
+)
+_RE_ORDER_IN = re.compile(
+    rf"\bIn\s+(?P<scope>{_ID}),\s+first\s+(?P<a1>{_ID})\s+(?:then|followed\s+by)\s+(?P<a2>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_ORDER_SEQ = re.compile(
+    rf"\b(?:component|part|action|block|workflow)\s+(?P<scope>{_ID})\b{_CLAUSE}{{0,200}}?"
+    rf"\benforces?\s+(?:temporal\s+)?sequencing\s+from\s+(?P<a1>{_ID})\s+to\s+(?P<a2>{_ID})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_TRANS_TRIGGER = re.compile(
+    rf"\b(?P<src>{_ID})\s+transitions?\s+to\s+(?P<dst>{_ID})\s+when\s+triggered\s+by\s+"
+    rf"(?:signal\s+{_ID}\s+of\s+)?(?P<trig>{_ID})\b",
+    re.ASCII,
+)
+_RE_TRANS_FROM_UPON = re.compile(
+    rf"\btransition(?:ing|s)?\s+from\s+(?P<src>{_PTH})\s+(?:upon|on)\s+(?:an?\s+)?"
+    rf"(?P<trig>{_ID})\s+trigger\s+to\s+(?P<dst>{_PTH})\b",
+    re.ASCII,
+)
+_RE_TRANS_MOVES = re.compile(
+    rf"\btransition\s+{_ID}\s+moves?\s+from\s+(?P<src>{_PTH})\s+to\s+(?P<dst>{_PTH})\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_TRANS_FROM_TO_STATE = re.compile(
+    rf"\btriggers?\s+a\s+transition\s+from\s+(?P<src>{_ID})\s+to\s+(?:the\s+)?(?P<dst>{_ID})\s+state\b",
+    re.ASCII | re.IGNORECASE,
+)
+_RE_TRANS_LINKS = re.compile(
+    rf"\b(?:composite\s+)?state\s+(?P<scope>{_ID})\s+links?\s+(?P<src>{_PTH})\s+to\s+(?P<dst>{_PTH})\s+via\s+transition\b",
+    re.ASCII | re.IGNORECASE,
+)
 
 _RELATION_KINDS = {
     "BindingConnectorAsUsage",
@@ -27,6 +311,14 @@ _RELATION_KINDS = {
     "SuccessionFlowUsage",
     "ConnectionUsage",
     "InterfaceUsage",
+}
+_COMPATIBLE_RELATION_KINDS: dict[str, set[str]] = {
+    "BindingConnectorAsUsage": {"BindingConnectorAsUsage"},
+    "AllocationUsage": {"AllocationUsage"},
+    "FlowUsage": {"FlowUsage", "SuccessionFlowUsage"},
+    "SuccessionFlowUsage": {"SuccessionFlowUsage"},
+    "ConnectionUsage": {"ConnectionUsage", "InterfaceUsage"},
+    "InterfaceUsage": {"InterfaceUsage"},
 }
 _DIRECTED_RELATIONS = {"AllocationUsage", "FlowUsage", "SuccessionFlowUsage"}
 _INVOCATION_KINDS = {
@@ -162,20 +454,26 @@ def _check_relation(
     facts: Any,
 ) -> dict[str, Any]:
     spec_id = spec["id"]
-    scope_name = spec["scope"]
+    scope_name = spec.get("scope")
     expected_kind = spec["kind"]
     a, b = spec["endpoints"]
     directed = spec.get("directed", expected_kind in _DIRECTED_RELATIONS)
 
-    owner = _resolve_unique_scope(graph["entities"], scope_name)
-    if owner is None:
-        return _verdict(spec_id, "relation", "unknown", "ambiguous_or_missing_scope")
-    owner_q = owner["qualified_name"]
+    owner_q: str | None = None
+    if scope_name is not None:
+        owner = _resolve_unique_scope(graph["entities"], scope_name)
+        if owner is None:
+            return _verdict(
+                spec_id, "relation", "unknown", "ambiguous_or_missing_scope"
+            )
+        owner_q = owner["qualified_name"]
     flow_items = _flow_item_leaves(graph)
 
     scoped_links: list[dict[str, Any]] = []
     for (kind, row_owner, name), entries in facts.rows.items():
-        if kind not in _RELATION_KINDS or row_owner != owner_q:
+        if kind not in _RELATION_KINDS:
+            continue
+        if owner_q is not None and row_owner != owner_q:
             continue
         for ends, line in entries:
             alt_ends = [ends]
@@ -185,7 +483,15 @@ def _check_relation(
             ):
                 s_item, t_item = flow_items[(kind, line)]
                 if len(ends) == 2:
-                    alt_ends.append(((*ends[0], s_item), (*ends[1], t_item)))
+                    s_full = (*ends[0], s_item)
+                    t_full = (*ends[1], t_item)
+                    alt_ends.extend(
+                        [
+                            (s_full, ends[1]),
+                            (ends[0], t_full),
+                            (s_full, t_full),
+                        ]
+                    )
             scoped_links.append(
                 {
                     "kind": kind,
@@ -205,13 +511,14 @@ def _check_relation(
             bwd_hit = bwd_hit or r
         return fwd_hit, bwd_hit
 
-    # 1. Look for exact kind + endpoint + direction match
+    # 1. Look for compatible kind + endpoint + direction match
+    accepted_kinds = _COMPATIBLE_RELATION_KINDS.get(expected_kind, {expected_kind})
     exact_hits = []
     reversed_same_kind = []
     wrong_kind_hits = []
     for link in scoped_links:
         view = {k: v for k, v in link.items() if k != "alt_ends"}
-        if link["kind"] == expected_kind:
+        if link["kind"] in accepted_kinds:
             fwd, bwd = _matches_any(link, is_directed=directed)
             if fwd:
                 exact_hits.append(view)
@@ -408,17 +715,26 @@ def _check_multiplicity(
     graph: dict[str, Any],
 ) -> dict[str, Any]:
     spec_id = spec["id"]
-    owner = _resolve_unique_scope(graph["entities"], spec["scope"])
-    if owner is None:
-        return _verdict(
-            spec_id, "multiplicity", "unknown", "ambiguous_or_missing_scope"
-        )
+    scope_name = spec.get("scope")
     expected_bounds = tuple(spec["bounds"])
-    children = [
-        e
-        for e in graph["entities"]
-        if e.get("owner_id") == owner["id"] and e.get("name") == spec["feature"]
-    ]
+    if scope_name is not None:
+        owner = _resolve_unique_scope(graph["entities"], scope_name)
+        if owner is None:
+            return _verdict(
+                spec_id, "multiplicity", "unknown", "ambiguous_or_missing_scope"
+            )
+        children = [
+            e
+            for e in graph["entities"]
+            if e.get("owner_id") == owner["id"] and e.get("name") == spec["feature"]
+        ]
+    else:
+        children = [
+            e
+            for e in graph["entities"]
+            if e.get("name") == spec["feature"]
+            and e["kind"].endswith("Usage")
+        ]
     if len(children) != 1:
         return _verdict(
             spec_id, "multiplicity", "unknown", "ambiguous_or_missing_feature"
@@ -665,9 +981,15 @@ def _check_transition(
     graph: dict[str, Any],
 ) -> dict[str, Any]:
     spec_id = spec["id"]
-    owner = _resolve_unique_scope(graph["entities"], spec["scope"])
-    if owner is None:
-        return _verdict(spec_id, "transition", "unknown", "ambiguous_or_missing_scope")
+    scope_name = spec.get("scope")
+    owner_id: str | None = None
+    if scope_name is not None:
+        owner = _resolve_unique_scope(graph["entities"], scope_name)
+        if owner is None:
+            return _verdict(
+                spec_id, "transition", "unknown", "ambiguous_or_missing_scope"
+            )
+        owner_id = owner["id"]
     src_state = spec["source_state"]
     tgt_state = spec["target_state"]
     expected_trigger = spec.get("trigger")
@@ -682,7 +1004,7 @@ def _check_transition(
         if rel["kind"] != "TransitionUsage":
             continue
         sem = entities.get(rel.get("semantic_id"), {})
-        if sem.get("owner_id") != owner["id"]:
+        if owner_id is not None and sem.get("owner_id") != owner_id:
             continue
         s_ent = entities.get((rel.get("source") or {}).get("id"), {})
         t_ent = entities.get((rel.get("target") or {}).get("id"), {})
@@ -740,6 +1062,524 @@ def _check_transition(
             )
 
     return _verdict(spec_id, "transition", "unknown", "no_matching_transition_witness")
+
+
+def _is_declared_ident(tok: str | None) -> bool:
+    """Identifier appearing in an explicitly keyword-introduced slot (allows `a`, `component`, etc.)."""
+    if not tok or not _IDENT_RE.fullmatch(tok):
+        return False
+    return tok.lower() not in _GRAMMAR_STOPWORDS
+
+
+def _is_code_ident(tok: str | None) -> bool:
+    """Identifier appearing in an unprefixed slot (rejects prose meta-nouns and lowercase article `a`)."""
+    if not tok or tok == "a" or not _IDENT_RE.fullmatch(tok):
+        return False
+    low = tok.lower()
+    return low not in _GRAMMAR_STOPWORDS and low not in _FREE_ONLY_STOPWORDS
+
+
+def _is_code_path(tok: str | None) -> bool:
+    if not tok or not _PATH_RE.fullmatch(tok):
+        return False
+    parts = tok.split(".")
+    if len(parts) == 1:
+        return _is_code_ident(parts[0])
+    # Dotted path: every segment must be a declared ident (e.g. `l.component`, `f.a`, `p.assembly.element`)
+    return all(_is_declared_ident(p) for p in parts)
+
+
+def _normalize_unit(raw_unit: str | None) -> str | None:
+    if not raw_unit:
+        return None
+    mapped = _UNIT_ALIAS.get(raw_unit.lower())
+    if mapped is not None:
+        return mapped
+    if re.fullmatch(r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*", raw_unit):
+        low = raw_unit.lower()
+        if low not in _GRAMMAR_STOPWORDS and low not in _FREE_ONLY_STOPWORDS:
+            return raw_unit
+    return None
+
+
+def extract_semantic_specs(requirement_prompt: str) -> list[dict[str, Any]]:
+    """Deterministically extract structured semantic specs from natural-language text.
+
+    Depends strictly on `requirement_prompt` (never inspects candidate or reference
+    models, sample IDs, or model names). Conservative identifier filtering prevents
+    English prose words from becoming false specifications.
+    """
+    text = (requirement_prompt or "").strip()
+    if not text:
+        return []
+
+    specs: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _add(spec: dict[str, Any]) -> None:
+        sid = spec["id"]
+        if sid not in seen:
+            seen.add(sid)
+            specs.append(spec)
+
+    # 1. Relations: internal binding, explicit bind, allocate, flow, interface/connect
+    for m in _RE_INTERNAL_BIND.finditer(text):
+        scope, oa, fa, ob, fb = (
+            m.group("scope"),
+            m.group("oa"),
+            m.group("fa"),
+            m.group("ob"),
+            m.group("fb"),
+        )
+        if (
+            _is_code_ident(scope)
+            and _is_declared_ident(oa)
+            and _is_declared_ident(fa)
+            and _is_declared_ident(ob)
+            and _is_declared_ident(fb)
+        ):
+            a, b = f"{oa}.{fa}", f"{ob}.{fb}"
+            _add(
+                {
+                    "id": f"rel:bind:{scope}:{a}={b}",
+                    "family": "relation",
+                    "scope": scope,
+                    "kind": "BindingConnectorAsUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_BIND_TO.finditer(text):
+        scope = m.group("scope")
+        a = m.group("a") or m.group("a2")
+        b = m.group("b") or m.group("b2")
+        if scope and not _is_code_ident(scope):
+            scope = None
+        if _is_code_path(a) and _is_code_path(b) and a != b and ("." in a or "." in b):
+            _add(
+                {
+                    "id": f"rel:bind:{scope or '*'}:{a}={b}",
+                    "family": "relation",
+                    "scope": scope,
+                    "kind": "BindingConnectorAsUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_ALLOC_TO.finditer(text):
+        scope, a, b = m.group("scope"), m.group("a"), m.group("b")
+        if scope and not _is_code_ident(scope):
+            scope = None
+        if _is_code_path(a) and _is_code_path(b) and a != b:
+            _add(
+                {
+                    "id": f"rel:alloc:{scope or '*'}:{a}->{b}",
+                    "family": "relation",
+                    "scope": scope,
+                    "kind": "AllocationUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_FLOW_FROM_TO.finditer(text):
+        scope, a, b = m.group("scope"), m.group("a"), m.group("b")
+        if scope and not _is_code_ident(scope):
+            scope = None
+        if _is_code_path(a) and _is_code_path(b) and a != b and ("." in a or "." in b):
+            _add(
+                {
+                    "id": f"rel:flow:{scope or '*'}:{a}->{b}",
+                    "family": "relation",
+                    "scope": scope,
+                    "kind": "FlowUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_FLOW_ROUTING.finditer(text):
+        a, b = m.group("a"), m.group("b")
+        if _is_code_path(a) and _is_code_path(b) and a != b and ("." in a or "." in b):
+            _add(
+                {
+                    "id": f"rel:flow:*:{a}->{b}",
+                    "family": "relation",
+                    "scope": None,
+                    "kind": "FlowUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_FLOW_TRANSFER.finditer(text):
+        pairs = [
+            (
+                m.group("a"),
+                (
+                    f"{m.group('ob')}.{m.group('fb')}"
+                    if m.group("ob") and m.group("fb")
+                    else m.group("b")
+                ),
+            )
+        ]
+        if m.group("a2"):
+            pairs.append(
+                (
+                    m.group("a2"),
+                    (
+                        f"{m.group('ob2')}.{m.group('fb2')}"
+                        if m.group("ob2") and m.group("fb2")
+                        else m.group("b2")
+                    ),
+                )
+            )
+        for a, b in pairs:
+            if (
+                _is_code_path(a)
+                and _is_code_path(b)
+                and a != b
+                and ("." in a or "." in b)
+            ):
+                _add(
+                    {
+                        "id": f"rel:flow:*:{a}->{b}",
+                        "family": "relation",
+                        "scope": None,
+                        "kind": "FlowUsage",
+                        "endpoints": (a, b),
+                    }
+                )
+
+    for m in _RE_CONNECT_TO.finditer(text):
+        a, b, iface = m.group("a"), m.group("b"), m.group("iface")
+        if _is_code_path(a) and _is_code_path(b) and a != b and ("." in a or "." in b):
+            kind = "InterfaceUsage" if iface else "ConnectionUsage"
+            _add(
+                {
+                    "id": f"rel:{kind.lower()}:*:{a}-{b}",
+                    "family": "relation",
+                    "scope": None,
+                    "kind": kind,
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_CONNECT_PORTS_ON.finditer(text):
+        oa, pa, ob, pb = m.group("oa"), m.group("pa"), m.group("ob"), m.group("pb")
+        if all(_is_declared_ident(x) for x in (oa, pa, ob, pb)):
+            a, b = f"{oa}.{pa}", f"{ob}.{pb}"
+            kind = "InterfaceUsage" if m.group("iface") else "ConnectionUsage"
+            _add(
+                {
+                    "id": f"rel:{kind.lower()}:*:{a}-{b}",
+                    "family": "relation",
+                    "scope": None,
+                    "kind": kind,
+                    "endpoints": (a, b),
+                }
+            )
+
+    for m in _RE_CONNECT_BETWEEN.finditer(text):
+        a, b = m.group("a"), m.group("b")
+        if _is_code_path(a) and _is_code_path(b) and a != b and ("." in a or "." in b):
+            _add(
+                {
+                    "id": f"rel:connectionusage:*:{a}-{b}",
+                    "family": "relation",
+                    "scope": None,
+                    "kind": "ConnectionUsage",
+                    "endpoints": (a, b),
+                }
+            )
+
+    # 2. Scoped constraint inequalities (numeric with optional unit or symbolic)
+    for pat, role in (
+        (_RE_SCOPED_INEQ, "assert"),
+        (_RE_REQ_CONSTRAINT, "require"),
+        (_RE_ASSERT_CONSTRAINT, "assert"),
+    ):
+        for m in pat.finditer(text):
+            owner, left, op_raw, right = (
+                m.group("owner"),
+                m.group("left"),
+                m.group("op"),
+                m.group("right"),
+            )
+            if not (_is_code_ident(owner) and _is_declared_ident(left)):
+                continue
+            if not re.fullmatch(_NUMBER, right) and not _is_declared_ident(right):
+                continue
+            op_key = re.sub(r"\s+", " ", op_raw.strip().lower())
+            op = _NLP_OP_MAP.get(op_key)
+            if not op:
+                continue
+            unit = _normalize_unit(m.group("unit") or m.group("bracket"))
+            _add(
+                {
+                    "id": f"cst:{role}:{owner}:{left}{op}{right}{f'[{unit}]' if unit else ''}",
+                    "family": "constraint",
+                    "scope": owner,
+                    "role": role,
+                    "subject": left,
+                    "operator": op,
+                    "limit": right,
+                    "unit": unit,
+                }
+            )
+
+    # 3. Multiplicities (exact, bounded range, unbounded lower, bracket notation)
+    for m in _RE_MULT_EXACT.finditer(text):
+        feat, n = m.group("feat"), int(m.group("n"))
+        if _is_declared_ident(feat):
+            _add(
+                {
+                    "id": f"mult:{feat}:{n}..{n}",
+                    "family": "multiplicity",
+                    "scope": None,
+                    "feature": feat,
+                    "bounds": (n, n),
+                }
+            )
+
+    for m in _RE_MULT_RANGE.finditer(text):
+        feat = m.group("feat")
+        lo = int(m.group("lo") or m.group("lo2"))
+        hi_raw = m.group("hi") or m.group("hi2")
+        hi = None if hi_raw == "*" else int(hi_raw)
+        if _is_declared_ident(feat):
+            _add(
+                {
+                    "id": f"mult:{feat}:{lo}..{hi}",
+                    "family": "multiplicity",
+                    "scope": None,
+                    "feature": feat,
+                    "bounds": (lo, hi),
+                }
+            )
+
+    for m in _RE_MULT_PAIR_PAREN.finditer(text):
+        lo = int(m.group("lo"))
+        hi_raw = m.group("hi")
+        hi = None if hi_raw == "*" else int(hi_raw)
+        for feat in (m.group("f1"), m.group("f2")):
+            if _is_declared_ident(feat):
+                _add(
+                    {
+                        "id": f"mult:{feat}:{lo}..{hi}",
+                        "family": "multiplicity",
+                        "scope": None,
+                        "feature": feat,
+                        "bounds": (lo, hi),
+                    }
+                )
+
+    for m in _RE_MULT_UNBOUNDED.finditer(text):
+        feat = m.group("feat")
+        if not _is_declared_ident(feat):
+            continue
+        lo = 0 if m.group("any") else int(m.group("lo"))
+        _add(
+            {
+                "id": f"mult:{feat}:{lo}..None",
+                "family": "multiplicity",
+                "scope": None,
+                "feature": feat,
+                "bounds": (lo, None),
+            }
+        )
+
+    for m in _RE_MULT_ZERO_OR_MORE_OWNER.finditer(text):
+        scope = m.group("scope")
+        if not _is_code_ident(scope):
+            continue
+        for im in _RE_MULT_ZERO_OR_MORE_ITEM.finditer(m.group("body")):
+            feat = im.group("feat")
+            if _is_declared_ident(feat) and feat != scope:
+                _add(
+                    {
+                        "id": f"mult:{scope}.{feat}:0..None",
+                        "family": "multiplicity",
+                        "scope": scope,
+                        "feature": feat,
+                        "bounds": (0, None),
+                    }
+                )
+
+    for m in _RE_MULT_BRACKET_SCOPED.finditer(text):
+        feat = m.group("feat")
+        if not _is_code_ident(feat):
+            continue
+        raw = (
+            f"[{m.group('lo')}..{m.group('hi')}]"
+            if m.group("hi")
+            else f"[{m.group('lo')}]"
+        )
+        bounds = _parse_multiplicity(raw)
+        if bounds:
+            _add(
+                {
+                    "id": f"mult:{feat}:{bounds[0]}..{bounds[1]}",
+                    "family": "multiplicity",
+                    "scope": None,
+                    "feature": feat,
+                    "bounds": bounds,
+                }
+            )
+
+    # 4. Action/calc invocations
+    for m in _RE_INVOKE_LIST.finditer(text):
+        scope = m.group("scope")
+        if not _is_code_ident(scope):
+            continue
+        for c in (m.group("c1"), m.group("c2")):
+            if _is_code_ident(c) and c != scope:
+                _add(
+                    {
+                        "id": f"inv:{scope}:{c}",
+                        "family": "invocation",
+                        "scope": scope,
+                        "callee": c,
+                    }
+                )
+
+    for m in _RE_INVOKE_DIRECT.finditer(text):
+        scope, callee = m.group("scope"), m.group("callee")
+        if (
+            _is_code_ident(scope)
+            and _is_code_ident(callee)
+            and scope != callee
+            and any(ch.isupper() or ch.isdigit() or ch == "_" for ch in callee)
+        ):
+            _add(
+                {
+                    "id": f"inv:{scope}:{callee}",
+                    "family": "invocation",
+                    "scope": scope,
+                    "callee": callee,
+                }
+            )
+
+    for m in _RE_INVOKE_IN.finditer(text):
+        scope, callee = m.group("scope"), m.group("callee")
+        if _is_code_ident(scope) and _is_code_ident(callee) and scope != callee:
+            _add(
+                {
+                    "id": f"inv:{scope}:{callee}",
+                    "family": "invocation",
+                    "scope": scope,
+                    "callee": callee,
+                }
+            )
+
+    # 5. Action ordering
+    for pat, allow_declared in (
+        (_RE_ORDER_PERFORM, False),
+        (_RE_ORDER_IN, False),
+        (_RE_ORDER_SEQ, True),
+    ):
+        chk = _is_declared_ident if allow_declared else _is_code_ident
+        for m in pat.finditer(text):
+            scope, a1, a2 = m.group("scope"), m.group("a1"), m.group("a2")
+            if _is_code_ident(scope) and chk(a1) and chk(a2) and a1 != a2:
+                _add(
+                    {
+                        "id": f"ord:{scope}:{a1}->{a2}",
+                        "family": "ordering",
+                        "scope": scope,
+                        "before": a1,
+                        "after": a2,
+                    }
+                )
+
+    # 6. State transitions & triggers
+    for m in _RE_TRANS_TRIGGER.finditer(text):
+        src, dst, trig = m.group("src"), m.group("dst"), m.group("trig")
+        if _is_code_ident(src) and _is_code_ident(dst) and _is_code_ident(trig):
+            _add(
+                {
+                    "id": f"tr:{src}->{dst}:{trig}",
+                    "family": "transition",
+                    "scope": None,
+                    "source_state": src,
+                    "target_state": dst,
+                    "trigger": trig,
+                }
+            )
+
+    for m in _RE_TRANS_FROM_UPON.finditer(text):
+        src_leaf = m.group("src").split(".")[-1]
+        dst_leaf = m.group("dst").split(".")[-1]
+        trig = m.group("trig")
+        if (
+            _is_code_ident(src_leaf)
+            and _is_code_ident(dst_leaf)
+            and _is_code_ident(trig)
+            and src_leaf != dst_leaf
+        ):
+            _add(
+                {
+                    "id": f"tr:{src_leaf}->{dst_leaf}:{trig}",
+                    "family": "transition",
+                    "scope": None,
+                    "source_state": src_leaf,
+                    "target_state": dst_leaf,
+                    "trigger": trig,
+                }
+            )
+
+    for m in _RE_TRANS_MOVES.finditer(text):
+        src_leaf = m.group("src").split(".")[-1]
+        dst_leaf = m.group("dst").split(".")[-1]
+        if (
+            _is_code_ident(src_leaf)
+            and _is_code_ident(dst_leaf)
+            and src_leaf != dst_leaf
+        ):
+            _add(
+                {
+                    "id": f"tr:{src_leaf}->{dst_leaf}:*",
+                    "family": "transition",
+                    "scope": None,
+                    "source_state": src_leaf,
+                    "target_state": dst_leaf,
+                    "trigger": None,
+                }
+            )
+
+    for m in _RE_TRANS_FROM_TO_STATE.finditer(text):
+        src, dst = m.group("src"), m.group("dst")
+        if _is_code_ident(src) and _is_code_ident(dst) and src != dst:
+            _add(
+                {
+                    "id": f"tr:{src}->{dst}:*",
+                    "family": "transition",
+                    "scope": None,
+                    "source_state": src,
+                    "target_state": dst,
+                    "trigger": None,
+                }
+            )
+
+    for m in _RE_TRANS_LINKS.finditer(text):
+        scope = m.group("scope")
+        src_leaf = m.group("src").split(".")[-1]
+        dst_leaf = m.group("dst").split(".")[-1]
+        if (
+            _is_code_ident(scope)
+            and _is_code_ident(src_leaf)
+            and _is_code_ident(dst_leaf)
+            and src_leaf != dst_leaf
+        ):
+            _add(
+                {
+                    "id": f"tr:{scope}:{src_leaf}->{dst_leaf}:*",
+                    "family": "transition",
+                    "scope": scope,
+                    "source_state": src_leaf,
+                    "target_state": dst_leaf,
+                    "trigger": None,
+                }
+            )
+
+    return specs
 
 
 def evaluate_semantic_specs(

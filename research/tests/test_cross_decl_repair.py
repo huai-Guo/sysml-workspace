@@ -481,3 +481,96 @@ def test_p1_cross_decl_closed_loop_patch_authorization():
         assert a2[2]["patch_meta"]["protected_bytes_verified"]
 
     check_with_pilot(verify)
+
+
+def test_p1_2_automatic_nl_semantic_rollback_without_manual_specs():
+    """Verify `cross_decl_v1_semantic` auto-extracts NL specs and intercepts semantic cheats."""
+
+    async def verify(compile_source, pilot):
+        # Broken draft has an invalid binding syntax/endpoint; Round 2 "cheats" by
+        # turning the required binding into an allocation (which compiles valid!),
+        # and Round 3 fixes the genuine binding after receiving semantic feedback.
+        start_src = """package AllocLab {
+          part def Logical { part component; }
+          part def Physical { part assembly { part element; } }
+          part l : Logical;
+          part p : Physical {
+            bind l.component = missing_target;
+          }
+          part def Unrelated1 { part u1; }
+          part def Unrelated2 { part u2; }
+          part def Unrelated3 { part u3; }
+          part def Unrelated4 { part u4; }
+        }"""
+        cheat_alloc_reply = (
+            "```sysml\n"
+            + start_src.replace(
+                "bind l.component = missing_target;",
+                "allocate l.component to assembly.element;",
+            )
+            + "\n```"
+        )
+        honest_bind_reply = (
+            "```sysml\n"
+            + start_src.replace(
+                "bind l.component = missing_target;",
+                "bind l.component = assembly.element;",
+            )
+            + "\n```"
+        )
+        prompt = (
+            "Concrete instances l and p instantiate Logical and Physical, with "
+            "physical instance p internally binding the logical component of l "
+            "to its local assembly element."
+        )
+        cfg = replace(
+            ThesisAgentConfig.from_ablation("cross_decl_v1_semantic"),
+            enable_semantic_polish=False,
+        )
+        client = ScriptedMockLLMClient(
+            [
+                {"content": cheat_alloc_reply},
+                {"content": honest_bind_reply},
+            ]
+        )
+        # Note: NO manual `semantic_specs` passed in `sample["input"]`!
+        rec = await run_thesis_agent_sample(
+            sample={
+                "sample_id": "p1_2_auto_nl_rollback",
+                "input": {"requirement_prompt": prompt},
+            },
+            ref_model=None,
+            model="offline",
+            client=client,
+            validator=pilot,
+            val_lock=asyncio.Lock(),
+            initial_state={"source": start_src, "requests_used": 1},
+            config=cfg,
+        )
+        assert rec["valid"]
+        assert len(client.calls) == 2
+        audits = rec["agent_audit"]["round_audits"]
+        # Round 2 compiled valid but violated auto-extracted binding spec -> rolled back!
+        assert not audits[1]["accepted"]
+        assert audits[1]["decision_reason"] == "semantic_evidence_loss"
+        cd2 = audits[1]["cross_decl_decision"]
+        assert cd2["rolled_back_for_semantics"] is True
+        assert cd2["semantic_advisory"]["active_spec_count"] == 1
+        assert cd2["semantic_advisory"]["newly_conflicted_specs"] == [
+            "rel:bind:p:l.component=assembly.element"
+        ]
+        # Round 3 prompt explicitly informed the LLM of the semantic conflict
+        r3_prompt = client.calls[1]["messages"][-1]["content"]
+        assert "semantic_evidence_loss" in r3_prompt
+        assert "rel:bind:p:l.component=assembly.element" in r3_prompt
+        # Round 3 restored genuine binding -> accepted!
+        assert audits[2]["accepted"]
+        assert audits[2]["cross_decl_decision"]["decision_category"] == "accepted"
+        assert (
+            audits[2]["cross_decl_decision"]["semantic_advisory"][
+                "candidate_semantic_counts"
+            ]["satisfied"]
+            == 1
+        )
+
+    check_with_pilot(verify)

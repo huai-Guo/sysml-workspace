@@ -89,6 +89,19 @@ def _format_rejection_feedback(rejection_feedback: dict[str, Any] | None) -> str
         )
     elif reason in {"malformed_patch", "unauthorized_sibling_declaration", "unauthorized_import_patch", "patch_target_out_of_scope"}:
         lines.append(f"Protocol error detail: {details}. Follow the exact output format for authorized targets only.")
+    elif reason == "semantic_evidence_loss":
+        adv = details.get("semantic_advisory") or {}
+        parts = []
+        if adv.get("newly_conflicted_specs"):
+            parts.append(f"conflicted_specs={adv['newly_conflicted_specs']}")
+        if adv.get("projection_loss"):
+            parts.append(f"projection_loss={adv['projection_loss']}")
+        if adv.get("limit_witness_lost_both_valid"):
+            parts.append(f"lost_constraints={adv['limit_witness_lost_both_valid']}")
+        detail_txt = "; ".join(parts) if parts else "semantic contract violated"
+        lines.append(
+            f"Semantic conflict detected ({detail_txt}). Preserve the required relation kind, constraint, multiplicity, or invocation instead of altering semantics."
+        )
     else:
         lines.append(
             f"Candidate had syntax_errors={rejection_feedback.get('candidate_syntax_errors')}, "

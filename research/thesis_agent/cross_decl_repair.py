@@ -32,6 +32,7 @@ from research.thesis_agent.patch_engine import (
 from research.thesis_agent.semantic_checks import (
     compare_semantic_reports,
     evaluate_semantic_specs,
+    extract_semantic_specs,
 )
 from research.thesis_agent.stage1_diagnostics import (
     analyze_semantic_dependencies,
@@ -596,35 +597,49 @@ def adjudicate_cross_decl_candidate(
     else:
         category = "target_not_repaired"
 
-    # 2. Read-only semantic evidence & optional spec check
+    # 2. Read-only semantic evidence & automatic/explicit spec check
+    active_specs = (
+        semantic_specs
+        if semantic_specs is not None
+        else extract_semantic_specs(requirement_prompt)
+    )
     semantic_advisory: dict[str, Any] = {
+        "active_spec_count": len(active_specs),
         "projection_loss": [],
         "limit_witness_lost_both_valid": [],
         "newly_conflicted_specs": [],
         "preexisting_conflict_specs": [],
     }
-    if best is not None and cand.extracted_ok and not cand.truncated:
-        before_frame = fidelity_observe(requirement_prompt, best)
-        after_frame = fidelity_observe(requirement_prompt, cand)
-        if before_frame is not None and after_frame is not None:
-            fdiff = fidelity_diff(before_frame, after_frame)
-            semantic_advisory["projection_loss"] = list(
-                fdiff["projections"].get("loss") or []
-            )
-            lc = fdiff.get("limit_changes")
-            if lc and lc.get("both_valid") and lc.get("no_longer_observed"):
-                semantic_advisory["limit_witness_lost_both_valid"] = list(
-                    lc["no_longer_observed"]
+    if cand.extracted_ok and not cand.truncated:
+        if best is not None:
+            before_frame = fidelity_observe(requirement_prompt, best)
+            after_frame = fidelity_observe(requirement_prompt, cand)
+            if before_frame is not None and after_frame is not None:
+                fdiff = fidelity_diff(before_frame, after_frame)
+                semantic_advisory["projection_loss"] = list(
+                    fdiff["projections"].get("loss") or []
                 )
+                lc = fdiff.get("limit_changes")
+                if lc and lc.get("both_valid") and lc.get("no_longer_observed"):
+                    semantic_advisory["limit_witness_lost_both_valid"] = list(
+                        lc["no_longer_observed"]
+                    )
 
-        if semantic_specs:
-            before_sem = evaluate_semantic_specs(semantic_specs, best)
-            after_sem = evaluate_semantic_specs(semantic_specs, cand)
-            comp = compare_semantic_reports(before_sem, after_sem)
-            semantic_advisory["newly_conflicted_specs"] = comp["newly_conflicted"]
-            semantic_advisory["preexisting_conflict_specs"] = comp[
-                "preexisting_conflict"
+        if active_specs:
+            after_sem = evaluate_semantic_specs(active_specs, cand)
+            semantic_advisory["candidate_semantic_counts"] = after_sem["counts"]
+            semantic_advisory["candidate_conflict_specs"] = [
+                r["spec_id"]
+                for r in after_sem["results"]
+                if r["status"] == "conflict"
             ]
+            if best is not None:
+                before_sem = evaluate_semantic_specs(active_specs, best)
+                comp = compare_semantic_reports(before_sem, after_sem)
+                semantic_advisory["newly_conflicted_specs"] = comp["newly_conflicted"]
+                semantic_advisory["preexisting_conflict_specs"] = comp[
+                    "preexisting_conflict"
+                ]
 
     has_high_conf_loss = bool(
         semantic_advisory["projection_loss"]
