@@ -1,0 +1,10 @@
+{
+  "id": "CLAUDE_H2B_002",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "L008     private import ScalarValues::*;"},
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "Person name/age/mass/isAdult | A L135-L138 | B L135-L138 | equivalent; verbal exchange port emitter + conjugated receiver with min/max sound range | A L068-L082 (ref constraint L072/L081) | B L068-L082 (constraint L072/L081) | equivalent, neither asserted; state machine asleep/awake with 8h/16h triggers | A L150-L166 | B L148-L164 | equivalent; awake inquiry response performing message processing | A L148 declares action answer : MessageProcessing and L172 'do answer' resolves | B L170 'do answer : MessageProcessing' references undeclared feature answer (unresolved reference subsetting) | B loss; parse/think/serialize sequence with data flows | A L114-L127 (MessageProcessing.incoming/outgoing qualified) | B L114-L127 (incoming/outgoing unqualified) | equivalent; child-mother-father links across pre-adoption and adopted timeslices | A L222-L274 | B L220-L272 | equivalent; three certificate variants | A L201-L215, L276-L285 (certificateVariant) | B L199-L213, L274-L283 (variant) | equivalent rename; certification process law/agreement/certificate among judge, two parents, social service | A L331-L366 | B L329-L364 | equivalent; legal parenthood min age 18 both parents | A L378-L395, L468-L473 | B L376-L393, L466-L471 | equivalent",
+  "uncertainty": ""
+}

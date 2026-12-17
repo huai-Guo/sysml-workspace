@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_017",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_017.txt",
+  "prompt_sha256": "c9f02ccd7fa6137775994783aa75e70e645b20bcb06fdbe2f30298f698440f7d",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 130,
+    "candidate_a_asterisk_count": 65,
+    "candidate_b_asterisk_count": 65,
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L017     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L058-L079",
+      "b_lines": "L058-L073",
+      "note": "A explicitly specifies lifecycle termination of both behavioral and structural occurrences using terminate constructs. B declares termination action types and parameters but provides no formal termination behavior."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L022-L053",
+      "b_lines": "L022-L053",
+      "note": "Both candidates define WorkflowProcess and Processor, with an owned internalProcess performance declaration and a typed activeWorkflowProcess reference."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L084-L092; L151-L154",
+      "b_lines": "L078-L086; L139-L142",
+      "note": "Both candidates define TerminateProcessing with an input parameter typed by Processor and instantiate the explicitly named terminateProcessing action usage with its target bound to a processor occurrence."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L058-L079; L092-L120",
+      "b_lines": "L058-L073; L086-L108",
+      "note": "A formally specifies the required succession, binds the referenced workflow process as the first target, and explicitly terminates that process before terminating the processor. B preserves ordering and parameter bindings, including force = true, but neither action implements actual termination. A Boolean force parameter alone does not establish termination semantics."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L095-L120; L140-L155",
+      "b_lines": "L089-L108; L128-L143",
+      "note": "A provides a shutdown control usage connected to a processor and formal termination constructs addressing both lifecycle targets. B provides an equivalent demonstration context but lacks the termination effects needed to realize the shutdown."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "The decisive difference is A's four explicit termination constructs at L065, L078, L106, and L114, which have no counterparts in B. Both candidates preserve the same architectural types, named structural and behavioral usages, workflow reference, parameter bindings, and shutdown succession. A L095-L098 and L118-L120 correspond to B L089-L092 and L106-L108. Both also preserve the force = true binding and substantially identical requirement and satisfaction declarations, without formal requirement predicates establishing termination. A's repeated termination constructs at the definition and usage levels are redundant and are not counted as separate obligation gains. B's descriptive action names, documentation, and satisfaction declaration cannot compensate for the absence of formal termination behavior. Architectural relations and constraints are rated independently of the behavioral termination effects. Assessment is based on closed-book semantic inspection rather than parser or execution validation.",
+  "uncertainty": ""
+}

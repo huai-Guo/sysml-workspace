@@ -1,0 +1,343 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_017 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_017",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_017):
+----------------------------------------------------------------------------------------
+Specify an engineering design rationale and trade study model named RationaleMetadataExample that documents the selection of an engine configuration. Define a baseline engine component along with two candidate variants, engine4cyl and engine6cyl, each extending the engine component. Incorporate a trade study analysis named engineTradeOffAnalysis that evaluates the set of two subject alternatives, engine4cyl and engine6cyl, and outputs a return value named selectedEngine derived from the engine baseline. Attach a Rationale metadata annotation named engineSelectionRationale directly to the engine4cyl component to record the justification for choosing that variant. Configure engineSelectionRationale with explanatory text referencing engineTradeOffAnalysis and bind its explanation field directly to the engineTradeOffAnalysis element, establishing traceable engineering provenance between the selected component and its supporting trade-off evaluation.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package RationaleMetadataExample {
+L002 
+L003     private import ScalarValues::*;
+L004     private import ISQ::*;
+L005     private import SI::*;
+L006     private import NumericalFunctions::*;
+L007     private import TradeStudies::*;
+L008 
+L009     doc /* Engineering design rationale and trade study model documenting the
+L010          * selection of the engine configuration. The baseline engine component
+L011          * is specialized by the two candidate variants engine4cyl and engine6cyl.
+L012          * The trade study engineTradeOffAnalysis evaluates both alternatives and
+L013          * returns selectedEngine. The Rationale metadata annotation
+L014          * engineSelectionRationale is attached directly to engine4cyl and its
+L015          * explanation field is bound to engineTradeOffAnalysis.
+L016          */
+L017 
+L018     /* ---------------------------------------------------------------
+L019      * Trade-off scoring calculation (weighted, lower score is better)
+L020      * --------------------------------------------------------------- */
+L021     calc def EngineTradeScore {
+L022         in costIndex : Real;
+L023         in massIndex : Real;
+L024         in fuelIndex : Real;
+L025         in weightCost : Real;
+L026         in weightMass : Real;
+L027         in weightFuel : Real;
+L028         return score : Real =
+L029             weightCost * costIndex + weightMass * massIndex + weightFuel * fuelIndex;
+L030     }
+L031 
+L032     /* ---------------------------------------------------------------
+L033      * Baseline engine component definition and baseline component
+L034      * --------------------------------------------------------------- */
+L035     part def Engine {
+L036         attribute cylinderCount : Integer = 4;
+L037         attribute displacement : VolumeValue = 2.0 [L];
+L038         attribute engineMass : MassValue = 130.0 [kg];
+L039         attribute ratedPower : PowerValue = 110.0 [kW];
+L040         attribute costIndex : Real = 1.0;
+L041         attribute massIndex : Real = 1.0;
+L042         attribute fuelIndex : Real = 1.0;
+L043     }
+L044 
+L045     part engine : Engine {
+L046         doc /* Baseline engine component from which both candidate variants extend. */
+L047     }
+L048 
+L049     /* ---------------------------------------------------------------
+L050      * Candidate variant 1 : four cylinder engine (extends engine)
+L051      * --------------------------------------------------------------- */
+L052     part engine4cyl : Engine :> engine {
+L053         doc /* Four cylinder candidate variant of the baseline engine component. */
+L054         attribute :>> cylinderCount = 4;
+L055         attribute :>> displacement = 2.0 [L];
+L056         attribute :>> engineMass = 120.0 [kg];
+L057         attribute :>> ratedPower = 110.0 [kW];
+L058         attribute :>> costIndex = 0.70;
+L059         attribute :>> massIndex = 0.75;
+L060         attribute :>> fuelIndex = 0.80;
+L061     }
+L062 
+L063     /* ---------------------------------------------------------------
+L064      * Candidate variant 2 : six cylinder engine (extends engine)
+L065      * --------------------------------------------------------------- */
+L066     part engine6cyl : Engine :> engine {
+L067         doc /* Six cylinder candidate variant of the baseline engine component. */
+L068         attribute :>> cylinderCount = 6;
+L069         attribute :>> displacement = 3.0 [L];
+L070         attribute :>> engineMass = 175.0 [kg];
+L071         attribute :>> ratedPower = 180.0 [kW];
+L072         attribute :>> costIndex = 1.00;
+L073         attribute :>> massIndex = 1.00;
+L074         attribute :>> fuelIndex = 1.00;
+L075     }
+L076 
+L077     /* ---------------------------------------------------------------
+L078      * Trade study analysis definition
+L079      * --------------------------------------------------------------- */
+L080     analysis def EngineTradeOffAnalysis {
+L081         subject alternatives : Engine[2];
+L082 
+L083         attribute weightCost : Real = 0.4;
+L084         attribute weightMass : Real = 0.3;
+L085         attribute weightFuel : Real = 0.3;
+L086 
+L087         attribute score4cyl : Real;
+L088         attribute score6cyl : Real;
+L089         attribute selectedScore : Real;
+L090 
+L091         return selectedEngine : Engine;
+L092 
+L093         assert constraint optimalSelection {
+L094             selectedScore <= score4cyl and selectedScore <= score6cyl
+L095         }
+L096     }
+L097 
+L098     /* ---------------------------------------------------------------
+L099      * Trade study analysis evaluating the two subject alternatives
+L100      * --------------------------------------------------------------- */
+L101     analysis engineTradeOffAnalysis : EngineTradeOffAnalysis {
+L102         doc /* Trade-off evaluation of engine4cyl versus engine6cyl; the
+L103              * four cylinder variant achieves the lowest weighted score.
+L104              */
+L105 
+L106         subject :>> alternatives = (engine4cyl, engine6cyl);
+L107 
+L108         action evaluateAlternatives {
+L109             out score4 : Real = EngineTradeScore(
+L110                 engine4cyl.costIndex, engine4cyl.massIndex, engine4cyl.fuelIndex,
+L111                 weightCost, weightMass, weightFuel);
+L112             out score6 : Real = EngineTradeScore(
+L113                 engine6cyl.costIndex, engine6cyl.massIndex, engine6cyl.fuelIndex,
+L114                 weightCost, weightMass, weightFuel);
+L115         }
+L116 
+L117         attribute :>> score4cyl = evaluateAlternatives.score4;
+L118         attribute :>> score6cyl = evaluateAlternatives.score6;
+L119         attribute :>> selectedScore = min(score4cyl, score6cyl);
+L120 
+L121         return :>> selectedEngine = engine4cyl;
+L122     }
+L123 
+L124     /* ---------------------------------------------------------------
+L125      * Rationale metadata definition
+L126      * --------------------------------------------------------------- */
+L127     metadata def Rationale {
+L128         attribute explanationText : String;
+L129         ref explanation : EngineTradeOffAnalysis;
+L130     }
+L131 
+L132     /* ---------------------------------------------------------------
+L133      * Rationale annotation attached directly to the selected variant
+L134      * --------------------------------------------------------------- */
+L135     metadata engineSelectionRationale : Rationale about engine4cyl {
+L136         attribute :>> explanationText =
+L137             "engine4cyl is selected over engine6cyl because the trade study " +
+L138             "engineTradeOffAnalysis evaluates both subject alternatives " +
+L139             "(engine4cyl, engine6cyl) against the weighted cost, mass and fuel " +
+L140             "criteria and returns selectedEngine = engine4cyl, whose weighted " +
+L141             "score 0.745 is lower than the engine6cyl score 1.000 while still " +
+L142             "meeting the baseline engine power requirement of 110 kW.";
+L143         ref :>> explanation = engineTradeOffAnalysis;
+L144     }
+L145 
+L146     comment about engine4cyl, engineSelectionRationale, engineTradeOffAnalysis
+L147         /* Traceable engineering provenance: engineSelectionRationale.explanation
+L148          * is bound directly to the engineTradeOffAnalysis element that justifies
+L149          * the selection of engine4cyl.
+L150          */
+L151 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package RationaleMetadataExample {
+L002 
+L003     private import ScalarValues::*;
+L004     private import ISQ::*;
+L005     private import SI::*;
+L006     private import NumericalFunctions::*;
+L007     private import TradeStudies::*;
+L008 
+L009     doc /* Engineering design rationale and trade study model documenting the
+L010          * selection of the engine configuration. The baseline engine component
+L011          * is specialized by the two candidate variants engine4cyl and engine6cyl.
+L012          * The trade study engineTradeOffAnalysis evaluates both alternatives and
+L013          * returns selectedEngine. The Rationale metadata annotation
+L014          * engineSelectionRationale is attached directly to engine4cyl and its
+L015          * explanation field is bound to engineTradeOffAnalysis.
+L016          */
+L017 
+L018     /* ---------------------------------------------------------------
+L019      * Trade-off scoring calculation (weighted, lower score is better)
+L020      * --------------------------------------------------------------- */
+L021     calc def EngineTradeScore {
+L022         in costIndex : Real;
+L023         in massIndex : Real;
+L024         in fuelIndex : Real;
+L025         in weightCost : Real;
+L026         in weightMass : Real;
+L027         in weightFuel : Real;
+L028         return score : Real =
+L029             weightCost * costIndex + weightMass * massIndex + weightFuel * fuelIndex;
+L030     }
+L031 
+L032     /* ---------------------------------------------------------------
+L033      * Baseline engine component definition and baseline component
+L034      * --------------------------------------------------------------- */
+L035     part def Engine {
+L036         attribute cylinderCount : Integer = 4;
+L037         attribute displacement : VolumeValue = 2.0 [L];
+L038         attribute engineMass : MassValue = 130.0 [kg];
+L039         attribute ratedPower : PowerValue = 110.0 [kW];
+L040         attribute costIndex : Real = 1.0;
+L041         attribute massIndex : Real = 1.0;
+L042         attribute fuelIndex : Real = 1.0;
+L043     }
+L044 
+L045     part engine : Engine {
+L046         doc /* Baseline engine component from which both candidate variants extend. */
+L047     }
+L048 
+L049     /* ---------------------------------------------------------------
+L050      * Candidate variant 1 : four cylinder engine (extends engine)
+L051      * --------------------------------------------------------------- */
+L052     part engine4cyl : Engine :> engine {
+L053         doc /* Four cylinder candidate variant of the baseline engine component. */
+L054         attribute :>> cylinderCount = 4;
+L055         attribute :>> displacement = 2.0 [L];
+L056         attribute :>> engineMass = 120.0 [kg];
+L057         attribute :>> ratedPower = 110.0 [kW];
+L058         attribute :>> costIndex = 0.70;
+L059         attribute :>> massIndex = 0.75;
+L060         attribute :>> fuelIndex = 0.80;
+L061     }
+L062 
+L063     /* ---------------------------------------------------------------
+L064      * Candidate variant 2 : six cylinder engine (extends engine)
+L065      * --------------------------------------------------------------- */
+L066     part engine6cyl : Engine :> engine {
+L067         doc /* Six cylinder candidate variant of the baseline engine component. */
+L068         attribute :>> cylinderCount = 6;
+L069         attribute :>> displacement = 3.0 [L];
+L070         attribute :>> engineMass = 175.0 [kg];
+L071         attribute :>> ratedPower = 180.0 [kW];
+L072         attribute :>> costIndex = 1.00;
+L073         attribute :>> massIndex = 1.00;
+L074         attribute :>> fuelIndex = 1.00;
+L075     }
+L076 
+L077     /* ---------------------------------------------------------------
+L078      * Trade study analysis definition
+L079      * --------------------------------------------------------------- */
+L080     analysis def EngineTradeOffAnalysis {
+L081         subject alternatives : Engine[2];
+L082 
+L083         attribute weightCost : Real = 0.4;
+L084         attribute weightMass : Real = 0.3;
+L085         attribute weightFuel : Real = 0.3;
+L086 
+L087         attribute score4cyl : Real;
+L088         attribute score6cyl : Real;
+L089         attribute selectedScore : Real;
+L090 
+L091         return selectedEngine : Engine;
+L092 
+L093         assert constraint optimalSelection {
+L094             selectedScore <= score4cyl and selectedScore <= score6cyl
+L095         }
+L096     }
+L097 
+L098     /* ---------------------------------------------------------------
+L099      * Trade study analysis evaluating the two subject alternatives
+L100      * --------------------------------------------------------------- */
+L101     analysis engineTradeOffAnalysis : EngineTradeOffAnalysis {
+L102         doc /* Trade-off evaluation of engine4cyl versus engine6cyl; the
+L103              * four cylinder variant achieves the lowest weighted score.
+L104              */
+L105 
+L106         subject :>> alternatives = (engine4cyl, engine6cyl);
+L107 
+L108         action evaluateAlternatives {
+L109             out score4 : Real = EngineTradeScore(
+L110                 engine4cyl.costIndex, engine4cyl.massIndex, engine4cyl.fuelIndex,
+L111                 weightCost, weightMass, weightFuel);
+L112             out score6 : Real = EngineTradeScore(
+L113                 engine6cyl.costIndex, engine6cyl.massIndex, engine6cyl.fuelIndex,
+L114                 weightCost, weightMass, weightFuel);
+L115         }
+L116 
+L117         attribute :>> score4cyl = evaluateAlternatives.score4;
+L118         attribute :>> score6cyl = evaluateAlternatives.score6;
+L119         attribute :>> selectedScore = min(score4cyl, score6cyl);
+L120 
+L121         return :>> selectedEngine = engine4cyl;
+L122     }
+L123 
+L124     /* ---------------------------------------------------------------
+L125      * Rationale metadata definition
+L126      * --------------------------------------------------------------- */
+L127     metadata def Rationale {
+L128         attribute explanationText : String;
+L129         ref explanation : EngineTradeOffAnalysis;
+L130     }
+L131 
+L132     /* ---------------------------------------------------------------
+L133      * Rationale annotation attached directly to the selected variant
+L134      * --------------------------------------------------------------- */
+L135     metadata engineSelectionRationale : Rationale about engine4cyl {
+L136         :>> explanationText =
+L137             "engine4cyl is selected over engine6cyl because the trade study engineTradeOffAnalysis evaluates both subject alternatives (engine4cyl, engine6cyl) against the weighted cost, mass and fuel criteria and returns selectedEngine = engine4cyl, whose weighted score 0.745 is lower than the engine6cyl score 1.000 while still meeting the baseline engine power requirement of 110 kW.";
+L138         :>> explanation = engineTradeOffAnalysis;
+L139     }
+L140 
+L141     comment about engine4cyl, engineSelectionRationale, engineTradeOffAnalysis
+L142         /* Traceable engineering provenance: engineSelectionRationale.explanation
+L143          * is bound directly to the engineTradeOffAnalysis element that justifies
+L144          * the selection of engine4cyl.
+L145          */
+L146 }
+~~~

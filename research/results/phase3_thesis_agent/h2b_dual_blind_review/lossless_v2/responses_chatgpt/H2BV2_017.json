@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_017",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_017.txt",
+  "prompt_sha256": "a247ec792ff4aacf9774ef8b1992468bf7d8c5157e9b49511a5d8dbf2a2a721a",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "core domain items | A L008-L010: all three item definitions present | B L008-L010: identical | equivalent; general product-selection connection | A L016-L019: owned attribute selectionInfo and ShoppingCart[0..1], Product[0..*] nonunique ends | B L016-L019: same ends but declares selectionInfo as item rather than attribute | A meets the attribute requirement; B uses the wrong feature kind; named-end variant | A L026-L029: named cart and selectedProduct ends with correct multiplicities and attribute | B L026-L029: same named ends and multiplicities but item instead of attribute | A meets the attribute requirement; B does not; specialized single-product relationships | A L036-L041: both inherited selected-product ends explicitly redefined using :>> with [0..1] multiplicity | B L036-L041: declares new ends without :>>, so inherited [0..*] ends are not formally restricted | A meets the specialization requirement; B fails; customer-owned features | A L047-L050: selectionInfo[1], cart[1], products[0..*] | B L047-L050: identical | equivalent; connection usages | A L053-L058: two connections link cart to products | B L053-L058: identical | equivalent; uncounted and one-to-one multiplicities | A L053-L058: both usages lack explicit one-to-one end multiplicities | B L053-L058: same omission | both incomplete; L056 is only a comment and does not establish formal multiplicities; customer selection-information bindings | A L061-L062: both connections bound to selectionInfo | B L061-L062: identical | equivalent; behavioral obligations | neither candidate declares behavior and the written requirement specifies no behavioral model | NA",
+  "uncertainty": ""
+}

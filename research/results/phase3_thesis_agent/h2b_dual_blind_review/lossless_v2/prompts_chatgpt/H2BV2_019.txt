@@ -1,0 +1,202 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_019 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_019",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_019):
+----------------------------------------------------------------------------------------
+This continuous state-space dynamics model describes a mechanical Cart actuated by a Pusher within an integrated system context. The Cart component defines a physical mass attribute alongside four state-space structures: CartInput containing applied force, CartOutput containing speed velocity, CartState tracking velocity, and CartStateDerivative referencing CartState and holding acceleration accel. The Pusher component defines PusherOutput containing applied force.
+
+Inside the context assembly, component cart performs continuous state-space dynamics action cartBehavior with input CartInput, output CartOutput, and stateSpace CartState. Its getDerivative calculation derives CartStateDerivative as input.force divided by mass, while getOutput outputs CartOutput with stateSpace.velocity. Simultaneously, component pusher holds force attribute pusherForce and performs action pusherBehavior, whose getOutput calculation produces PusherOutput carrying pusherForce. A continuous signal flow transfers pusher.pusherBehavior.output directly into cart.cartBehavior.input.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ContinuousCartSystem {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004 
+L005     attribute def CartInput {
+L006         attribute force : ForceValue;
+L007     }
+L008 
+L009     attribute def CartOutput {
+L010         attribute velocity : SpeedValue;
+L011     }
+L012 
+L013     attribute def CartState {
+L014         attribute velocity : SpeedValue;
+L015     }
+L016 
+L017     attribute def CartStateDerivative {
+L018         ref state : CartState;
+L019         attribute accel : AccelerationValue;
+L020     }
+L021 
+L022     attribute def PusherOutput {
+L023         attribute force : ForceValue;
+L024     }
+L025 
+L026     calc def GetDerivative {
+L027         in input : CartInput;
+L028         in mass : MassValue;
+L029         in cartState : CartState;
+L030         return derivative : CartStateDerivative {
+L031             ref state = cartState;
+L032             attribute accel : AccelerationValue = input.force / mass;
+L033         }
+L034     }
+L035 
+L036     calc def GetCartOutput {
+L037         in stateSpace : CartState;
+L038         return output : CartOutput {
+L039             attribute velocity : SpeedValue = stateSpace.velocity;
+L040         }
+L041     }
+L042 
+L043     calc def GetPusherOutput {
+L044         in pusherForce : ForceValue;
+L045         return output : PusherOutput {
+L046             attribute force : ForceValue = pusherForce;
+L047         }
+L048     }
+L049 
+L050     part def Cart {
+L051         attribute mass : MassValue;
+L052 
+L053         action cartBehavior {
+L054             in input : CartInput;
+L055             out output : CartOutput = getOutput;
+L056             attribute stateSpace : CartState;
+L057             attribute getDerivative : CartStateDerivative = GetDerivative(input, mass, stateSpace);
+L058             attribute getOutput : CartOutput = GetCartOutput(stateSpace);
+L059         }
+L060     }
+L061 
+L062     part def Pusher {
+L063         attribute pusherForce : ForceValue;
+L064 
+L065         action pusherBehavior {
+L066             out output : PusherOutput = getOutput;
+L067             attribute getOutput : PusherOutput = GetPusherOutput(pusherForce);
+L068         }
+L069     }
+L070 
+L071     part def Context {
+L072         part cart : Cart;
+L073         part pusher : Pusher;
+L074 
+L075         flow continuousSignalFlow from pusher.pusherBehavior.output to cart.cartBehavior.input;
+L076     }
+L077 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ContinuousCartSystem {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004 
+L005     attribute def CartInput {
+L006         attribute force : ForceValue;
+L007     }
+L008 
+L009     attribute def CartOutput {
+L010         attribute velocity : SpeedValue;
+L011     }
+L012 
+L013     attribute def CartState {
+L014         attribute velocity : SpeedValue;
+L015     }
+L016 
+L017     attribute def CartStateDerivative {
+L018         ref stateRef : CartState;
+L019         attribute accel : AccelerationValue;
+L020     }
+L021 
+L022     attribute def PusherOutput {
+L023         attribute force : ForceValue;
+L024     }
+L025 
+L026     calc def GetDerivative {
+L027         in input : CartInput;
+L028         in mass : MassValue;
+L029         in cartState : CartState;
+L030         return derivative : CartStateDerivative {
+L031             ref stateRef = cartState;
+L032             attribute accel : AccelerationValue = input.force / mass;
+L033         }
+L034     }
+L035 
+L036     calc def GetCartOutput {
+L037         in stateSpace : CartState;
+L038         return output : CartOutput {
+L039             attribute velocity : SpeedValue = stateSpace.velocity;
+L040         }
+L041     }
+L042 
+L043     calc def GetPusherOutput {
+L044         in pusherForce : ForceValue;
+L045         return output : PusherOutput {
+L046             attribute force : ForceValue = pusherForce;
+L047         }
+L048     }
+L049 
+L050     part def Cart {
+L051         attribute mass : MassValue;
+L052 
+L053         action cartBehavior {
+L054             in input : CartInput;
+L055             out output : CartOutput = getOutput;
+L056             attribute stateSpace : CartState;
+L057             attribute getDerivative : CartStateDerivative = GetDerivative(input, mass, stateSpace);
+L058             attribute getOutput : CartOutput = GetCartOutput(stateSpace);
+L059         }
+L060     }
+L061 
+L062     part def Pusher {
+L063         attribute pusherForce : ForceValue;
+L064 
+L065         action pusherBehavior {
+L066             out output : PusherOutput = getOutput;
+L067             attribute getOutput : PusherOutput = GetPusherOutput(pusherForce);
+L068         }
+L069     }
+L070 
+L071     part def Context {
+L072         part cart : Cart;
+L073         part pusher : Pusher;
+L074 
+L075         flow continuousSignalFlow from pusher.pusherBehavior.output to cart.cartBehavior.input;
+L076     }
+L077 }
+~~~

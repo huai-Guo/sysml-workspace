@@ -1,0 +1,10 @@
+{
+  "id": "CLAUDE_H2B_004",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "L016     private import ScalarValues::*;"},
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Engine/Transmission with m | A L025-L033 | B L025-L033 | equivalent; Vehicle1 m = eng.m + trans.m | A L064-L068 | B L064-L068 | equivalent; Vehicle2 inline asserted equality | A L078-L080 | B L078-L080 | equivalent; Vehicle3 asserted MassConstraint3 | A L039-L044, L091-L094 | B L039-L044, L091-L094 | equivalent; Vehicle4 constraint instance mc of MassConstraint4 | A L106-L114 | B L106-L114 | equivalent; Vehicle5 component sum + MassLimit 2500 kg | A L124-L130 (MassLimit default 2500 kg L056, instance redefinition L180) | B L124-L130 (no default L056, maxMass = 2500 [kg] L125 bound L129) | equivalent effective threshold 2500 kg in Vehicle5",
+  "uncertainty": ""
+}

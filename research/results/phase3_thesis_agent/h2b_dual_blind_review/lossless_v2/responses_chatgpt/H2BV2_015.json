@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_015",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_015.txt",
+  "prompt_sha256": "aece7283cbd3e6b7d193abbe1bba99ba00785b58b295fed47c562eb7b2004494",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "obligation_1_packages_signals_singleton_lifelines_and_three_messages | A L010-L033, L126-L157 present | B L010-L033, L126-L157 present | equivalent; obligation_2_outside_events_bound_to_message_start_and_completion | A L170-L193 present | B L170-L193 present | equivalent; obligation_3_directional_publication_and_subscription_ports_and_mating_interfaces | A L209-L235 present | B L209-L235 present | equivalent; obligation_4_topic_matching_and_instantaneous_flow_constraints | A L237-L262, L629-L647 present | B L237-L262, L637-L655 present | equivalent; obligation_5_singleton_participants_performed_behaviors_and_internal_flows | A L574-L626, L650-L673 present | B L582-L634, L658-L681 present | equivalent; obligation_6_producer_output_and_consumer_subscribe_then_delivery | A L329-L396 present | B L329-L396 present | equivalent; obligation_7_server_subscribing_and_topic_decision_publishing_loop | A L398-L521, particularly L460-L489 and L509-L520 present | B L398-L529, particularly L462-L499 and L517-L528 present | equivalent: A uses a loop construct; B expresses repetition through an explicit awaitNext-to-receivePublication cycle. Both retain the topic decision and matching delivery branch; obligation_8_realization_2_specification_event_to_behavioral_action_mapping | A L688-L709 present | B L696-L717 present | equivalent; obligation_9_multi-hop_subscribe_publish_deliver_and_receipt_routing | A L711-L786 present | B L719-L794 present | equivalent; obligation_10_specification_messages_allocated_to_realized_interface_hops | A L779-L786 present | B L787-L794 present | equivalent",
+  "uncertainty": ""
+}

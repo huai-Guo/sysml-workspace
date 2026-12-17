@@ -1,0 +1,60 @@
+{
+  "id": "H3V2_005",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_005.txt",
+  "prompt_sha256": "699543f999b8f3c310dd8b9907de97b8d8b98ee6b618ff2e106910b1843aa67a",
+  "canary_verified": true,
+  "canary_readback": {
+    "literal_asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L010-L020",
+      "b_lines": "L010-L020",
+      "note": "A describes termination exclusively through comments. B formally declares termination actions targeting both the referenced workflow process and the processor component."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002-L008",
+      "b_lines": "L002-L008",
+      "note": "Both candidates define WorkflowProcess and Processor, with an owned internalProcess action and a reference action activeWorkflowProcess typed by WorkflowProcess."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L022-L023",
+      "b_lines": "L022-L023",
+      "note": "Both candidates formally define terminateProcessing with an input part targetProcessor typed by Processor."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L010-L031",
+      "b_lines": "L010-L031",
+      "note": "A supplies sequencing but no executable termination actions. B supplies formal termination actions at L013 and L019 and sequencing at L031. However, neither candidate binds the enclosing targetProcessor input at L023 to the respective termination subaction inputs declared at L011 and L017. B therefore does not formally guarantee sequential termination of the processor instance supplied to terminateProcessing."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L010-L032",
+      "b_lines": "L010-L032",
+      "note": "A lacks formal lifecycle termination behavior. B provides the necessary termination primitives and ordering but lacks the input bindings required to establish a complete shutdown operation targeting the supplied processor and its associated workflow."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "Both candidates contain identical architectural definitions, ownership, reference declarations, operation parameters, subaction usages, and succession relationships at L002-L008, L010-L011, L016-L017, and L022-L031. The decisive behavioral difference is that B formally declares terminate targetProcessor.activeWorkflowProcess at L013 and terminate targetProcessor at L019, whereas A comments out both statements. B consequently provides stronger behavioral fidelity. Both candidates nevertheless omit bindings between the enclosing operation input and the subaction inputs. Neither contains applicable formal constraints. The delivery-chain inspection found exactly zero literal asterisks in each candidate code block. Neither contains a wildcard import, so wildcard integrity is not testable; no visible character-stripping anomaly was detected.",
+  "uncertainty": ""
+}

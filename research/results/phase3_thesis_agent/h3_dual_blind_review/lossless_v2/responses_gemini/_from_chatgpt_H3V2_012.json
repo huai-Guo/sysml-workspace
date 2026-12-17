@@ -1,0 +1,77 @@
+{
+  "id": "H3V2_012",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_012.txt",
+  "prompt_sha256": "546c6592bfb9cb06b148966d5ced5b08b67b85647647e764f5ca182df0048e1f",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_012.txt (same A/B orientation as ChatGPT H3V2_012); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count": 122,
+    "sample_asterisk_line": "L015 \tprivate import Actions::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L037-L085, L091-L093",
+      "b_lines": "none",
+      "note": "A formally models action def MonitoredActivity (L037-L085), its usage (L091-L093), concurrent forking (L050, L078, L083), and a formal terminate action (L074). B models the activity and fork identically (L037-L082, L088-L090) but omits terminate entirely, leaving action stop (L065-L072) doc-only with no formal forced termination control."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L021-L031, L053-L057",
+      "b_lines": "L021-L031, L053-L057",
+      "note": "Both A and B formally declare reusable action definitions MonitorCriticalActivity (L021-L023), ExecuteCriticalActivity (L025-L027), and WaitForTimeout (L029-L031), and type usages monitor (L053), executeCritical (L054), and waitTimeout (L057) with them."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L048-L050, L078, L083",
+      "b_lines": "L048-L050, L075, L080",
+      "note": "Both A (L048-L050, L078, L083) and B (L048-L050, L075, L080) transition immediately from start to fork forkConcurrentBranches, which splits into two concurrent outgoing branches to monitor and waitTimeout."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L053-L054, L065-L075, L078-L080",
+      "b_lines": "none",
+      "note": "A chains forkConcurrentBranches -> monitor -> executeCritical -> stop (L078-L080) where stop contains a formal terminate; action (L074). B has the same succession chain (L075-L077), but action stop (L065-L072) contains only a doc comment and no formal termination action."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L057, L083",
+      "b_lines": "L057, L080",
+      "note": "Both A (L057, L083) and B (L057, L080) execute waitTimeout : WaitForTimeout on the second parallel branch from forkConcurrentBranches."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "Both A (L080, L084) and B (L077, L081) transition both parallel branches directly to shared action stop, but neither formally configures stop to terminate the enclosing MonitoredActivity. In A, nesting an argumentless terminate; (L074) inside composite action stop { ... } (L065-L075) makes stop its immediately containing action, so under SysML v2.0 semantics terminate; terminates stop itself rather than MonitoredActivity (requiring e.g. action stop terminate; directly owned by MonitoredActivity or an explicit target). In B, action stop (L065-L072) is doc-only with no terminate action at all."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "Both A (L080, L084) and B (L077, L081) connect executeCritical and waitTimeout directly to stop without a merge node; under SysML v2.0 succession semantics, multiple incoming successions to an action impose conjunctive (implicit-join) happens-before constraints requiring both branches to complete before stop can start, contradicting first-to-finish termination. Additionally, A's nested terminate; (L074) only terminates stop rather than halting MonitoredActivity's sibling branch, and B omits terminate entirely (L065-L072)."
+    }
+  ],
+  "elements": "A",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "Candidates A and B are identical except that A includes a formal TerminateActionUsage (terminate; at L074 inside action stop, L065-L075), whereas B deletes it and leaves action stop (L065-L072) as an empty action with only a doc comment. Consequently, A is preferred on elements and behavior (satisfying OB_01 and OB_04 where B fails). All imports, typings, and successions are identical (relations equal), and no formal constraints/guards/units/metadata appear (constraints NA). Both A and B fail OB_06 and OB_07: neither uses a merge node before stop (A L080/L084, B L077/L081), causing implicit-join semantics instead of first-branch-wins termination, and A's argumentless terminate; inside action stop { ... } terminates stop rather than the enclosing MonitoredActivity while B lacks terminate completely.",
+  "uncertainty": ""
+}

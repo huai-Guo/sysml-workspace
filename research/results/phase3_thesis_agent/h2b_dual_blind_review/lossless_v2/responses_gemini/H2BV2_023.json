@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_023",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_023.txt",
+  "prompt_sha256": "c43d84f3d913d3615b74a04739386574bb29e11ce34566c1e17d7a1f52aa88c3",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "1. System and User entities | A L004-L005 part def User/System | B L004-L005 part def User/System | equivalent; 2. UseSystem subject system:System and actor user:User | A L022-L024 present | B L022-L024 present | equivalent; 3. Goal objective satisfied by system | A L007-L010 Goal, L025-L027 objective goal:Goal with explicit subject system:System = UseSystem::system, L036 satisfy goal by system | B L007-L010 Goal, L025 objective goal:Goal, L034 satisfy goal by system | equivalent (A explicitly writes the objective subject binding to UseSystem::system, which is already semantically implied in B by SysML v2 Case objective subject-binding rules and satisfy goal by system); 4. UseSystem includes uc1:UC1 | A L012-L015, L029 present | B L012-L015, L027 present | equivalent; 5. UseSystem includes inline uc2 with subject bound to system and actor user bound to UseSystem::user | A L017-L020, L031-L034 present | B L017-L020, L029-L032 present | equivalent; 6. Instance part user:User | A L046 present | B L044 present | equivalent; 7. Standalone use case uc2 declares subject and overrides actor user | A L048-L051 present (declares subject system and actor user, no explicit redefines/binding to top-level user) | B L046-L049 identical | equivalent; 8. Instance use case u:UseSystem | A L053 present | B L051 present | equivalent; 9. Component system:System includes uc2, performs u, owns local uc1:UC1 | A L055-L059 ref use case uc2 = OperationalUseCases::uc2, perform u, use case uc1:UC1 | B L053-L057 identical | equivalent; 10. Composite use case uc3 fulfills its requirement by including u and system.uc1 | A L039, L041-L044, L061-L064, L066-L067 present | B L037, L039-L042, L059-L062, L064-L065 identical | equivalent",
+  "uncertainty": ""
+}

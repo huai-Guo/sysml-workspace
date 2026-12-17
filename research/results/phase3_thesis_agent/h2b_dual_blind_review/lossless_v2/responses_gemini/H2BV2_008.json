@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_008",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_008.txt",
+  "prompt_sha256": "e5b0628cba091e7a4a717f42abc540a267abafae52fffdc7def9f82a7260672d",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L008     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "person_attributes | A L134-L138 present (Person with name, age, mass, isAdult) | B L134-L138 identical | equivalent; verbal_exchange_ports_and_ranges | A L068-L088, L140 present (EmitterPort, VerbalExchangePort with emitter/~EmitterPort receiver, minSoundRange/maxSoundRange, rangeOrdering/exchangeRangeOrdering constraints L072/L081, VerbalExchangeInterface, Person.verbal) | B L068-L088, L140 present (ref constraint at L072/L081) | equivalent (legal SysML v2 referential constraint encoding in port defs); asleep_awake_state_machine_8h_16h | A L147-L164 present (personLifecycle, asleep/awake, wakeUp after 8 [SI::h], fallAsleep after 16 [SI::h]) | B L147-L166 identical | equivalent; awake_inquiry_message_processing_sequence_and_flows | A L094-L128, L152-L154, L166-L171 present (ParseAction, ThinkAction, SerializeAction, MessageProcessing flows L118-L121 and succession L123-L127, awake do processing, answerInquiry transition with do answer : MessageProcessing) | B L094-L128, L148, L154-L156, L168-L173 present (MessageProcessing.incoming/outgoing qualified flows L118/L121, hoisted action answer : MessageProcessing L148 referenced by do answer L172) | equivalent (legal SysML v2 flow-end qualification and action-reference refactoring); lifecycle_connections_timeslices_and_three_certificate_variants | A L175-L179, L199-L214, L220-L308 present (Child, CertificateVariantKind 3 enums, AdoptionCertificate with variant L207, ParentChildLink, FamilyBond, TimesliceContinuity, FamilyTimeslice, FamilyHistory preAdoption/adopted timeslices and 3 certificates L274-L283, AdoptiveFamily) | B L177-L181, L201-L216, L222-L310 present (attribute renamed variant -> certificateVariant at L209, L278, L281, L284) | equivalent (keyword-avoiding attribute rename preserving type and redefinitions); adoption_certification_process_messages_and_participants | A L045-L062, L181-L193, L314-L364, L446-L451 present (CaseFile, LawMessage, AgreementMessage, CertificateMessage with variant L061, Judge, AdoptiveParent, SocialService, IssueLaw/SignAgreement/IssueCertificate, AdoptionCertificationProcess flows L343-L352, allocations L354-L357, succession L359-L363) | B L045-L062, L183-L195, L316-L366, L448-L453 present (certificateVariant L061, AdoptionCertificationProcess.caseFile/certificate qualified flows L345/L348) | equivalent; legal_parenthood_min_age_18_requirement_and_satisfaction | A L142-L143, L370-L398, L466-L471 present (MinimumAgeConstraint, LegalParenthoodRequirement minAgeYears=18.0 with bothParentsOfAge/bothParentsAdult/youngestParentOfAge, legalRequirements, satisfy statements) | B L142-L143, L372-L400, L468-L473 identical | equivalent",
+  "uncertainty": ""
+}

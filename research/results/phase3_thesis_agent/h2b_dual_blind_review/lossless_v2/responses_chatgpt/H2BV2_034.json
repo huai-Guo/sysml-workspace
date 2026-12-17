@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_034",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_034.txt",
+  "prompt_sha256": "8187dc8d89e529e3aa4440af6df13a0e6412d07d3172dd764ac6fb215700cab1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "obligation_1 (A type with nested g bound to f.a) | A L002-L004 matches | B L002-L004 matches | equivalent; obligation_2 (global f:F and F containing a:A) | A L006-L010 matches | B L006-L010 matches | equivalent; obligation_3 (B containing f:F and a:A) | A L012-L015 matches | B L012-L015 matches | equivalent; obligation_4 (C containing b:B) | A L017-L018 matches | B L017-L018 matches | equivalent; obligation_5 (structural connection f.a to a.g) | A L019 matches | B L019 matches | equivalent; obligation_6 (equivalence binding f.a = a.g) | A L020 matches | B L020 matches | equivalent; obligation_7 (c refines b.f) | A L023 uses b.f and matches the requested chained feature path | B L023 uses b::f instead of b.f and does not preserve the requested feature path | A better; obligation_8 (nested aa derived from a) | A L024 matches | B L024 matches | equivalent; obligation_9 (internal flow from b.f.a to c.aa) | A L027 matches | B L027 matches | equivalent; obligation_10 (enumeration E with e1 and e2) | A L030-L033 matches | B L030-L033 matches | equivalent; obligation_11 (e1 attribute x assigned E::e2) | A L035-L037 matches | B L035-L037 matches | equivalent; obligation_12 (top-level chained path (new A()).g.g.g) | A L039 matches | B L039 matches | equivalent. No element additions or omissions. The sole substantive difference is the refinement target path at L023. No explicit constraint declarations are required. The internal flow is identical.",
+  "uncertainty": ""
+}

@@ -1,0 +1,233 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_013 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_013",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_013):
+----------------------------------------------------------------------------------------
+This architecture defines parts A and B, item S, and directional port interface C. Part f instantiates public A, holding b of type B (id 1), protected port c of C, constant attribute x (0 to 2), derived constant y extending x, and integer z.
+
+Abstract part B (id xx) includes public abstract a of A (1 to 2), subcollections b and c (0 to 1) from a, mating port x matching C (with port p, ref port q, timeslice x1), timeslice B1, and sub-domain P. B routes a sequential flow from x.p to a1.aa.receiver, performs actions a1 (accepting S via x, nested aa accepting S) and a2, and defines states s1 and s2. Private interface C specifies input reference y typed by A and B (overriding B_b, B_c, B_x), aliases z1 and z2, ports c1 and c2, plus cyclic p1, p2, p3, p4.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ArchitectureSpecification {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     // ---- Item ----------------------------------------------------------
+L006     item def S;
+L007 
+L008     // ---- Part A --------------------------------------------------------
+L009     part def A;
+L010 
+L011     // ---- Abstract Part B ----------------------------------------------
+L012     abstract part def B {
+L013 
+L014         attribute id : String := "xx";
+L015 
+L016         // public abstract collection a of A (1 to 2)
+L017         public abstract part a : A[1..2];
+L018 
+L019         // subcollections b and c (0 to 1) drawn from a
+L020         part b :> a[0..1];
+L021         part c :> a[0..1];
+L022 
+L023         // mating (conjugated) port x matching C
+L024         port x : ~C {
+L025             port p;
+L026             ref port q;
+L027             ref timeslice x1;
+L028         }
+L029 
+L030         timeslice B1;
+L031 
+L032         // sub-domain P
+L033         part P;
+L034 
+L035         // sequential (succession) flow routed from x.p to a1.aa.receiver
+L036         succession flow from x.p to a1.aa.receiver;
+L037 
+L038         // actions
+L039         action a1 {
+L040             accept s : S via x;
+L041             // nested action aa accepting S
+L042             action aa {
+L043                 in item receiver : S;
+L044             }
+L045         }
+L046         action a2;
+L047 
+L048         // states
+L049         state s1;
+L050         state s2;
+L051     }
+L052 
+L053     // ---- Private directional port interface C --------------------------
+L054     private port def C {
+L055 
+L056         // input reference y typed by A and B, overriding B::b, B::c, B::x
+L057         in ref y : A, B redefines B.b, B.c, B.x;
+L058 
+L059         // aliases
+L060         alias z1 for y;
+L061         alias z2 for y;
+L062 
+L063         // ports
+L064         port c1;
+L065         port c2;
+L066 
+L067         // cyclic ports p1, p2, p3, p4
+L068         port p1;
+L069         port p2;
+L070         port p3;
+L071         port p4;
+L072 
+L073         ref connect p1 to p2;
+L074         ref connect p2 to p3;
+L075         ref connect p3 to p4;
+L076         ref connect p4 to p1;
+L077     }
+L078 
+L079     // ---- Part f instantiating public A ---------------------------------
+L080     public part f : A {
+L081 
+L082         part b : B {
+L083             attribute :>> id := "1";
+L084         }
+L085 
+L086         protected port c : C;
+L087 
+L088         constant attribute x[0..2];
+L089 
+L090         derived constant attribute y :> x;
+L091 
+L092         attribute z : Integer;
+L093     }
+L094 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ArchitectureSpecification {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     // ---- Item ----------------------------------------------------------
+L006     item def S;
+L007 
+L008     // ---- Part A --------------------------------------------------------
+L009     part def A;
+L010 
+L011     // ---- Abstract Part B ----------------------------------------------
+L012     abstract part def B {
+L013 
+L014         attribute id : String = "xx";
+L015 
+L016         // public abstract collection a of A (1 to 2)
+L017         public abstract part a : A[1..2];
+L018 
+L019         // subcollections b and c (0 to 1) drawn from a
+L020         part b :> a[0..1];
+L021         part c :> a[0..1];
+L022 
+L023         // mating (conjugated) port x matching C
+L024         port x : ~C {
+L025             port p;
+L026             ref port q;
+L027             timeslice x1;
+L028         }
+L029 
+L030         timeslice B1;
+L031 
+L032         // sub-domain P
+L033         part P;
+L034 
+L035         // sequential (succession) flow routed from x.p to a1.aa.receiver
+L036         succession flow from x.p to a1.aa.receiver;
+L037 
+L038         // actions
+L039         action a1 {
+L040             accept s : S via x;
+L041             accept aa : S;
+L042         }
+L043         action a2;
+L044 
+L045         // states
+L046         state s1;
+L047         state s2;
+L048     }
+L049 
+L050     // ---- Private directional port interface C --------------------------
+L051     private port def C {
+L052 
+L053         // input reference y typed by A and B, overriding B::b, B::c, B::x
+L054         in ref y : A, B redefines B::b, B::c, B::x;
+L055 
+L056         // aliases
+L057         alias z1 for y;
+L058         alias z2 for y;
+L059 
+L060         // ports
+L061         port c1;
+L062         port c2;
+L063 
+L064         // cyclic ports p1, p2, p3, p4
+L065         port p1;
+L066         port p2;
+L067         port p3;
+L068         port p4;
+L069 
+L070         connect p1 to p2;
+L071         connect p2 to p3;
+L072         connect p3 to p4;
+L073         connect p4 to p1;
+L074     }
+L075 
+L076     // ---- Part f instantiating public A ---------------------------------
+L077     public part f : A {
+L078 
+L079         part b : B {
+L080             attribute :>> id = "1";
+L081         }
+L082 
+L083         protected port c : C;
+L084 
+L085         constant attribute x[0..2];
+L086 
+L087         derived constant attribute y :>> x;
+L088 
+L089         attribute z : Integer;
+L090     }
+L091 }
+~~~

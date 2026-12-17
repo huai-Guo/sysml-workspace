@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_038",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_038.txt",
+  "prompt_sha256": "07aee83861f8ce731a53cfbe23e63d4390e6628237e5b03e1c2786a1c977392a",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L010     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "model_organization | A L001,L017,L107,L164,L259,L341 present | B L001,L017,L107,L164,L256,L335 present | equivalent; scalar_equations_six_calcs | A L022-L101 present | B L022-L101 present | equivalent; ideal_gas_parcel_attributes | A L171-L209 present (molarMass L174, specificGasConstant L180, density L183, temperature L186, pressure L189, enthalpy L199) | B L171-L209 identical | equivalent; moving_gas_parcel_specialization_stagnation_static_mapping | A L211-L253 present (static L228-L230, redundant :>> L232-L233, stagnation L236-L241) | B L211-L250 present (static L228-L230, stagnation L233-L238) | equivalent; thermodynamic_process | A L267-L283 present | B L264-L280 identical | equivalent; adiabatic_process_stage_sequencing_and_flows | A L285-L304 sequences initialStage then finalStage (L292-L295) with inletFlow (L297), interStageFlow (L298), exitFlow (L299) | B L282-L299 sequences initialStage then finalStage (L289-L292) with interStageFlow (L294) only | B missing boundary flows inletFlow and exitFlow; reversible_adiabatic_process | A L306-L335 sets :>> processPressureRatio (L316), :>> entropyChange = 0.0 (L317), ratio calcs (L319-L330), isentropicCheck (L332-L334) | B L301-L329 binds processPressureRatio (L311), omits entropyChange = 0.0, keeps ratio calcs (L313-L324) and isentropicCheck (L326-L328) | equivalent constraints/elements, B drops explicit entropyChange = 0.0 assignment; compressor_process_flows | A L350-L367 connects inletGas/exitGas to compression via inletToCompression (L365) and compressionToExit (L366) | B L344-L358 omits both flows | B missing behavioral/relational flows in LowPressureCompressor; compressor_analysis_inlet_parcel_binding_and_constraint | A L369-L447 instantiates inletGas (L388-L409) with :>> bindings (L389-L395), inletIdealGasLaw bindings (L397-L401), staticPressureEquation constraint (L403-L408), inletToStage (L426), stageToExit (L427), 9 return results (L438-L446) | B L360-L439 instantiates inletGas (L379-L401) with bind (L380-L385,L393), inletIdealGasLaw bindings (L387-L391), staticPressureEquation constraint (L395-L400), stageToExit (L418), 8 attribute + 1 return results (L429-L438) | equivalent inletGas calc binding, constraint, and result elements, but B missing inletToStage flow; all_constraints | A L113-L158,L203-L208,L243-L252,L277-L282,L301-L303,L332-L334,L403-L408 | B L113-L158,L203-L208,L240-L249,L274-L279,L296-L298,L326-L328,L395-L400 | equivalent",
+  "uncertainty": ""
+}

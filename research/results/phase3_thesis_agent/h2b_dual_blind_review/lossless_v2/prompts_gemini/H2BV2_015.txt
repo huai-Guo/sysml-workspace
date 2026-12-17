@@ -1,0 +1,132 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_015 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_015",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_015):
+----------------------------------------------------------------------------------------
+The IndividualTest model specifies unique, identifiable system occurrences, physical items, structural components, and behavioral actions that represent singular real-world entities rather than generic types. At the occurrence level, unique entity IO1 is nested as individual io inside unique occurrence IO2. For material items, unique item II1 recursively contains unique sub-item ii of itself, while generic item I (containing part i) is specialized by unique item II2, which refines i as an individual II2 item.
+
+Similarly, unique component IP1 recursively embeds individual component p, and generic component P (containing part p) is specialized by unique component IP2 refining p as an individual IP2. For behavior, unique action AP1 contains recursive individual action a, while generic operation A is specialized by unique action IA2 with individual sub-action a.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package IndividualTest {
+L002 
+L003     individual occurrence def IO1;
+L004 
+L005     individual occurrence def IO2 {
+L006         individual occurrence io : IO1;
+L007     }
+L008 
+L009     individual item def II1 {
+L010         individual item ii : II1;
+L011     }
+L012 
+L013     item def I {
+L014         part i;
+L015     }
+L016 
+L017     individual item def II2 :> I {
+L018         individual item i : II2;
+L019     }
+L020 
+L021     individual part def IP1 {
+L022         individual part p : IP1;
+L023     }
+L024 
+L025     part def P {
+L026         part p;
+L027     }
+L028 
+L029     individual part def IP2 :> P {
+L030         individual part p : IP2;
+L031     }
+L032 
+L033     individual action def AP1 {
+L034         individual action a : AP1;
+L035     }
+L036 
+L037     action def A;
+L038 
+L039     individual action def IA2 :> A {
+L040         individual action a : IA2;
+L041     }
+L042 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package IndividualTest {
+L002 
+L003     individual occurrence def IO1;
+L004 
+L005     individual occurrence def IO2 {
+L006         individual occurrence io : IO1;
+L007     }
+L008 
+L009     individual item def II1 {
+L010         individual item ii : II1;
+L011     }
+L012 
+L013     item def I {
+L014         part i;
+L015     }
+L016 
+L017     individual item def II2 :> I {
+L018         individual item i : II2;
+L019     }
+L020 
+L021     individual part def IP1 {
+L022         individual part p : IP1;
+L023     }
+L024 
+L025     part def P {
+L026         part p;
+L027     }
+L028 
+L029     individual part def IP2 :> P {
+L030         individual part p : IP2;
+L031     }
+L032 
+L033     individual action def AP1 {
+L034         individual action a : AP1;
+L035     }
+L036 
+L037     action def A;
+L038 
+L039     individual action def IA2 :> A {
+L040         individual action a;
+L041     }
+L042 }
+~~~

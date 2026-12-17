@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_010",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_010.txt",
+  "prompt_sha256": "fe55bad3cd46acb1eb1e01c38f327f939e3779238e142ceea5145912e4c11965",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "obligation_1 logical structure and nested component | A L006-L008 present | B L006-L008 present | equivalent; obligation_2 physical two-level hierarchy | A L013-L017 present | B L013-L017 present | equivalent; obligation_3 concrete instances l and p | A L022-L024 present | B L022-L024 present | equivalent; obligation_4 internal binding of l.component to p.assembly.element | A L024-L028 present, allocation innerAllocation at L027 | B L024-L028 present, allocation innerAllocation at L027 | equivalent; obligation_5 abstract allocation relation A and typed refinement Logical_to_Physical with logicalEnd and physicalEnd | A L033-L038 present | B L033-L038 present | equivalent; obligation_6 positional allocation from l to p | A L041 present | B L041 present | equivalent; obligation_7 endpoint-qualified allocation from l to p | A L044 uses logicalEnd ::> l to physicalEnd ::> p | B L044 uses logicalEnd = l to physicalEnd = p | A satisfies endpoint-qualified binding syntax; B uses a different equality form and does not preserve the required endpoint-qualified binding; obligation_8 direct lower-level allocation from l.component to p.assembly.element | A L047 present | B L047 present | equivalent; constraints | A none required or declared | B none required or declared | NA; behavior | A none required or declared | B none required or declared | NA",
+  "uncertainty": ""
+}

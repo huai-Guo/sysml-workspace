@@ -1,0 +1,231 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / CLAUDE_H3_020 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements.
+  - OB_02: Define four component types—two causal entities and two affected entities—and a four-way multi-causation connection linking two cause ends to two effect ends.
+  - OB_03: Instantiate one part of each type and bind them through both typed and untyped multi-causation connections.
+  - OB_04: Additionally, declare an occurrence, an item, a part, and an operational action, and connect them using both an inline multi-causation connection and named cause-and-effect role references where the occurrence and item act as causes and the part and action serve as effects.
+  - OB_05: Finally, establish two direct pairwise causation links: one from the occurrence to the part, and another from the item to the action annotated with causation metadata specifying necessity as true and probability as 0.1.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H3_020",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 5 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H3_020):
+----------------------------------------------------------------------------------------
+Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements. Define four component types—two causal entities and two affected entities—and a four-way multi-causation connection linking two cause ends to two effect ends. Instantiate one part of each type and bind them through both typed and untyped multi-causation connections. Additionally, declare an occurrence, an item, a part, and an operational action, and connect them using both an inline multi-causation connection and named cause-and-effect role references where the occurrence and item act as causes and the part and action serve as effects. Finally, establish two direct pairwise causation links: one from the occurrence to the part, and another from the item to the action annotated with causation metadata specifying necessity as true and probability as 0.1.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseEffectExample {
+L002     metadata def CausationMetadata {
+L003         attribute necessity : ScalarValues::Boolean;
+L004         attribute probability : ScalarValues::Real;
+L005     }
+L006 
+L007     connection def Causation {
+L008         end cause : Occurrences::Occurrence [1];
+L009         end effect : Occurrences::Occurrence [1];
+L010     }
+L011 
+L012     connection def MultiCausation {
+L013         end cause1 : Occurrences::Occurrence [1];
+L014         end cause2 : Occurrences::Occurrence [1];
+L015         end effect1 : Occurrences::Occurrence [1];
+L016         end effect2 : Occurrences::Occurrence [1];
+L017     }
+L018 
+L019     part def CausalEntity1 {}
+L020     part def CausalEntity2 {}
+L021     part def AffectedEntity1 {}
+L022     part def AffectedEntity2 {}
+L023 
+L024     connection def FourWayMultiCausation {
+L025         end cause1 : CausalEntity1 [1];
+L026         end cause2 : CausalEntity2 [1];
+L027         end effect1 : AffectedEntity1 [1];
+L028         end effect2 : AffectedEntity2 [1];
+L029     }
+L030 
+L031     part causalEntity1Part : CausalEntity1;
+L032     part causalEntity2Part : CausalEntity2;
+L033     part affectedEntity1Part : AffectedEntity1;
+L034     part affectedEntity2Part : AffectedEntity2;
+L035 
+L036     connection typedFourWayMultiCausation : FourWayMultiCausation {
+L037         end cause1 : CausalEntity1 [1] references causalEntity1Part;
+L038         end cause2 : CausalEntity2 [1] references causalEntity2Part;
+L039         end effect1 : AffectedEntity1 [1] references affectedEntity1Part;
+L040         end effect2 : AffectedEntity2 [1] references affectedEntity2Part;
+L041     }
+L042 
+L043     connection untypedFourWayMultiCausation {
+L044         end cause1 : CausalEntity1 [1] references causalEntity1Part;
+L045         end cause2 : CausalEntity2 [1] references causalEntity2Part;
+L046         end effect1 : AffectedEntity1 [1] references affectedEntity1Part;
+L047         end effect2 : AffectedEntity2 [1] references affectedEntity2Part;
+L048     }
+L049 
+L050     occurrence sourceOccurrence;
+L051     item sourceItem;
+L052     part affectedPart;
+L053 
+L054     action def OperationalAction {}
+L055     action operationalAction : OperationalAction;
+L056 
+L057     connection inlineMultiCausation : MultiCausation {
+L058         end cause1 : Occurrences::Occurrence [1] references sourceOccurrence;
+L059         end cause2 : Occurrences::Occurrence [1] references sourceItem;
+L060         end effect1 : Occurrences::Occurrence [1] references affectedPart;
+L061         end effect2 : Occurrences::Occurrence [1] references operationalAction;
+L062     }
+L063 
+L064     connection namedRoleMultiCausation : MultiCausation {
+L065         end cause1 : Occurrences::Occurrence [1] references sourceOccurrence;
+L066         end cause2 : Occurrences::Occurrence [1] references sourceItem;
+L067         end effect1 : Occurrences::Occurrence [1] references affectedPart;
+L068         end effect2 : Occurrences::Occurrence [1] references operationalAction;
+L069     }
+L070 
+L071     connection occurrenceCausesPart : Causation {
+L072         end cause : Occurrences::Occurrence [1] references sourceOccurrence;
+L073         end effect : Occurrences::Occurrence [1] references affectedPart;
+L074     }
+L075 
+L076     connection itemCausesOperationalAction : Causation {
+L077         @CausationMetadata {
+L078             necessity = true;
+L079             probability = 0.1;
+L080         }
+L081         end cause : Occurrences::Occurrence [1] references sourceItem;
+L082         end effect : Occurrences::Occurrence [1] references operationalAction;
+L083     }
+L084 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseEffectExample {
+L002     metadata def CausationMetadata {
+L003         attribute necessity : ScalarValues::Boolean;
+L004         attribute probability : ScalarValues::Real;
+L005     }
+L006 
+L007     connection def Causation {
+L008         end cause : Occurrences::Occurrence [1];
+L009         end effect : Occurrences::Occurrence [1];
+L010     }
+L011 
+L012     connection def MultiCausation {
+L013         end cause1 : Occurrences::Occurrence [1];
+L014         end cause2 : Occurrences::Occurrence [1];
+L015         end effect1 : Occurrences::Occurrence [1];
+L016         end effect2 : Occurrences::Occurrence [1];
+L017     }
+L018 
+L019     part def CausalEntity1 {}
+L020     part def CausalEntity2 {}
+L021     part def AffectedEntity1 {}
+L022     part def AffectedEntity2 {}
+L023 
+L024     connection def FourWayMultiCausation {
+L025         end cause1 : CausalEntity1 [1];
+L026         end cause2 : CausalEntity2 [1];
+L027         end effect1 : AffectedEntity1 [1];
+L028         end effect2 : AffectedEntity2 [1];
+L029     }
+L030 
+L031     part causalEntity1Part : CausalEntity1;
+L032     part causalEntity2Part : CausalEntity2;
+L033     part affectedEntity1Part : AffectedEntity1;
+L034     part affectedEntity2Part : AffectedEntity2;
+L035 
+L036     connection typedFourWayMultiCausation : FourWayMultiCausation {
+L037         end cause1 : CausalEntity1 [1] references causalEntity1Part;
+L038         end cause2 : CausalEntity2 [1] references causalEntity2Part;
+L039         end effect1 : AffectedEntity1 [1] references affectedEntity1Part;
+L040         end effect2 : AffectedEntity2 [1] references affectedEntity2Part;
+L041     }
+L042 
+L043     connection untypedFourWayMultiCausation {
+L044         end cause1 : CausalEntity1 [1] references causalEntity1Part;
+L045         end cause2 : CausalEntity2 [1] references causalEntity2Part;
+L046         end effect1 : AffectedEntity1 [1] references affectedEntity1Part;
+L047         end effect2 : AffectedEntity2 [1] references affectedEntity2Part;
+L048     }
+L049 
+L050     occurrence sourceOccurrence;
+L051     item sourceItem;
+L052     part affectedPart;
+L053 
+L054     action def OperationalAction {}
+L055     action operationalAction : OperationalAction;
+L056 
+L057     connection inlineMultiCausation : MultiCausation {
+L058         end cause1 : Occurrences::Occurrence [1] references sourceOccurrence;
+L059         end cause2 : Occurrences::Occurrence [1] references sourceItem;
+L060         end effect1 : Occurrences::Occurrence [1] references affectedPart;
+L061         end effect2 : Occurrences::Occurrence [1] references operationalAction;
+L062     }
+L063 
+L064     connection namedRoleMultiCausation : MultiCausation {
+L065         end cause1 : Occurrences::Occurrence [1] references sourceOccurrence;
+L066         end cause2 : Occurrences::Occurrence [1] references sourceItem;
+L067         end effect1 : Occurrences::Occurrence [1] references affectedPart;
+L068         end effect2 : Occurrences::Occurrence [1] references operationalAction;
+L069     }
+L070 
+L071     connection occurrenceCausesPart : Causation {
+L072         end cause : Occurrences::Occurrence [1] references sourceOccurrence;
+L073         end effect : Occurrences::Occurrence [1] references affectedPart;
+L074     }
+L075 
+L076     @CausationMetadata {
+L077         necessity = true;
+L078         probability = 0.1;
+L079     }
+L080     connection itemCausesOperationalAction : Causation {
+L081         end cause : Occurrences::Occurrence [1] references sourceItem;
+L082         end effect : Occurrences::Occurrence [1] references operationalAction;
+L083     }
+L084 }
+~~~

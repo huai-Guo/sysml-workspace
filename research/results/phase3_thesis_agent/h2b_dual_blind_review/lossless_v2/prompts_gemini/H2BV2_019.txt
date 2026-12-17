@@ -1,0 +1,1636 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_019 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_019",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_019):
+----------------------------------------------------------------------------------------
+Specify a flow-based publish-subscribe realization model spanning ServerSequenceModel, ServerSequenceModelOutside, and ServerSequenceOutsideRealization_3. ServerSequenceModel defines Subscribe, Publish, and Deliver signals and PubSubSequence with singleton producer, singleton server, and consumer lifelines exchanging three messages, while ServerSequenceModelOutside binds events to message start and completion. In ServerSequenceOutsideRealization_3, define directional PublicationPort and SubscriptionPort with input and output signal flows, plus PublicationInterface and SubscriptionInterface connecting mating reversed ports to standard ports. Instantiate singleton parts producer_3, server_3, and consumer_3 using instantaneous internal flows between ports and performed behaviors. Model producerBehavior outputting Publish, consumerBehavior performing subscribe then delivery, and serverBehavior executing subscribing followed by a publishing loop whose decision transition triggers delivering whenever topics match. Finally, realization_2 maps specification events to behavioral actions and routes multi-hop message transfers across participants and interfaces.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ServerSequenceFlowBasedPubSub {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005     private import Time::*;
+L006 
+L007     // =====================================================================
+L008     // 1. Specification level : signals, lifelines, PubSubSequence
+L009     // =====================================================================
+L010     package ServerSequenceModel {
+L011         private import ScalarValues::*;
+L012         private import ISQ::*;
+L013         private import SI::*;
+L014         private import Time::*;
+L015 
+L016         // ---------------- Signals ----------------
+L017         item def PubSubSignal {
+L018             attribute topic : String;
+L019         }
+L020 
+L021         item def Subscribe :> PubSubSignal {
+L022             attribute subscriberId : String;
+L023         }
+L024 
+L025         item def Publish :> PubSubSignal {
+L026             attribute publisherId : String;
+L027             attribute payload : String;
+L028         }
+L029 
+L030         item def Deliver :> PubSubSignal {
+L031             attribute subscriberId : String;
+L032             attribute payload : String;
+L033         }
+L034 
+L035         // ---------------- Lifeline ports ----------------
+L036         port def ProducerLifelinePort {
+L037             out item publication : Publish;
+L038             in item receipt : Publish;
+L039         }
+L040 
+L041         port def ServerLifelinePort {
+L042             in item subscription : Subscribe;
+L043             in item publication : Publish;
+L044             out item delivery : Deliver;
+L045             out item receipt : Publish;
+L046         }
+L047 
+L048         port def ConsumerLifelinePort {
+L049             out item subscription : Subscribe;
+L050             in item delivery : Deliver;
+L051         }
+L052 
+L053         // ---------------- Lifelines ----------------
+L054         part def Lifeline {
+L055             attribute lifelineId : String;
+L056         }
+L057 
+L058         part def ProducerLifeline :> Lifeline {
+L059             port messagePort : ProducerLifelinePort;
+L060             attribute publicationTopic : String;
+L061         }
+L062 
+L063         part def ServerLifeline :> Lifeline {
+L064             port messagePort : ServerLifelinePort;
+L065             attribute registeredTopic : String;
+L066         }
+L067 
+L068         part def ConsumerLifeline :> Lifeline {
+L069             port messagePort : ConsumerLifelinePort;
+L070             attribute subscribedTopic : String;
+L071         }
+L072 
+L073         // ---------------- Message events / transfers ----------------
+L074         occurrence def MessageEvent {
+L075             attribute eventTime : TimeInstantValue;
+L076             attribute messageKind : String;
+L077         }
+L078 
+L079         occurrence def MessageTransfer {
+L080             attribute startTime : TimeInstantValue;
+L081             attribute completionTime : TimeInstantValue;
+L082             attribute transferDelay : DurationValue = 0 [s];
+L083 
+L084             occurrence messageStart[1] : MessageEvent;
+L085             occurrence messageCompletion[1] : MessageEvent;
+L086 
+L087             first messageStart then messageCompletion;
+L088 
+L089             bind startTime = messageStart.eventTime;
+L090             bind completionTime = messageCompletion.eventTime;
+L091         }
+L092 
+L093         occurrence def SubscribeTransfer :> MessageTransfer {
+L094             item subscription : Subscribe;
+L095 
+L096             occurrence :>> messageStart {
+L097                 attribute :>> messageKind = "Subscribe";
+L098             }
+L099             occurrence :>> messageCompletion {
+L100                 attribute :>> messageKind = "Subscribe";
+L101             }
+L102         }
+L103 
+L104         occurrence def PublishTransfer :> MessageTransfer {
+L105             item publication : Publish;
+L106 
+L107             occurrence :>> messageStart {
+L108                 attribute :>> messageKind = "Publish";
+L109             }
+L110             occurrence :>> messageCompletion {
+L111                 attribute :>> messageKind = "Publish";
+L112             }
+L113         }
+L114 
+L115         occurrence def DeliverTransfer :> MessageTransfer {
+L116             item delivery : Deliver;
+L117 
+L118             occurrence :>> messageStart {
+L119                 attribute :>> messageKind = "Deliver";
+L120             }
+L121             occurrence :>> messageCompletion {
+L122                 attribute :>> messageKind = "Deliver";
+L123             }
+L124         }
+L125 
+L126         // ---------------- The sequence : three messages ----------------
+L127         occurrence def PubSubSequence {
+L128             part producer[1] : ProducerLifeline;
+L129             part server[1] : ServerLifeline;
+L130             part consumer[1] : ConsumerLifeline;
+L131 
+L132             // message 1 : consumer --> server
+L133             flow subscribeMessage of Subscribe
+L134                 from consumer.messagePort.subscription
+L135                 to server.messagePort.subscription;
+L136 
+L137             // message 2 : producer --> server
+L138             flow publishMessage of Publish
+L139                 from producer.messagePort.publication
+L140                 to server.messagePort.publication;
+L141 
+L142             // message 3 : server --> consumer
+L143             flow deliverMessage of Deliver
+L144                 from server.messagePort.delivery
+L145                 to consumer.messagePort.delivery;
+L146 
+L147             occurrence subscribeTransfer[1] : SubscribeTransfer;
+L148             occurrence publishTransfer[1] : PublishTransfer;
+L149             occurrence deliverTransfer[1] : DeliverTransfer;
+L150 
+L151             bind subscribeTransfer.subscription = consumer.messagePort.subscription;
+L152             bind publishTransfer.publication = producer.messagePort.publication;
+L153             bind deliverTransfer.delivery = server.messagePort.delivery;
+L154 
+L155             first subscribeTransfer.messageCompletion then publishTransfer.messageStart;
+L156             first publishTransfer.messageCompletion then deliverTransfer.messageStart;
+L157         }
+L158 
+L159         occurrence pubSubSequence[1] : PubSubSequence;
+L160     }
+L161 
+L162     // =====================================================================
+L163     // 2. Outside view : events bound to message start and completion
+L164     // =====================================================================
+L165     package ServerSequenceModelOutside {
+L166         private import ScalarValues::*;
+L167         private import Time::*;
+L168         private import ServerSequenceModel::*;
+L169 
+L170         occurrence def ServerSequenceOutsideEvents {
+L171             occurrence sequence[1] : PubSubSequence;
+L172 
+L173             occurrence subscribeSendEvent[1] : MessageEvent;
+L174             occurrence subscribeCompletionEvent[1] : MessageEvent;
+L175             occurrence publishSendEvent[1] : MessageEvent;
+L176             occurrence publishCompletionEvent[1] : MessageEvent;
+L177             occurrence deliverSendEvent[1] : MessageEvent;
+L178             occurrence deliverCompletionEvent[1] : MessageEvent;
+L179 
+L180             // binding of outside events to message start / completion
+L181             bind subscribeSendEvent = sequence.subscribeTransfer.messageStart;
+L182             bind subscribeCompletionEvent = sequence.subscribeTransfer.messageCompletion;
+L183             bind publishSendEvent = sequence.publishTransfer.messageStart;
+L184             bind publishCompletionEvent = sequence.publishTransfer.messageCompletion;
+L185             bind deliverSendEvent = sequence.deliverTransfer.messageStart;
+L186             bind deliverCompletionEvent = sequence.deliverTransfer.messageCompletion;
+L187 
+L188             first subscribeSendEvent then subscribeCompletionEvent;
+L189             first subscribeCompletionEvent then publishSendEvent;
+L190             first publishSendEvent then publishCompletionEvent;
+L191             first publishCompletionEvent then deliverSendEvent;
+L192             first deliverSendEvent then deliverCompletionEvent;
+L193         }
+L194 
+L195         occurrence serverSequenceOutsideEvents[1] : ServerSequenceOutsideEvents;
+L196     }
+L197 
+L198     // =====================================================================
+L199     // 3. Flow based realization 3
+L200     // =====================================================================
+L201     package ServerSequenceOutsideRealization_3 {
+L202         private import ScalarValues::*;
+L203         private import ISQ::*;
+L204         private import SI::*;
+L205         private import Time::*;
+L206         private import ServerSequenceModel::*;
+L207         private import ServerSequenceModelOutside::*;
+L208 
+L209         // ---------------- Directional ports ----------------
+L210         port def PublicationPort {
+L211             out item publication : Publish;
+L212             in item publicationReceipt : Publish;
+L213         }
+L214 
+L215         port def SubscriptionPort {
+L216             out item subscription : Subscribe;
+L217             in item delivery : Deliver;
+L218         }
+L219 
+L220         // ---------------- Interfaces (mating reversed / standard ports) ----------------
+L221         interface def PublicationInterface {
+L222             end publisherEnd : PublicationPort;
+L223             end publicationServerEnd : ~PublicationPort;
+L224 
+L225             flow of Publish from publisherEnd.publication to publicationServerEnd.publication;
+L226             flow of Publish from publicationServerEnd.publicationReceipt to publisherEnd.publicationReceipt;
+L227         }
+L228 
+L229         interface def SubscriptionInterface {
+L230             end subscriberEnd : SubscriptionPort;
+L231             end subscriptionServerEnd : ~SubscriptionPort;
+L232 
+L233             flow of Subscribe from subscriberEnd.subscription to subscriptionServerEnd.subscription;
+L234             flow of Deliver from subscriptionServerEnd.delivery to subscriberEnd.delivery;
+L235         }
+L236 
+L237         // ---------------- Calculations and constraints ----------------
+L238         calc def TopicMatch {
+L239             in attribute publicationTopic : String;
+L240             in attribute subscriptionTopic : String;
+L241             return attribute matches : Boolean = publicationTopic == subscriptionTopic;
+L242         }
+L243 
+L244         constraint def TopicsMatchConstraint {
+L245             in attribute publicationTopic : String;
+L246             in attribute subscriptionTopic : String;
+L247             publicationTopic == subscriptionTopic
+L248         }
+L249 
+L250         constraint def InstantaneousFlowConstraint {
+L251             in attribute flowDelay : DurationValue;
+L252             flowDelay == 0 [s]
+L253         }
+L254 
+L255         // ---------------- Participant base (referenced by the behaviors) ----------------
+L256         part def PubSubParticipant {
+L257             attribute participantId : String;
+L258             attribute internalFlowDelay : DurationValue = 0 [s];
+L259             assert constraint instantaneousInternal : InstantaneousFlowConstraint {
+L260                 in flowDelay = internalFlowDelay;
+L261             }
+L262         }
+L263 
+L264         // ---------------- Supporting actions ----------------
+L265         action def ComposePublication {
+L266             in attribute topic : String;
+L267             in attribute payload : String;
+L268             in attribute publisherId : String;
+L269             out item draft : Publish;
+L270 
+L271             bind draft.topic = topic;
+L272             bind draft.payload = payload;
+L273             bind draft.publisherId = publisherId;
+L274         }
+L275 
+L276         action def BuildSubscription {
+L277             in attribute topic : String;
+L278             in attribute subscriberId : String;
+L279             out item subscription : Subscribe;
+L280 
+L281             bind subscription.topic = topic;
+L282             bind subscription.subscriberId = subscriberId;
+L283         }
+L284 
+L285         action def RegisterTopic {
+L286             in item request : Subscribe;
+L287             out attribute topic : String;
+L288             out attribute subscriberId : String;
+L289 
+L290             bind topic = request.topic;
+L291             bind subscriberId = request.subscriberId;
+L292         }
+L293 
+L294         action def EvaluateTopicMatch {
+L295             in item publication : Publish;
+L296             in attribute registeredTopic : String;
+L297             out attribute match : Boolean;
+L298 
+L299             calc evaluate : TopicMatch {
+L300                 in publicationTopic = publication.topic;
+L301                 in subscriptionTopic = registeredTopic;
+L302             }
+L303 
+L304             bind match = evaluate.matches;
+L305         }
+L306 
+L307         action def BuildDelivery {
+L308             in item publication : Publish;
+L309             in attribute subscriberId : String;
+L310             out item delivery : Deliver;
+L311 
+L312             bind delivery.topic = publication.topic;
+L313             bind delivery.payload = publication.payload;
+L314             bind delivery.subscriberId = subscriberId;
+L315         }
+L316 
+L317         action def LogMismatch {
+L318             in item publication : Publish;
+L319             in attribute registeredTopic : String;
+L320             attribute reason : String = "topic mismatch";
+L321         }
+L322 
+L323         action def ConsumePayload {
+L324             in item delivery : Deliver;
+L325             attribute consumedPayload : String;
+L326             bind consumedPayload = delivery.payload;
+L327         }
+L328 
+L329         // ---------------- producerBehavior : outputs Publish ----------------
+L330         action def ProducerBehavior {
+L331             in attribute topic : String;
+L332             in attribute payload : String;
+L333             in attribute publisherId : String;
+L334             out item publication : Publish;
+L335             in item receipt : Publish;
+L336 
+L337             ref part server_3 : PubSubParticipant;
+L338 
+L339             action compose : ComposePublication;
+L340             action publishPublication send publication to server_3;
+L341 
+L342             first compose then publishPublication;
+L343 
+L344             bind compose.topic = topic;
+L345             bind compose.payload = payload;
+L346             bind compose.publisherId = publisherId;
+L347             bind publication = compose.draft;
+L348         }
+L349 
+L350         // ---------------- consumerBehavior : subscribe then delivery ----------------
+L351         action def Subscribing {
+L352             in attribute topic : String;
+L353             in attribute subscriberId : String;
+L354             out item request : Subscribe;
+L355 
+L356             ref part server_3 : PubSubParticipant;
+L357 
+L358             action build : BuildSubscription;
+L359             action sendSubscribe send request to server_3;
+L360 
+L361             first build then sendSubscribe;
+L362 
+L363             bind build.topic = topic;
+L364             bind build.subscriberId = subscriberId;
+L365             bind request = build.subscription;
+L366         }
+L367 
+L368         action def ReceivingDelivery {
+L369             in item delivered : Deliver;
+L370 
+L371             action acceptDelivery accept incoming : Deliver;
+L372             action consume : ConsumePayload;
+L373 
+L374             first acceptDelivery then consume;
+L375             flow from acceptDelivery.incoming to consume.delivery;
+L376         }
+L377 
+L378         action def ConsumerBehavior {
+L379             in attribute topic : String;
+L380             in attribute subscriberId : String;
+L381             out item subscription : Subscribe;
+L382             in item delivery : Deliver;
+L383 
+L384             ref part server_3 : PubSubParticipant;
+L385 
+L386             action subscribing : Subscribing;
+L387             action receiving : ReceivingDelivery;
+L388 
+L389             first subscribing then receiving;
+L390 
+L391             bind subscribing.topic = topic;
+L392             bind subscribing.subscriberId = subscriberId;
+L393             bind subscribing.server_3 = server_3;
+L394             bind subscription = subscribing.request;
+L395             bind receiving.delivered = delivery;
+L396         }
+L397 
+L398         // ---------------- serverBehavior : subscribing then publishing loop ----------------
+L399         action def ServerSubscribing {
+L400             in item subscription : Subscribe;
+L401             out attribute registeredTopic : String;
+L402             out attribute subscriberId : String;
+L403 
+L404             action acceptSubscription accept sub : Subscribe;
+L405             action register : RegisterTopic;
+L406 
+L407             first acceptSubscription then register;
+L408 
+L409             flow from acceptSubscription.sub to register.request;
+L410             bind registeredTopic = register.topic;
+L411             bind subscriberId = register.subscriberId;
+L412         }
+L413 
+L414         action def Delivering {
+L415             in item publication : Publish;
+L416             in attribute registeredTopic : String;
+L417             in attribute subscriberId : String;
+L418             out item delivered : Deliver;
+L419 
+L420             ref part consumer_3 : PubSubParticipant;
+L421 
+L422             action build : BuildDelivery;
+L423             action sendDelivery send delivered to consumer_3;
+L424 
+L425             first build then sendDelivery;
+L426 
+L427             bind build.publication = publication;
+L428             bind build.subscriberId = subscriberId;
+L429             bind delivered = build.delivery;
+L430 
+L431             assert constraint deliveryOnlyOnMatch : TopicsMatchConstraint {
+L432                 in publicationTopic = publication.topic;
+L433                 in subscriptionTopic = registeredTopic;
+L434             }
+L435         }
+L436 
+L437         action def Discarding {
+L438             in item publication : Publish;
+L439             in attribute registeredTopic : String;
+L440 
+L441             action logMismatch : LogMismatch;
+L442 
+L443             bind logMismatch.publication = publication;
+L444             bind logMismatch.registeredTopic = registeredTopic;
+L445         }
+L446 
+L447         action def AwaitNextPublication {
+L448             action awaitPublication accept nextPub : Publish;
+L449         }
+L450 
+L451         action def PublishingLoop {
+L452             in item publication : Publish;
+L453             in attribute registeredTopic : String;
+L454             in attribute subscriberId : String;
+L455             out item delivery : Deliver;
+L456 
+L457             attribute topicsMatch : Boolean;
+L458             ref part consumer_3 : PubSubParticipant;
+L459 
+L460             // publishing loop body : repeats by cycling back from awaitNext
+L461             // to receivePublication after each handled publication
+L462             action handlePublications {
+L463                 action receivePublication accept pub : Publish;
+L464                 action evaluateTopics : EvaluateTopicMatch;
+L465 
+L466                 decide topicDecision;
+L467                     if topicsMatch then delivering;
+L468                     else discarding;
+L469 
+L470                 action delivering : Delivering;
+L471                 action discarding : Discarding;
+L472 
+L473                 merge decisionMerge;
+L474 
+L475                 action awaitNext : AwaitNextPublication;
+L476 
+L477                 first receivePublication then evaluateTopics;
+L478                 first evaluateTopics then topicDecision;
+L479                 first delivering then decisionMerge;
+L480                 first discarding then decisionMerge;
+L481                 first decisionMerge then awaitNext;
+L482                 first awaitNext then receivePublication;
+L483 
+L484                 flow from receivePublication.pub to evaluateTopics.publication;
+L485                 bind evaluateTopics.registeredTopic = registeredTopic;
+L486                 bind topicsMatch = evaluateTopics.match;
+L487 
+L488                 flow from receivePublication.pub to delivering.publication;
+L489                 bind delivering.registeredTopic = registeredTopic;
+L490                 bind delivering.subscriberId = subscriberId;
+L491                 bind delivering.consumer_3 = consumer_3;
+L492 
+L493                 flow from receivePublication.pub to discarding.publication;
+L494                 bind discarding.registeredTopic = registeredTopic;
+L495 
+L496                 bind delivery = delivering.delivered;
+L497             }
+L498 
+L499             bind handlePublications.receivePublication.pub = publication;
+L500         }
+L501 
+L502         action def ServerBehavior {
+L503             in item subscriptionIn : Subscribe;
+L504             in item publicationIn : Publish;
+L505             out item deliveryOut : Deliver;
+L506             out item receiptOut : Publish;
+L507 
+L508             attribute registeredTopic : String;
+L509             attribute subscriberId : String;
+L510 
+L511             ref part consumer_3 : PubSubParticipant;
+L512             ref part producer_3 : PubSubParticipant;
+L513 
+L514             action subscribing : ServerSubscribing;
+L515             action publishing : PublishingLoop;
+L516 
+L517             first subscribing then publishing;
+L518 
+L519             bind subscribing.subscription = subscriptionIn;
+L520             bind registeredTopic = subscribing.registeredTopic;
+L521             bind subscriberId = subscribing.subscriberId;
+L522 
+L523             bind publishing.publication = publicationIn;
+L524             bind publishing.registeredTopic = registeredTopic;
+L525             bind publishing.subscriberId = subscriberId;
+L526             bind publishing.consumer_3 = consumer_3;
+L527             bind deliveryOut = publishing.delivery;
+L528             bind receiptOut = publicationIn;
+L529         }
+L530 
+L531         // ---------------- Server state machine (decision transition) ----------------
+L532         state def ServerStateMachine {
+L533             attribute registeredTopic : String;
+L534             attribute publicationTopic : String;
+L535             attribute subscriberId : String;
+L536             attribute topicsMatch : Boolean = publicationTopic == registeredTopic;
+L537 
+L538             action registerTopic : RegisterTopic;
+L539             action performDelivery : Delivering;
+L540             action performDiscard : Discarding;
+L541 
+L542             bind performDelivery.registeredTopic = registeredTopic;
+L543             bind performDelivery.subscriberId = subscriberId;
+L544             bind performDiscard.registeredTopic = registeredTopic;
+L545 
+L546             entry; then awaitingSubscription;
+L547 
+L548             state awaitingSubscription;
+L549             state subscribed;
+L550             state delivering;
+L551             state discarding;
+L552 
+L553             transition subscriptionAccepted
+L554                 first awaitingSubscription
+L555                 accept sub : Subscribe
+L556                 do registerTopic
+L557                 then subscribed;
+L558 
+L559             transition publicationMatched
+L560                 first subscribed
+L561                 accept pub : Publish
+L562                 if topicsMatch == true
+L563                 do performDelivery
+L564                 then delivering;
+L565 
+L566             transition publicationUnmatched
+L567                 first subscribed
+L568                 accept unmatchedPub : Publish
+L569                 if topicsMatch == false
+L570                 do performDiscard
+L571                 then discarding;
+L572 
+L573             transition deliveryCompleted
+L574                 first delivering
+L575                 then subscribed;
+L576 
+L577             transition discardCompleted
+L578                 first discarding
+L579                 then subscribed;
+L580         }
+L581 
+L582         // ---------------- Participants ----------------
+L583         part def Producer_3 :> PubSubParticipant {
+L584             attribute publicationTopic : String = "server.topic";
+L585             attribute publicationPayload : String = "publication-1";
+L586 
+L587             port publicationPort : PublicationPort;
+L588 
+L589             perform action producerBehavior : ProducerBehavior;
+L590 
+L591             attribute :>> participantId = "producer_3";
+L592             bind producerBehavior.topic = publicationTopic;
+L593             bind producerBehavior.payload = publicationPayload;
+L594             bind producerBehavior.publisherId = participantId;
+L595 
+L596             // instantaneous internal flows between behavior and port
+L597             flow from producerBehavior.publication to publicationPort.publication;
+L598             flow from publicationPort.publicationReceipt to producerBehavior.receipt;
+L599         }
+L600 
+L601         part def Server_3 :> PubSubParticipant {
+L602             port publicationPort : ~PublicationPort;
+L603             port subscriptionPort : ~SubscriptionPort;
+L604 
+L605             perform action serverBehavior : ServerBehavior;
+L606             exhibit state serverStates : ServerStateMachine;
+L607 
+L608             attribute :>> participantId = "server_3";
+L609             bind serverStates.registeredTopic = serverBehavior.registeredTopic;
+L610             bind serverStates.subscriberId = serverBehavior.subscriberId;
+L611             bind serverStates.performDelivery.consumer_3 = serverBehavior.consumer_3;
+L612 
+L613             // instantaneous internal flows between ports and performed behavior
+L614             flow from subscriptionPort.subscription to serverBehavior.subscriptionIn;
+L615             flow from publicationPort.publication to serverBehavior.publicationIn;
+L616             flow from serverBehavior.deliveryOut to subscriptionPort.delivery;
+L617             flow from serverBehavior.receiptOut to publicationPort.publicationReceipt;
+L618         }
+L619 
+L620         part def Consumer_3 :> PubSubParticipant {
+L621             attribute subscribedTopic : String = "server.topic";
+L622 
+L623             port subscriptionPort : SubscriptionPort;
+L624 
+L625             perform action consumerBehavior : ConsumerBehavior;
+L626 
+L627             attribute :>> participantId = "consumer_3";
+L628             bind consumerBehavior.topic = subscribedTopic;
+L629             bind consumerBehavior.subscriberId = participantId;
+L630 
+L631             // instantaneous internal flows between behavior and port
+L632             flow from consumerBehavior.subscription to subscriptionPort.subscription;
+L633             flow from subscriptionPort.delivery to consumerBehavior.delivery;
+L634         }
+L635 
+L636         // ---------------- Requirements ----------------
+L637         requirement def TopicMatchedDeliveryRequirement {
+L638             doc /* The server shall deliver a publication to a subscriber only when the
+L639                  * publication topic equals the registered subscription topic. */
+L640             subject server : Server_3;
+L641             attribute publicationTopic : String;
+L642             attribute registeredTopic : String;
+L643             require constraint topicsEqual { publicationTopic == registeredTopic }
+L644         }
+L645 
+L646         requirement def InstantaneousInternalFlowRequirement {
+L647             doc /* Internal flows between participant ports and performed behaviors shall
+L648                  * be instantaneous (zero transfer delay). */
+L649             subject participant : PubSubParticipant;
+L650             attribute flowDelay : DurationValue;
+L651             require constraint zeroDelay { flowDelay == 0 [s] }
+L652         }
+L653 
+L654         requirement topicMatchedDelivery : TopicMatchedDeliveryRequirement;
+L655         requirement instantaneousInternalFlow : InstantaneousInternalFlowRequirement;
+L656 
+L657         // ---------------- Realization 3 system ----------------
+L658         part def Realization3System {
+L659             part producer_3[1] : Producer_3;
+L660             part server_3[1] : Server_3;
+L661             part consumer_3[1] : Consumer_3;
+L662 
+L663             interface publicationLink : PublicationInterface
+L664                 connect producer_3.publicationPort to server_3.publicationPort;
+L665 
+L666             interface subscriptionLink : SubscriptionInterface
+L667                 connect consumer_3.subscriptionPort to server_3.subscriptionPort;
+L668 
+L669             // binding of behavioral participant references onto the singletons
+L670             bind producer_3.producerBehavior.server_3 = server_3;
+L671             bind consumer_3.consumerBehavior.server_3 = server_3;
+L672             bind server_3.serverBehavior.consumer_3 = consumer_3;
+L673             bind server_3.serverBehavior.producer_3 = producer_3;
+L674 
+L675             satisfy topicMatchedDelivery by server_3;
+L676             satisfy instantaneousInternalFlow by producer_3;
+L677             satisfy instantaneousInternalFlow by server_3;
+L678             satisfy instantaneousInternalFlow by consumer_3;
+L679         }
+L680 
+L681         part realization_3[1] : Realization3System;
+L682     }
+L683 
+L684     // =====================================================================
+L685     // 4. realization_2 : event -> action mapping and multi-hop routing
+L686     // =====================================================================
+L687     package ServerSequenceOutsideRealization_2 {
+L688         private import ScalarValues::*;
+L689         private import ISQ::*;
+L690         private import SI::*;
+L691         private import Time::*;
+L692         private import ServerSequenceModel::*;
+L693         private import ServerSequenceModelOutside::*;
+L694         private import ServerSequenceOutsideRealization_3::*;
+L695 
+L696         part def Realization2System :> Realization3System {
+L697             occurrence specificationSequence[1] : PubSubSequence;
+L698             occurrence specificationEvents[1] : ServerSequenceOutsideEvents;
+L699 
+L700             // ---- lifeline -> participant realization ----
+L701             allocate specificationSequence.producer to producer_3;
+L702             allocate specificationSequence.server to server_3;
+L703             allocate specificationSequence.consumer to consumer_3;
+L704 
+L705             // ---- specification events -> behavioral actions ----
+L706             allocate specificationEvents.subscribeSendEvent
+L707                 to consumer_3.consumerBehavior.subscribing.sendSubscribe;
+L708             allocate specificationEvents.subscribeCompletionEvent
+L709                 to server_3.serverBehavior.subscribing.acceptSubscription;
+L710             allocate specificationEvents.publishSendEvent
+L711                 to producer_3.producerBehavior.publishPublication;
+L712             allocate specificationEvents.publishCompletionEvent
+L713                 to server_3.serverBehavior.publishing.handlePublications.receivePublication;
+L714             allocate specificationEvents.deliverSendEvent
+L715                 to server_3.serverBehavior.publishing.handlePublications.delivering.sendDelivery;
+L716             allocate specificationEvents.deliverCompletionEvent
+L717                 to consumer_3.consumerBehavior.receiving.acceptDelivery;
+L718 
+L719             // ---- multi-hop Subscribe transfer ----
+L720             flow subscribeHop1 of Subscribe
+L721                 from consumer_3.consumerBehavior.subscribing.request
+L722                 to consumer_3.consumerBehavior.subscription;
+L723             flow subscribeHop2 of Subscribe
+L724                 from consumer_3.consumerBehavior.subscription
+L725                 to consumer_3.subscriptionPort.subscription;
+L726             flow subscribeHop3 of Subscribe
+L727                 from consumer_3.subscriptionPort.subscription
+L728                 to server_3.subscriptionPort.subscription;
+L729             flow subscribeHop4 of Subscribe
+L730                 from server_3.subscriptionPort.subscription
+L731                 to server_3.serverBehavior.subscriptionIn;
+L732             flow subscribeHop5 of Subscribe
+L733                 from server_3.serverBehavior.subscriptionIn
+L734                 to server_3.serverBehavior.subscribing.subscription;
+L735 
+L736             // ---- multi-hop Publish transfer ----
+L737             flow publishHop1 of Publish
+L738                 from producer_3.producerBehavior.compose.draft
+L739                 to producer_3.producerBehavior.publication;
+L740             flow publishHop2 of Publish
+L741                 from producer_3.producerBehavior.publication
+L742                 to producer_3.publicationPort.publication;
+L743             flow publishHop3 of Publish
+L744                 from producer_3.publicationPort.publication
+L745                 to server_3.publicationPort.publication;
+L746             flow publishHop4 of Publish
+L747                 from server_3.publicationPort.publication
+L748                 to server_3.serverBehavior.publicationIn;
+L749             flow publishHop5 of Publish
+L750                 from server_3.serverBehavior.publicationIn
+L751                 to server_3.serverBehavior.publishing.publication;
+L752             flow publishHop6 of Publish
+L753                 from server_3.serverBehavior.publishing.handlePublications.receivePublication.pub
+L754                 to server_3.serverBehavior.publishing.handlePublications.delivering.publication;
+L755 
+L756             // ---- multi-hop Deliver transfer ----
+L757             flow deliverHop1 of Deliver
+L758                 from server_3.serverBehavior.publishing.handlePublications.delivering.delivered
+L759                 to server_3.serverBehavior.publishing.delivery;
+L760             flow deliverHop2 of Deliver
+L761                 from server_3.serverBehavior.publishing.delivery
+L762                 to server_3.serverBehavior.deliveryOut;
+L763             flow deliverHop3 of Deliver
+L764                 from server_3.serverBehavior.deliveryOut
+L765                 to server_3.subscriptionPort.delivery;
+L766             flow deliverHop4 of Deliver
+L767                 from server_3.subscriptionPort.delivery
+L768                 to consumer_3.subscriptionPort.delivery;
+L769             flow deliverHop5 of Deliver
+L770                 from consumer_3.subscriptionPort.delivery
+L771                 to consumer_3.consumerBehavior.delivery;
+L772             flow deliverHop6 of Deliver
+L773                 from consumer_3.consumerBehavior.delivery
+L774                 to consumer_3.consumerBehavior.receiving.delivered;
+L775 
+L776             // ---- multi-hop publication receipt transfer ----
+L777             flow receiptHop1 of Publish
+L778                 from server_3.serverBehavior.receiptOut
+L779                 to server_3.publicationPort.publicationReceipt;
+L780             flow receiptHop2 of Publish
+L781                 from server_3.publicationPort.publicationReceipt
+L782                 to producer_3.publicationPort.publicationReceipt;
+L783             flow receiptHop3 of Publish
+L784                 from producer_3.publicationPort.publicationReceipt
+L785                 to producer_3.producerBehavior.receipt;
+L786 
+L787             // ---- specification messages -> realized interface hops ----
+L788             allocate specificationSequence.subscribeMessage to subscribeHop3;
+L789             allocate specificationSequence.publishMessage to publishHop3;
+L790             allocate specificationSequence.deliverMessage to deliverHop4;
+L791 
+L792             allocate subscribeHop3 to subscriptionLink;
+L793             allocate publishHop3 to publicationLink;
+L794             allocate deliverHop4 to subscriptionLink;
+L795         }
+L796 
+L797         part realization_2[1] : Realization2System;
+L798     }
+L799 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ServerSequenceFlowBasedPubSub {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005     private import Time::*;
+L006 
+L007     // =====================================================================
+L008     // 1. Specification level : signals, lifelines, PubSubSequence
+L009     // =====================================================================
+L010     package ServerSequenceModel {
+L011         private import ScalarValues::*;
+L012         private import ISQ::*;
+L013         private import SI::*;
+L014         private import Time::*;
+L015 
+L016         // ---------------- Signals ----------------
+L017         item def PubSubSignal {
+L018             attribute topic : String;
+L019         }
+L020 
+L021         item def Subscribe :> PubSubSignal {
+L022             attribute subscriberId : String;
+L023         }
+L024 
+L025         item def Publish :> PubSubSignal {
+L026             attribute publisherId : String;
+L027             attribute payload : String;
+L028         }
+L029 
+L030         item def Deliver :> PubSubSignal {
+L031             attribute subscriberId : String;
+L032             attribute payload : String;
+L033         }
+L034 
+L035         // ---------------- Lifeline ports ----------------
+L036         port def ProducerLifelinePort {
+L037             out item publication : Publish;
+L038             in item receipt : Publish;
+L039         }
+L040 
+L041         port def ServerLifelinePort {
+L042             in item subscription : Subscribe;
+L043             in item publication : Publish;
+L044             out item delivery : Deliver;
+L045             out item receipt : Publish;
+L046         }
+L047 
+L048         port def ConsumerLifelinePort {
+L049             out item subscription : Subscribe;
+L050             in item delivery : Deliver;
+L051         }
+L052 
+L053         // ---------------- Lifelines ----------------
+L054         part def Lifeline {
+L055             attribute lifelineId : String;
+L056         }
+L057 
+L058         part def ProducerLifeline :> Lifeline {
+L059             port messagePort : ProducerLifelinePort;
+L060             attribute publicationTopic : String;
+L061         }
+L062 
+L063         part def ServerLifeline :> Lifeline {
+L064             port messagePort : ServerLifelinePort;
+L065             attribute registeredTopic : String;
+L066         }
+L067 
+L068         part def ConsumerLifeline :> Lifeline {
+L069             port messagePort : ConsumerLifelinePort;
+L070             attribute subscribedTopic : String;
+L071         }
+L072 
+L073         // ---------------- Message events / transfers ----------------
+L074         occurrence def MessageEvent {
+L075             attribute eventTime : TimeInstantValue;
+L076             attribute messageKind : String;
+L077         }
+L078 
+L079         occurrence def MessageTransfer {
+L080             attribute startTime : TimeInstantValue;
+L081             attribute completionTime : TimeInstantValue;
+L082             attribute transferDelay : DurationValue = 0 [s];
+L083 
+L084             occurrence messageStart[1] : MessageEvent;
+L085             occurrence messageCompletion[1] : MessageEvent;
+L086 
+L087             first messageStart then messageCompletion;
+L088 
+L089             bind startTime = messageStart.eventTime;
+L090             bind completionTime = messageCompletion.eventTime;
+L091         }
+L092 
+L093         occurrence def SubscribeTransfer :> MessageTransfer {
+L094             item subscription : Subscribe;
+L095 
+L096             occurrence :>> messageStart {
+L097                 attribute :>> messageKind = "Subscribe";
+L098             }
+L099             occurrence :>> messageCompletion {
+L100                 attribute :>> messageKind = "Subscribe";
+L101             }
+L102         }
+L103 
+L104         occurrence def PublishTransfer :> MessageTransfer {
+L105             item publication : Publish;
+L106 
+L107             occurrence :>> messageStart {
+L108                 attribute :>> messageKind = "Publish";
+L109             }
+L110             occurrence :>> messageCompletion {
+L111                 attribute :>> messageKind = "Publish";
+L112             }
+L113         }
+L114 
+L115         occurrence def DeliverTransfer :> MessageTransfer {
+L116             item delivery : Deliver;
+L117 
+L118             occurrence :>> messageStart {
+L119                 attribute :>> messageKind = "Deliver";
+L120             }
+L121             occurrence :>> messageCompletion {
+L122                 attribute :>> messageKind = "Deliver";
+L123             }
+L124         }
+L125 
+L126         // ---------------- The sequence : three messages ----------------
+L127         occurrence def PubSubSequence {
+L128             part producer[1] : ProducerLifeline;
+L129             part server[1] : ServerLifeline;
+L130             part consumer[1] : ConsumerLifeline;
+L131 
+L132             // message 1 : consumer --> server
+L133             flow subscribeMessage of Subscribe
+L134                 from consumer.messagePort.subscription
+L135                 to server.messagePort.subscription;
+L136 
+L137             // message 2 : producer --> server
+L138             flow publishMessage of Publish
+L139                 from producer.messagePort.publication
+L140                 to server.messagePort.publication;
+L141 
+L142             // message 3 : server --> consumer
+L143             flow deliverMessage of Deliver
+L144                 from server.messagePort.delivery
+L145                 to consumer.messagePort.delivery;
+L146 
+L147             occurrence subscribeTransfer[1] : SubscribeTransfer;
+L148             occurrence publishTransfer[1] : PublishTransfer;
+L149             occurrence deliverTransfer[1] : DeliverTransfer;
+L150 
+L151             bind subscribeTransfer.subscription = consumer.messagePort.subscription;
+L152             bind publishTransfer.publication = producer.messagePort.publication;
+L153             bind deliverTransfer.delivery = server.messagePort.delivery;
+L154 
+L155             first subscribeTransfer.messageCompletion then publishTransfer.messageStart;
+L156             first publishTransfer.messageCompletion then deliverTransfer.messageStart;
+L157         }
+L158 
+L159         occurrence pubSubSequence[1] : PubSubSequence;
+L160     }
+L161 
+L162     // =====================================================================
+L163     // 2. Outside view : events bound to message start and completion
+L164     // =====================================================================
+L165     package ServerSequenceModelOutside {
+L166         private import ScalarValues::*;
+L167         private import Time::*;
+L168         private import ServerSequenceModel::*;
+L169 
+L170         occurrence def ServerSequenceOutsideEvents {
+L171             occurrence sequence[1] : PubSubSequence;
+L172 
+L173             occurrence subscribeSendEvent[1] : MessageEvent;
+L174             occurrence subscribeCompletionEvent[1] : MessageEvent;
+L175             occurrence publishSendEvent[1] : MessageEvent;
+L176             occurrence publishCompletionEvent[1] : MessageEvent;
+L177             occurrence deliverSendEvent[1] : MessageEvent;
+L178             occurrence deliverCompletionEvent[1] : MessageEvent;
+L179 
+L180             // binding of outside events to message start / completion
+L181             bind subscribeSendEvent = sequence.subscribeTransfer.messageStart;
+L182             bind subscribeCompletionEvent = sequence.subscribeTransfer.messageCompletion;
+L183             bind publishSendEvent = sequence.publishTransfer.messageStart;
+L184             bind publishCompletionEvent = sequence.publishTransfer.messageCompletion;
+L185             bind deliverSendEvent = sequence.deliverTransfer.messageStart;
+L186             bind deliverCompletionEvent = sequence.deliverTransfer.messageCompletion;
+L187 
+L188             first subscribeSendEvent then subscribeCompletionEvent;
+L189             first subscribeCompletionEvent then publishSendEvent;
+L190             first publishSendEvent then publishCompletionEvent;
+L191             first publishCompletionEvent then deliverSendEvent;
+L192             first deliverSendEvent then deliverCompletionEvent;
+L193         }
+L194 
+L195         occurrence serverSequenceOutsideEvents[1] : ServerSequenceOutsideEvents;
+L196     }
+L197 
+L198     // =====================================================================
+L199     // 3. Flow based realization 3
+L200     // =====================================================================
+L201     package ServerSequenceOutsideRealization_3 {
+L202         private import ScalarValues::*;
+L203         private import ISQ::*;
+L204         private import SI::*;
+L205         private import Time::*;
+L206         private import ServerSequenceModel::*;
+L207         private import ServerSequenceModelOutside::*;
+L208 
+L209         // ---------------- Directional ports ----------------
+L210         port def PublicationPort {
+L211             out item publication : Publish;
+L212             in item publicationReceipt : Publish;
+L213         }
+L214 
+L215         port def SubscriptionPort {
+L216             out item subscription : Subscribe;
+L217             in item delivery : Deliver;
+L218         }
+L219 
+L220         // ---------------- Interfaces (mating reversed / standard ports) ----------------
+L221         interface def PublicationInterface {
+L222             end publisherEnd : PublicationPort;
+L223             end publicationServerEnd : ~PublicationPort;
+L224 
+L225             flow of Publish from publisherEnd.publication to publicationServerEnd.publication;
+L226             flow of Publish from publicationServerEnd.publicationReceipt to publisherEnd.publicationReceipt;
+L227         }
+L228 
+L229         interface def SubscriptionInterface {
+L230             end subscriberEnd : SubscriptionPort;
+L231             end subscriptionServerEnd : ~SubscriptionPort;
+L232 
+L233             flow of Subscribe from subscriberEnd.subscription to subscriptionServerEnd.subscription;
+L234             flow of Deliver from subscriptionServerEnd.delivery to subscriberEnd.delivery;
+L235         }
+L236 
+L237         // ---------------- Calculations and constraints ----------------
+L238         calc def TopicMatch {
+L239             in attribute publicationTopic : String;
+L240             in attribute subscriptionTopic : String;
+L241             return attribute matches : Boolean = publicationTopic == subscriptionTopic;
+L242         }
+L243 
+L244         constraint def TopicsMatchConstraint {
+L245             in attribute publicationTopic : String;
+L246             in attribute subscriptionTopic : String;
+L247             publicationTopic == subscriptionTopic
+L248         }
+L249 
+L250         constraint def InstantaneousFlowConstraint {
+L251             in attribute flowDelay : DurationValue;
+L252             flowDelay == 0 [s]
+L253         }
+L254 
+L255         // ---------------- Participant base (referenced by the behaviors) ----------------
+L256         part def PubSubParticipant {
+L257             attribute participantId : String;
+L258             attribute internalFlowDelay : DurationValue = 0 [s];
+L259             assert constraint instantaneousInternal : InstantaneousFlowConstraint {
+L260                 in flowDelay = internalFlowDelay;
+L261             }
+L262         }
+L263 
+L264         // ---------------- Supporting actions ----------------
+L265         action def ComposePublication {
+L266             in attribute topic : String;
+L267             in attribute payload : String;
+L268             in attribute publisherId : String;
+L269             out item draft : Publish;
+L270 
+L271             bind draft.topic = topic;
+L272             bind draft.payload = payload;
+L273             bind draft.publisherId = publisherId;
+L274         }
+L275 
+L276         action def BuildSubscription {
+L277             in attribute topic : String;
+L278             in attribute subscriberId : String;
+L279             out item subscription : Subscribe;
+L280 
+L281             bind subscription.topic = topic;
+L282             bind subscription.subscriberId = subscriberId;
+L283         }
+L284 
+L285         action def RegisterTopic {
+L286             in item request : Subscribe;
+L287             out attribute topic : String;
+L288             out attribute subscriberId : String;
+L289 
+L290             bind topic = request.topic;
+L291             bind subscriberId = request.subscriberId;
+L292         }
+L293 
+L294         action def EvaluateTopicMatch {
+L295             in item publication : Publish;
+L296             in attribute registeredTopic : String;
+L297             out attribute match : Boolean;
+L298 
+L299             calc evaluate : TopicMatch {
+L300                 in publicationTopic = publication.topic;
+L301                 in subscriptionTopic = registeredTopic;
+L302             }
+L303 
+L304             bind match = evaluate.matches;
+L305         }
+L306 
+L307         action def BuildDelivery {
+L308             in item publication : Publish;
+L309             in attribute subscriberId : String;
+L310             out item delivery : Deliver;
+L311 
+L312             bind delivery.topic = publication.topic;
+L313             bind delivery.payload = publication.payload;
+L314             bind delivery.subscriberId = subscriberId;
+L315         }
+L316 
+L317         action def LogMismatch {
+L318             in item publication : Publish;
+L319             in attribute registeredTopic : String;
+L320             attribute reason : String = "topic mismatch";
+L321         }
+L322 
+L323         action def ConsumePayload {
+L324             in item delivery : Deliver;
+L325             attribute consumedPayload : String;
+L326             bind consumedPayload = delivery.payload;
+L327         }
+L328 
+L329         // ---------------- producerBehavior : outputs Publish ----------------
+L330         action def ProducerBehavior {
+L331             in attribute topic : String;
+L332             in attribute payload : String;
+L333             in attribute publisherId : String;
+L334             out item publication : Publish;
+L335             in item receipt : Publish;
+L336 
+L337             ref part server_3 : PubSubParticipant;
+L338 
+L339             action compose : ComposePublication;
+L340             action publishPublication send publication to server_3;
+L341 
+L342             first compose then publishPublication;
+L343 
+L344             bind compose.topic = topic;
+L345             bind compose.payload = payload;
+L346             bind compose.publisherId = publisherId;
+L347             bind publication = compose.draft;
+L348         }
+L349 
+L350         // ---------------- consumerBehavior : subscribe then delivery ----------------
+L351         action def Subscribing {
+L352             in attribute topic : String;
+L353             in attribute subscriberId : String;
+L354             out item request : Subscribe;
+L355 
+L356             ref part server_3 : PubSubParticipant;
+L357 
+L358             action build : BuildSubscription;
+L359             action sendSubscribe send request to server_3;
+L360 
+L361             first build then sendSubscribe;
+L362 
+L363             bind build.topic = topic;
+L364             bind build.subscriberId = subscriberId;
+L365             bind request = build.subscription;
+L366         }
+L367 
+L368         action def ReceivingDelivery {
+L369             in item delivered : Deliver;
+L370 
+L371             action acceptDelivery accept incoming : Deliver;
+L372             action consume : ConsumePayload;
+L373 
+L374             first acceptDelivery then consume;
+L375             flow from acceptDelivery.incoming to consume.delivery;
+L376         }
+L377 
+L378         action def ConsumerBehavior {
+L379             in attribute topic : String;
+L380             in attribute subscriberId : String;
+L381             out item subscription : Subscribe;
+L382             in item delivery : Deliver;
+L383 
+L384             ref part server_3 : PubSubParticipant;
+L385 
+L386             action subscribing : Subscribing;
+L387             action receiving : ReceivingDelivery;
+L388 
+L389             first subscribing then receiving;
+L390 
+L391             bind subscribing.topic = topic;
+L392             bind subscribing.subscriberId = subscriberId;
+L393             bind subscribing.server_3 = server_3;
+L394             bind subscription = subscribing.request;
+L395             bind receiving.delivered = delivery;
+L396         }
+L397 
+L398         // ---------------- serverBehavior : subscribing then publishing loop ----------------
+L399         action def ServerSubscribing {
+L400             in item subscription : Subscribe;
+L401             out attribute registeredTopic : String;
+L402             out attribute subscriberId : String;
+L403 
+L404             action acceptSubscription accept sub : Subscribe;
+L405             action register : RegisterTopic;
+L406 
+L407             first acceptSubscription then register;
+L408 
+L409             flow from acceptSubscription.sub to register.request;
+L410             bind registeredTopic = register.topic;
+L411             bind subscriberId = register.subscriberId;
+L412         }
+L413 
+L414         action def Delivering {
+L415             in item publication : Publish;
+L416             in attribute registeredTopic : String;
+L417             in attribute subscriberId : String;
+L418             out item delivered : Deliver;
+L419 
+L420             ref part consumer_3 : PubSubParticipant;
+L421 
+L422             action build : BuildDelivery;
+L423             action sendDelivery send delivered to consumer_3;
+L424 
+L425             first build then sendDelivery;
+L426 
+L427             bind build.publication = publication;
+L428             bind build.subscriberId = subscriberId;
+L429             bind delivered = build.delivery;
+L430 
+L431             assert constraint deliveryOnlyOnMatch : TopicsMatchConstraint {
+L432                 in publicationTopic = publication.topic;
+L433                 in subscriptionTopic = registeredTopic;
+L434             }
+L435         }
+L436 
+L437         action def Discarding {
+L438             in item publication : Publish;
+L439             in attribute registeredTopic : String;
+L440 
+L441             action logMismatch : LogMismatch;
+L442 
+L443             bind logMismatch.publication = publication;
+L444             bind logMismatch.registeredTopic = registeredTopic;
+L445         }
+L446 
+L447         action def AwaitNextPublication {
+L448             action awaitPublication accept nextPub : Publish;
+L449         }
+L450 
+L451         action def PublishingLoop {
+L452             in item publication : Publish;
+L453             in attribute registeredTopic : String;
+L454             in attribute subscriberId : String;
+L455             out item delivery : Deliver;
+L456 
+L457             attribute topicsMatch : Boolean;
+L458             ref part consumer_3 : PubSubParticipant;
+L459 
+L460             loop handlePublications {
+L461                 action receivePublication accept pub : Publish;
+L462                 action evaluateTopics : EvaluateTopicMatch;
+L463                 decide topicDecision;
+L464                 action delivering : Delivering;
+L465                 action discarding : Discarding;
+L466                 merge decisionMerge;
+L467                 action awaitNext : AwaitNextPublication;
+L468 
+L469                 first receivePublication then evaluateTopics;
+L470                 first evaluateTopics then topicDecision;
+L471                 if topicsMatch == true then delivering else discarding;
+L472                 first delivering then decisionMerge;
+L473                 first discarding then decisionMerge;
+L474                 first decisionMerge then awaitNext;
+L475 
+L476                 flow from receivePublication.pub to evaluateTopics.publication;
+L477                 bind evaluateTopics.registeredTopic = registeredTopic;
+L478                 bind topicsMatch = evaluateTopics.match;
+L479 
+L480                 flow from receivePublication.pub to delivering.publication;
+L481                 bind delivering.registeredTopic = registeredTopic;
+L482                 bind delivering.subscriberId = subscriberId;
+L483                 bind delivering.consumer_3 = consumer_3;
+L484 
+L485                 flow from receivePublication.pub to discarding.publication;
+L486                 bind discarding.registeredTopic = registeredTopic;
+L487 
+L488                 bind delivery = delivering.delivered;
+L489             }
+L490 
+L491             bind handlePublications.receivePublication.pub = publication;
+L492         }
+L493 
+L494         action def ServerBehavior {
+L495             in item subscriptionIn : Subscribe;
+L496             in item publicationIn : Publish;
+L497             out item deliveryOut : Deliver;
+L498             out item receiptOut : Publish;
+L499 
+L500             attribute registeredTopic : String;
+L501             attribute subscriberId : String;
+L502 
+L503             ref part consumer_3 : PubSubParticipant;
+L504             ref part producer_3 : PubSubParticipant;
+L505 
+L506             action subscribing : ServerSubscribing;
+L507             action publishing : PublishingLoop;
+L508 
+L509             first subscribing then publishing;
+L510 
+L511             bind subscribing.subscription = subscriptionIn;
+L512             bind registeredTopic = subscribing.registeredTopic;
+L513             bind subscriberId = subscribing.subscriberId;
+L514 
+L515             bind publishing.publication = publicationIn;
+L516             bind publishing.registeredTopic = registeredTopic;
+L517             bind publishing.subscriberId = subscriberId;
+L518             bind publishing.consumer_3 = consumer_3;
+L519             bind deliveryOut = publishing.delivery;
+L520             bind receiptOut = publicationIn;
+L521         }
+L522 
+L523         // ---------------- Server state machine (decision transition) ----------------
+L524         state def ServerStateMachine {
+L525             attribute registeredTopic : String;
+L526             attribute publicationTopic : String;
+L527             attribute subscriberId : String;
+L528             attribute topicsMatch : Boolean = publicationTopic == registeredTopic;
+L529 
+L530             action registerTopic : RegisterTopic;
+L531             action performDelivery : Delivering;
+L532             action performDiscard : Discarding;
+L533 
+L534             bind performDelivery.registeredTopic = registeredTopic;
+L535             bind performDelivery.subscriberId = subscriberId;
+L536             bind performDiscard.registeredTopic = registeredTopic;
+L537 
+L538             entry; then awaitingSubscription;
+L539 
+L540             state awaitingSubscription;
+L541             state subscribed;
+L542             state delivering;
+L543             state discarding;
+L544 
+L545             transition subscriptionAccepted
+L546                 first awaitingSubscription
+L547                 accept sub : Subscribe
+L548                 do registerTopic
+L549                 then subscribed;
+L550 
+L551             transition publicationMatched
+L552                 first subscribed
+L553                 accept pub : Publish
+L554                 if topicsMatch == true
+L555                 do performDelivery
+L556                 then delivering;
+L557 
+L558             transition publicationUnmatched
+L559                 first subscribed
+L560                 accept unmatchedPub : Publish
+L561                 if topicsMatch == false
+L562                 do performDiscard
+L563                 then discarding;
+L564 
+L565             transition deliveryCompleted
+L566                 first delivering
+L567                 then subscribed;
+L568 
+L569             transition discardCompleted
+L570                 first discarding
+L571                 then subscribed;
+L572         }
+L573 
+L574         // ---------------- Participants ----------------
+L575         part def Producer_3 :> PubSubParticipant {
+L576             attribute publicationTopic : String = "server.topic";
+L577             attribute publicationPayload : String = "publication-1";
+L578 
+L579             port publicationPort : PublicationPort;
+L580 
+L581             perform action producerBehavior : ProducerBehavior;
+L582 
+L583             attribute :>> participantId = "producer_3";
+L584             bind producerBehavior.topic = publicationTopic;
+L585             bind producerBehavior.payload = publicationPayload;
+L586             bind producerBehavior.publisherId = participantId;
+L587 
+L588             // instantaneous internal flows between behavior and port
+L589             flow from producerBehavior.publication to publicationPort.publication;
+L590             flow from publicationPort.publicationReceipt to producerBehavior.receipt;
+L591         }
+L592 
+L593         part def Server_3 :> PubSubParticipant {
+L594             port publicationPort : ~PublicationPort;
+L595             port subscriptionPort : ~SubscriptionPort;
+L596 
+L597             perform action serverBehavior : ServerBehavior;
+L598             exhibit state serverStates : ServerStateMachine;
+L599 
+L600             attribute :>> participantId = "server_3";
+L601             bind serverStates.registeredTopic = serverBehavior.registeredTopic;
+L602             bind serverStates.subscriberId = serverBehavior.subscriberId;
+L603             bind serverStates.performDelivery.consumer_3 = serverBehavior.consumer_3;
+L604 
+L605             // instantaneous internal flows between ports and performed behavior
+L606             flow from subscriptionPort.subscription to serverBehavior.subscriptionIn;
+L607             flow from publicationPort.publication to serverBehavior.publicationIn;
+L608             flow from serverBehavior.deliveryOut to subscriptionPort.delivery;
+L609             flow from serverBehavior.receiptOut to publicationPort.publicationReceipt;
+L610         }
+L611 
+L612         part def Consumer_3 :> PubSubParticipant {
+L613             attribute subscribedTopic : String = "server.topic";
+L614 
+L615             port subscriptionPort : SubscriptionPort;
+L616 
+L617             perform action consumerBehavior : ConsumerBehavior;
+L618 
+L619             attribute :>> participantId = "consumer_3";
+L620             bind consumerBehavior.topic = subscribedTopic;
+L621             bind consumerBehavior.subscriberId = participantId;
+L622 
+L623             // instantaneous internal flows between behavior and port
+L624             flow from consumerBehavior.subscription to subscriptionPort.subscription;
+L625             flow from subscriptionPort.delivery to consumerBehavior.delivery;
+L626         }
+L627 
+L628         // ---------------- Requirements ----------------
+L629         requirement def TopicMatchedDeliveryRequirement {
+L630             doc /* The server shall deliver a publication to a subscriber only when the
+L631                  * publication topic equals the registered subscription topic. */
+L632             subject server : Server_3;
+L633             attribute publicationTopic : String;
+L634             attribute registeredTopic : String;
+L635             require constraint topicsEqual { publicationTopic == registeredTopic }
+L636         }
+L637 
+L638         requirement def InstantaneousInternalFlowRequirement {
+L639             doc /* Internal flows between participant ports and performed behaviors shall
+L640                  * be instantaneous (zero transfer delay). */
+L641             subject participant : PubSubParticipant;
+L642             attribute flowDelay : DurationValue;
+L643             require constraint zeroDelay { flowDelay == 0 [s] }
+L644         }
+L645 
+L646         requirement topicMatchedDelivery : TopicMatchedDeliveryRequirement;
+L647         requirement instantaneousInternalFlow : InstantaneousInternalFlowRequirement;
+L648 
+L649         // ---------------- Realization 3 system ----------------
+L650         part def Realization3System {
+L651             part producer_3[1] : Producer_3;
+L652             part server_3[1] : Server_3;
+L653             part consumer_3[1] : Consumer_3;
+L654 
+L655             interface publicationLink : PublicationInterface
+L656                 connect producer_3.publicationPort to server_3.publicationPort;
+L657 
+L658             interface subscriptionLink : SubscriptionInterface
+L659                 connect consumer_3.subscriptionPort to server_3.subscriptionPort;
+L660 
+L661             // binding of behavioral participant references onto the singletons
+L662             bind producer_3.producerBehavior.server_3 = server_3;
+L663             bind consumer_3.consumerBehavior.server_3 = server_3;
+L664             bind server_3.serverBehavior.consumer_3 = consumer_3;
+L665             bind server_3.serverBehavior.producer_3 = producer_3;
+L666 
+L667             satisfy topicMatchedDelivery by server_3;
+L668             satisfy instantaneousInternalFlow by producer_3;
+L669             satisfy instantaneousInternalFlow by server_3;
+L670             satisfy instantaneousInternalFlow by consumer_3;
+L671         }
+L672 
+L673         part realization_3[1] : Realization3System;
+L674     }
+L675 
+L676     // =====================================================================
+L677     // 4. realization_2 : event -> action mapping and multi-hop routing
+L678     // =====================================================================
+L679     package ServerSequenceOutsideRealization_2 {
+L680         private import ScalarValues::*;
+L681         private import ISQ::*;
+L682         private import SI::*;
+L683         private import Time::*;
+L684         private import ServerSequenceModel::*;
+L685         private import ServerSequenceModelOutside::*;
+L686         private import ServerSequenceOutsideRealization_3::*;
+L687 
+L688         part def Realization2System :> Realization3System {
+L689             occurrence specificationSequence[1] : PubSubSequence;
+L690             occurrence specificationEvents[1] : ServerSequenceOutsideEvents;
+L691 
+L692             // ---- lifeline -> participant realization ----
+L693             allocate specificationSequence.producer to producer_3;
+L694             allocate specificationSequence.server to server_3;
+L695             allocate specificationSequence.consumer to consumer_3;
+L696 
+L697             // ---- specification events -> behavioral actions ----
+L698             allocate specificationEvents.subscribeSendEvent
+L699                 to consumer_3.consumerBehavior.subscribing.sendSubscribe;
+L700             allocate specificationEvents.subscribeCompletionEvent
+L701                 to server_3.serverBehavior.subscribing.acceptSubscription;
+L702             allocate specificationEvents.publishSendEvent
+L703                 to producer_3.producerBehavior.publishPublication;
+L704             allocate specificationEvents.publishCompletionEvent
+L705                 to server_3.serverBehavior.publishing.handlePublications.receivePublication;
+L706             allocate specificationEvents.deliverSendEvent
+L707                 to server_3.serverBehavior.publishing.handlePublications.delivering.sendDelivery;
+L708             allocate specificationEvents.deliverCompletionEvent
+L709                 to consumer_3.consumerBehavior.receiving.acceptDelivery;
+L710 
+L711             // ---- multi-hop Subscribe transfer ----
+L712             flow subscribeHop1 of Subscribe
+L713                 from consumer_3.consumerBehavior.subscribing.request
+L714                 to consumer_3.consumerBehavior.subscription;
+L715             flow subscribeHop2 of Subscribe
+L716                 from consumer_3.consumerBehavior.subscription
+L717                 to consumer_3.subscriptionPort.subscription;
+L718             flow subscribeHop3 of Subscribe
+L719                 from consumer_3.subscriptionPort.subscription
+L720                 to server_3.subscriptionPort.subscription;
+L721             flow subscribeHop4 of Subscribe
+L722                 from server_3.subscriptionPort.subscription
+L723                 to server_3.serverBehavior.subscriptionIn;
+L724             flow subscribeHop5 of Subscribe
+L725                 from server_3.serverBehavior.subscriptionIn
+L726                 to server_3.serverBehavior.subscribing.subscription;
+L727 
+L728             // ---- multi-hop Publish transfer ----
+L729             flow publishHop1 of Publish
+L730                 from producer_3.producerBehavior.compose.draft
+L731                 to producer_3.producerBehavior.publication;
+L732             flow publishHop2 of Publish
+L733                 from producer_3.producerBehavior.publication
+L734                 to producer_3.publicationPort.publication;
+L735             flow publishHop3 of Publish
+L736                 from producer_3.publicationPort.publication
+L737                 to server_3.publicationPort.publication;
+L738             flow publishHop4 of Publish
+L739                 from server_3.publicationPort.publication
+L740                 to server_3.serverBehavior.publicationIn;
+L741             flow publishHop5 of Publish
+L742                 from server_3.serverBehavior.publicationIn
+L743                 to server_3.serverBehavior.publishing.publication;
+L744             flow publishHop6 of Publish
+L745                 from server_3.serverBehavior.publishing.handlePublications.receivePublication.pub
+L746                 to server_3.serverBehavior.publishing.handlePublications.delivering.publication;
+L747 
+L748             // ---- multi-hop Deliver transfer ----
+L749             flow deliverHop1 of Deliver
+L750                 from server_3.serverBehavior.publishing.handlePublications.delivering.delivered
+L751                 to server_3.serverBehavior.publishing.delivery;
+L752             flow deliverHop2 of Deliver
+L753                 from server_3.serverBehavior.publishing.delivery
+L754                 to server_3.serverBehavior.deliveryOut;
+L755             flow deliverHop3 of Deliver
+L756                 from server_3.serverBehavior.deliveryOut
+L757                 to server_3.subscriptionPort.delivery;
+L758             flow deliverHop4 of Deliver
+L759                 from server_3.subscriptionPort.delivery
+L760                 to consumer_3.subscriptionPort.delivery;
+L761             flow deliverHop5 of Deliver
+L762                 from consumer_3.subscriptionPort.delivery
+L763                 to consumer_3.consumerBehavior.delivery;
+L764             flow deliverHop6 of Deliver
+L765                 from consumer_3.consumerBehavior.delivery
+L766                 to consumer_3.consumerBehavior.receiving.delivered;
+L767 
+L768             // ---- multi-hop publication receipt transfer ----
+L769             flow receiptHop1 of Publish
+L770                 from server_3.serverBehavior.receiptOut
+L771                 to server_3.publicationPort.publicationReceipt;
+L772             flow receiptHop2 of Publish
+L773                 from server_3.publicationPort.publicationReceipt
+L774                 to producer_3.publicationPort.publicationReceipt;
+L775             flow receiptHop3 of Publish
+L776                 from producer_3.publicationPort.publicationReceipt
+L777                 to producer_3.producerBehavior.receipt;
+L778 
+L779             // ---- specification messages -> realized interface hops ----
+L780             allocate specificationSequence.subscribeMessage to subscribeHop3;
+L781             allocate specificationSequence.publishMessage to publishHop3;
+L782             allocate specificationSequence.deliverMessage to deliverHop4;
+L783 
+L784             allocate subscribeHop3 to subscriptionLink;
+L785             allocate publishHop3 to publicationLink;
+L786             allocate deliverHop4 to subscriptionLink;
+L787         }
+L788 
+L789         part realization_2[1] : Realization2System;
+L790     }
+L791 }
+~~~

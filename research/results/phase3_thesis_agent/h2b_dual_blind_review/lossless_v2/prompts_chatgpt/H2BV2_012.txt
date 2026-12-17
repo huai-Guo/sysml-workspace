@@ -1,0 +1,610 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_012 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_012",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_012):
+----------------------------------------------------------------------------------------
+Specify an Arrowhead Framework profile library, semantic metadata definitions, and mandatory core cloud services. Organize the hierarchy into a system of systems comprising one or more local clouds, each containing one or more systems with system name, address, port number, and service ports holding service definition, URL, and protocol attributes. At the detailed design-description layer, extend service ports with nested protocol interface ports carrying encoding kind, and assign systems one or more service method actions. Provide semantic metadata definitions linking system-of-systems, cloud, system, service, and interface elements to their structural prototypes. Within the Arrowhead Core local cloud, model a service registry, an orchestration system, and an HTTP authorization system with a public key, together with detailed variants exposing nested HTTP and MQTT interface ports and performing an echo behavior action.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 /* =============================================================
+L002    Arrowhead Framework
+L003    - Profile library (structural prototypes, design-description layer)
+L004    - Semantic metadata definitions
+L005    - Mandatory core cloud services (Arrowhead Core local cloud)
+L006    ============================================================= */
+L007 
+L008 private import ScalarValues::*;
+L009 
+L010 package ArrowheadFramework {
+L011 
+L012     /* =========================================================
+L013        Semantic metadata definitions: link Arrowhead model
+L014        elements (system of systems, cloud, system, service,
+L015        interface) to their structural prototypes.
+L016        ========================================================= */
+L017     package SemanticMetadataDefinitions {
+L018 
+L019         abstract metadata def ArrowheadElementMetadata {
+L020             attribute structuralPrototype : String;
+L021         }
+L022 
+L023         metadata def SystemOfSystemsMetadata :> ArrowheadElementMetadata {
+L024             :>> structuralPrototype : String = "ArrowheadSystemOfSystems";
+L025         }
+L026 
+L027         metadata def LocalCloudMetadata :> ArrowheadElementMetadata {
+L028             :>> structuralPrototype : String = "LocalCloud";
+L029         }
+L030 
+L031         metadata def ArrowheadSystemMetadata :> ArrowheadElementMetadata {
+L032             :>> structuralPrototype : String = "ArrowheadSystem";
+L033         }
+L034 
+L035         metadata def ArrowheadServiceMetadata :> ArrowheadElementMetadata {
+L036             :>> structuralPrototype : String = "ServicePort";
+L037         }
+L038 
+L039         metadata def ServiceInterfaceMetadata :> ArrowheadElementMetadata {
+L040             :>> structuralPrototype : String = "ProtocolInterfacePort";
+L041         }
+L042     }
+L043 
+L044     /* =========================================================
+L045        Arrowhead Framework profile library
+L046        ========================================================= */
+L047     package ProfileLibrary {
+L048 
+L049         private import SemanticMetadataDefinitions::*;
+L050 
+L051         /* ---------- Items exchanged through service interfaces ---------- */
+L052 
+L053         item def ServiceRequest {
+L054             attribute operationName : String;
+L055             attribute payload : String;
+L056         }
+L057 
+L058         item def ServiceResponse {
+L059             attribute statusCode : Integer;
+L060             attribute payload : String;
+L061         }
+L062 
+L063         /* ---------- Enumerations ---------- */
+L064 
+L065                 enum def ProtocolKind {
+L066             enum HTTP;
+L067             enum MQTT;
+L068             enum COAP;
+L069         }
+L070 
+L071                 enum def EncodingKind {
+L072             enum JSON;
+L073             enum XML;
+L074             enum EXI;
+L075         }
+L076 
+L077         /* ---------- Service port structural prototype ---------- */
+L078 
+L079         port def ServicePort {
+L080             @ArrowheadServiceMetadata;
+L081             attribute serviceDefinition : String;
+L082             attribute serviceUrl : String;
+L083             attribute protocol : ProtocolKind;
+L084         }
+L085 
+L086         /* ---------- System-of-systems structural prototypes ---------- */
+L087 
+L088         part def ArrowheadSystem {
+L089             @ArrowheadSystemMetadata;
+L090             attribute systemName : String;
+L091             attribute address : String;
+L092             attribute portNumber : Positive;
+L093             port servicePorts : ServicePort[1..*];
+L094         }
+L095 
+L096         part def LocalCloud {
+L097             @LocalCloudMetadata;
+L098             attribute cloudName : String;
+L099             attribute operator : String;
+L100             part systems : ArrowheadSystem[1..*];
+L101         }
+L102 
+L103         part def ArrowheadSystemOfSystems {
+L104             @SystemOfSystemsMetadata;
+L105             part localClouds : LocalCloud[1..*];
+L106         }
+L107 
+L108         /* ---------- Detailed design-description layer ---------- */
+L109 
+L110         port def ProtocolInterfacePort {
+L111             @ServiceInterfaceMetadata;
+L112             attribute encodingKind : EncodingKind;
+L113             in item serviceRequest : ServiceRequest;
+L114             out item serviceResponse : ServiceResponse;
+L115         }
+L116 
+L117         port def HttpInterfacePort :> ProtocolInterfacePort {
+L118             :>> encodingKind : EncodingKind = EncodingKind::JSON;
+L119         }
+L120 
+L121         port def MqttInterfacePort :> ProtocolInterfacePort {
+L122             :>> encodingKind : EncodingKind = EncodingKind::EXI;
+L123         }
+L124 
+L125         /* Service ports extended with nested protocol interface ports. */
+L126         port def DetailedServicePort :> ServicePort {
+L127             port protocolInterfaces : ProtocolInterfacePort[1..*];
+L128         }
+L129 
+L130         port def HttpMqttServicePort :> DetailedServicePort {
+L131             port httpInterfacePorts : HttpInterfacePort[1..*] :> protocolInterfaces;
+L132             port mqttInterfacePorts : MqttInterfacePort[1..*] :> protocolInterfaces;
+L133         }
+L134 
+L135         /* Service method actions assigned to systems at the design layer. */
+L136                 action def ServiceMethodAction {
+L137             in request : ServiceRequest;
+L138             out response : ServiceResponse;
+L139         }
+L140 
+L141         /* Echo behavior: returns the received request payload unchanged. */
+L142         action def EchoBehavior :> ServiceMethodAction;
+L143 
+L144         part def DetailedArrowheadSystem :> ArrowheadSystem {
+L145             :>> servicePorts : DetailedServicePort[1..*];
+L146             perform serviceMethods : ServiceMethodAction[1..*];
+L147         }
+L148     }
+L149 
+L150     /* =========================================================
+L151        Mandatory Arrowhead core cloud services
+L152        ========================================================= */
+L153     package CoreCloudServices {
+L154 
+L155         private import ProfileLibrary::*;
+L156         private import SemanticMetadataDefinitions::*;
+L157 
+L158         /* ---------- Core service ports ---------- */
+L159 
+L160         port def ServiceRegistryPort :> ServicePort {
+L161             :>> serviceDefinition : String = "service-registry";
+L162             :>> serviceUrl : String = "/serviceregistry";
+L163             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L164         }
+L165 
+L166         port def OrchestrationPort :> ServicePort {
+L167             :>> serviceDefinition : String = "orchestration";
+L168             :>> serviceUrl : String = "/orchestration";
+L169             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L170         }
+L171 
+L172         port def AuthorizationPort :> ServicePort {
+L173             :>> serviceDefinition : String = "authorization";
+L174             :>> serviceUrl : String = "/authorization";
+L175             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L176         }
+L177 
+L178         /* ---------- Mandatory core systems ---------- */
+L179 
+L180         part def ServiceRegistrySystem :> ArrowheadSystem {
+L181             @ArrowheadSystemMetadata;
+L182             :>> systemName : String = "ServiceRegistrySystem";
+L183             :>> address : String = "arrowhead-core.local";
+L184             :>> portNumber : Positive = 8443;
+L185             :>> servicePorts : ServiceRegistryPort[1..*];
+L186         }
+L187 
+L188         part def OrchestrationSystem :> ArrowheadSystem {
+L189             @ArrowheadSystemMetadata;
+L190             :>> systemName : String = "OrchestrationSystem";
+L191             :>> address : String = "arrowhead-core.local";
+L192             :>> portNumber : Positive = 8444;
+L193             :>> servicePorts : OrchestrationPort[1..*];
+L194         }
+L195 
+L196         /* HTTP authorization system holding the local cloud public key. */
+L197         part def AuthorizationSystem :> ArrowheadSystem {
+L198             @ArrowheadSystemMetadata;
+L199             :>> systemName : String = "AuthorizationSystem";
+L200             :>> address : String = "arrowhead-core.local";
+L201             :>> portNumber : Positive = 8445;
+L202             :>> servicePorts : AuthorizationPort[1..*];
+L203             attribute publicKey : String;
+L204         }
+L205 
+L206         /* ---------- Arrowhead Core local cloud ---------- */
+L207 
+L208         part def ArrowheadCoreCloud :> LocalCloud {
+L209             @LocalCloudMetadata;
+L210             :>> cloudName : String = "ArrowheadCore";
+L211             part serviceRegistry : ServiceRegistrySystem[1..*] :> systems;
+L212             part orchestration : OrchestrationSystem[1..*] :> systems;
+L213             part authorization : AuthorizationSystem[1..*] :> systems;
+L214         }
+L215 
+L216         /* ---------- Detailed core service ports ---------- */
+L217 
+L218         port def DetailedServiceRegistryPort :> ServiceRegistryPort, HttpMqttServicePort;
+L219         port def DetailedOrchestrationPort :> OrchestrationPort, HttpMqttServicePort;
+L220         port def DetailedAuthorizationPort :> AuthorizationPort, HttpMqttServicePort;
+L221 
+L222         /* ---------- Detailed variants of the core systems ---------- */
+L223 
+L224         part def DetailedServiceRegistrySystem :> ServiceRegistrySystem, DetailedArrowheadSystem {
+L225             :>> servicePorts : DetailedServiceRegistryPort[1..*];
+L226             perform echoBehavior : EchoBehavior[1] :> serviceMethods;
+L227         }
+L228 
+L229         part def DetailedOrchestrationSystem :> OrchestrationSystem, DetailedArrowheadSystem {
+L230             :>> servicePorts : DetailedOrchestrationPort[1..*];
+L231             perform echoBehavior : EchoBehavior[1] :> serviceMethods;
+L232         }
+L233 
+L234         part def DetailedAuthorizationSystem :> AuthorizationSystem, DetailedArrowheadSystem {
+L235             :>> servicePorts : DetailedAuthorizationPort[1..*];
+L236             perform echoBehavior : EchoBehavior[1] :> serviceMethods;
+L237         }
+L238 
+L239         /* ---------- Example service consumer system ---------- */
+L240 
+L241         part def EchoClientSystem :> DetailedArrowheadSystem {
+L242             :>> systemName : String = "EchoClientSystem";
+L243             :>> servicePorts : HttpMqttServicePort[1..*];
+L244         }
+L245 
+L246         /* ---------- Core service interface ---------- */
+L247 
+L248         interface def CoreServiceInterface {
+L249             end provider : HttpMqttServicePort;
+L250             end consumer : ~HttpMqttServicePort;
+L251         }
+L252 
+L253         /* ---------- Deployment usages ---------- */
+L254 
+L255         part arrowheadFederation : ArrowheadSystemOfSystems {
+L256             part coreCloud : ArrowheadCoreCloud[1..*] :> ArrowheadSystemOfSystems::localClouds;
+L257         }
+L258 
+L259         part arrowheadCoreDeployment {
+L260             part serviceRegistry : DetailedServiceRegistrySystem[1];
+L261             part orchestration : DetailedOrchestrationSystem[1];
+L262             part authorization : DetailedAuthorizationSystem[1] {
+L263                 :>> publicKey : String = "MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAK";
+L264             }
+L265             part echoClient : EchoClientSystem[1];
+L266 
+L267             interface registryAccess : CoreServiceInterface
+L268                 connect serviceRegistry.servicePorts to echoClient.servicePorts;
+L269 
+L270             interface orchestrationToRegistry : CoreServiceInterface
+L271                 connect serviceRegistry.servicePorts to orchestration.servicePorts;
+L272 
+L273             flow of ServiceRequest
+L274                 from echoClient.servicePorts to serviceRegistry.servicePorts;
+L275 
+L276             flow of ServiceResponse
+L277                 from serviceRegistry.servicePorts to echoClient.servicePorts;
+L278         }
+L279     }
+L280 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 /* =============================================================
+L002    Arrowhead Framework
+L003    - Profile library (structural prototypes, design-description layer)
+L004    - Semantic metadata definitions
+L005    - Mandatory core cloud services (Arrowhead Core local cloud)
+L006    ============================================================= */
+L007 
+L008 private import ScalarValues::*;
+L009 
+L010 package ArrowheadFramework {
+L011 
+L012     /* =========================================================
+L013        Semantic metadata definitions: link Arrowhead model
+L014        elements (system of systems, cloud, system, service,
+L015        interface) to their structural prototypes.
+L016        ========================================================= */
+L017     package SemanticMetadataDefinitions {
+L018 
+L019         abstract metadata def ArrowheadElementMetadata {
+L020             attribute structuralPrototype : String;
+L021         }
+L022 
+L023         metadata def SystemOfSystemsMetadata :> ArrowheadElementMetadata {
+L024             :>> structuralPrototype : String = "ArrowheadSystemOfSystems";
+L025         }
+L026 
+L027         metadata def LocalCloudMetadata :> ArrowheadElementMetadata {
+L028             :>> structuralPrototype : String = "LocalCloud";
+L029         }
+L030 
+L031         metadata def ArrowheadSystemMetadata :> ArrowheadElementMetadata {
+L032             :>> structuralPrototype : String = "ArrowheadSystem";
+L033         }
+L034 
+L035         metadata def ArrowheadServiceMetadata :> ArrowheadElementMetadata {
+L036             :>> structuralPrototype : String = "ServicePort";
+L037         }
+L038 
+L039         metadata def ServiceInterfaceMetadata :> ArrowheadElementMetadata {
+L040             :>> structuralPrototype : String = "ProtocolInterfacePort";
+L041         }
+L042     }
+L043 
+L044     /* =========================================================
+L045        Arrowhead Framework profile library
+L046        ========================================================= */
+L047     package ProfileLibrary {
+L048 
+L049         private import SemanticMetadataDefinitions::*;
+L050 
+L051         /* ---------- Items exchanged through service interfaces ---------- */
+L052 
+L053         item def ServiceRequest {
+L054             attribute operationName : String;
+L055             attribute payload : String;
+L056         }
+L057 
+L058         item def ServiceResponse {
+L059             attribute statusCode : Integer;
+L060             attribute payload : String;
+L061         }
+L062 
+L063         /* ---------- Enumerations ---------- */
+L064 
+L065                 enum def ProtocolKind {
+L066             enum HTTP;
+L067             enum MQTT;
+L068             enum COAP;
+L069         }
+L070 
+L071                 enum def EncodingKind {
+L072             enum JSON;
+L073             enum XML;
+L074             enum EXI;
+L075         }
+L076 
+L077         /* ---------- Service port structural prototype ---------- */
+L078 
+L079         port def ServicePort {
+L080             @ArrowheadServiceMetadata;
+L081             attribute serviceDefinition : String;
+L082             attribute serviceUrl : String;
+L083             attribute protocol : ProtocolKind;
+L084         }
+L085 
+L086         /* ---------- System-of-systems structural prototypes ---------- */
+L087 
+L088         part def ArrowheadSystem {
+L089             @ArrowheadSystemMetadata;
+L090             attribute systemName : String;
+L091             attribute address : String;
+L092             attribute portNumber : Positive;
+L093             port servicePorts : ServicePort[1..*];
+L094         }
+L095 
+L096         part def LocalCloud {
+L097             @LocalCloudMetadata;
+L098             attribute cloudName : String;
+L099             attribute operator : String;
+L100             part systems : ArrowheadSystem[1..*];
+L101         }
+L102 
+L103         part def ArrowheadSystemOfSystems {
+L104             @SystemOfSystemsMetadata;
+L105             part localClouds : LocalCloud[1..*];
+L106         }
+L107 
+L108         /* ---------- Detailed design-description layer ---------- */
+L109 
+L110         port def ProtocolInterfacePort {
+L111             @ServiceInterfaceMetadata;
+L112             attribute encodingKind : EncodingKind;
+L113             in item serviceRequest : ServiceRequest;
+L114             out item serviceResponse : ServiceResponse;
+L115         }
+L116 
+L117         port def HttpInterfacePort :> ProtocolInterfacePort {
+L118             :>> encodingKind : EncodingKind = EncodingKind::JSON;
+L119         }
+L120 
+L121         port def MqttInterfacePort :> ProtocolInterfacePort {
+L122             :>> encodingKind : EncodingKind = EncodingKind::EXI;
+L123         }
+L124 
+L125         /* Service ports extended with nested protocol interface ports. */
+L126         port def DetailedServicePort :> ServicePort {
+L127             port protocolInterfaces : ProtocolInterfacePort[1..*];
+L128         }
+L129 
+L130         port def HttpMqttServicePort :> DetailedServicePort {
+L131             port httpInterfacePorts : HttpInterfacePort[1..*] :> protocolInterfaces;
+L132             port mqttInterfacePorts : MqttInterfacePort[1..*] :> protocolInterfaces;
+L133         }
+L134 
+L135         /* Service method actions assigned to systems at the design layer. */
+L136                 action def ServiceMethodAction {
+L137             in request : ServiceRequest;
+L138             out response : ServiceResponse;
+L139         }
+L140 
+L141         /* Echo behavior: returns the received request payload unchanged. */
+L142         action def EchoBehavior :> ServiceMethodAction;
+L143 
+L144         part def DetailedArrowheadSystem :> ArrowheadSystem {
+L145             :>> servicePorts : DetailedServicePort[1..*];
+L146             action serviceMethods : ServiceMethodAction[1..*];
+L147             perform serviceMethods : ServiceMethodAction[1..*];
+L148         }
+L149     }
+L150 
+L151     /* =========================================================
+L152        Mandatory Arrowhead core cloud services
+L153        ========================================================= */
+L154     package CoreCloudServices {
+L155 
+L156         private import ProfileLibrary::*;
+L157         private import SemanticMetadataDefinitions::*;
+L158 
+L159         /* ---------- Core service ports ---------- */
+L160 
+L161         port def ServiceRegistryPort :> ServicePort {
+L162             :>> serviceDefinition : String = "service-registry";
+L163             :>> serviceUrl : String = "/serviceregistry";
+L164             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L165         }
+L166 
+L167         port def OrchestrationPort :> ServicePort {
+L168             :>> serviceDefinition : String = "orchestration";
+L169             :>> serviceUrl : String = "/orchestration";
+L170             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L171         }
+L172 
+L173         port def AuthorizationPort :> ServicePort {
+L174             :>> serviceDefinition : String = "authorization";
+L175             :>> serviceUrl : String = "/authorization";
+L176             :>> protocol : ProtocolKind = ProtocolKind::HTTP;
+L177         }
+L178 
+L179         /* ---------- Mandatory core systems ---------- */
+L180 
+L181         part def ServiceRegistrySystem :> ArrowheadSystem {
+L182             @ArrowheadSystemMetadata;
+L183             :>> systemName : String = "ServiceRegistrySystem";
+L184             :>> address : String = "arrowhead-core.local";
+L185             :>> portNumber : Positive = 8443;
+L186             :>> servicePorts : ServiceRegistryPort[1..*];
+L187         }
+L188 
+L189         part def OrchestrationSystem :> ArrowheadSystem {
+L190             @ArrowheadSystemMetadata;
+L191             :>> systemName : String = "OrchestrationSystem";
+L192             :>> address : String = "arrowhead-core.local";
+L193             :>> portNumber : Positive = 8444;
+L194             :>> servicePorts : OrchestrationPort[1..*];
+L195         }
+L196 
+L197         /* HTTP authorization system holding the local cloud public key. */
+L198         part def AuthorizationSystem :> ArrowheadSystem {
+L199             @ArrowheadSystemMetadata;
+L200             :>> systemName : String = "AuthorizationSystem";
+L201             :>> address : String = "arrowhead-core.local";
+L202             :>> portNumber : Positive = 8445;
+L203             :>> servicePorts : AuthorizationPort[1..*];
+L204             attribute publicKey : String;
+L205         }
+L206 
+L207         /* ---------- Arrowhead Core local cloud ---------- */
+L208 
+L209         part def ArrowheadCoreCloud :> LocalCloud {
+L210             @LocalCloudMetadata;
+L211             :>> cloudName : String = "ArrowheadCore";
+L212             part serviceRegistry : ServiceRegistrySystem[1..*] :> systems;
+L213             part orchestration : OrchestrationSystem[1..*] :> systems;
+L214             part authorization : AuthorizationSystem[1..*] :> systems;
+L215         }
+L216 
+L217         /* ---------- Detailed core service ports ---------- */
+L218 
+L219         port def DetailedServiceRegistryPort :> ServiceRegistryPort, HttpMqttServicePort;
+L220         port def DetailedOrchestrationPort :> OrchestrationPort, HttpMqttServicePort;
+L221         port def DetailedAuthorizationPort :> AuthorizationPort, HttpMqttServicePort;
+L222 
+L223         /* ---------- Detailed variants of the core systems ---------- */
+L224 
+L225         part def DetailedServiceRegistrySystem :> ServiceRegistrySystem, DetailedArrowheadSystem {
+L226             :>> servicePorts : DetailedServiceRegistryPort[1..*];
+L227             action echoBehavior : EchoBehavior[1] :> serviceMethods;
+L228             perform echoBehavior : EchoBehavior[1];
+L229         }
+L230 
+L231         part def DetailedOrchestrationSystem :> OrchestrationSystem, DetailedArrowheadSystem {
+L232             :>> servicePorts : DetailedOrchestrationPort[1..*];
+L233             action echoBehavior : EchoBehavior[1] :> serviceMethods;
+L234             perform echoBehavior : EchoBehavior[1];
+L235         }
+L236 
+L237         part def DetailedAuthorizationSystem :> AuthorizationSystem, DetailedArrowheadSystem {
+L238             :>> servicePorts : DetailedAuthorizationPort[1..*];
+L239             action echoBehavior : EchoBehavior[1] :> serviceMethods;
+L240             perform echoBehavior : EchoBehavior[1];
+L241         }
+L242 
+L243         /* ---------- Example service consumer system ---------- */
+L244 
+L245         part def EchoClientSystem :> DetailedArrowheadSystem {
+L246             :>> systemName : String = "EchoClientSystem";
+L247             :>> servicePorts : HttpMqttServicePort[1..*];
+L248         }
+L249 
+L250         /* ---------- Core service interface ---------- */
+L251 
+L252         interface def CoreServiceInterface {
+L253             end provider : HttpMqttServicePort;
+L254             end consumer : ~HttpMqttServicePort;
+L255         }
+L256 
+L257         /* ---------- Deployment usages ---------- */
+L258 
+L259         part arrowheadFederation : ArrowheadSystemOfSystems {
+L260             part coreCloud : ArrowheadCoreCloud[1..*] :> ArrowheadSystemOfSystems::localClouds;
+L261         }
+L262 
+L263         part arrowheadCoreDeployment {
+L264             part serviceRegistry : DetailedServiceRegistrySystem[1];
+L265             part orchestration : DetailedOrchestrationSystem[1];
+L266             part authorization : DetailedAuthorizationSystem[1] {
+L267                 :>> publicKey : String = "MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAK";
+L268             }
+L269             part echoClient : EchoClientSystem[1];
+L270 
+L271             interface registryAccess : CoreServiceInterface
+L272                 connect serviceRegistry.servicePorts to echoClient.servicePorts;
+L273 
+L274             interface orchestrationToRegistry : CoreServiceInterface
+L275                 connect serviceRegistry.servicePorts to orchestration.servicePorts;
+L276 
+L277             flow of ServiceRequest
+L278                 from echoClient.servicePorts to serviceRegistry.servicePorts;
+L279 
+L280             flow of ServiceResponse
+L281                 from serviceRegistry.servicePorts to echoClient.servicePorts;
+L282         }
+L283     }
+L284 }
+~~~

@@ -1,0 +1,935 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_016 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_016",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_016):
+----------------------------------------------------------------------------------------
+Specify a turbojet stage thermodynamic analysis model organized across calculation functions, structural gas entities, process actions, and a low-pressure compressor analysis context. Define scalar equations for the Ideal Gas Law, reversible adiabatic compression density and temperature ratios, total pressure, total temperature, and total enthalpy. Model an ideal gas parcel with attributes for molar mass, density, pressure, temperature, enthalpy, and specific gas constant, plus a derived moving gas parcel adding stagnation pressure, stagnation temperature, and stagnation enthalpy while mapping static pressure, temperature, and enthalpy. Represent behavioral processes including a thermodynamic process, an adiabatic process sequencing initial and final stages, and a reversible adiabatic process. Within the compressor analysis context, instantiate an inlet gas parcel that binds density, specific gas constant, and static temperature to Ideal Gas Law calculations and enforces an equation constraint verifying static pressure.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package TurbojetStageThermodynamicAnalysisModel {
+L002     doc
+L003     /*
+L004      * Turbojet stage thermodynamic analysis model.
+L005      * Organized into: scalar thermodynamic calculation functions, thermodynamic
+L006      * constraints, structural gas entities (static and moving parcels), behavioral
+L007      * thermodynamic processes, and the low-pressure compressor analysis context.
+L008      */
+L009 
+L010     private import ScalarValues::*;
+L011     private import ISQ::*;
+L012     private import SI::*;
+L013 
+L014     // ------------------------------------------------------------------
+L015     // Scalar thermodynamic equations
+L016     // ------------------------------------------------------------------
+L017     package ThermodynamicEquations {
+L018         private import ScalarValues::*;
+L019         private import ISQ::*;
+L020         private import SI::*;
+L021 
+L022         calc def IdealGasLaw {
+L023             doc
+L024             /*
+L025              * Ideal gas law: p = rho * R_specific * T
+L026              * massDensity        : static density [kg/m^3]
+L027              * gasConstant        : specific gas constant [J/(kg*K)]
+L028              * staticTemperature  : static temperature [K]
+L029              * staticPressure     : resulting static pressure [Pa]
+L030              */
+L031             in massDensity : Real;
+L032             in gasConstant : Real;
+L033             in staticTemperature : ISQ::TemperatureValue;
+L034             return staticPressure : ISQ::PressureValue =
+L035                 massDensity * gasConstant * staticTemperature;
+L036         }
+L037 
+L038         calc def ReversibleAdiabaticDensityRatio {
+L039             doc
+L040             /*
+L041              * Reversible adiabatic (isentropic) compression density ratio:
+L042              * rho2 / rho1 = (p2 / p1) ** (1 / gamma)
+L043              */
+L044             in totalPressureRatio : Real;
+L045             in gamma : Real;
+L046             return densityRatio : Real =
+L047                 totalPressureRatio ** (1.0 / gamma);
+L048         }
+L049 
+L050         calc def ReversibleAdiabaticTemperatureRatio {
+L051             doc
+L052             /*
+L053              * Reversible adiabatic (isentropic) compression temperature ratio:
+L054              * T2 / T1 = (p2 / p1) ** ((gamma - 1) / gamma)
+L055              */
+L056             in totalPressureRatio : Real;
+L057             in gamma : Real;
+L058             return temperatureRatio : Real =
+L059                 totalPressureRatio ** ((gamma - 1.0) / gamma);
+L060         }
+L061 
+L062         calc def TotalPressure {
+L063             doc
+L064             /*
+L065              * Total (stagnation) pressure:
+L066              * p0 = p * (1 + (gamma - 1)/2 * M^2) ** (gamma / (gamma - 1))
+L067              */
+L068             in staticPressure : ISQ::PressureValue;
+L069             in flightMachNumber : Real;
+L070             in gamma : Real;
+L071             return stagnationPressure : ISQ::PressureValue =
+L072                 staticPressure *
+L073                 (1.0 + (gamma - 1.0) / 2.0 * flightMachNumber ** 2) **
+L074                 (gamma / (gamma - 1.0));
+L075         }
+L076 
+L077         calc def TotalTemperature {
+L078             doc
+L079             /*
+L080              * Total (stagnation) temperature:
+L081              * T0 = T * (1 + (gamma - 1)/2 * M^2)
+L082              */
+L083             in staticTemperature : ISQ::TemperatureValue;
+L084             in flightMachNumber : Real;
+L085             in gamma : Real;
+L086             return stagnationTemperature : ISQ::TemperatureValue =
+L087                 staticTemperature *
+L088                 (1.0 + (gamma - 1.0) / 2.0 * flightMachNumber ** 2);
+L089         }
+L090 
+L091         calc def TotalEnthalpy {
+L092             doc
+L093             /*
+L094              * Total (stagnation) specific enthalpy:
+L095              * h0 = h + V^2 / 2   [J/kg]
+L096              */
+L097             in staticEnthalpy : ISQ::EnergyValue;
+L098             in flowSpeed : ISQ::SpeedValue;
+L099             return stagnationEnthalpy : ISQ::EnergyValue =
+L100                 staticEnthalpy + flowSpeed ** 2 / 2.0;
+L101         }
+L102     }
+L103 
+L104     // ------------------------------------------------------------------
+L105     // Thermodynamic constraints
+L106     // ------------------------------------------------------------------
+L107     package ThermodynamicConstraints {
+L108         private import ScalarValues::*;
+L109         private import ISQ::*;
+L110         private import NumericalFunctions::*;
+L111         private import ThermodynamicEquations::*;
+L112 
+L113         constraint def IdealGasStaticPressureEquation {
+L114             doc /* Equation constraint verifying the static pressure of an ideal gas parcel. */
+L115             in measuredStaticPressure : ISQ::PressureValue;
+L116             in gasDensity : Real;
+L117             in gasConstant : Real;
+L118             in gasTemperature : ISQ::TemperatureValue;
+L119             measuredStaticPressure == gasDensity * gasConstant * gasTemperature
+L120         }
+L121 
+L122         constraint def AdiabaticHeatConstraint {
+L123             doc /* An adiabatic process exchanges no heat. */
+L124             in heatTransfer : ISQ::EnergyValue;
+L125             heatTransfer == 0.0
+L126         }
+L127 
+L128         constraint def IsentropicConstraint {
+L129             doc /* A reversible adiabatic process is isentropic. */
+L130             in entropyChange : Real;
+L131             entropyChange == 0.0
+L132         }
+L133 
+L134         constraint def FirstLawEnergyBalance {
+L135             doc /* Steady flow energy balance across a thermodynamic process. */
+L136             in initialEnthalpy : ISQ::EnergyValue;
+L137             in finalEnthalpy : ISQ::EnergyValue;
+L138             in heatInput : ISQ::EnergyValue;
+L139             in workInput : ISQ::EnergyValue;
+L140             in balanceTolerance : Real = 1.0;
+L141             abs((finalEnthalpy - initialEnthalpy) - (heatInput + workInput)) <= balanceTolerance
+L142         }
+L143 
+L144         constraint def StagnationEnthalpyConsistency {
+L145             doc /* Checks h0 = h + V^2/2 for a moving gas parcel. */
+L146             in totalEnthalpy : ISQ::EnergyValue;
+L147             in mappedStaticEnthalpy : ISQ::EnergyValue;
+L148             in parcelSpeed : ISQ::SpeedValue;
+L149             in enthalpyTolerance : Real = 1.0;
+L150             abs(totalEnthalpy - (mappedStaticEnthalpy + parcelSpeed ** 2 / 2.0)) <= enthalpyTolerance
+L151         }
+L152 
+L153         constraint def StagnationTemperatureConsistency {
+L154             doc /* Total temperature must never be lower than static temperature. */
+L155             in totalTemperature : ISQ::TemperatureValue;
+L156             in mappedStaticTemperature : ISQ::TemperatureValue;
+L157             totalTemperature >= mappedStaticTemperature
+L158         }
+L159     }
+L160 
+L161     // ------------------------------------------------------------------
+L162     // Structural gas entities
+L163     // ------------------------------------------------------------------
+L164     package GasEntities {
+L165         private import ScalarValues::*;
+L166         private import ISQ::*;
+L167         private import SI::*;
+L168         private import ThermodynamicEquations::*;
+L169         private import ThermodynamicConstraints::*;
+L170 
+L171         part def IdealGasParcel {
+L172             doc /* Ideal gas parcel carrying a static thermodynamic state. */
+L173 
+L174             attribute molarMass : ISQ::MassValue = 0.0289647 [SI::kg];
+L175             doc /* Molar mass of dry air, expressed per mole of gas [kg/mol]. */
+L176 
+L177             attribute universalGasConstant : Real = 8.314462618;
+L178             doc /* Universal gas constant [J/(mol*K)]. */
+L179 
+L180             attribute specificGasConstant : Real = universalGasConstant / molarMass;
+L181             doc /* Specific gas constant R = R_universal / M [J/(kg*K)]. */
+L182 
+L183             attribute density : Real = 1.225;
+L184             doc /* Static mass density [kg/m^3]. */
+L185 
+L186             attribute temperature : ISQ::TemperatureValue = 288.15;
+L187             doc /* Static temperature [K]. */
+L188 
+L189             attribute pressure : ISQ::PressureValue =
+L190                 IdealGasLaw(density, specificGasConstant, temperature);
+L191             doc /* Static pressure [Pa] from the ideal gas law. */
+L192 
+L193             attribute specificHeatAtConstantPressure : Real = 1004.5;
+L194             doc /* cp [J/(kg*K)]. */
+L195 
+L196             attribute specificHeatRatio : Real = 1.4;
+L197             doc /* gamma = cp / cv [-]. */
+L198 
+L199             attribute enthalpy : ISQ::EnergyValue =
+L200                 specificHeatAtConstantPressure * temperature;
+L201             doc /* Static specific enthalpy h = cp * T [J/kg]. */
+L202 
+L203             assert constraint idealGasEquation : IdealGasStaticPressureEquation {
+L204                 in measuredStaticPressure = pressure;
+L205                 in gasDensity = density;
+L206                 in gasConstant = specificGasConstant;
+L207                 in gasTemperature = temperature;
+L208             }
+L209         }
+L210 
+L211         part def MovingGasParcel :> IdealGasParcel {
+L212             doc
+L213             /*
+L214              * Moving gas parcel: adds stagnation (total) pressure, temperature and
+L215              * enthalpy, and maps the inherited static pressure, temperature and
+L216              * enthalpy as the static inputs of the total-state equations.
+L217              * The inherited static state keeps its ideal-gas value bindings; the
+L218              * static* attributes below simply map that state for the total equations.
+L219              */
+L220 
+L221             attribute flowVelocity : ISQ::SpeedValue = 150.0;
+L222             doc /* Parcel flow speed [m/s]. */
+L223 
+L224             attribute localSpeedOfSound : ISQ::SpeedValue = 340.3;
+L225             doc /* Local speed of sound [m/s]. */
+L226 
+L227             attribute machNumber : Real = flowVelocity / localSpeedOfSound;
+L228 
+L229             // Mapping of the static state inherited from IdealGasParcel
+L230             attribute staticPressure : ISQ::PressureValue = pressure;
+L231             attribute staticTemperature : ISQ::TemperatureValue = temperature;
+L232             attribute staticEnthalpy : ISQ::EnergyValue = enthalpy;
+L233 
+L234             // Added stagnation (total) state
+L235             attribute stagnationPressure : ISQ::PressureValue =
+L236                 TotalPressure(staticPressure, machNumber, specificHeatRatio);
+L237             attribute stagnationTemperature : ISQ::TemperatureValue =
+L238                 TotalTemperature(staticTemperature, machNumber, specificHeatRatio);
+L239             attribute stagnationEnthalpy : ISQ::EnergyValue =
+L240                 TotalEnthalpy(staticEnthalpy, flowVelocity);
+L241 
+L242             assert constraint totalEnthalpyCheck : StagnationEnthalpyConsistency {
+L243                 in totalEnthalpy = stagnationEnthalpy;
+L244                 in mappedStaticEnthalpy = staticEnthalpy;
+L245                 in parcelSpeed = flowVelocity;
+L246             }
+L247 
+L248             assert constraint totalTemperatureCheck : StagnationTemperatureConsistency {
+L249                 in totalTemperature = stagnationTemperature;
+L250                 in mappedStaticTemperature = staticTemperature;
+L251             }
+L252         }
+L253     }
+L254 
+L255     // ------------------------------------------------------------------
+L256     // Behavioral thermodynamic processes
+L257     // ------------------------------------------------------------------
+L258     package ThermodynamicProcesses {
+L259         private import ScalarValues::*;
+L260         private import ISQ::*;
+L261         private import SI::*;
+L262         private import GasEntities::*;
+L263         private import ThermodynamicEquations::*;
+L264         private import ThermodynamicConstraints::*;
+L265 
+L266         action def ThermodynamicProcess {
+L267             doc /* Generic thermodynamic process transforming an initial gas state into a final gas state. */
+L268 
+L269             in initialGas : IdealGasParcel;
+L270             out finalGas : IdealGasParcel;
+L271             in heatAdded : ISQ::EnergyValue;
+L272             in workAdded : ISQ::EnergyValue;
+L273             attribute entropyChange : Real;
+L274             attribute processPressureRatio : Real;
+L275 
+L276             assert constraint energyBalance : FirstLawEnergyBalance {
+L277                 in initialEnthalpy = initialGas.enthalpy;
+L278                 in finalEnthalpy = finalGas.enthalpy;
+L279                 in heatInput = heatAdded;
+L280                 in workInput = workAdded;
+L281             }
+L282         }
+L283 
+L284         action def AdiabaticProcess :> ThermodynamicProcess {
+L285             doc
+L286             /*
+L287              * Adiabatic process: no heat is exchanged with the surroundings.
+L288              * Behavior is decomposed into an initial stage followed by a final stage,
+L289              * with the intermediate gas state flowing from one stage to the next.
+L290              */
+L291 
+L292             action initialStage : ThermodynamicProcess;
+L293             action finalStage : ThermodynamicProcess;
+L294 
+L295             first initialStage then finalStage;
+L296 
+L297             flow interStageFlow from initialStage.finalGas to finalStage.initialGas;
+L298 
+L299             assert constraint noHeatTransfer : AdiabaticHeatConstraint {
+L300                 in heatTransfer = heatAdded;
+L301             }
+L302         }
+L303 
+L304         action def ReversibleAdiabaticProcess :> AdiabaticProcess {
+L305             doc
+L306             /*
+L307              * Reversible adiabatic (isentropic) compression of the gas parcel:
+L308              * density and temperature ratios follow from the total pressure ratio.
+L309              * The compression pressure ratio is the directional input supplied by the
+L310              * using context; the specific heat ratio is a non-directional property of
+L311              * the processed gas. Isentropy is asserted by the isentropicCheck constraint.
+L312              */
+L313 
+L314             in compressionPressureRatio : Real;
+L315 
+L316             attribute gasSpecificHeatRatio : Real = 1.4;
+L317             doc /* Specific heat ratio gamma of the compressed gas (dry air) [-]. */
+L318 
+L319             calc stageDensityRatio : ReversibleAdiabaticDensityRatio {
+L320                 in totalPressureRatio = compressionPressureRatio;
+L321                 in gamma = gasSpecificHeatRatio;
+L322             }
+L323 
+L324             calc stageTemperatureRatio : ReversibleAdiabaticTemperatureRatio {
+L325                 in totalPressureRatio = compressionPressureRatio;
+L326                 in gamma = gasSpecificHeatRatio;
+L327             }
+L328 
+L329             attribute densityRatio : Real = stageDensityRatio.densityRatio;
+L330             attribute temperatureRatio : Real = stageTemperatureRatio.temperatureRatio;
+L331 
+L332             assert constraint isentropicCheck : IsentropicConstraint {
+L333                 in entropyChange = ReversibleAdiabaticProcess::entropyChange;
+L334             }
+L335         }
+L336     }
+L337 
+L338     // ------------------------------------------------------------------
+L339     // Low-pressure compressor analysis context
+L340     // ------------------------------------------------------------------
+L341     package LowPressureCompressorAnalysisContext {
+L342         private import ScalarValues::*;
+L343         private import ISQ::*;
+L344         private import SI::*;
+L345         private import ThermodynamicEquations::*;
+L346         private import ThermodynamicConstraints::*;
+L347         private import GasEntities::*;
+L348         private import ThermodynamicProcesses::*;
+L349 
+L350         part def LowPressureCompressor {
+L351             doc /* Low-pressure compressor (booster) stage of the turbojet. */
+L352 
+L353             attribute pressureRatio : Real = 1.6;
+L354             attribute specificHeatRatio : Real = 1.4;
+L355             attribute isentropicEfficiency : Real = 0.90;
+L356 
+L357             part inletGas : MovingGasParcel;
+L358             part exitGas : MovingGasParcel;
+L359 
+L360             perform action compression : ReversibleAdiabaticProcess {
+L361                 in compressionPressureRatio = pressureRatio;
+L362             }
+L363         }
+L364 
+L365         analysis def LowPressureCompressorAnalysis {
+L366             doc
+L367             /*
+L368              * Analysis context for the low-pressure compressor stage. The inlet gas
+L369              * parcel binds density, specific gas constant and static temperature to
+L370              * the Ideal Gas Law calculation and asserts the static pressure equation.
+L371              * Enclosing analysis inputs are reached with dot notation.
+L372              */
+L373 
+L374             subject compressor : LowPressureCompressor;
+L375 
+L376             in ambientStaticPressure : ISQ::PressureValue = 101325.0 [SI::Pa];
+L377             in ambientStaticTemperature : ISQ::TemperatureValue = 288.15;
+L378             in inletFlowVelocity : ISQ::SpeedValue = 150.0;
+L379             in stagePressureRatio : Real = 1.6;
+L380             in airSpecificHeatRatio : Real = 1.4;
+L381             in airMolarMass : ISQ::MassValue = 0.0289647 [SI::kg];
+L382             in airSpecificGasConstant : Real = 287.05;
+L383             in airDensity : Real = 1.225;
+L384 
+L385             part inletGas : MovingGasParcel {
+L386                 bind molarMass = LowPressureCompressorAnalysis.airMolarMass;
+L387                 bind density = LowPressureCompressorAnalysis.airDensity;
+L388                 bind specificGasConstant = LowPressureCompressorAnalysis.airSpecificGasConstant;
+L389                 bind temperature = LowPressureCompressorAnalysis.ambientStaticTemperature;
+L390                 bind flowVelocity = LowPressureCompressorAnalysis.inletFlowVelocity;
+L391                 bind specificHeatRatio = LowPressureCompressorAnalysis.airSpecificHeatRatio;
+L392                 bind pressure = inletIdealGasLaw.staticPressure;
+L393 
+L394                 calc inletIdealGasLaw : IdealGasLaw {
+L395                     in massDensity = density;
+L396                     in gasConstant = specificGasConstant;
+L397                     in staticTemperature = temperature;
+L398                 }
+L399 
+L400                 assert constraint staticPressureEquation : IdealGasStaticPressureEquation {
+L401                     in measuredStaticPressure = pressure;
+L402                     in gasDensity = density;
+L403                     in gasConstant = specificGasConstant;
+L404                     in gasTemperature = temperature;
+L405                 }
+L406             }
+L407 
+L408             calc stageDensityRatio : ReversibleAdiabaticDensityRatio {
+L409                 in totalPressureRatio = stagePressureRatio;
+L410                 in gamma = airSpecificHeatRatio;
+L411             }
+L412 
+L413             calc stageTemperatureRatio : ReversibleAdiabaticTemperatureRatio {
+L414                 in totalPressureRatio = stagePressureRatio;
+L415                 in gamma = airSpecificHeatRatio;
+L416             }
+L417 
+L418             perform action stageCompression : ReversibleAdiabaticProcess {
+L419                 in compressionPressureRatio = stagePressureRatio;
+L420             }
+L421 
+L422             attribute inletStagnationPressure : ISQ::PressureValue = inletGas.stagnationPressure;
+L423             attribute inletStagnationTemperature : ISQ::TemperatureValue = inletGas.stagnationTemperature;
+L424             attribute inletStagnationEnthalpy : ISQ::EnergyValue = inletGas.stagnationEnthalpy;
+L425             attribute exitStagnationPressure : ISQ::PressureValue =
+L426                 inletStagnationPressure * stagePressureRatio;
+L427             attribute exitStagnationTemperature : ISQ::TemperatureValue =
+L428                 inletStagnationTemperature * stageTemperatureRatio.temperatureRatio;
+L429             attribute exitDensity : Real = inletGas.density * stageDensityRatio.densityRatio;
+L430 
+L431             attribute inletTotalPressureResult : ISQ::PressureValue = inletStagnationPressure;
+L432             attribute inletTotalTemperatureResult : ISQ::TemperatureValue = inletStagnationTemperature;
+L433             attribute inletTotalEnthalpyResult : ISQ::EnergyValue = inletStagnationEnthalpy;
+L434             attribute stageDensityRatioResult : Real = stageDensityRatio.densityRatio;
+L435             attribute stageTemperatureRatioResult : Real = stageTemperatureRatio.temperatureRatio;
+L436             attribute exitTotalPressureResult : ISQ::PressureValue = exitStagnationPressure;
+L437             attribute exitTotalTemperatureResult : ISQ::TemperatureValue = exitStagnationTemperature;
+L438             attribute exitDensityResult : Real = exitDensity;
+L439 
+L440             return inletStaticPressureResult : ISQ::PressureValue = inletGas.pressure;
+L441         }
+L442 
+L443         part lowPressureCompressor : LowPressureCompressor;
+L444         analysis lowPressureCompressorStageAnalysis : LowPressureCompressorAnalysis;
+L445     }
+L446 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package TurbojetStageThermodynamicAnalysisModel {
+L002     doc
+L003     /*
+L004      * Turbojet stage thermodynamic analysis model.
+L005      * Organized into: scalar thermodynamic calculation functions, thermodynamic
+L006      * constraints, structural gas entities (static and moving parcels), behavioral
+L007      * thermodynamic processes, and the low-pressure compressor analysis context.
+L008      */
+L009 
+L010     private import ScalarValues::*;
+L011     private import ISQ::*;
+L012     private import SI::*;
+L013 
+L014     // ------------------------------------------------------------------
+L015     // Scalar thermodynamic equations
+L016     // ------------------------------------------------------------------
+L017     package ThermodynamicEquations {
+L018         private import ScalarValues::*;
+L019         private import ISQ::*;
+L020         private import SI::*;
+L021 
+L022         calc def IdealGasLaw {
+L023             doc
+L024             /*
+L025              * Ideal gas law: p = rho * R_specific * T
+L026              * massDensity        : static density [kg/m^3]
+L027              * gasConstant        : specific gas constant [J/(kg*K)]
+L028              * staticTemperature  : static temperature [K]
+L029              * staticPressure     : resulting static pressure [Pa]
+L030              */
+L031             in massDensity : Real;
+L032             in gasConstant : Real;
+L033             in staticTemperature : ISQ::TemperatureValue;
+L034             return staticPressure : ISQ::PressureValue =
+L035                 massDensity * gasConstant * staticTemperature;
+L036         }
+L037 
+L038         calc def ReversibleAdiabaticDensityRatio {
+L039             doc
+L040             /*
+L041              * Reversible adiabatic (isentropic) compression density ratio:
+L042              * rho2 / rho1 = (p2 / p1) ** (1 / gamma)
+L043              */
+L044             in totalPressureRatio : Real;
+L045             in gamma : Real;
+L046             return densityRatio : Real =
+L047                 totalPressureRatio ** (1.0 / gamma);
+L048         }
+L049 
+L050         calc def ReversibleAdiabaticTemperatureRatio {
+L051             doc
+L052             /*
+L053              * Reversible adiabatic (isentropic) compression temperature ratio:
+L054              * T2 / T1 = (p2 / p1) ** ((gamma - 1) / gamma)
+L055              */
+L056             in totalPressureRatio : Real;
+L057             in gamma : Real;
+L058             return temperatureRatio : Real =
+L059                 totalPressureRatio ** ((gamma - 1.0) / gamma);
+L060         }
+L061 
+L062         calc def TotalPressure {
+L063             doc
+L064             /*
+L065              * Total (stagnation) pressure:
+L066              * p0 = p * (1 + (gamma - 1)/2 * M^2) ** (gamma / (gamma - 1))
+L067              */
+L068             in staticPressure : ISQ::PressureValue;
+L069             in flightMachNumber : Real;
+L070             in gamma : Real;
+L071             return stagnationPressure : ISQ::PressureValue =
+L072                 staticPressure *
+L073                 (1.0 + (gamma - 1.0) / 2.0 * flightMachNumber ** 2) **
+L074                 (gamma / (gamma - 1.0));
+L075         }
+L076 
+L077         calc def TotalTemperature {
+L078             doc
+L079             /*
+L080              * Total (stagnation) temperature:
+L081              * T0 = T * (1 + (gamma - 1)/2 * M^2)
+L082              */
+L083             in staticTemperature : ISQ::TemperatureValue;
+L084             in flightMachNumber : Real;
+L085             in gamma : Real;
+L086             return stagnationTemperature : ISQ::TemperatureValue =
+L087                 staticTemperature *
+L088                 (1.0 + (gamma - 1.0) / 2.0 * flightMachNumber ** 2);
+L089         }
+L090 
+L091         calc def TotalEnthalpy {
+L092             doc
+L093             /*
+L094              * Total (stagnation) specific enthalpy:
+L095              * h0 = h + V^2 / 2   [J/kg]
+L096              */
+L097             in staticEnthalpy : ISQ::EnergyValue;
+L098             in flowSpeed : ISQ::SpeedValue;
+L099             return stagnationEnthalpy : ISQ::EnergyValue =
+L100                 staticEnthalpy + flowSpeed ** 2 / 2.0;
+L101         }
+L102     }
+L103 
+L104     // ------------------------------------------------------------------
+L105     // Thermodynamic constraints
+L106     // ------------------------------------------------------------------
+L107     package ThermodynamicConstraints {
+L108         private import ScalarValues::*;
+L109         private import ISQ::*;
+L110         private import NumericalFunctions::*;
+L111         private import ThermodynamicEquations::*;
+L112 
+L113         constraint def IdealGasStaticPressureEquation {
+L114             doc /* Equation constraint verifying the static pressure of an ideal gas parcel. */
+L115             in measuredStaticPressure : ISQ::PressureValue;
+L116             in gasDensity : Real;
+L117             in gasConstant : Real;
+L118             in gasTemperature : ISQ::TemperatureValue;
+L119             measuredStaticPressure == gasDensity * gasConstant * gasTemperature
+L120         }
+L121 
+L122         constraint def AdiabaticHeatConstraint {
+L123             doc /* An adiabatic process exchanges no heat. */
+L124             in heatTransfer : ISQ::EnergyValue;
+L125             heatTransfer == 0.0
+L126         }
+L127 
+L128         constraint def IsentropicConstraint {
+L129             doc /* A reversible adiabatic process is isentropic. */
+L130             in entropyChange : Real;
+L131             entropyChange == 0.0
+L132         }
+L133 
+L134         constraint def FirstLawEnergyBalance {
+L135             doc /* Steady flow energy balance across a thermodynamic process. */
+L136             in initialEnthalpy : ISQ::EnergyValue;
+L137             in finalEnthalpy : ISQ::EnergyValue;
+L138             in heatInput : ISQ::EnergyValue;
+L139             in workInput : ISQ::EnergyValue;
+L140             in balanceTolerance : Real = 1.0;
+L141             abs((finalEnthalpy - initialEnthalpy) - (heatInput + workInput)) <= balanceTolerance
+L142         }
+L143 
+L144         constraint def StagnationEnthalpyConsistency {
+L145             doc /* Checks h0 = h + V^2/2 for a moving gas parcel. */
+L146             in totalEnthalpy : ISQ::EnergyValue;
+L147             in mappedStaticEnthalpy : ISQ::EnergyValue;
+L148             in parcelSpeed : ISQ::SpeedValue;
+L149             in enthalpyTolerance : Real = 1.0;
+L150             abs(totalEnthalpy - (mappedStaticEnthalpy + parcelSpeed ** 2 / 2.0)) <= enthalpyTolerance
+L151         }
+L152 
+L153         constraint def StagnationTemperatureConsistency {
+L154             doc /* Total temperature must never be lower than static temperature. */
+L155             in totalTemperature : ISQ::TemperatureValue;
+L156             in mappedStaticTemperature : ISQ::TemperatureValue;
+L157             totalTemperature >= mappedStaticTemperature
+L158         }
+L159     }
+L160 
+L161     // ------------------------------------------------------------------
+L162     // Structural gas entities
+L163     // ------------------------------------------------------------------
+L164     package GasEntities {
+L165         private import ScalarValues::*;
+L166         private import ISQ::*;
+L167         private import SI::*;
+L168         private import ThermodynamicEquations::*;
+L169         private import ThermodynamicConstraints::*;
+L170 
+L171         part def IdealGasParcel {
+L172             doc /* Ideal gas parcel carrying a static thermodynamic state. */
+L173 
+L174             attribute molarMass : ISQ::MassValue = 0.0289647 [SI::kg];
+L175             doc /* Molar mass of dry air, expressed per mole of gas [kg/mol]. */
+L176 
+L177             attribute universalGasConstant : Real = 8.314462618;
+L178             doc /* Universal gas constant [J/(mol*K)]. */
+L179 
+L180             attribute specificGasConstant : Real = universalGasConstant / molarMass;
+L181             doc /* Specific gas constant R = R_universal / M [J/(kg*K)]. */
+L182 
+L183             attribute density : Real = 1.225;
+L184             doc /* Static mass density [kg/m^3]. */
+L185 
+L186             attribute temperature : ISQ::TemperatureValue = 288.15;
+L187             doc /* Static temperature [K]. */
+L188 
+L189             attribute pressure : ISQ::PressureValue =
+L190                 IdealGasLaw(density, specificGasConstant, temperature);
+L191             doc /* Static pressure [Pa] from the ideal gas law. */
+L192 
+L193             attribute specificHeatAtConstantPressure : Real = 1004.5;
+L194             doc /* cp [J/(kg*K)]. */
+L195 
+L196             attribute specificHeatRatio : Real = 1.4;
+L197             doc /* gamma = cp / cv [-]. */
+L198 
+L199             attribute enthalpy : ISQ::EnergyValue =
+L200                 specificHeatAtConstantPressure * temperature;
+L201             doc /* Static specific enthalpy h = cp * T [J/kg]. */
+L202 
+L203             assert constraint idealGasEquation : IdealGasStaticPressureEquation {
+L204                 in measuredStaticPressure = pressure;
+L205                 in gasDensity = density;
+L206                 in gasConstant = specificGasConstant;
+L207                 in gasTemperature = temperature;
+L208             }
+L209         }
+L210 
+L211         part def MovingGasParcel :> IdealGasParcel {
+L212             doc
+L213             /*
+L214              * Moving gas parcel: adds stagnation (total) pressure, temperature and
+L215              * enthalpy, and maps the inherited static pressure, temperature and
+L216              * enthalpy as the static inputs of the total-state equations.
+L217              * The inherited static state keeps its ideal-gas value bindings; the
+L218              * static* attributes below simply map that state for the total equations.
+L219              */
+L220 
+L221             attribute flowVelocity : ISQ::SpeedValue = 150.0;
+L222             doc /* Parcel flow speed [m/s]. */
+L223 
+L224             attribute localSpeedOfSound : ISQ::SpeedValue = 340.3;
+L225             doc /* Local speed of sound [m/s]. */
+L226 
+L227             attribute machNumber : Real = flowVelocity / localSpeedOfSound;
+L228 
+L229             // Mapping of the static state inherited from IdealGasParcel
+L230             attribute staticPressure : ISQ::PressureValue = pressure;
+L231             attribute staticTemperature : ISQ::TemperatureValue = temperature;
+L232             attribute staticEnthalpy : ISQ::EnergyValue = enthalpy;
+L233 
+L234             // Added stagnation (total) state
+L235             attribute stagnationPressure : ISQ::PressureValue =
+L236                 TotalPressure(staticPressure, machNumber, specificHeatRatio);
+L237             attribute stagnationTemperature : ISQ::TemperatureValue =
+L238                 TotalTemperature(staticTemperature, machNumber, specificHeatRatio);
+L239             attribute stagnationEnthalpy : ISQ::EnergyValue =
+L240                 TotalEnthalpy(staticEnthalpy, flowVelocity);
+L241 
+L242             assert constraint totalEnthalpyCheck : StagnationEnthalpyConsistency {
+L243                 in totalEnthalpy = stagnationEnthalpy;
+L244                 in mappedStaticEnthalpy = staticEnthalpy;
+L245                 in parcelSpeed = flowVelocity;
+L246             }
+L247 
+L248             assert constraint totalTemperatureCheck : StagnationTemperatureConsistency {
+L249                 in totalTemperature = stagnationTemperature;
+L250                 in mappedStaticTemperature = staticTemperature;
+L251             }
+L252         }
+L253     }
+L254 
+L255     // ------------------------------------------------------------------
+L256     // Behavioral thermodynamic processes
+L257     // ------------------------------------------------------------------
+L258     package ThermodynamicProcesses {
+L259         private import ScalarValues::*;
+L260         private import ISQ::*;
+L261         private import SI::*;
+L262         private import GasEntities::*;
+L263         private import ThermodynamicEquations::*;
+L264         private import ThermodynamicConstraints::*;
+L265 
+L266         action def ThermodynamicProcess {
+L267             doc /* Generic thermodynamic process transforming an initial gas state into a final gas state. */
+L268 
+L269             in initialGas : IdealGasParcel;
+L270             out finalGas : IdealGasParcel;
+L271             in heatAdded : ISQ::EnergyValue;
+L272             in workAdded : ISQ::EnergyValue;
+L273             attribute entropyChange : Real;
+L274             attribute processPressureRatio : Real;
+L275 
+L276             assert constraint energyBalance : FirstLawEnergyBalance {
+L277                 in initialEnthalpy = initialGas.enthalpy;
+L278                 in finalEnthalpy = finalGas.enthalpy;
+L279                 in heatInput = heatAdded;
+L280                 in workInput = workAdded;
+L281             }
+L282         }
+L283 
+L284         action def AdiabaticProcess :> ThermodynamicProcess {
+L285             doc
+L286             /*
+L287              * Adiabatic process: no heat is exchanged with the surroundings.
+L288              * Behavior is decomposed into an initial stage followed by a final stage,
+L289              * with the intermediate gas state flowing from one stage to the next.
+L290              */
+L291 
+L292             action initialStage : ThermodynamicProcess;
+L293             action finalStage : ThermodynamicProcess;
+L294 
+L295             first initialStage then finalStage;
+L296 
+L297             flow interStageFlow from initialStage.finalGas to finalStage.initialGas;
+L298 
+L299             assert constraint noHeatTransfer : AdiabaticHeatConstraint {
+L300                 in heatTransfer = heatAdded;
+L301             }
+L302         }
+L303 
+L304         action def ReversibleAdiabaticProcess :> AdiabaticProcess {
+L305             doc
+L306             /*
+L307              * Reversible adiabatic (isentropic) compression of the gas parcel:
+L308              * density and temperature ratios follow from the total pressure ratio.
+L309              * The pressure ratio and specific heat ratio are supplied by the using
+L310              * context; isentropy is asserted by the isentropicCheck constraint.
+L311              */
+L312 
+L313             in compressionPressureRatio : Real;
+L314             in gasSpecificHeatRatio : Real;
+L315 
+L316             calc stageDensityRatio : ReversibleAdiabaticDensityRatio {
+L317                 in totalPressureRatio = compressionPressureRatio;
+L318                 in gamma = gasSpecificHeatRatio;
+L319             }
+L320 
+L321             calc stageTemperatureRatio : ReversibleAdiabaticTemperatureRatio {
+L322                 in totalPressureRatio = compressionPressureRatio;
+L323                 in gamma = gasSpecificHeatRatio;
+L324             }
+L325 
+L326             attribute densityRatio : Real = stageDensityRatio.densityRatio;
+L327             attribute temperatureRatio : Real = stageTemperatureRatio.temperatureRatio;
+L328 
+L329             assert constraint isentropicCheck : IsentropicConstraint {
+L330                 in entropyChange = ReversibleAdiabaticProcess::entropyChange;
+L331             }
+L332         }
+L333     }
+L334 
+L335     // ------------------------------------------------------------------
+L336     // Low-pressure compressor analysis context
+L337     // ------------------------------------------------------------------
+L338     package LowPressureCompressorAnalysisContext {
+L339         private import ScalarValues::*;
+L340         private import ISQ::*;
+L341         private import SI::*;
+L342         private import ThermodynamicEquations::*;
+L343         private import ThermodynamicConstraints::*;
+L344         private import GasEntities::*;
+L345         private import ThermodynamicProcesses::*;
+L346 
+L347         part def LowPressureCompressor {
+L348             doc /* Low-pressure compressor (booster) stage of the turbojet. */
+L349 
+L350             attribute pressureRatio : Real = 1.6;
+L351             attribute specificHeatRatio : Real = 1.4;
+L352             attribute isentropicEfficiency : Real = 0.90;
+L353 
+L354             part inletGas : MovingGasParcel;
+L355             part exitGas : MovingGasParcel;
+L356 
+L357             perform action compression : ReversibleAdiabaticProcess {
+L358                 in compressionPressureRatio = pressureRatio;
+L359                 in gasSpecificHeatRatio = specificHeatRatio;
+L360             }
+L361         }
+L362 
+L363         analysis def LowPressureCompressorAnalysis {
+L364             doc
+L365             /*
+L366              * Analysis context for the low-pressure compressor stage. The inlet gas
+L367              * parcel binds density, specific gas constant and static temperature to
+L368              * the Ideal Gas Law calculation and asserts the static pressure equation.
+L369              */
+L370 
+L371             subject compressor : LowPressureCompressor;
+L372 
+L373             in ambientStaticPressure : ISQ::PressureValue = 101325.0 [SI::Pa];
+L374             in ambientStaticTemperature : ISQ::TemperatureValue = 288.15;
+L375             in inletFlowVelocity : ISQ::SpeedValue = 150.0;
+L376             in stagePressureRatio : Real = 1.6;
+L377             in airSpecificHeatRatio : Real = 1.4;
+L378             in airMolarMass : ISQ::MassValue = 0.0289647 [SI::kg];
+L379             in airSpecificGasConstant : Real = 287.05;
+L380             in airDensity : Real = 1.225;
+L381 
+L382             part inletGas : MovingGasParcel {
+L383                 bind molarMass = airMolarMass;
+L384                 bind density = airDensity;
+L385                 bind specificGasConstant = airSpecificGasConstant;
+L386                 bind temperature = ambientStaticTemperature;
+L387                 bind flowVelocity = inletFlowVelocity;
+L388                 bind specificHeatRatio = airSpecificHeatRatio;
+L389                 bind pressure = inletIdealGasLaw.staticPressure;
+L390 
+L391                 calc inletIdealGasLaw : IdealGasLaw {
+L392                     in massDensity = density;
+L393                     in gasConstant = specificGasConstant;
+L394                     in staticTemperature = temperature;
+L395                 }
+L396 
+L397                 assert constraint staticPressureEquation : IdealGasStaticPressureEquation {
+L398                     in measuredStaticPressure = pressure;
+L399                     in gasDensity = density;
+L400                     in gasConstant = specificGasConstant;
+L401                     in gasTemperature = temperature;
+L402                 }
+L403             }
+L404 
+L405             calc stageDensityRatio : ReversibleAdiabaticDensityRatio {
+L406                 in totalPressureRatio = stagePressureRatio;
+L407                 in gamma = airSpecificHeatRatio;
+L408             }
+L409 
+L410             calc stageTemperatureRatio : ReversibleAdiabaticTemperatureRatio {
+L411                 in totalPressureRatio = stagePressureRatio;
+L412                 in gamma = airSpecificHeatRatio;
+L413             }
+L414 
+L415             perform action stageCompression : ReversibleAdiabaticProcess {
+L416                 in compressionPressureRatio = stagePressureRatio;
+L417                 in gasSpecificHeatRatio = airSpecificHeatRatio;
+L418             }
+L419 
+L420             attribute inletStagnationPressure : ISQ::PressureValue = inletGas.stagnationPressure;
+L421             attribute inletStagnationTemperature : ISQ::TemperatureValue = inletGas.stagnationTemperature;
+L422             attribute inletStagnationEnthalpy : ISQ::EnergyValue = inletGas.stagnationEnthalpy;
+L423             attribute exitStagnationPressure : ISQ::PressureValue =
+L424                 inletStagnationPressure * stagePressureRatio;
+L425             attribute exitStagnationTemperature : ISQ::TemperatureValue =
+L426                 inletStagnationTemperature * stageTemperatureRatio.temperatureRatio;
+L427             attribute exitDensity : Real = inletGas.density * stageDensityRatio.densityRatio;
+L428 
+L429             return inletStaticPressureResult : ISQ::PressureValue = inletGas.pressure;
+L430             return inletTotalPressureResult : ISQ::PressureValue = inletStagnationPressure;
+L431             return inletTotalTemperatureResult : ISQ::TemperatureValue = inletStagnationTemperature;
+L432             return inletTotalEnthalpyResult : ISQ::EnergyValue = inletStagnationEnthalpy;
+L433             return stageDensityRatioResult : Real = stageDensityRatio.densityRatio;
+L434             return stageTemperatureRatioResult : Real = stageTemperatureRatio.temperatureRatio;
+L435             return exitTotalPressureResult : ISQ::PressureValue = exitStagnationPressure;
+L436             return exitTotalTemperatureResult : ISQ::TemperatureValue = exitStagnationTemperature;
+L437             return exitDensityResult : Real = exitDensity;
+L438         }
+L439 
+L440         part lowPressureCompressor : LowPressureCompressor;
+L441         analysis lowPressureCompressorStageAnalysis : LowPressureCompressorAnalysis;
+L442     }
+L443 }
+~~~

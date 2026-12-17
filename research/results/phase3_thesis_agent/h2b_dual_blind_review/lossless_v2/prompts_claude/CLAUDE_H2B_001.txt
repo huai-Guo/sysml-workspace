@@ -1,0 +1,174 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_001 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_001",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_001):
+----------------------------------------------------------------------------------------
+Model an online product-selection association architecture featuring owned connection ends, specialized single-product variants, and customer usage bindings. Define three core domain items: selection information, a shopping cart, and a product. Specify a general product-selection connection carrying an owned selection-information attribute and linking zero or one shopping cart to zero or more nonunique selected products, alongside an equivalent named-end variant distinguishing cart and selected-product roles. Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one. Finally, define an online customer entity owning one selection-information record, one shopping cart, and zero or more products, and instantiate two product-selection connections linking the customer cart to the products—one uncounted and one specifying one-to-one end multiplicities—both bound to the customer selection information.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package OnlineProductSelection {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     /* ---------------------------------------------------------- */
+L006     /* Core domain items                                          */
+L007     /* ---------------------------------------------------------- */
+L008     item def SelectionInformation;
+L009     item def ShoppingCart;
+L010     item def Product;
+L011 
+L012     /* ---------------------------------------------------------- */
+L013     /* General product-selection connection with owned ends       */
+L014     /* and an owned selection-information attribute               */
+L015     /* ---------------------------------------------------------- */
+L016     connection def ProductSelection {
+L017         item selectionInfo : SelectionInformation;
+L018         end : ShoppingCart[0..1];
+L019         end : Product[0..*] nonunique;
+L020     }
+L021 
+L022     /* ---------------------------------------------------------- */
+L023     /* Equivalent named-end variant distinguishing cart and       */
+L024     /* selected-product roles                                     */
+L025     /* ---------------------------------------------------------- */
+L026     connection def NamedProductSelection {
+L027         item selectionInfo : SelectionInformation;
+L028         end cart : ShoppingCart[0..1];
+L029         end selectedProduct : Product[0..*] nonunique;
+L030     }
+L031 
+L032     /* ---------------------------------------------------------- */
+L033     /* Specialized single-product selection relationships         */
+L034     /* (selected-product end restricted to zero or one)           */
+L035     /* ---------------------------------------------------------- */
+L036     connection def SingleProductSelection :> ProductSelection {
+L037         end : Product[0..1] nonunique;
+L038     }
+L039 
+L040     connection def NamedSingleProductSelection :> NamedProductSelection {
+L041         end selectedProduct : Product[0..1] nonunique;
+L042     }
+L043 
+L044     /* ---------------------------------------------------------- */
+L045     /* Online customer entity                                     */
+L046     /* ---------------------------------------------------------- */
+L047     part def OnlineCustomer {
+L048         item selectionInfo : SelectionInformation[1];
+L049         item cart : ShoppingCart[1];
+L050         item products : Product[0..*];
+L051 
+L052         /* Uncounted product-selection connection */
+L053         connection selectionUncounted : ProductSelection
+L054             connect cart to products;
+L055 
+L056         /* Product-selection connection with one-to-one end multiplicities */
+L057         connection selectionOneToOne : ProductSelection
+L058             connect cart to products;
+L059 
+L060         /* Bind both selections to the customer's selection information */
+L061         bind selectionUncounted.selectionInfo = selectionInfo;
+L062         bind selectionOneToOne.selectionInfo = selectionInfo;
+L063     }
+L064 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package OnlineProductSelection {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     /* ---------------------------------------------------------- */
+L006     /* Core domain items                                          */
+L007     /* ---------------------------------------------------------- */
+L008     item def SelectionInformation;
+L009     item def ShoppingCart;
+L010     item def Product;
+L011 
+L012     /* ---------------------------------------------------------- */
+L013     /* General product-selection connection with owned ends       */
+L014     /* and an owned selection-information attribute               */
+L015     /* ---------------------------------------------------------- */
+L016     connection def ProductSelection {
+L017         attribute selectionInfo : SelectionInformation;
+L018         end : ShoppingCart[0..1];
+L019         end : Product[0..*] nonunique;
+L020     }
+L021 
+L022     /* ---------------------------------------------------------- */
+L023     /* Equivalent named-end variant distinguishing cart and       */
+L024     /* selected-product roles                                     */
+L025     /* ---------------------------------------------------------- */
+L026     connection def NamedProductSelection {
+L027         attribute selectionInfo : SelectionInformation;
+L028         end cart : ShoppingCart[0..1];
+L029         end selectedProduct : Product[0..*] nonunique;
+L030     }
+L031 
+L032     /* ---------------------------------------------------------- */
+L033     /* Specialized single-product selection relationships         */
+L034     /* (selected-product end restricted to zero or one)           */
+L035     /* ---------------------------------------------------------- */
+L036     connection def SingleProductSelection :> ProductSelection {
+L037         end :>> Product[0..1] nonunique;
+L038     }
+L039 
+L040     connection def NamedSingleProductSelection :> NamedProductSelection {
+L041         end selectedProduct :>> Product[0..1] nonunique;
+L042     }
+L043 
+L044     /* ---------------------------------------------------------- */
+L045     /* Online customer entity                                     */
+L046     /* ---------------------------------------------------------- */
+L047     part def OnlineCustomer {
+L048         item selectionInfo : SelectionInformation[1];
+L049         item cart : ShoppingCart[1];
+L050         item products : Product[0..*];
+L051 
+L052         /* Uncounted product-selection connection */
+L053         connection selectionUncounted : ProductSelection
+L054             connect cart to products;
+L055 
+L056         /* Product-selection connection with one-to-one end multiplicities */
+L057         connection selectionOneToOne : ProductSelection
+L058             connect cart to products;
+L059 
+L060         /* Bind both selections to the customer's selection information */
+L061         bind selectionUncounted.selectionInfo = selectionInfo;
+L062         bind selectionOneToOne.selectionInfo = selectionInfo;
+L063     }
+L064 }
+~~~

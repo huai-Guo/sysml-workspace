@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_025",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_025.txt",
+  "prompt_sha256": "ea9dc93eba99741bd67b47f744963c8f7d74629b58574b5e3375f22ae13a19ac",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Core types (Vehicle, ChassisAssembly, Wheel, LugBolt, RollBar, HeavyRollBar, LightRollBar, Engine, Cylinder) | A L002-L025 present | B L002-L025 present | equivalent; RollBar specializations (HeavyRollBar :> RollBar, LightRollBar :> RollBar) | A L006-L007 present | B L006-L007 present | equivalent; Baseline Vehicle composition and multiplicities (chs:ChassisAssembly[1], rb:RollBar[0..1], w:Wheel[4], lb:LugBolt[6..10], eng:Engine[1], cyl:Cylinder[4..8]) | A L009-L025 exact | B L009-L025 exact | equivalent; Variant vehicleModel1 rb narrowed to LightRollBar[0..1] | A L027-L029 exact | B L027-L029 exact | equivalent; Variant vehicleModel1 eng fixed to cyl:Cylinder[4] | A L036-L038 exact | B L032-L034 exact | equivalent; Variant vehicleModel1 total lugBolts across 4 wheels constrained to 24 | A L031-L033 tightens per-wheel multiplicity via part :>> w { part :>> lb : LugBolt[6]; } | B L036-L038 asserts constraint { chs.w.lb->size() == 24 } (note ->size() omits an explicit SequenceFunctions import) | semantically equivalent given w[4] and composite Wheel::lb[6..10] since 4*6=24 is the unique satisfiable assignment with each wheel >= 6; Variant vehicleModel2 rb[0], per-wheel lb[6..7], eng cyl[6..8] | A L041-L053 exact | B L041-L053 exact | equivalent; Behavior | not required and absent in A and B | NA",
+  "uncertainty": ""
+}

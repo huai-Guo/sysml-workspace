@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_021",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_021.txt",
+  "prompt_sha256": "b3e74f14367da0e711468612ca1f0d589e82c785965e113de33b0392b9158707",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "B",
+  "evidence": "obligation_1 workflow elements and state transitions | A L010-L012, L062-L095: formal state definition and transitions present, but separate from action a1 | B L010-L012, L063-L096: equivalent state elements and transitions formally exhibited within a1 | B has stronger behavioral ownership; obligation_2 base operation A input x and nested binding | A L014-L016, L050-L054: A accepts x and a contains nested b with flow x to b.y | B L014-L016, L050-L054: identical formal declarations and flow | equivalent; obligation_3 signal type S, timed and conditional messaging | A L010-L012, L066-L095: S definition, event acceptance, 10-second delay, conditional guards | B L010-L012, L067-L096: equivalent formal signal, timing, and guard constructs | equivalent; obligation_4 action a1 behavioral workflow | A L062-L095: a1Flow is a standalone state definition; L097-L100: action a1 contains only the flow referencing its state output, without exhibiting the state machine | B L062-L098: a1 formally exhibits state a1Flow, including merge point, S event acceptance, delayed transition, absolute UTC timestamp, dispatch, awaiting b.f, loop-back and completion; L097 contains the routing flow to b.received | B adds the formal containment and behavioral integration of the state machine within a1; obligation_5 action a2 input, output, and transmissions | A L102-L114: input s, output target, sub-action aa, receiver snd, transmission snd2, and all three flows | B L100-L112: identical formal declarations and flows | equivalent; obligation_6 b references A and c terminates c1 and itself | A L056-L060, L116-L127: b typed by A with Boolean flag f; c contains c1 and transition to done | B L056-L060, L114-L125: identical formal declarations and termination behavior | equivalent",
+  "uncertainty": ""
+}

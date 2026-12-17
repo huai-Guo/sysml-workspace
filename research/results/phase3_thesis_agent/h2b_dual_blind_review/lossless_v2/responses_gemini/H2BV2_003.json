@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_003",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_003.txt",
+  "prompt_sha256": "8516c7e9415394752e915217fcdd5e864b3b04e8ff35d84b4e40a931f2a9c3bb",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "Package FeaturePathTest | A L001 present | B L001 present | equivalent; Component F with subcomponent a:A and global f:F | A L006,L008-L010 present | B L006,L008-L010 present | equivalent; Component A with nested part g bound to f.a | A L002-L004 present | B L002-L004 present | equivalent; Component B with f:F and a:A | A L012-L015 present | B L012-L015 present | equivalent; Composite C with b:B connecting and binding f.a and a.g | A L017-L021 present | B L017-L021 present | equivalent; Subcomponent c refining b.f with nested aa derived from a | A L023-L025 uses valid feature chain b.f | B L023-L025 uses qualified name b::f instead of feature chain b.f | A superior; Internal flow from b.f.a to c.aa | A L027 present | B L027 present | equivalent; Enumeration E with e1 and e2, component e1 binding x to E::e2, top-level g traversing three chained g references from new A() | A L030-L039 present | B L030-L039 present | equivalent",
+  "uncertainty": ""
+}

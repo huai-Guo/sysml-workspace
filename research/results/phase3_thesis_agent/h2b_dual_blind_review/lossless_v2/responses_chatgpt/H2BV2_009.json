@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_009",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_009.txt",
+  "prompt_sha256": "b604def03aa5b625d510340068beb529ea7a431a1a31c4a1940697b1ef6a2ff7",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "obligation_1 package RationaleMetadataExample | A L001 present | B L001 present | equivalent; obligation_2 baseline Engine definition and engine instance | A L035-L047 present | B L035-L047 present | equivalent; obligation_3 engine4cyl and engine6cyl extend Engine and baseline engine | A L052,L066 | B L052,L066 | equivalent; obligation_4 trade study definition and two subject alternatives | A L080-L081,L101,L106 | B L080-L081,L101,L106 | equivalent; obligation_5 selectedEngine return value typed by baseline Engine | A L091,L160-L161 | B L091,L312-L313 | equivalent; obligation_6 Rationale metadata definition | A L166-L169 | B L318-L321 | equivalent; obligation_7 metadata annotation directly attached to engine4cyl | A L174 | B L326 | equivalent; obligation_8 explanatory text references engineTradeOffAnalysis | A L175-L176 | B L327-L333 | equivalent; obligation_9 explanation field directly references engineTradeOffAnalysis | A L177 | B L334 | equivalent; obligation_10 trade study optimal-selection constraint | A L132-L134 | B L284-L286 | equivalent; obligation_11 scoring calculation and alternative evaluation behavior | A L021-L030,L147-L158 | B L212-L221,L299-L310 | equivalent. Candidate B explicitly prefixes metadata feature redefinitions with attribute and ref, whereas Candidate A uses the shorter :>> redefinition notation. These are semantically equivalent encodings. String concatenation in B preserves the explanatory text in A. No material differences in formal elements, relations, constraints, or behavior.",
+  "uncertainty": ""
+}

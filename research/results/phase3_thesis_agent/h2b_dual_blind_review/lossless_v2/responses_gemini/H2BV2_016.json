@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_016",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_016.txt",
+  "prompt_sha256": "b00d3fcf5b6a7babc8f35c6c2a80051cc6b61d51db5c8e697b9379fbc7f4ac04",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "si_and_us_customary_systems | A L001-L004, L120-L125, L239-L261 present | B L001-L004, L120-L125, L246-L268 present | equivalent; shared_measurement_reference_abstraction | A L041-L047, L073 present (MeasurementScale and MeasurementUnit :> MeasurementReference) | B L041-L047, L073 present | equivalent; quantity_as_value_paired_with_reference | A L006-L021 missing (only QuantityKind/DerivedQuantityKind enums, no Quantity pairing numerical value with MeasurementReference) | B L006-L021 missing | equivalent; simple_and_derived_units_with_matching_dimensions | A L031-L039, L077 (part dimension : Dimension), L080-L095, L138-L223 present, dimension-matching constraint missing (doc-only L267-L269) | B L031-L039, L077 (attribute dimension : Dimension, ill-typed against part def Dimension), L080-L095, L138-L230 present, dimension-matching constraint missing (doc-only L274-L276) | equivalent (A fixes SysML v2 part-vs-attribute typing without changing domain elements or relations); one_base_unit_per_base_quantity_and_SI_base_units | A L091-L093 (SIBaseUnit binds isBaseUnit = true), L120-L130 (doc-only constraint ExactlyOneBaseUnitPerQuantity), L138-L178 (m, kg, s, A, K, mol, cd inheriting isBaseUnit = true), L239-L253 present | B L091-L093, L120-L130, L138-L185 (same 7 SI base units with redundant attribute :>> isBaseUnit = true at L142, L149, L156, L163, L170, L177, L184), L246-L260 present | equivalent (clean inheritance in A vs redundant redefinition in B); automated_unit_conversion | A L275-L277 doc-only requirement, no behavior/calc | B L282-L284 doc-only requirement, no behavior/calc | equivalent (no behavioral specification in prompt, NA); standalone_units_ratio_scales_shared_zero_and_prefixes | A L049-L052 (RatioScale zeroPoint = 0.0), L076 (part scale : RatioScale), L097-L118 (Prefix, DecimalPrefix, BinaryPrefix, StandaloneUnit), L219-L237 present | B L049-L052, L076 (attribute scale : RatioScale, ill-typed against part def RatioScale), L097-L118, L226-L244 present | equivalent (A fixes SysML v2 part-vs-attribute typing without changing domain coverage); scale_variants_ordinal_interval_cyclic_ratio_logarithmic | A L023-L029, L054-L071 present | B L023-L029, L054-L071 present | equivalent; custom_unit_libraries | A L132-L136 present | B L132-L136 present | equivalent",
+  "uncertainty": ""
+}

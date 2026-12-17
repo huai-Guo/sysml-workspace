@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_018",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_018.txt",
+  "prompt_sha256": "5ff64ead43d1198beff18a3c1a735fb16b6bdbc1deb78d8feda56bcb8500b637",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "Four component types and four-way MultiCausation definition | A L004-L016 present | B L004-L016 present | equivalent; one part of each type plus typed and untyped multi-causation connections | A L033-L054 declares four parts, typedMulti with four explicit role bindings, and untypedMulti with four typed ends and bindings | B L033-L041 declares four parts and both connections using connect chains | equivalent; occurrence, item, part, and operational action declarations | A L028-L031 and L056-L059 present | B L028-L031 and L043-L046 present | equivalent; inline multi-causation with occurrence/item as causes and part/action as effects | A L061-L070 explicitly declares four cause/effect ends and binds them | B L048 uses a positional connect chain | A provides explicit role mapping; named cause-and-effect role references | A L072-L076 explicitly binds namedMulti.cause1, cause2, effect1, and effect2 | B L050 uses positional connect syntax without explicit named end references | B missing explicit named role references; direct occurrence-to-part causation | A L078 present | B L052 present | equivalent; direct item-to-action causation with necessity=true and probability=0.1 | A L079-L084 present | B L054-L058 present | equivalent; constraint declarations | Neither candidate declares constraint definitions or usages; metadata attributes are not constraint declarations | NA; behavioral elements | A L028-L031 and L056-L059 declares occurrence and action types and usages | B L028-L031 and L043-L046 declares equivalent occurrence and action types and usages | equivalent",
+  "uncertainty": ""
+}

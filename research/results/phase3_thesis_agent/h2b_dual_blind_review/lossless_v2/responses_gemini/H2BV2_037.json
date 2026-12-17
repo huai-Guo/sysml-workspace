@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_037",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_037.txt",
+  "prompt_sha256": "9538ccf566897295e1d4aceb3bfd19d2f2adadbed6af621a919a875e593d64ec",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "model RationaleMetadataExample | A L001 present | B L001 present | equivalent; baseline engine component | A L035-L056 part def Engine (unbound attributes L042-L048, nominal numbers only in doc L036-L040, L052-L055) and part engine : Engine | B L035-L047 part def Engine (unrequested non-default '=' bindings L036-L042 that conflict with variant ':>>' redefinitions) and part engine : Engine | equivalent (baseline attribute values are not required by the Written Requirement, and A's unbound Engine attributes avoid non-default binding conflicts); variant engine4cyl extending engine | A L061-L070 part engine4cyl : Engine :> engine | B L052-L061 part engine4cyl : Engine :> engine | equivalent; variant engine6cyl extending engine | A L075-L084 part engine6cyl : Engine :> engine | B L066-L075 part engine6cyl : Engine :> engine | equivalent; trade study engineTradeOffAnalysis evaluating two subject alternatives (engine4cyl, engine6cyl) | A L089-L140 analysis def/usage with subject alternatives : Engine[2] (L090, L115), EngineTradeScore (L021-L030) and evaluateAlternatives (L117-L127), selectedScore = score4cyl (L133), optimalSelection (L102-L104), and added fourCylinderScoreIsMinimum (L135-L137) | B L080-L122 analysis def/usage with subject alternatives : Engine[2] (L081, L106), EngineTradeScore (L021-L030) and evaluateAlternatives (L108-L118), selectedScore = min(score4cyl, score6cyl) (L119), and optimalSelection (L093-L095) | equivalent (semantically equivalent refactoring of unrequested selectedScore computation for the selected engine4cyl alternative; both satisfy the required trade-off evaluation and multiplicity constraint); return value selectedEngine derived from engine baseline | A L100, L139 return selectedEngine : Engine bound to engine4cyl | B L091, L121 return selectedEngine : Engine bound to engine4cyl | equivalent; Rationale metadata annotation engineSelectionRationale attached directly to engine4cyl | A L145-L148, L153 metadata def Rationale and metadata engineSelectionRationale : Rationale about engine4cyl | B L127-L130, L135 metadata def Rationale and metadata engineSelectionRationale : Rationale about engine4cyl | equivalent; explanatory text referencing engineTradeOffAnalysis | A L154-L160 explanationText references engineTradeOffAnalysis | B L136-L142 explanationText references engineTradeOffAnalysis | equivalent; explanation field bound directly to engineTradeOffAnalysis | A L147, L161 ref :>> explanation = engineTradeOffAnalysis | B L129, L143 ref :>> explanation = engineTradeOffAnalysis | equivalent",
+  "uncertainty": ""
+}

@@ -1,0 +1,71 @@
+{
+  "id": "H3V2_006",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_006.txt",
+  "prompt_sha256": "68609c787ae29e215961a1b901f32a24daea0fe0f67c98d597339593c506e0a8",
+  "canary_verified": true,
+  "canary_readback": {
+    "literal_asterisk_count": 56,
+    "candidate_a_asterisk_count": 28,
+    "candidate_b_asterisk_count": 28,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. */",
+    "integrity_note": "Neither candidate contains a wildcard import. All 56 literal asterisks are preserved within documentation comment delimiters. No evidence of character stripping."
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L004",
+      "b_lines": "L001-L004",
+      "note": "Both candidates establish HSUVRequirements and formally specialize Requirements::RequirementCheck into FunctionalRequirement, PerformanceRequirement, and RegulatoryRequirement."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L006-L023",
+      "b_lines": "L006-L023",
+      "note": "Both define UR1.1 Load as a FunctionalRequirement containing three composite requirement usages typed by Passengers, FuelCapacity, and Cargo."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L025-L035",
+      "b_lines": "L025-L035",
+      "note": "Both define EcoFriendliness as a PerformanceRequirement containing Emissions, which specializes PerformanceRequirement and RegulatoryRequirement and formally requires the conjunction of the Kyoto Accord compliance predicate and regulatory-limit flag. Compliance is represented abstractly rather than through numerical emissions limits."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L037-L067",
+      "b_lines": "L037-L067",
+      "note": "Both define all five required composite sub-requirements and formally impose userFuelEconomy > thresholdFuelEconomy95Percent2004. The historical threshold is represented as a Real-valued parameter rather than a calculated percentile."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L069-L071",
+      "b_lines": "L069-L071",
+      "note": "Both formally define UR1.4 Ergonomics as a specialization of Requirements::RequirementCheck."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L073-L079",
+      "b_lines": "L073-L083",
+      "note": "A declares four reference requirement usages but does not formally impose them as required constraints. B additionally provides require load, require ecoFriendliness, require performance, and require ergonomics, explicitly mandating satisfaction of all four referenced requirements."
+    }
+  ],
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "Both candidates have identical requirement definitions, type specializations, composite decomposition structures, attributes, and substantive emissions and fuel-economy constraints at L001-L071. A establishes four non-composite requirement references at L075-L078 without making their satisfaction mandatory. B preserves these references and adds explicit required-constraint references at L076, L078, L080, and L082. B therefore provides stronger relational and constraint fidelity for HybridSUVSpec without losing any other obligation. Atomic coverage is A: 5/6 and B: 6/6. Executable behavior is outside the written requirement's scope.",
+  "uncertainty": ""
+}

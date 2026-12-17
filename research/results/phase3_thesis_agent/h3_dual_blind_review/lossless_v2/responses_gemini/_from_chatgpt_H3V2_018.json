@@ -1,0 +1,69 @@
+{
+  "id": "H3V2_018",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_018.txt",
+  "prompt_sha256": "88a3a604475ac8299e6d39982a37f5688fddda1a96eea5b9c080fa1a67ba2cbf",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_018.txt (same A/B orientation as ChatGPT H3V2_018); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count": 209,
+    "sample_asterisk_line": "L019 \tprivate import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L036",
+      "b_lines": "L001-L036",
+      "note": "Both declare package HSUVRequirements (L001) and ground all requirements in RequirementCheck, FunctionalRequirementCheck, and PerformanceRequirementCheck (L026-L036), which implicitly specialize standard Requirements::RequirementCheck."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L072-L109",
+      "b_lines": "L072-L109",
+      "note": "Both identically define functional requirement <'UR1.1'> Load (L072) containing three composite sub-requirements Passengers (L077-L086), FuelCapacity (L088-L097), and Cargo (L099-L108) with formal require constraints."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L115-L133",
+      "b_lines": "L115-L133",
+      "note": "Both identically define performance requirement <'UR1.2'> EcoFriendliness (L115) with composite sub-requirement <'URI1.2.1'> Emissions (L120-L132) specifying 2010 Kyoto Accord emissions standards attributes (L125-L127) and formal constraint vehicle.emissions <= regulatoryLimit (L129-L131)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L139-L205",
+      "b_lines": "L139-L205",
+      "note": "Both identically define performance requirement <'UR1.3'> Performance (L139) decomposing into Acceleration (L144-L153), Braking (L155-L164), Range (L166-L175), Power (L177-L186), and <'UR1.3.1'> FuelEconomy (L188-L204) with 2004/95.0 benchmark attributes and strict inequality vehicle.fuelEconomy > fuelEconomyThreshold (L201-L203)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L211-L215",
+      "b_lines": "L211-L215",
+      "note": "Both identically define requirement <'UR1.4'> Ergonomics : RequirementCheck (L211-L215)."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L223-L243",
+      "b_lines": "L222-L237",
+      "note": "Candidate A establishes HybridSUVSpec with referential usages (L234-L237) and explicit require RequirementConstraintMemberships (L239-L242) mandating satisfaction of all four requirements. Candidate B declares only non-composite ref requirement usages (L233-L236) without require; in SysML v2.0, non-composite FeatureMemberships are neither composite subrequirements nor requiredConstraints, so satisfaction is not formally mandated despite the doc comment (L224-L229)."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are identical across L001-L215, covering HSUVRequirements, check types, HybridSUV, and UR1.1 through UR1.4. They diverge solely in HybridSUVSpec: Candidate A (L234-L242) pairs the four ref requirement subsetting usages with formal require statements (require load; require ecoFriendliness; require performance; require ergonomics;), creating RequirementConstraintMemberships (kind=requirement) that formally mandate all four stakeholder requirements; Candidate B (L233-L236) omits the require statements, leaving only non-composite referential FeatureMemberships that do not populate requiredConstraint or subrequirements in SysML v2.0.",
+  "uncertainty": ""
+}

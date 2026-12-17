@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_010",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_010.txt",
+  "prompt_sha256": "1811870205acce9fcce3d2be9f459a431ffbccf4442d3eee2c7ab74c20a670b1",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_010.txt (same A/B orientation as ChatGPT H3V2_010); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L001-L032",
+      "note": "A names termination actions (L009-L015, L017-L029) but omits any formal SysML v2 terminate statements; B formally models explicit lifecycle termination via terminate actions in L011 and L016 across Processor and WorkflowProcess."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002-L007",
+      "b_lines": "L002-L007",
+      "note": "Both identically define action def WorkflowProcess (L002) and part def Processor (L004-L007) owning composite action internalProcess (L005) and ref action activeWorkflow : WorkflowProcess [0..1] (L006)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L017-L018",
+      "b_lines": "L019-L020",
+      "note": "Both define action def terminateProcessing accepting targetProcessor : Processor as an input parameter (A uses in at L018; B uses semantically equivalent explicit in ref at L020)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L009-L017, L022-L030",
+      "note": "A sequences terminateWorkflow then terminateProcessor (L020-L028), but TerminateWorkflowProcess (L009-L011) and TerminateProcessor (L013-L015) are empty stubs with no terminate behavior. B executes terminate workflowProcess (L011) bound to targetProcessor.activeWorkflow (L023) before terminate processor (L016) bound to targetProcessor (L027), ordered by first terminateWorkflow then terminateProcessor (L030)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L002-L031",
+      "note": "Without formal terminate actions in A (L009-L015), neither the referenced behavioral process nor the hosting structural component is actually shut down; B formally demonstrates shutting down both activeWorkflow (L011, L022-L024) and targetProcessor (L016, L026-L028) in sequence (L030)."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "A and B share identical structural definitions (L001-L007), parameter bindings (A L021/L025 vs B L023/L027), and step succession (A L028 vs B L030), with semantically equivalent referential input parameters (A uses in at L010/L014/L018; B uses explicit in ref at L010/L015/L020). However, A leaves TerminateWorkflowProcess (L009-L011) and TerminateProcessor (L013-L015) as empty no-op stubs, whereas B formally implements executable SysML v2 TerminateActionUsages (terminate workflowProcess at L011 and terminate processor at L016).",
+  "uncertainty": ""
+}

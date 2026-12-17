@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_012",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_012.txt",
+  "prompt_sha256": "3317ea6dc1d6ca66cd7bf05ac5d08f344bcc62d0298cfcc980f8bbcf91440111",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L008 private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "obligation_1 (profile library and semantic metadata): A L017-L040, L047-L049 | B L017-L040, L047-L049 | equivalent. obligation_2 (system-of-systems hierarchy, local clouds, systems, system attributes and service ports): A L079-L105 | B L079-L105 | equivalent. obligation_3 (detailed service ports, nested protocol interface ports and encoding attributes): A L110-L132 | B L110-L132 | equivalent. obligation_4 (assignment of service method actions): A L144-L146 declares perform serviceMethods directly | B L144-L147 declares both action serviceMethods and perform serviceMethods with the same name | A avoids redundant same-named declarations. obligation_5 (mandatory core systems, HTTP services, authorization public key and cloud composition): A L160-L214 | B L161-L215 | equivalent. obligation_6 (detailed core variants and echo behavior): A L218-L236 declares each echoBehavior as a performing action directly subsetting serviceMethods | B L219-L241 separates the action declaration and performing declaration; the subsetting relation applies to the action declaration rather than the separately declared performing usage | A has the clearer direct structural relationship. All three core systems are represented in both candidates. EchoBehavior is formally declared and performed in both, but neither supplies a formal action body implementing payload echo; the explanatory comments at A L141 and B L141-L142 do not establish that behavior. Deployment relationships and flows are equivalent: A L255-L277 | B L259-L281.",
+  "uncertainty": ""
+}

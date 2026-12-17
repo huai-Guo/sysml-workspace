@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_036",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_036.txt",
+  "prompt_sha256": "45d90223eb9773e0a1361aabd9e9b6019cb8d1eb7c294ec47adff1d649161c5d",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "B",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "Core domain items: A L008-L010 match | B L008-L010 match | equal; general connection selection-information feature: A L016-L018 declares item selectionInfo rather than an attribute | B L016-L018 correctly declares attribute selectionInfo | B; general connection ends and multiplicities: A L018-L019 match | B L018-L019 match | equal; named-end connection variant: A L026-L029 match | B L026-L029 match | equal; specialized single-product relationships: A L036-L041 declares replacement ends without explicit redefinition | B L036-L041 uses :>> to redefine inherited ends with [0..1] multiplicity | B; OnlineCustomer ownership and multiplicities: A L047-L050 match | B L047-L050 match | equal; customer connection usages: A L052-L058 | B L052-L058 | both define the uncounted and purported one-to-one connections, but neither specifies explicit one-to-one end multiplicities; customer selection-information bindings: A L060-L062 match | B L060-L062 match | equal; behavior: no behavioral obligation in written requirement | A L001-L064 | B L001-L064 | NA.",
+  "uncertainty": ""
+}

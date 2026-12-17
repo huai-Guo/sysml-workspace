@@ -1,0 +1,53 @@
+{
+  "id": "H3V2_002",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_002.txt",
+  "prompt_sha256": "7341ed8ef275f3a4a601c240a8ae20befe324845e352eabcd5a3a2f5ceaa212b",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_002.txt (same A/B orientation as ChatGPT H3V2_002); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 190,
+    "sample_asterisk_line": "L005     attribute zeroAngle : ScalarValues::Real = 0.0 * oneDegree;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L028-L097, L162-L195, L310-L431, L461-L547, L624-L698, L701-L790, L938",
+      "b_lines": "L050-L076, L094-L096, L354-L431, L624-L698",
+      "note": "Both A and B model the 3D vehicle assembly and nested CoordinateFrame/FrameTransform hierarchy (datum -> chassis/wheel -> lugBolt). A formally enforces frame and parametric bolt-pattern constraints via assert constraint (L050-L076, L094-L096, L354-L431, L624-L698); B replaces every assert constraint with an unasserted constraint usage, which in OMG SysML v2.0 declares a Boolean predicate feature without asserting it holds on instances."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L006, L099-L160, L197-L214, L286-L308, L345-L353, L434-L459, L549-L578",
+      "b_lines": "L006, L099-L160, L286-L308, L434-L459",
+      "note": "Both A and B formally define via part definitions and non-default feature value bindings (=): Chassis as a 4800x1840x1350 mm BoxGeometry (L149-L160), LugBolt as a 14 mm radius x 40 mm height CylinderGeometry (L286-L308), and Wheel as a 220 mm wide CylinderGeometry with radius = (22 * 25.4 mm)/2 + 110 mm = 389.4 mm (L006, L434-L459). A additionally asserts redundant checking constraints (L197-L214, L345-L353, L549-L578), whereas B leaves them unasserted."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L015-L026, L286-L432, L443-L450, L484-L547, L624-L698",
+      "b_lines": "L354-L431, L484-L547, L624-L698",
+      "note": "Both A and B equip Wheel with 1..5 lug bolts via multiplicities lugBoltAt0deg[1] and lugBoltAt72deg..288deg[0..1] (L484-L547) and bind 60 mm radius / -8 mm axial offset values (L449-L450). A formally constrains the 360-degree / 72-degree even spacing, placement circle equation, slot bounds, and axial offset using assert constraint in LugBolt (L354-L431) and Wheel (L624-L698). B uses only unasserted constraint declarations, failing to formally assert the bolt-pattern constraints in SysML v2.0."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L004-L013, L153-L195, L215-L283, L461-L482, L582-L623, L701-L938",
+      "b_lines": "L004-L013, L153-L195, L461-L482, L701-L790, L938",
+      "note": "Both A and B instantiate part vehicle : Vehicle; (L938) with a millimeter datum at chassis bottom center (+X forward, +Z upward) (L705-L724), center Chassis via -halfLength and -halfWidth translation bindings (L153-L154, L162-L195, L726), and mount four wheels at front x=1670, rear x=-1820, y=±720, z=80 mm with 90-degree +X rotations (L008-L013, L461-L482, L728-L790). A also asserts redundant verification constraints (L215-L283, L582-L623, L792-L935), while B leaves them unasserted."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "Candidate A and Candidate B are structurally identical across all 939 lines (same package, part definitions, part usages, multiplicities, attribute bindings, redefinitions, and vehicle instantiation) except for one systematic semantic difference: every constraint in Candidate A (L050-L076, L094-L096, L112-L120, L135-L146, L197-L283, L345-L431, L549-L698, L792-L935) is an asserted constraint (assert constraint), whereas Candidate B omits assert on every single constraint (constraint). Under OMG SysML v2.0 semantics, an unasserted ConstraintUsage inside a part def only defines a Boolean predicate feature without enforcing that it evaluates to true for instances of that part. Consequently, A satisfies all four obligations and wins decisively on constraints, while B fails OB_01 and OB_03 (which explicitly require formal parametric/bolt-pattern constraints). Neither model includes ::* wildcard imports (190 multiplication * characters appear intact across A+B), and neither contains behavioral specifications (behavior is NA).",
+  "uncertainty": ""
+}

@@ -1,0 +1,635 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_035 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_035",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_035):
+----------------------------------------------------------------------------------------
+This specification defines a framework for systems of measurement units and scales aligned with the International System of Units (ISO/IEC 80000) and US Customary Units (NIST SP 811). Measurement units and scales generalize under a shared measurement reference abstraction, allowing any quantity to be represented as a numerical value paired with a reference. Actual units instantiate simple or derived unit types with matching quantity dimensions, and each system of units designates exactly one base unit per base quantity, such as m, kg, s, A, K, mol, and cd for SI, to enable automated unit conversion.
+
+Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or decimal and binary prefixes. The architecture also supports ordinal, interval, cyclic ratio, and logarithmic scales alongside custom unit libraries.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MeasurementUnitsFramework {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     enum def QuantityKind {
+L007         enum length;
+L008         enum mass;
+L009         enum time;
+L010         enum electricCurrent;
+L011         enum thermodynamicTemperature;
+L012         enum amountOfSubstance;
+L013         enum luminousIntensity;
+L014     }
+L015 
+L016     enum def DerivedQuantityKind {
+L017         enum force;
+L018         enum energy;
+L019         enum power;
+L020         enum pressure;
+L021     }
+L022 
+L023     enum def ScaleKind {
+L024         enum ratio;
+L025         enum ordinal;
+L026         enum interval;
+L027         enum cyclicRatio;
+L028         enum logarithmic;
+L029     }
+L030 
+L031     part def Dimension {
+L032         attribute lengthExponent : Integer = 0;
+L033         attribute massExponent : Integer = 0;
+L034         attribute timeExponent : Integer = 0;
+L035         attribute electricCurrentExponent : Integer = 0;
+L036         attribute thermodynamicTemperatureExponent : Integer = 0;
+L037         attribute amountOfSubstanceExponent : Integer = 0;
+L038         attribute luminousIntensityExponent : Integer = 0;
+L039     }
+L040 
+L041     abstract part def MeasurementReference {
+L042         attribute referenceId : String;
+L043     }
+L044 
+L045     abstract part def MeasurementScale :> MeasurementReference {
+L046         attribute scaleKind : ScaleKind;
+L047     }
+L048 
+L049     part def RatioScale :> MeasurementScale {
+L050         attribute zeroPoint : Real = 0.0;
+L051         attribute conversionFactorToCanonical : Real = 1.0;
+L052     }
+L053 
+L054     part def OrdinalScale :> MeasurementScale {
+L055         attribute orderingRule : String;
+L056     }
+L057 
+L058     part def IntervalScale :> MeasurementScale {
+L059         attribute zeroPointOffset : Real;
+L060         attribute conversionFactorToCanonical : Real = 1.0;
+L061     }
+L062 
+L063     part def CyclicRatioScale :> MeasurementScale {
+L064         attribute period : Real;
+L065         attribute zeroPoint : Real = 0.0;
+L066     }
+L067 
+L068     part def LogarithmicScale :> MeasurementScale {
+L069         attribute logarithmBase : Real = 10.0;
+L070         attribute referenceValue : Real = 1.0;
+L071     }
+L072 
+L073     abstract part def MeasurementUnit :> MeasurementReference {
+L074         attribute symbol : String;
+L075         attribute unitName : String;
+L076         part scale : RatioScale;
+L077         part dimension : Dimension;
+L078     }
+L079 
+L080     abstract part def SimpleUnit :> MeasurementUnit {
+L081         attribute quantityKind : QuantityKind;
+L082     }
+L083 
+L084     abstract part def DerivedUnit :> MeasurementUnit {
+L085         attribute derivedQuantityKind : DerivedQuantityKind;
+L086         attribute definingExpression : String;
+L087         part factors : MeasurementUnit [1..*];
+L088         attribute exponents : Integer [1..*];
+L089     }
+L090 
+L091     part def SIBaseUnit :> SimpleUnit {
+L092         attribute isBaseUnit : Boolean = true;
+L093     }
+L094 
+L095     part def SIDerivedUnit :> DerivedUnit;
+L096 
+L097     abstract part def Prefix {
+L098         attribute prefixSymbol : String;
+L099         attribute prefixName : String;
+L100     }
+L101 
+L102     part def DecimalPrefix :> Prefix {
+L103         attribute exponent : Integer;
+L104         attribute factor : Real;
+L105         doc /* factor = 10 raised to the exponent. */
+L106     }
+L107 
+L108     part def BinaryPrefix :> Prefix {
+L109         attribute exponent : Integer;
+L110         attribute factor : Real;
+L111         doc /* factor = 1024 raised to the exponent (or the corresponding binary multiple). */
+L112     }
+L113 
+L114     part def StandaloneUnit :> MeasurementUnit {
+L115         attribute conversionFactor : Real = 1.0;
+L116         part prefix : Prefix [0..1];
+L117         doc /* Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or by decimal and binary prefixes. */
+L118     }
+L119 
+L120     part def SystemOfUnits {
+L121         attribute systemName : String;
+L122         part baseUnits : SimpleUnit [*];
+L123         part derivedUnits : MeasurementUnit [*];
+L124         constraint exactlyOneBaseUnitPerQuantity : ExactlyOneBaseUnitPerQuantity;
+L125     }
+L126 
+L127     constraint def ExactlyOneBaseUnitPerQuantity {
+L128         in units : SimpleUnit [*];
+L129         doc /* For each QuantityKind, exactly one base unit in units shall be designated as the base unit. */
+L130     }
+L131 
+L132     part def CustomUnitLibrary {
+L133         attribute libraryName : String;
+L134         part units : MeasurementUnit [*];
+L135         part systems : SystemOfUnits [*];
+L136     }
+L137 
+L138     part def Metre :> SIBaseUnit {
+L139         attribute :>> symbol = "m";
+L140         attribute :>> unitName = "metre";
+L141         attribute :>> quantityKind = QuantityKind::length;
+L142     }
+L143 
+L144     part def Kilogram :> SIBaseUnit {
+L145         attribute :>> symbol = "kg";
+L146         attribute :>> unitName = "kilogram";
+L147         attribute :>> quantityKind = QuantityKind::mass;
+L148     }
+L149 
+L150     part def Second :> SIBaseUnit {
+L151         attribute :>> symbol = "s";
+L152         attribute :>> unitName = "second";
+L153         attribute :>> quantityKind = QuantityKind::time;
+L154     }
+L155 
+L156     part def Ampere :> SIBaseUnit {
+L157         attribute :>> symbol = "A";
+L158         attribute :>> unitName = "ampere";
+L159         attribute :>> quantityKind = QuantityKind::electricCurrent;
+L160     }
+L161 
+L162     part def Kelvin :> SIBaseUnit {
+L163         attribute :>> symbol = "K";
+L164         attribute :>> unitName = "kelvin";
+L165         attribute :>> quantityKind = QuantityKind::thermodynamicTemperature;
+L166     }
+L167 
+L168     part def Mole :> SIBaseUnit {
+L169         attribute :>> symbol = "mol";
+L170         attribute :>> unitName = "mole";
+L171         attribute :>> quantityKind = QuantityKind::amountOfSubstance;
+L172     }
+L173 
+L174     part def Candela :> SIBaseUnit {
+L175         attribute :>> symbol = "cd";
+L176         attribute :>> unitName = "candela";
+L177         attribute :>> quantityKind = QuantityKind::luminousIntensity;
+L178     }
+L179 
+L180     part def Newton :> SIDerivedUnit {
+L181         attribute :>> symbol = "N";
+L182         attribute :>> unitName = "newton";
+L183         attribute :>> derivedQuantityKind = DerivedQuantityKind::force;
+L184         attribute :>> definingExpression = "kg*m/s^2";
+L185     }
+L186 
+L187     part def Joule :> SIDerivedUnit {
+L188         attribute :>> symbol = "J";
+L189         attribute :>> unitName = "joule";
+L190         attribute :>> derivedQuantityKind = DerivedQuantityKind::energy;
+L191         attribute :>> definingExpression = "N*m";
+L192     }
+L193 
+L194     part def Watt :> SIDerivedUnit {
+L195         attribute :>> symbol = "W";
+L196         attribute :>> unitName = "watt";
+L197         attribute :>> derivedQuantityKind = DerivedQuantityKind::power;
+L198         attribute :>> definingExpression = "J/s";
+L199     }
+L200 
+L201     part def Foot :> SimpleUnit {
+L202         attribute :>> symbol = "ft";
+L203         attribute :>> unitName = "foot";
+L204         attribute :>> quantityKind = QuantityKind::length;
+L205     }
+L206 
+L207     part def Pound :> SimpleUnit {
+L208         attribute :>> symbol = "lb";
+L209         attribute :>> unitName = "pound";
+L210         attribute :>> quantityKind = QuantityKind::mass;
+L211     }
+L212 
+L213     part def SecondUS :> SimpleUnit {
+L214         attribute :>> symbol = "s";
+L215         attribute :>> unitName = "second";
+L216         attribute :>> quantityKind = QuantityKind::time;
+L217     }
+L218 
+L219     part def Inch :> StandaloneUnit {
+L220         attribute :>> symbol = "in";
+L221         attribute :>> unitName = "inch";
+L222         attribute conversionFactor = 0.0254;
+L223     }
+L224 
+L225     part def Centi :> DecimalPrefix {
+L226         attribute :>> prefixSymbol = "c";
+L227         attribute :>> prefixName = "centi";
+L228         attribute :>> exponent = -2;
+L229         attribute :>> factor = 0.01;
+L230     }
+L231 
+L232     part def Kibi :> BinaryPrefix {
+L233         attribute :>> prefixSymbol = "Ki";
+L234         attribute :>> prefixName = "kibi";
+L235         attribute :>> exponent = 10;
+L236         attribute :>> factor = 1024.0;
+L237     }
+L238 
+L239     part def SISystem :> SystemOfUnits {
+L240         attribute :>> systemName = "SI";
+L241         part metre : Metre;
+L242         part kilogram : Kilogram;
+L243         part second : Second;
+L244         part ampere : Ampere;
+L245         part kelvin : Kelvin;
+L246         part mole : Mole;
+L247         part candela : Candela;
+L248         part newton : Newton;
+L249         part joule : Joule;
+L250         part watt : Watt;
+L251         part :>> baseUnits : SimpleUnit [*] = (metre, kilogram, second, ampere, kelvin, mole, candela);
+L252         part :>> derivedUnits : MeasurementUnit [*] = (newton, joule, watt);
+L253     }
+L254 
+L255     part def USCustomarySystem :> SystemOfUnits {
+L256         attribute :>> systemName = "US Customary";
+L257         part foot : Foot;
+L258         part pound : Pound;
+L259         part second : SecondUS;
+L260         part :>> baseUnits : SimpleUnit [*] = (foot, pound, second);
+L261     }
+L262 
+L263     requirement def SharedReferenceAbstractionRequirement {
+L264         doc /* Measurement units and scales generalize under a shared measurement reference abstraction. */
+L265     }
+L266 
+L267     requirement def UnitInstantiationRequirement {
+L268         doc /* Actual units instantiate simple or derived unit types with matching quantity dimensions. */
+L269     }
+L270 
+L271     requirement def ExactlyOneBaseUnitRequirement {
+L272         doc /* Each system of units designates exactly one base unit per base quantity, such as m, kg, s, A, K, mol, and cd for SI. */
+L273     }
+L274 
+L275     requirement def AutomatedUnitConversionRequirement {
+L276         doc /* The designation of exactly one base unit per base quantity enables automated unit conversion. */
+L277     }
+L278 
+L279     requirement def StandaloneUnitRatioScaleRequirement {
+L280         doc /* Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or decimal and binary prefixes. */
+L281     }
+L282 
+L283     requirement def ScaleVariantsRequirement {
+L284         doc /* The architecture supports ordinal, interval, cyclic ratio, and logarithmic scales. */
+L285     }
+L286 
+L287     requirement def CustomUnitLibrariesRequirement {
+L288         doc /* The architecture supports custom unit libraries. */
+L289     }
+L290 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MeasurementUnitsFramework {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     enum def QuantityKind {
+L007         enum length;
+L008         enum mass;
+L009         enum time;
+L010         enum electricCurrent;
+L011         enum thermodynamicTemperature;
+L012         enum amountOfSubstance;
+L013         enum luminousIntensity;
+L014     }
+L015 
+L016     enum def DerivedQuantityKind {
+L017         enum force;
+L018         enum energy;
+L019         enum power;
+L020         enum pressure;
+L021     }
+L022 
+L023     enum def ScaleKind {
+L024         enum ratio;
+L025         enum ordinal;
+L026         enum interval;
+L027         enum cyclicRatio;
+L028         enum logarithmic;
+L029     }
+L030 
+L031     part def Dimension {
+L032         attribute lengthExponent : Integer = 0;
+L033         attribute massExponent : Integer = 0;
+L034         attribute timeExponent : Integer = 0;
+L035         attribute electricCurrentExponent : Integer = 0;
+L036         attribute thermodynamicTemperatureExponent : Integer = 0;
+L037         attribute amountOfSubstanceExponent : Integer = 0;
+L038         attribute luminousIntensityExponent : Integer = 0;
+L039     }
+L040 
+L041     abstract part def MeasurementReference {
+L042         attribute referenceId : String;
+L043     }
+L044 
+L045     abstract part def MeasurementScale :> MeasurementReference {
+L046         attribute scaleKind : ScaleKind;
+L047     }
+L048 
+L049     part def RatioScale :> MeasurementScale {
+L050         attribute zeroPoint : Real = 0.0;
+L051         attribute conversionFactorToCanonical : Real = 1.0;
+L052     }
+L053 
+L054     part def OrdinalScale :> MeasurementScale {
+L055         attribute orderingRule : String;
+L056     }
+L057 
+L058     part def IntervalScale :> MeasurementScale {
+L059         attribute zeroPointOffset : Real;
+L060         attribute conversionFactorToCanonical : Real = 1.0;
+L061     }
+L062 
+L063     part def CyclicRatioScale :> MeasurementScale {
+L064         attribute period : Real;
+L065         attribute zeroPoint : Real = 0.0;
+L066     }
+L067 
+L068     part def LogarithmicScale :> MeasurementScale {
+L069         attribute logarithmBase : Real = 10.0;
+L070         attribute referenceValue : Real = 1.0;
+L071     }
+L072 
+L073     abstract part def MeasurementUnit :> MeasurementReference {
+L074         attribute symbol : String;
+L075         attribute unitName : String;
+L076         attribute scale : RatioScale;
+L077         attribute dimension : Dimension;
+L078     }
+L079 
+L080     abstract part def SimpleUnit :> MeasurementUnit {
+L081         attribute quantityKind : QuantityKind;
+L082     }
+L083 
+L084     abstract part def DerivedUnit :> MeasurementUnit {
+L085         attribute derivedQuantityKind : DerivedQuantityKind;
+L086         attribute definingExpression : String;
+L087         part factors : MeasurementUnit [1..*];
+L088         attribute exponents : Integer [1..*];
+L089     }
+L090 
+L091     part def SIBaseUnit :> SimpleUnit {
+L092         attribute isBaseUnit : Boolean = true;
+L093     }
+L094 
+L095     part def SIDerivedUnit :> DerivedUnit;
+L096 
+L097     abstract part def Prefix {
+L098         attribute prefixSymbol : String;
+L099         attribute prefixName : String;
+L100     }
+L101 
+L102     part def DecimalPrefix :> Prefix {
+L103         attribute exponent : Integer;
+L104         attribute factor : Real;
+L105         doc /* factor = 10 raised to the exponent. */
+L106     }
+L107 
+L108     part def BinaryPrefix :> Prefix {
+L109         attribute exponent : Integer;
+L110         attribute factor : Real;
+L111         doc /* factor = 1024 raised to the exponent (or the corresponding binary multiple). */
+L112     }
+L113 
+L114     part def StandaloneUnit :> MeasurementUnit {
+L115         attribute conversionFactor : Real = 1.0;
+L116         part prefix : Prefix [0..1];
+L117         doc /* Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or by decimal and binary prefixes. */
+L118     }
+L119 
+L120     part def SystemOfUnits {
+L121         attribute systemName : String;
+L122         part baseUnits : SimpleUnit [*];
+L123         part derivedUnits : MeasurementUnit [*];
+L124         constraint exactlyOneBaseUnitPerQuantity : ExactlyOneBaseUnitPerQuantity;
+L125     }
+L126 
+L127     constraint def ExactlyOneBaseUnitPerQuantity {
+L128         in units : SimpleUnit [*];
+L129         doc /* For each QuantityKind, exactly one base unit in units shall be designated as the base unit. */
+L130     }
+L131 
+L132     part def CustomUnitLibrary {
+L133         attribute libraryName : String;
+L134         part units : MeasurementUnit [*];
+L135         part systems : SystemOfUnits [*];
+L136     }
+L137 
+L138     part def Metre :> SIBaseUnit {
+L139         attribute :>> symbol = "m";
+L140         attribute :>> unitName = "metre";
+L141         attribute :>> quantityKind = QuantityKind::length;
+L142         attribute :>> isBaseUnit = true;
+L143     }
+L144 
+L145     part def Kilogram :> SIBaseUnit {
+L146         attribute :>> symbol = "kg";
+L147         attribute :>> unitName = "kilogram";
+L148         attribute :>> quantityKind = QuantityKind::mass;
+L149         attribute :>> isBaseUnit = true;
+L150     }
+L151 
+L152     part def Second :> SIBaseUnit {
+L153         attribute :>> symbol = "s";
+L154         attribute :>> unitName = "second";
+L155         attribute :>> quantityKind = QuantityKind::time;
+L156         attribute :>> isBaseUnit = true;
+L157     }
+L158 
+L159     part def Ampere :> SIBaseUnit {
+L160         attribute :>> symbol = "A";
+L161         attribute :>> unitName = "ampere";
+L162         attribute :>> quantityKind = QuantityKind::electricCurrent;
+L163         attribute :>> isBaseUnit = true;
+L164     }
+L165 
+L166     part def Kelvin :> SIBaseUnit {
+L167         attribute :>> symbol = "K";
+L168         attribute :>> unitName = "kelvin";
+L169         attribute :>> quantityKind = QuantityKind::thermodynamicTemperature;
+L170         attribute :>> isBaseUnit = true;
+L171     }
+L172 
+L173     part def Mole :> SIBaseUnit {
+L174         attribute :>> symbol = "mol";
+L175         attribute :>> unitName = "mole";
+L176         attribute :>> quantityKind = QuantityKind::amountOfSubstance;
+L177         attribute :>> isBaseUnit = true;
+L178     }
+L179 
+L180     part def Candela :> SIBaseUnit {
+L181         attribute :>> symbol = "cd";
+L182         attribute :>> unitName = "candela";
+L183         attribute :>> quantityKind = QuantityKind::luminousIntensity;
+L184         attribute :>> isBaseUnit = true;
+L185     }
+L186 
+L187     part def Newton :> SIDerivedUnit {
+L188         attribute :>> symbol = "N";
+L189         attribute :>> unitName = "newton";
+L190         attribute :>> derivedQuantityKind = DerivedQuantityKind::force;
+L191         attribute :>> definingExpression = "kg*m/s^2";
+L192     }
+L193 
+L194     part def Joule :> SIDerivedUnit {
+L195         attribute :>> symbol = "J";
+L196         attribute :>> unitName = "joule";
+L197         attribute :>> derivedQuantityKind = DerivedQuantityKind::energy;
+L198         attribute :>> definingExpression = "N*m";
+L199     }
+L200 
+L201     part def Watt :> SIDerivedUnit {
+L202         attribute :>> symbol = "W";
+L203         attribute :>> unitName = "watt";
+L204         attribute :>> derivedQuantityKind = DerivedQuantityKind::power;
+L205         attribute :>> definingExpression = "J/s";
+L206     }
+L207 
+L208     part def Foot :> SimpleUnit {
+L209         attribute :>> symbol = "ft";
+L210         attribute :>> unitName = "foot";
+L211         attribute :>> quantityKind = QuantityKind::length;
+L212     }
+L213 
+L214     part def Pound :> SimpleUnit {
+L215         attribute :>> symbol = "lb";
+L216         attribute :>> unitName = "pound";
+L217         attribute :>> quantityKind = QuantityKind::mass;
+L218     }
+L219 
+L220     part def SecondUS :> SimpleUnit {
+L221         attribute :>> symbol = "s";
+L222         attribute :>> unitName = "second";
+L223         attribute :>> quantityKind = QuantityKind::time;
+L224     }
+L225 
+L226     part def Inch :> StandaloneUnit {
+L227         attribute :>> symbol = "in";
+L228         attribute :>> unitName = "inch";
+L229         attribute conversionFactor = 0.0254;
+L230     }
+L231 
+L232     part def Centi :> DecimalPrefix {
+L233         attribute :>> prefixSymbol = "c";
+L234         attribute :>> prefixName = "centi";
+L235         attribute :>> exponent = -2;
+L236         attribute :>> factor = 0.01;
+L237     }
+L238 
+L239     part def Kibi :> BinaryPrefix {
+L240         attribute :>> prefixSymbol = "Ki";
+L241         attribute :>> prefixName = "kibi";
+L242         attribute :>> exponent = 10;
+L243         attribute :>> factor = 1024.0;
+L244     }
+L245 
+L246     part def SISystem :> SystemOfUnits {
+L247         attribute :>> systemName = "SI";
+L248         part metre : Metre;
+L249         part kilogram : Kilogram;
+L250         part second : Second;
+L251         part ampere : Ampere;
+L252         part kelvin : Kelvin;
+L253         part mole : Mole;
+L254         part candela : Candela;
+L255         part newton : Newton;
+L256         part joule : Joule;
+L257         part watt : Watt;
+L258         part :>> baseUnits : SimpleUnit [*] = (metre, kilogram, second, ampere, kelvin, mole, candela);
+L259         part :>> derivedUnits : MeasurementUnit [*] = (newton, joule, watt);
+L260     }
+L261 
+L262     part def USCustomarySystem :> SystemOfUnits {
+L263         attribute :>> systemName = "US Customary";
+L264         part foot : Foot;
+L265         part pound : Pound;
+L266         part second : SecondUS;
+L267         part :>> baseUnits : SimpleUnit [*] = (foot, pound, second);
+L268     }
+L269 
+L270     requirement def SharedReferenceAbstractionRequirement {
+L271         doc /* Measurement units and scales generalize under a shared measurement reference abstraction. */
+L272     }
+L273 
+L274     requirement def UnitInstantiationRequirement {
+L275         doc /* Actual units instantiate simple or derived unit types with matching quantity dimensions. */
+L276     }
+L277 
+L278     requirement def ExactlyOneBaseUnitRequirement {
+L279         doc /* Each system of units designates exactly one base unit per base quantity, such as m, kg, s, A, K, mol, and cd for SI. */
+L280     }
+L281 
+L282     requirement def AutomatedUnitConversionRequirement {
+L283         doc /* The designation of exactly one base unit per base quantity enables automated unit conversion. */
+L284     }
+L285 
+L286     requirement def StandaloneUnitRatioScaleRequirement {
+L287         doc /* Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or decimal and binary prefixes. */
+L288     }
+L289 
+L290     requirement def ScaleVariantsRequirement {
+L291         doc /* The architecture supports ordinal, interval, cyclic ratio, and logarithmic scales. */
+L292     }
+L293 
+L294     requirement def CustomUnitLibrariesRequirement {
+L295         doc /* The architecture supports custom unit libraries. */
+L296     }
+L297 }
+~~~

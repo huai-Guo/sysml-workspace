@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_011",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_011.txt",
+  "prompt_sha256": "e38b66aed680462ed9a58b2f3a015360c0eb8eafccc5f2b14cbfcdaf3b179003",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "mixed",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "package_ConnectionTest | A L001 present | B L001 present | equivalent; nested_assembly_p_x_x1 | A L007,L017-L020,L065-L066 present (Assembly with x,x1; p,p1 in P) | B L007,L016-L019,L053-L054 present | equivalent; P_links_p_p1x_p1x1_to_y | A L064-L067,L071-L073 present | B L052-L055,L059-L061 present | equivalent; bind_a_b_and_connectors_ab_ab1 | A L068-L069,L075-L077 present | B L056-L057,L063-L065 present | equivalent; temporal_sequencing_s_s1 | A L079-L080 present (succession s,s1 first a then b) | B L067-L068 present | equivalent; abstract_three_ended_connector_C_with_p | A L029-L034 present | B L028-L033 present | equivalent; four_way_bus_d1_to_d4 | A L022-L027,L085-L096 present | B L021-L026,L073-L084 present | equivalent; explicit_three_end_mappings_d1_d2_d3 | A L036-L040,L097-L101 present via concrete specialization CImpl :> C | B L085-L089 present typed directly by C | equivalent refactoring; two_end_connector_embedding_q | A L015,L042-L046,L102 present | B L014,L035-L039,L090 present | equivalent; abstract_flow_F_and_self_directed_message_on_p | A L004,L053-L062,L082 valid (item message : Message at L056; FImpl :> F; selfDirectedMessage from p to p) | B L004,L046-L050,L070 invalid syntax at L049 (payload is not a valid SysML v2 declaration keyword; item/ref item required) | A valid, B malformed; connector_AB_links_one_A_to_B | A L013,L048-L051,L068-L069 present (A[1] to B[1]) | B L012,L041-L044,L056-L057 present | equivalent; metadata_M_annotating_A | A L005,L010-L011 invalid prefix syntax (@M before part def A; SysML v2 requires #M prefix or body @M;) | B L005,L009-L011 valid (part def A { @M; }) | B valid, A malformed",
+  "uncertainty": ""
+}

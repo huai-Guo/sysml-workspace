@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_033",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_033.txt",
+  "prompt_sha256": "40757c2722eb20a51077b1aef5f062f5a5286efa8b3296d8a4c5f9429fbb24a6",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "mixed",
+  "evidence": "package AnalysisTest & imports | A L001-L004 present | B L001-L004 present | equivalent; part def V with mass property m and concrete part vv : V | A L008-L010, L013 present | B L008-L010, L013 present | equivalent; requirement def AnalysisObjective with verification criteria (v.m <= massLimit) | A L017-L024 present | B L017-L024 present | equivalent; analysis def AnalysisCase (subject v:V, objective obj:AnalysisObjective, return v.m) | A L028-L032 present | B L028-L032 present | equivalent; analysis def AnalysisPlan (subject v:V, documented objective, return analysisCase.result) | A L036-L040, L044 present | B L036-L040, L044 present | equivalent; nested study analysisCase invocation and subject binding to v | A L041-L043 uses proper AnalysisCaseUsage (analysis) with legal CaseBody but subject :>> v redefines inherited AnalysisCase::v rather than value-binding to AnalysisPlan::v | B L041-L043 expresses intended value binding subject = v but downgrades AnalysisCaseUsage to PerformActionUsage (perform action) whose ActionBody cannot legally contain SubjectMember | mixed; analysisContext executing analysisPlan with subject bound directly to vv | A L049-L053 uses proper AnalysisCaseUsage (analysis) with legal CaseBody but lacks explicit perform execution and uses invalid redefinition subject :>> vv (vv is not an inherited feature of AnalysisPlan, failing to bind subject to vv) | B L049-L053 explicitly models execution via perform action (performedActions) and direct value binding subject = vv, but loses AnalysisCaseUsage metaclass and places SubjectMember illegally inside ActionBody | mixed",
+  "uncertainty": ""
+}

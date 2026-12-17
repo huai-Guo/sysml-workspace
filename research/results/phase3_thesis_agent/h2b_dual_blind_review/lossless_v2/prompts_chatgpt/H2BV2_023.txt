@@ -1,0 +1,233 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_023 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_023",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_023):
+----------------------------------------------------------------------------------------
+The ActionTest model specifies an event-driven behavioral workflow composed of sequential operations, signal exchanges, and state-like waiting transitions. A base operation A accepts input x, which instance a binds directly to parameter y of its nested sub-action b. Signal type S supports timed and conditional messaging across the sequence. Action a1 begins at a merge point, accepts an S event, triggers a delayed signal transition after 10 seconds, and waits for an absolute UTC timestamp of 2022-01-30T01:00:00Z before dispatching a new S signal to target b, awaiting boolean flag b.f, and deciding whether to loop back or complete.
+
+Action a2 accepts input s of type S, produces an output target component via sub-action aa, and establishes a flow to receiver snd alongside a self-routed transmission snd2 whose payload binds to s. Finally, b references A, while c terminates nested step c1 and itself.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ActionTest {
+L002     private import ScalarValues::*;
+L003     private import Time::*;
+L004     private import SI::*;
+L005 
+L006     attribute def S;
+L007 
+L008     action def A {
+L009         in x;
+L010         attribute f : Boolean = false;
+L011         action b {
+L012             in y;
+L013         }
+L014     }
+L015 
+L016     action a : A {
+L017         bind x = b.y;
+L018     }
+L019 
+L020     action b : A;
+L021 
+L022     action a1 {
+L023         attribute tAbs : Iso8601DateTime = "2022-01-30T01:00:00Z";
+L024 
+L025         merge m1;
+L026 
+L027         action acceptS {
+L028             accept sig : S;
+L029         }
+L030 
+L031         action delay10 {
+L032             accept after 10 [SI::s];
+L033         }
+L034 
+L035         action waitAbs {
+L036             accept at tAbs;
+L037         }
+L038 
+L039         action dispatchS {
+L040             send new S() to b;
+L041         }
+L042 
+L043         action awaitFlag {
+L044             accept when b.f;
+L045         }
+L046 
+L047         decide decideLoop;
+L048 
+L049         action loopBack;
+L050         action complete;
+L051 
+L052         first start then m1;
+L053         first m1 then acceptS;
+L054         first acceptS then delay10;
+L055         first delay10 then waitAbs;
+L056         first waitAbs then dispatchS;
+L057         first dispatchS then awaitFlag;
+L058         first awaitFlag then decideLoop;
+L059         first decideLoop if b.f then loopBack;
+L060         first decideLoop if b.f == false then complete;
+L061         first loopBack then m1;
+L062         first complete then done;
+L063     }
+L064 
+L065     action a2 {
+L066         in s : S;
+L067         out target : S;
+L068 
+L069         action aa {
+L070             in p : S;
+L071             out target : S;
+L072         }
+L073 
+L074         action snd {
+L075             in received : S;
+L076         }
+L077 
+L078         action snd2 {
+L079             in payload : S;
+L080             send payload to snd2;
+L081         }
+L082 
+L083         flow from s to aa.p;
+L084         flow from aa.target to snd.received;
+L085         flow from aa.target to target;
+L086         bind s = snd2.payload;
+L087     }
+L088 
+L089     action c {
+L090         action c1;
+L091         first c1 then done;
+L092     }
+L093 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ActionTest {
+L002     private import ScalarValues::*;
+L003     private import Time::*;
+L004     private import SI::*;
+L005 
+L006     attribute def S;
+L007 
+L008     action def A {
+L009         in x;
+L010         attribute f : Boolean = false;
+L011         action b {
+L012             in y;
+L013         }
+L014     }
+L015 
+L016     action a : A {
+L017         bind x = b.y;
+L018     }
+L019 
+L020     action b : A;
+L021 
+L022     action a1 {
+L023         attribute tAbs : Iso8601DateTime = "2022-01-30T01:00:00Z";
+L024 
+L025         merge m1;
+L026 
+L027         action acceptS {
+L028             accept sig : S;
+L029         }
+L030 
+L031         action delay10 {
+L032             accept after 10 [SI::s];
+L033         }
+L034 
+L035         action waitAbs {
+L036             accept at tAbs;
+L037         }
+L038 
+L039         action dispatchS {
+L040             send new S() to b;
+L041         }
+L042 
+L043         action awaitFlag {
+L044             accept when b.f;
+L045         }
+L046 
+L047         action decideLoop {
+L048             if b.f then loopBack else complete;
+L049         }
+L050 
+L051         action loopBack;
+L052         action complete;
+L053 
+L054         first m1 then acceptS;
+L055         first acceptS then delay10;
+L056         first delay10 then waitAbs;
+L057         first waitAbs then dispatchS;
+L058         first dispatchS then awaitFlag;
+L059         first awaitFlag then decideLoop;
+L060         first loopBack then m1;
+L061         first complete then done;
+L062     }
+L063 
+L064     action a2 {
+L065         in s : S;
+L066         out target : S;
+L067 
+L068         action aa {
+L069             in p : S;
+L070             out target : S;
+L071         }
+L072 
+L073         action snd {
+L074             in received : S;
+L075         }
+L076 
+L077         action snd2 {
+L078             in payload : S;
+L079             send payload to snd2;
+L080         }
+L081 
+L082         flow from s to aa.p;
+L083         flow from aa.target to snd.received;
+L084         flow from aa.target to target;
+L085         bind s = snd2.payload;
+L086     }
+L087 
+L088     action c {
+L089         action c1;
+L090         first c1 then done;
+L091     }
+L092 }
+~~~

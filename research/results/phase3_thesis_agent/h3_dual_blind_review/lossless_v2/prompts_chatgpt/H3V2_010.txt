@@ -1,0 +1,127 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_010 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: This behavioral specification models explicit lifecycle termination across a processing component and its associated workflow operations.
+  - OB_02: The architecture defines a workflow process action type alongside a processor component that owns an internal process action and maintains a reference to an active workflow process.
+  - OB_03: To support external shutdown control, a dedicated termination operation named terminateProcessing accepts a target processor instance as an input parameter.
+  - OB_04: When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities.
+  - OB_05: Together, these elements demonstrate how a control step can cleanly shut down both referenced behavioral processes and the structural components hosting them.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_010",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 5 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_010):
+----------------------------------------------------------------------------------------
+This behavioral specification models explicit lifecycle termination across a processing component and its associated workflow operations. The architecture defines a workflow process action type alongside a processor component that owns an internal process action and maintains a reference to an active workflow process.
+
+To support external shutdown control, a dedicated termination operation named terminateProcessing accepts a target processor instance as an input parameter. When invoked, this action performs two sequential termination steps: first, it forcibly terminates the referenced workflow process executing on the processor, and second, it terminates the processor component itself, halting all internal processing activities. Together, these elements demonstrate how a control step can cleanly shut down both referenced behavioral processes and the structural components hosting them.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package LifecycleTermination {
+L002     action def WorkflowProcess;
+L003 
+L004     part def Processor {
+L005         action internalProcess;
+L006         ref action activeWorkflow : WorkflowProcess [0..1];
+L007     }
+L008 
+L009     action def TerminateWorkflowProcess {
+L010         in workflowProcess : WorkflowProcess;
+L011     }
+L012 
+L013     action def TerminateProcessor {
+L014         in processor : Processor;
+L015     }
+L016 
+L017     action def terminateProcessing {
+L018         in targetProcessor : Processor;
+L019 
+L020         action terminateWorkflow : TerminateWorkflowProcess {
+L021             in workflowProcess = targetProcessor.activeWorkflow;
+L022         }
+L023 
+L024         action terminateProcessor : TerminateProcessor {
+L025             in processor = targetProcessor;
+L026         }
+L027 
+L028         first terminateWorkflow then terminateProcessor;
+L029     }
+L030 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package LifecycleTermination {
+L002     action def WorkflowProcess;
+L003 
+L004     part def Processor {
+L005         action internalProcess;
+L006         ref action activeWorkflow : WorkflowProcess [0..1];
+L007     }
+L008 
+L009     action def TerminateWorkflowProcess {
+L010         in ref workflowProcess : WorkflowProcess;
+L011         terminate workflowProcess;
+L012     }
+L013 
+L014     action def TerminateProcessor {
+L015         in ref processor : Processor;
+L016         terminate processor;
+L017     }
+L018 
+L019     action def terminateProcessing {
+L020         in ref targetProcessor : Processor;
+L021 
+L022         action terminateWorkflow : TerminateWorkflowProcess {
+L023             in workflowProcess = targetProcessor.activeWorkflow;
+L024         }
+L025 
+L026         action terminateProcessor : TerminateProcessor {
+L027             in processor = targetProcessor;
+L028         }
+L029 
+L030         first terminateWorkflow then terminateProcessor;
+L031     }
+L032 }
+~~~

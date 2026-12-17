@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_014",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_014.txt",
+  "prompt_sha256": "6a5b3bbd78febb4ae039c180a80487e6f77458d0c4b0cb9edc1970fd50e946f4",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "four_component_types_two_causal_two_affected | A L004,L006-L009 present (CausalEntityA/B, AffectedEntityA/B :> Entity) | B L004,L006-L009 present (identical) | equivalent; four_way_MultiCausation_def_and_Causation_def | A L011-L021 present (MultiCausation with cause1/2, effect1/2; Causation with cause, effect) | B L011-L021 present (identical) | equivalent; instantiate_four_parts | A L033-L037 present (c1, c2, e1, e2 in System) | B L033-L037 present (identical) | equivalent; bind_parts_via_typed_and_untyped_multi_causation | A L039,L041 invalid SysML v2 syntax (chained binary 'connect c1 to c2 to e1 to e2' is illegal for n-ary connections, untypedMulti lacks explicit end roles) | B L039-L054 valid (typedMulti : MultiCausation + 4 bind statements; untypedMulti with 4 explicit end features + 4 bind statements) | B_better; declare_occurrence_item_part_action | A L028-L031,L043-L046 present (OperationalOccurrence/Item/Part/Action and usages occ, opItem, p, opAction) | B L028-L031,L056-L059 present (same defs and usages occ, it, p, act) | equivalent; connect_via_inline_multi_causation_and_named_cause_effect_roles | A L048,L050 invalid syntax (chained 'to' on inlineMulti and namedMulti) and missing named cause/effect role references on both | B L061-L076 valid (inlineMulti declares cause1/2, effect1/2 ends bound to occ, it, p, act; namedMulti : MultiCausation explicitly binds named roles cause1=occ, cause2=it, effect1=p, effect2=act) | B_better; pairwise_causation_occ_to_part | A L052 valid (occToPart : Causation connect occ to p) | B L078 valid (identical) | equivalent; pairwise_causation_item_to_action_with_metadata | A L023-L026,L054-L058 CausationMetadata def and usage (necessity=true, probability=0.1) placed before itemToAction connect opItem to opAction (same implicit enclosing-namespace metadata placement limitation) | B L023-L026,L080-L084 identical pattern with it to act | equivalent; constraints_dimension | A none | B none | NA (no formal constraints requested or modeled)",
+  "uncertainty": ""
+}

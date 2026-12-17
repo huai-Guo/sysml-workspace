@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_009",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_009.txt",
+  "prompt_sha256": "22b088b1860b01748e542c21cac3696b2c8391e8e5fa8aabab2023e306d08434",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "A",
+  "behavior": "A",
+  "evidence": "three_layer_organization | A L001, L010, L104, L212 present | B L001, L010, L104, L212 present | equivalent; base_vehicle_composition | A L091-L096 present (engine[1], transmission[1], sunroof[0..1], engineToTransmission) | B L091-L096 present | equivalent; engine_port_and_cylinders | A L013-L028, L031-L038 present (AutomotiveInterface, Cylinder.diameter, Engine.automotivePort, Engine.cylinder[2..*]) | B L013-L028, L031-L038 present | equivalent; engine_variants_redefinition | A L041-L046, L049-L054 present with :>> redefining automotivePort, cylinder[4]/[6], and diameter=80/90 [mm] (though :>> precedes usage keyword) | B L041-L046, L049-L054 omits :>> so same-name declarations shadow rather than redefine Engine::automotivePort, narrow Engine::cylinder[2..*], or bind Cylinder::diameter | missing redefinition relations and multiplicity/value narrowing in B; transmission_variants | A L056-L062 present | B L056-L062 present | equivalent; base_power_provision_behavior | A L067-L082, L097 present with first/then control succession at L079-L080 (non-standard first action syntax) plus flow at L081 and Vehicle perform action at L097 | B L067-L082, L097 omits first/then at L079-L080 leaving only flow at L081 | missing explicit action ordering succession in B; behavioral_variants_coupling | A L085-L088, L109-L117 present with :>> at L110-L111, L115-L116 redefining PowerProvision torque actions wired to inherited flow | B L085-L088, L109-L117 omits :>> at L110-L111, L115-L116 creating shadowing actions unlinked from PowerProvision flow | missing behavioral redefinition in B; superset_compatibility_constraints | A L119-L206 present (11 variation-point attributes and 13 XOR/pairing/port-to-diameter constraints) | B L119-L206 identical | equivalent; concrete_four_cylinder_configuration_resolution | A L219-L245 present with :>> at L222-L224, L228, L231-L241 resolving engine, transmission, sunroof[0] omission, perform action powerProvision, and all 11 SupersetVehicle constrained boolean attributes | B L219-L245 omits :>> at L222-L224, L228, L231-L241 leaving inherited Vehicle::engine/transmission/sunroof[0..1]/powerProvision and SupersetVehicle constrained attributes unresolved/unbound | missing redefinition relations, constraint bindings/omission enforcement, and behavioral resolution in B",
+  "uncertainty": "",
+  "review_selection": "asterisk_readback",
+  "review_source": "user_supplied_followup"
+}

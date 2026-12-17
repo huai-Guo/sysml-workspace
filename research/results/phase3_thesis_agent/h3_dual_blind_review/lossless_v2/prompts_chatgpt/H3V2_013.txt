@@ -1,0 +1,185 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_013 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration.
+  - OB_02: An item type PwrCmd encapsulates an integer attribute pwrLevel.
+  - OB_03: Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.
+  - OB_04: Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1.
+  - OB_05: During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s, pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_013",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 5 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_013):
+----------------------------------------------------------------------------------------
+This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration. An item type PwrCmd encapsulates an integer attribute pwrLevel. Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.
+
+Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1. During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s, pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package Transport2Temporal {
+L002     private import ScalarValues::*;
+L003     private import SI::*;
+L004     private import Occurrences::*;
+L005 
+L006     attribute def TimeInstant :> Real;
+L007     attribute def Duration :> Real;
+L008 
+L009     item def PwrCmd {
+L010         attribute pwrLevel : Integer;
+L011     }
+L012 
+L013     port def PwrCmdPort {
+L014         out item pwrCmd : PwrCmd;
+L015     }
+L016 
+L017     part def Transport2 {
+L018         attribute startTime : TimeInstant;
+L019         attribute elapseTime : Duration;
+L020         attribute currentTime : TimeInstant;
+L021         item pwrCmd : PwrCmd;
+L022         port pwrCmdOut : PwrCmdPort;
+L023 
+L024         assert constraint currentTimeEquation {
+L025             currentTime == startTime + elapseTime
+L026         }
+L027 
+L028         timeslice portionOfLife :>> Occurrence::portionOfLife {
+L029             snapshot start {
+L030                 assert constraint portionStartCondition {
+L031                     elapseTime == 0 [s] and pwrCmd.pwrLevel == 0
+L032                 }
+L033             }
+L034 
+L035             snapshot doneSnapshot {
+L036                 assert constraint portionDoneCondition {
+L037                     elapseTime == 2 [s] and pwrCmd.pwrLevel == 1
+L038                 }
+L039             }
+L040 
+L041             timeslice transportPeriod {
+L042                 snapshot start {
+L043                     assert constraint transportStartCondition {
+L044                         elapseTime == 1 [s]
+L045                     }
+L046                 }
+L047 
+L048                 snapshot doneSnapshot {
+L049                     assert constraint transportDoneCondition {
+L050                         elapseTime == 1.5 [s]
+L051                     }
+L052                 }
+L053 
+L054                 assert constraint transportPwrLevelCondition {
+L055                     pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s])
+L056                 }
+L057             }
+L058         }
+L059     }
+L060 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package Transport2Temporal {
+L002     private import ScalarValues::*;
+L003     private import SI::*;
+L004     private import Occurrences::*;
+L005 
+L006     attribute def TimeInstant :> Real;
+L007     attribute def Duration :> Real;
+L008 
+L009     item def PwrCmd {
+L010         attribute pwrLevel : Integer;
+L011     }
+L012 
+L013     port def PwrCmdPort {
+L014         out item pwrCmd : PwrCmd;
+L015     }
+L016 
+L017     part def Transport2 {
+L018         attribute startTime : TimeInstant;
+L019         attribute elapseTime : Duration;
+L020         attribute currentTime : TimeInstant;
+L021         item pwrCmd : PwrCmd;
+L022         port pwrCmdOut : PwrCmdPort;
+L023 
+L024         constraint currentTimeEquation {
+L025             currentTime == startTime + elapseTime
+L026         }
+L027 
+L028         timeslice portionOfLife :>> Occurrence::portionOfLife {
+L029             snapshot start {
+L030                 assert constraint portionStartCondition {
+L031                     elapseTime == 0 [s] and pwrCmd.pwrLevel == 0
+L032                 }
+L033             }
+L034 
+L035             snapshot doneSnapshot {
+L036                 assert constraint portionDoneCondition {
+L037                     elapseTime == 2 [s] and pwrCmd.pwrLevel == 1
+L038                 }
+L039             }
+L040 
+L041             timeslice transportPeriod {
+L042                 snapshot start {
+L043                     assert constraint transportStartCondition {
+L044                         elapseTime == 1 [s]
+L045                     }
+L046                 }
+L047 
+L048                 snapshot doneSnapshot {
+L049                     assert constraint transportDoneCondition {
+L050                         elapseTime == 1.5 [s]
+L051                     }
+L052                 }
+L053 
+L054                 assert constraint transportPwrLevelCondition {
+L055                     pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s])
+L056                 }
+L057             }
+L058         }
+L059     }
+L060 }
+~~~

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_026",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_026.txt",
+  "prompt_sha256": "d4f1582b0e9d1e9c9800ed811b101e26e41614ae76d205564b1031d3f667d7a6",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L008     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "Person attributes (name, age, mass, adulthood) and verbal exchange ports | A L134-L145, L068-L088 | B L134-L145, L068-L088 | equivalent; emitter/receiver composition and minimum/maximum sound ranges are formally declared in both. Lifecycle state machine with asleep/awake states and 8-hour/16-hour transitions | A L147-L174 | B L147-L172 | equivalent. Inquiry response and parse-think-serialize action sequence, including all inter-step data flows | A L094-L128, L168-L174 | B L094-L128, L166-L172 | equivalent; named action usage versus inline typed action usage is a legal equivalent encoding. Parent-child, family-bond and timeslice continuity connections | A L222-L259, L261-L286 | B L220-L257, L259-L284 | equivalent; child, mother and father continuity are all represented. Three adoption certificate variants | A L201-L216, L276-L286 | B L199-L214, L274-L284 | equivalent; original, certifiedCopy and digitalRecord are formally represented. Adoption certification process and law-agreement-certificate message flows | A L316-L366 | B L314-L364 | equivalent; judge, adoptive mother, adoptive father and social service participate through formal action allocations and sequencing. Legal parenthood minimum-age requirement | A L372-L400 | B L370-L398 | equivalent; both adoptive parents are constrained to at least 18 years, with equivalent additional adulthood and youngest-parent constraints. Range-ordering constraints | A L072-L073, L121-L123 | B L072-L073, L081-L082 | equivalent; predicate expressions are unchanged despite the ref modifier difference. Certificate attribute naming | A L059-L062, L207-L216 | B L059-L062, L205-L214 | equivalent; certificateVariant versus variant is a consistent naming difference, not a missing element.",
+  "uncertainty": ""
+}

@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_034",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_034.txt",
+  "prompt_sha256": "e5a772a2f48e142b0a91d7dce026586b7765c7cd230ceeca3c81a238821cf7ed",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "mixed",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "core_domain_items (SelectionInformation, ShoppingCart, Product) | A L008-L010 item defs | B L008-L010 item defs | equivalent; ProductSelection_owned_selectionInfo | A L017 invalid attribute typed by item def SelectionInformation | B L017 valid item typed by item def SelectionInformation | B fixes invalid SysML v2 attribute-on-item-def typing; ProductSelection_ends (0..1 ShoppingCart to 0..* nonunique Product) | A L018-L019 unnamed ends | B L018-L019 unnamed ends | equivalent; NamedProductSelection_owned_selectionInfo | A L027 invalid attribute typed by item def SelectionInformation | B L027 valid item typed by item def SelectionInformation | B fixes invalid SysML v2 attribute-on-item-def typing; NamedProductSelection_named_ends (cart, selectedProduct) | A L028-L029 named ends | B L028-L029 named ends | equivalent; SingleProductSelection_restrict_Product_end_to_0..1 | A L036-L038 specializes ProductSelection but L037 end :>> Product[0..1] nonunique illegally redefines item def Product rather than an inherited feature | B L036-L038 specializes ProductSelection with syntactically valid L037 end : Product[0..1] nonunique but omits redefinition so inherited unnamed Product[0..*] end is not restricted | both fail to validly restrict inherited unnamed end (A has illegal classifier redefinition; B lacks redefinition); NamedSingleProductSelection_restrict_selectedProduct_end_to_0..1 | A L040-L042 validly redefines inherited end via L041 end :>> selectedProduct : Product[0..1] nonunique restricting multiplicity to [0..1] | B L040-L042 omits :>> in L041 end selectedProduct : Product[0..1] nonunique creating a separate shadowing end without restricting inherited [0..*] end | A satisfies redefinition relation and multiplicity constraint while B misses redefinition; OnlineCustomer_owned_items (1 selectionInfo, 1 cart, 0..* products) | A L047-L050 part def and items | B L047-L050 part def and items | equivalent; OnlineCustomer_uncounted_connection | A L053-L054 connection selectionUncounted connect cart to products | B L053-L054 identical | equivalent; OnlineCustomer_one_to_one_connection | A L056-L058 mentions one-to-one only in comment/name and omits formal [1] end multiplicities | B L056-L058 identical | missing in both; OnlineCustomer_selectionInfo_bindings | A L061-L062 bind ill-typed attribute selectionInfo to item selectionInfo | B L061-L062 validly bind item selectionInfo to item selectionInfo | B fixes binding kind/type compatibility; behavior_obligations | A none | B none | NA",
+  "uncertainty": "",
+  "review_selection": "asterisk_readback",
+  "review_source": "user_supplied_followup"
+}

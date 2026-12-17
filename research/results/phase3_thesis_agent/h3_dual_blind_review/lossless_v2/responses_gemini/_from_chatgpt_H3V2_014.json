@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_014",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_014.txt",
+  "prompt_sha256": "ccc1a60dbf326d4ff2345692fc5b7ab68bc6911b90c8f17115dfcfab77771ac4",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_014.txt (same A/B orientation as ChatGPT H3V2_014); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 6,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "L020             elapseTime == elapseTimeInSeconds * (1 [SI::s])"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L002-L005, L011-L021, L028-L070",
+      "b_lines": "L002-L005, L011-L021, L028-L070",
+      "note": "Both model Transport2 timeslices/snapshots and reference SI::s, but both locally define Time::Duration :> ScalarValues::Real (L004) rather than ISQ::DurationValue/ScalarQuantityValue, making all [SI::s] quantity expressions against elapseTime (L014, L020, L032, L041, L051, L057, L066) formally ill-typed in SysML v2.0; B also leaves L019-L021 unasserted."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L009",
+      "b_lines": "L007-L009",
+      "note": "Both formally define item def PwrCmd containing attribute pwrLevel : ScalarValues::Integer[1]."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L011-L017, L023-L025",
+      "b_lines": "L011-L017, L023-L025",
+      "note": "Both declare part def Transport2 with startTime (L012), elapseTime (L013), formal feature-value binding currentTime = startTime + elapseTime (L015), and out item pwrCmd : PwrCmd[1] (L017); A additionally asserts currentTime == startTime + elapseTime (L023-L025) while B leaves it unasserted. (Note: currentTime is a direct attribute rather than Occurrence::localClock.currentTime.)"
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L029-L046",
+      "b_lines": "L029-L046",
+      "note": "In both A and B, all four constraints in portionOfLife's start and done snapshots (L031-L036, L040-L045) are unasserted constraint usages (missing assert and without attribute redefinitions), elapseTime == 0 [SI::s] and 2 [SI::s] (L032, L041) are ill-typed against Time::Duration :> ScalarValues::Real, and start/done (L030, L039) neither redefine startShot/endShot nor have a temporal succession."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L048-L068",
+      "b_lines": "L048-L068",
+      "note": "In both A and B, all four constraints in transportPeriod (L050-L052, L056-L058, L061-L067) are unasserted constraint usages (missing assert), the [SI::s] expressions (L051, L057, L066, L014) are ill-typed against Time::Duration :> ScalarValues::Real, and start/done snapshots lack startShot/endShot redefinitions or temporal successions."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "Candidate A and Candidate B are verbatim identical on all lines except L019 and L023: A uses formal assert constraint for elapseTimeIsMeasuredInSeconds (L019-L021) and currentTimeIsStartTimePlusElapsedTime (L023-L025), whereas B declares both as unasserted constraint usages that do not enforce truth on Transport2. Both candidates share identical structure on elements, relations, and temporal behavior (L001-L018, L028-L071), and both share the same remaining defects: local Time::Duration :> ScalarValues::Real (L004) causing ill-typed [SI::s] quantity operations (L014, L020, L032, L041, L051, L057, L066), unasserted constraint usages throughout portionOfLife and transportPeriod (L031-L067), and start/done snapshots not bound to startShot/endShot or ordered by successions.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_030",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_030.txt",
+  "prompt_sha256": "04076a4fa0b3928bff40de964c88bb0ab207216f5ba05a135cfd92a505e06919",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "four_component_types | A L012-L015 present | B L012-L015 present | equivalent; four_way_connection_def | A L018-L023 present | B L018-L023 present | equivalent; four_part_instances | A L028-L031 present | B L028-L031 present | equivalent; typed_and_untyped_multi_causation_connections | A L034-L039 and L042-L047 bind all 4 parts | B L034-L035 and L038-L039 only connect 2 parts each (missing causalB/affectedB and causalA/affectedA respectively) | B missing 4-way bindings; occurrence_item_part_action_declarations | A L051-L054 and L071-L074 present | B L043-L046 and L063-L067 present (operationalAction nested in affectedPart) | equivalent; inline_and_role_referenced_multi_causation | A L078-L083 and L086-L091 bind all 4 elements (triggerOccurrence, causalItem, affectedPart, operationalAction) | B L071-L072 and L075-L076 only connect 2 elements each (omitting causalItem/operationalAction and triggerOccurrence/operationalAction) | B missing 4-way bindings; pairwise_occurrence_to_part_link | A L094-L095 present | B L079-L080 present | equivalent; pairwise_item_to_action_link_with_metadata | A L065-L068 and L099-L104 present (necessity=true, probability=0.1) | B L057-L060 and L084-L089 present (necessity=true, probability=0.1) | equivalent",
+  "uncertainty": ""
+}

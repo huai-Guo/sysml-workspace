@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_032",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_032.txt",
+  "prompt_sha256": "1fc00039bf702c496237f24f812351daeeb70e07c894637d74b8428d641e2867",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "B",
+  "evidence": "Nested assembly x and x1: A L057-L060, L094-L095 | B L159-L162, L207-L208 | equivalent; P structural links p, p1.x and p1.x1 to y: A L100-L102 | B L213-L215 | equivalent; direct binding and named connectors ab and ab1: A L104-L106 | B L217-L219 | equivalent; temporal successions s and s1: A L108-L109 | B L221-L222 | equivalent; abstract C with three ends and internal part p: A L069-L073 | B L171-L175 | equivalent; four-way bus and mappings to d1-d4: A L062-L066, L120-L125 | B L164-L168, L233-L238 | equivalent; explicit three-end mappings to d1-d3: A L126-L130 directly uses abstract C | B L178-L182, L239-L243 uses concrete specialization CImpl :> C | B provides an explicit concrete specialization; two-end connector embedding q: A L076-L079, L131 | B L184-L187, L244 | equivalent; abstract flow F with self-directed transfer p to p: A L087-L090, L111 | B L195-L198, L201-L204, L224 | B provides concrete specialization FImpl :> F and declares item message : Message; typed connector AB with exactly one A and one B: A L082-L084, L097-L098 | B L190-L192, L210-L211 | equivalent endpoint multiplicities; metadata annotation on A: A L050-L052 places @M inside the definition body | B L010-L012 explicitly places @M before part def A | B provides explicit definition-level annotation.",
+  "uncertainty": ""
+}

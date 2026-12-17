@@ -1,0 +1,79 @@
+{
+  "id": "H3V2_021",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_021.txt",
+  "prompt_sha256": "d611748bf0b93e3f8a3316038613d1ed8c5d76ef1810c105455442101a15bf24",
+  "canary_verified": true,
+  "canary_readback": {
+    "literal_asterisk_count": 0,
+    "candidate_a_asterisk_count": 0,
+    "candidate_b_asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE",
+    "delivery_chain_note": "Both original candidate code blocks contain zero literal asterisks. Neither contains a wildcard import. No evidence of character stripping was observed."
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L007-L039",
+      "b_lines": "L010-L033",
+      "note": "Both candidates model concurrent execution through an explicit fork. A's nested terminate actions target their respective containing action definitions rather than the overall monitored activity. B declares termination actions directly within MonitoredActivity, providing enclosing-activity termination control."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L005; L020-L024",
+      "b_lines": "L003-L005; L015-L019",
+      "note": "Both candidates formally declare the three reusable action definitions and instantiate corresponding typed action usages within MonitoredActivity."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L017-L018; L028-L036",
+      "b_lines": "L012-L013; L023-L031",
+      "note": "Both candidates formally fork into two concurrent branches. However, both introduce a separate initialStart action usage between the implicit start and the fork. Under a strict interpretation of immediately, this additional action prevents direct start-to-fork succession."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L009; L020-L022; L031-L033",
+      "b_lines": "L015-L017; L026-L028",
+      "note": "Both candidates formally sequence monitoring, critical activity execution, and an internal termination step. Their termination scopes differ: A terminates the local internal action, whereas B terminates MonitoredActivity itself. The downstream consequences are evaluated separately."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L024-L036",
+      "b_lines": "L019-L031",
+      "note": "Both candidates instantiate WaitForTimeoutCondition and formally connect the fork to that action usage as the second concurrent branch."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L011-L013; L026-L037",
+      "b_lines": "L017-L032",
+      "note": "A declares both incoming successions to the shared stop, but the terminate action inside TerminateEnclosingMonitoredActivity does not target the enclosing MonitoredActivity. B correctly scopes the shared stop termination to MonitoredActivity, but its preceding internalTermination action also terminates MonitoredActivity, preventing normal continuation to the shared stop."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L007-L013; L020-L037",
+      "b_lines": "L017-L032",
+      "note": "A does not establish cancellation of all remaining execution within MonitoredActivity. B provides enclosing-activity termination, but normal completion triggers premature termination at internalTermination instead of the required shared stop. Neither establishes the complete prescribed shared-stop termination behavior for both completion alternatives."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "mixed",
+  "evidence": "Both candidates preserve the three reusable operations (A L003-L005, B L003-L005), equivalent operational roles, and the same explicit succession topology (A L028-L037, B L023-L032). A better preserves the local scope of the internal termination step through its nested action definition (A L007-L009, L022), but incorrectly scopes the shared stop termination locally (A L011-L013, L026). B correctly places the shared terminate action directly within MonitoredActivity (B L021), but introduces premature enclosing-activity termination through internalTermination (B L017). These opposing behavioral advantages warrant mixed rather than cancelling one against the other. Both candidates also introduce an additional initialStart action. No independent constraint obligation is specified.",
+  "uncertainty": ""
+}

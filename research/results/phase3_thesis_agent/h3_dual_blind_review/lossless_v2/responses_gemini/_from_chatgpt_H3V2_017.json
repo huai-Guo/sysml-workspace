@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_017",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_017.txt",
+  "prompt_sha256": "c9f02ccd7fa6137775994783aa75e70e645b20bcb06fdbe2f30298f698440f7d",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_017.txt (same A/B orientation as ChatGPT H3V2_017); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count": 130,
+    "sample_asterisk_line": "L017     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L022-L121",
+      "b_lines": "none",
+      "note": "A formally models explicit lifecycle termination across Processor and WorkflowProcess using SysML v2 terminate actions (A L065, L078, L106, L114). B omits all terminate statements (B L058-L109), leaving lifecycle termination solely in doc comments."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L022-L053",
+      "b_lines": "L022-L053",
+      "note": "Both A and B identically define action def WorkflowProcess (L022-L029) and part def Processor (L034-L053) owning perform action internalProcess : WorkflowProcess (L042-L044) and maintaining ref action activeWorkflowProcess : WorkflowProcess (L046-L052)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L084-L092, L151-L154",
+      "b_lines": "L078-L086, L139-L142",
+      "note": "Both A and B declare action def TerminateProcessing with in target : Processor (A L084, L092; B L078, L086) and instantiate action terminateProcessing : TerminateProcessing { in target = processor; } (A L151-L154; B L139-L142), though B lacks executable terminate behavior inside its sub-actions."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L058-L121",
+      "b_lines": "none",
+      "note": "A orders two steps (L095-L098, L118-L120) that formally execute SysML v2 terminate actions: first terminating target.activeWorkflowProcess (L065, L100-L107) and second terminating target (L078, L109-L115). B keeps the succession and parameter bindings (L089-L108) but has no terminate statements anywhere (B L058-L109)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L058-L121, L140-L155",
+      "b_lines": "none",
+      "note": "A's terminationContext (L140-L155) wires terminateProcessing to processor so invoking it executes sequential terminate actions on both the referenced workflow process and hosting processor component. B's terminationContext (L128-L143) invokes empty action definitions with no formal terminate behavior, leaving shutdown doc-only."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "A and B are structurally identical across types, roles, parameter bindings, successions, requirement/satisfy blocks, and terminationContext (A L001-L062, L123-L171 vs B L001-L062, L111-L159). The decisive behavioral difference is that A formally implements SysML v2 lifecycle termination via terminate actions in TerminateWorkflowProcess (L065), TerminateProcessor (L078), and TerminateProcessing's two sequential steps (L106, L114; slightly redundant with the inherited definition bodies but valid SysML v2), whereas B deletes all four terminate statements (B L058-L109), leaving empty action stubs whose termination behavior exists only in doc comments.",
+  "uncertainty": ""
+}

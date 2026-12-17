@@ -1,0 +1,70 @@
+{
+  "id": "H3V2_018",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_018.txt",
+  "prompt_sha256": "88a3a604475ac8299e6d39982a37f5688fddda1a96eea5b9c080fa1a67ba2cbf",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "total_asterisk_count": 209,
+    "candidate_a_asterisk_count": 105,
+    "candidate_b_asterisk_count": 104,
+    "sample_asterisk_line": "L019 \tprivate import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L036",
+      "b_lines": "L001-L036",
+      "note": "Both declare HSUVRequirements and a formal requirement-check type hierarchy comprising RequirementCheck, FunctionalRequirementCheck, and PerformanceRequirementCheck. These locally declared types are grounded in the implicit standard SysML requirement base semantics rather than explicit imports of standard check definitions."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L072-L109",
+      "b_lines": "L072-L109",
+      "note": "Both formally define UR1.1 Load as a FunctionalRequirementCheck containing three composite requirement usages: Passengers, FuelCapacity, and Cargo. Each child has a corresponding required capacity constraint."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L115-L133",
+      "b_lines": "L115-L133",
+      "note": "Both define UR1.2 EcoFriendliness containing URI1.2.1 Emissions, formally identify the 2010 Kyoto Accord through attributes, and impose vehicle.emissions <= regulatoryLimit. Coverage is parametric; neither candidate independently establishes the numerical regulatory limit or its provenance."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L139-L205",
+      "b_lines": "L139-L205",
+      "note": "Both define UR1.3 Performance with all five required composite children. FuelEconomy carries UR1.3.1, formally specifies benchmarkModelYear = 2004 and benchmarkPercentile = 95.0, and requires vehicle.fuelEconomy > fuelEconomyThreshold. Neither candidate formally derives the threshold from historical vehicle data."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L211-L215",
+      "b_lines": "L211-L215",
+      "note": "Both formally declare UR1.4 Ergonomics as a RequirementCheck with HybridSUV as its subject. No additional ergonomic acceptance criterion is specified by the written obligation."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L223-L243",
+      "b_lines": "L222-L237",
+      "note": "A declares all four referential requirement usages and explicitly mandates them through require statements at L239-L242. B declares the corresponding references at L233-L236 but does not establish their mandatory satisfaction through required requirement constraint memberships. Referential subsetting alone does not impose the requested conjunction of satisfaction conditions."
+    }
+  ],
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "Both candidates have identical formal declarations through L215, preserving the requirement hierarchy, identifiers, subjects, decomposition, and parametric acceptance constraints. A additionally establishes four required constraint memberships at L239-L242, connecting HybridSUVSpec to the satisfaction conditions of its referenced stakeholder requirements. B preserves the references at L233-L236 but omits explicit mandatory satisfaction semantics. A therefore has superior relational and constraint fidelity for OB_06 without sacrificing another obligation. Neither candidate is superior in element fidelity, and executable behavior is outside the written requirement.",
+  "uncertainty": ""
+}

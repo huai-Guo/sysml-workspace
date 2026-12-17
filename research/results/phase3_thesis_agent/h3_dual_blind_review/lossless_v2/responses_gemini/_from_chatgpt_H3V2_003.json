@@ -1,0 +1,69 @@
+{
+  "id": "H3V2_003",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_003.txt",
+  "prompt_sha256": "4cbb74175d01828754e1619f031f1942ddaf51cf1d992666e154b71cbd4ec6ba",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_003.txt (same A/B orientation as ChatGPT H3V2_003); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L001-L030",
+      "b_lines": "L001-L030",
+      "note": "A defines occurrence and individual structures (L001-L030) but replaces every snapshot and timeslice with plain occurrence (L007-L008, L012-L013, L023-L025), omitting SysML v2 portion kinds; B formally models occurrences, individuals, discrete snapshots (L007, L012, L023, L025), and continuous timeslices (L008, L013, L024)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L001-L009",
+      "b_lines": "L001-L009",
+      "note": "Both define occurrence def Occ with attribute a (L002), ref occurrence occ1 : Occ (L003), owned occurrence occ2 : Occ (L004), item x (L005), and part y (L006); B correctly declares individual snapshot s : Ind (L007) and timeslice t (L008), whereas A degrades them to individual occurrence s : Ind (L007) and occurrence t (L008)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L016-L020",
+      "b_lines": "L016-L020",
+      "note": "Both identically declare occurrence occ : Occ (L016) containing owned occurrence o1 : Occ (L017), ref occurrence o2 : Occ (L018), and item z (L019)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L011-L014",
+      "b_lines": "L011-L014",
+      "note": "Both declare individual occurrence def Ind (L011); B encapsulates snapshot s2 (L012) and timeslice t2 (L013), whereas A uses plain occurrence s2 (L012) and occurrence t2 (L013)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L022-L026",
+      "b_lines": "L022-L026",
+      "note": "Both declare individual occurrence ind : Ind, Occ (L022); B incorporates snapshot s3 (L023), individual timeslice t3 :> ind (L024), and individual snapshot s4 : Ind (L025), whereas A omits snapshot/timeslice keywords and uses plain occurrence on L023-L025."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L028-L030",
+      "b_lines": "L028-L030",
+      "note": "Both identically declare untyped occurrence o1 (L028) nesting child occurrence o2 (L029)."
+    }
+  ],
+  "elements": "B",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "Candidate B satisfies all 6 obligations by using proper SysML v2 temporal portion usages—snapshot (L007, L012, L023, L025) and timeslice (L008, L013, L024)—while Candidate A replaces all seven with plain occurrence usages, losing snapshot/timeslice semantics (failing OB_01, OB_02, OB_04, OB_05). Explicit references (ref at L003, L018), typings (:), subsetting (:> ind at L024), and non-portion occurrences (L016-L020, L028-L030) are identical; neither requirements nor candidates contain formal constraints or behavioral constructs.",
+  "uncertainty": ""
+}

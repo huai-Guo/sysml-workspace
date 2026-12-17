@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_007",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_007.txt",
+  "prompt_sha256": "5682a4d94ad87cd923c2a72bc3f2f0dd1ef22417c3069e402e66d1641dc12fd8",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "total_asterisk_count": 2,
+    "candidate_a_asterisk_count": 1,
+    "candidate_b_asterisk_count": 1,
+    "sample_asterisk_line": "L045                     pwrCmd.pwrLevel == 2 * (elapseTime / 1.0 [SI::s])"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L054",
+      "b_lines": "L007-L054",
+      "note": "Both candidates formally represent temporal structure through Transport2, time attributes, timeslices, snapshots, and SI::s quantities. This covers the general temporal modeling obligation; enforcement of the specific attribute evolution is assessed separately under OB_04 and OB_05."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L005",
+      "b_lines": "L003-L005",
+      "note": "Both candidates define PwrCmd as an item definition containing a single-valued Integer attribute pwrLevel."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L009-L017",
+      "b_lines": "L009-L017",
+      "note": "Both candidates declare the required time attributes and typed output item. A explicitly asserts the clock equation at L015-L017. B declares an ordinary constraint usage without asserting its truth, so the required clock equality is not enforced."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L019-L026, L049-L054",
+      "b_lines": "L019-L026, L049-L054",
+      "note": "Both candidates specify the required start and done snapshot predicates, but these are ordinary, unasserted constraint usages. Consequently, the required endpoint values are not enforced. Additionally, the non-default binding elapseTime = 0 [SI::s] at L010 conflicts with the intended nonzero elapsed-time values."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L028-L047",
+      "b_lines": "L028-L047",
+      "note": "Both candidates provide the named intermediate timeslice, ordered snapshots, correct boundary predicates, and a dimensionally normalized multiplication expression. However, neither asserts the boundary constraints or the dynamic power equation. The fixed elapsed-time binding at L010 also prevents the intended elapsed-time evolution."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "The only textual difference is L015: A declares assert constraint clockEquation, whereas B declares constraint clockEquation. A therefore enforces the required clock equality while B merely defines its predicate. All item and part definitions, feature declarations, multiplicities, output direction, temporal structures, snapshot successions, and remaining constraint expressions are identical. Both candidates share deficiencies in enforcing snapshot values and dynamic power evolution. The preference for A is confined to the constraints dimension; neither candidate has a distinct advantage in structural elements, feature relations, or temporal execution structure.",
+  "uncertainty": ""
+}

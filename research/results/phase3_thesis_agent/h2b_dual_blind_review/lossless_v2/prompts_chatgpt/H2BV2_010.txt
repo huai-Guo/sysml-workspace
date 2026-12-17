@@ -1,0 +1,144 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_010 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_010",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_010):
+----------------------------------------------------------------------------------------
+The AllocationTest architecture defines a functional-to-physical mapping framework separating logical system elements from physical hardware assemblies. The logical domain structure Logical encapsulates a nested sub-part named component, whereas the physical domain structure Physical defines a two-level hierarchy consisting of an assembly that houses a lower-level element. Concrete instances l and p instantiate these respective logical and physical architectures, with physical instance p internally binding the logical component of l to its local assembly element.
+
+To formalize cross-domain traceability, an abstract allocation relation A is refined into a typed mapping Logical_to_Physical connecting a logical endpoint of type Logical to a physical endpoint of type Physical. Two explicit allocation instances, allocation1 and allocation2, map logical instance l to physical instance p using positional and endpoint-qualified bindings, supplemented by a direct allocation from l.component to p.assembly.element.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package AllocationTest {
+L002 
+L003     // ---------------------------------------------------------------
+L004     // Logical domain structure
+L005     // ---------------------------------------------------------------
+L006     part def Logical {
+L007         part component;
+L008     }
+L009 
+L010     // ---------------------------------------------------------------
+L011     // Physical domain structure (two-level hierarchy)
+L012     // ---------------------------------------------------------------
+L013     part def Physical {
+L014         part assembly {
+L015             part element;
+L016         }
+L017     }
+L018 
+L019     // ---------------------------------------------------------------
+L020     // Concrete logical and physical instances
+L021     // ---------------------------------------------------------------
+L022     part l : Logical;
+L023 
+L024     part p : Physical {
+L025         // Internal binding of the logical component of l
+L026         // to the local assembly element of p
+L027         allocation innerAllocation allocate l.component to assembly.element;
+L028     }
+L029 
+L030     // ---------------------------------------------------------------
+L031     // Cross-domain traceability relations
+L032     // ---------------------------------------------------------------
+L033     abstract allocation def A;
+L034 
+L035     allocation def Logical_to_Physical :> A {
+L036         end logicalEnd : Logical;
+L037         end physicalEnd : Physical;
+L038     }
+L039 
+L040     // Positional endpoint binding
+L041     allocation allocation1 : Logical_to_Physical allocate l to p;
+L042 
+L043     // Endpoint-qualified binding
+L044     allocation allocation2 : Logical_to_Physical allocate logicalEnd ::> l to physicalEnd ::> p;
+L045 
+L046     // Direct lower-level allocation
+L047     allocation componentAllocation allocate l.component to p.assembly.element;
+L048 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package AllocationTest {
+L002 
+L003     // ---------------------------------------------------------------
+L004     // Logical domain structure
+L005     // ---------------------------------------------------------------
+L006     part def Logical {
+L007         part component;
+L008     }
+L009 
+L010     // ---------------------------------------------------------------
+L011     // Physical domain structure (two-level hierarchy)
+L012     // ---------------------------------------------------------------
+L013     part def Physical {
+L014         part assembly {
+L015             part element;
+L016         }
+L017     }
+L018 
+L019     // ---------------------------------------------------------------
+L020     // Concrete logical and physical instances
+L021     // ---------------------------------------------------------------
+L022     part l : Logical;
+L023 
+L024     part p : Physical {
+L025         // Internal binding of the logical component of l
+L026         // to the local assembly element of p
+L027         allocation innerAllocation allocate l.component to assembly.element;
+L028     }
+L029 
+L030     // ---------------------------------------------------------------
+L031     // Cross-domain traceability relations
+L032     // ---------------------------------------------------------------
+L033     abstract allocation def A;
+L034 
+L035     allocation def Logical_to_Physical :> A {
+L036         end logicalEnd : Logical;
+L037         end physicalEnd : Physical;
+L038     }
+L039 
+L040     // Positional endpoint binding
+L041     allocation allocation1 : Logical_to_Physical allocate l to p;
+L042 
+L043     // Endpoint-qualified binding
+L044     allocation allocation2 : Logical_to_Physical allocate logicalEnd = l to physicalEnd = p;
+L045 
+L046     // Direct lower-level allocation
+L047     allocation componentAllocation allocate l.component to p.assembly.element;
+L048 }
+~~~

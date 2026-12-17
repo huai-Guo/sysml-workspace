@@ -1,0 +1,192 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_018 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_018",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_018):
+----------------------------------------------------------------------------------------
+Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements. Define four component types—two causal entities and two affected entities—and a four-way multi-causation connection linking two cause ends to two effect ends. Instantiate one part of each type and bind them through both typed and untyped multi-causation connections. Additionally, declare an occurrence, an item, a part, and an operational action, and connect them using both an inline multi-causation connection and named cause-and-effect role references where the occurrence and item act as causes and the part and action serve as effects. Finally, establish two direct pairwise causation links: one from the occurrence to the part, and another from the item to the action annotated with causation metadata specifying necessity as true and probability as 0.1.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseAndEffectModel {
+L002     private import ScalarValues::*;
+L003 
+L004     occurrence def Entity;
+L005 
+L006     part def CausalEntityA :> Entity;
+L007     part def CausalEntityB :> Entity;
+L008     part def AffectedEntityA :> Entity;
+L009     part def AffectedEntityB :> Entity;
+L010 
+L011     connection def MultiCausation {
+L012         end cause1 : Entity;
+L013         end cause2 : Entity;
+L014         end effect1 : Entity;
+L015         end effect2 : Entity;
+L016     }
+L017 
+L018     connection def Causation {
+L019         end cause : Entity;
+L020         end effect : Entity;
+L021     }
+L022 
+L023     metadata def CausationMetadata {
+L024         attribute necessity : Boolean;
+L025         attribute probability : Real;
+L026     }
+L027 
+L028     occurrence def OperationalOccurrence :> Entity;
+L029     item def OperationalItem :> Entity;
+L030     part def OperationalPart :> Entity;
+L031     action def OperationalAction :> Entity;
+L032 
+L033     part def System {
+L034         part c1 : CausalEntityA;
+L035         part c2 : CausalEntityB;
+L036         part e1 : AffectedEntityA;
+L037         part e2 : AffectedEntityB;
+L038 
+L039         connection typedMulti : MultiCausation;
+L040         bind typedMulti.cause1 = c1;
+L041         bind typedMulti.cause2 = c2;
+L042         bind typedMulti.effect1 = e1;
+L043         bind typedMulti.effect2 = e2;
+L044 
+L045         connection untypedMulti {
+L046             end cause1 : CausalEntityA;
+L047             end cause2 : CausalEntityB;
+L048             end effect1 : AffectedEntityA;
+L049             end effect2 : AffectedEntityB;
+L050         }
+L051         bind untypedMulti.cause1 = c1;
+L052         bind untypedMulti.cause2 = c2;
+L053         bind untypedMulti.effect1 = e1;
+L054         bind untypedMulti.effect2 = e2;
+L055 
+L056         occurrence occ : OperationalOccurrence;
+L057         item it : OperationalItem;
+L058         part p : OperationalPart;
+L059         action act : OperationalAction;
+L060 
+L061         connection inlineMulti {
+L062             end cause1 : OperationalOccurrence;
+L063             end cause2 : OperationalItem;
+L064             end effect1 : OperationalPart;
+L065             end effect2 : OperationalAction;
+L066         }
+L067         bind inlineMulti.cause1 = occ;
+L068         bind inlineMulti.cause2 = it;
+L069         bind inlineMulti.effect1 = p;
+L070         bind inlineMulti.effect2 = act;
+L071 
+L072         connection namedMulti : MultiCausation;
+L073         bind namedMulti.cause1 = occ;
+L074         bind namedMulti.cause2 = it;
+L075         bind namedMulti.effect1 = p;
+L076         bind namedMulti.effect2 = act;
+L077 
+L078         connection occToPart : Causation connect occ to p;
+L079 
+L080         @CausationMetadata {
+L081             necessity = true;
+L082             probability = 0.1;
+L083         }
+L084         connection itemToAction : Causation connect it to act;
+L085     }
+L086 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseAndEffectModel {
+L002     private import ScalarValues::*;
+L003 
+L004     occurrence def Entity;
+L005 
+L006     part def CausalEntityA :> Entity;
+L007     part def CausalEntityB :> Entity;
+L008     part def AffectedEntityA :> Entity;
+L009     part def AffectedEntityB :> Entity;
+L010 
+L011     connection def MultiCausation {
+L012         end cause1 : Entity;
+L013         end cause2 : Entity;
+L014         end effect1 : Entity;
+L015         end effect2 : Entity;
+L016     }
+L017 
+L018     connection def Causation {
+L019         end cause : Entity;
+L020         end effect : Entity;
+L021     }
+L022 
+L023     metadata def CausationMetadata {
+L024         attribute necessity : Boolean;
+L025         attribute probability : Real;
+L026     }
+L027 
+L028     occurrence def OperationalOccurrence :> Entity;
+L029     item def OperationalItem :> Entity;
+L030     part def OperationalPart :> Entity;
+L031     action def OperationalAction :> Entity;
+L032 
+L033     part def System {
+L034     part c1 : CausalEntityA;
+L035     part c2 : CausalEntityB;
+L036     part e1 : AffectedEntityA;
+L037     part e2 : AffectedEntityB;
+L038 
+L039     connection typedMulti : MultiCausation connect c1 to c2 to e1 to e2;
+L040 
+L041     connection untypedMulti connect c1 to c2 to e1 to e2;
+L042 
+L043     occurrence occ : OperationalOccurrence;
+L044     item opItem : OperationalItem;
+L045     part p : OperationalPart;
+L046     action opAction : OperationalAction;
+L047 
+L048     connection inlineMulti connect occ to opItem to p to opAction;
+L049 
+L050     connection namedMulti : MultiCausation connect occ to opItem to p to opAction;
+L051 
+L052     connection occToPart : Causation connect occ to p;
+L053 
+L054     @CausationMetadata {
+L055         necessity = true;
+L056         probability = 0.1;
+L057     }
+L058     connection itemToAction : Causation connect opItem to opAction;
+L059 }
+L060 }
+~~~

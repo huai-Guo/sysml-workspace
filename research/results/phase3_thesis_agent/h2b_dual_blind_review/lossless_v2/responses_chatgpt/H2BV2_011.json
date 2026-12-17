@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_011",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_011.txt",
+  "prompt_sha256": "8aa38578f1f6fef3204f621528dbffd36c90b3b947a1b2eccafab87085af6f73",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L010 private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "Scalar thermodynamic equations (Ideal Gas Law, reversible adiabatic density and temperature ratios, total pressure, total temperature, total enthalpy) | A L022-L100 present | B L022-L100 present | equivalent; ideal and moving gas parcel declarations, required attributes, inheritance, stagnation properties and static-state mappings | A L171-L252 present | B L171-L252 present | equivalent; thermodynamic process, adiabatic process, initial/final sequencing and inter-stage flow | A L266-L370 present | B L266-L334 present | equivalent; inlet parcel bindings to density, specific gas constant and temperature, Ideal Gas Law calculation and static-pressure constraint | A L382-L402 present | B L385-L405 present | equivalent; compressor-to-process specific heat ratio propagation | A L313-L327, L396-L399, L415-L418 explicitly declares and binds gasSpecificHeatRatio as an input | B L314-L330, L360-L362, L418-L420 replaces the input with a defaulted attribute and omits the compressor-context bindings | A has stronger context-to-process parameter relationships; B's explicitly qualified inlet parameter references are semantically equivalent to A's enclosing-scope references; analysis result exposure | A L429-L438 returns all listed results | B L431-L441 converts most results to attributes while retaining only inletStaticPressureResult as a return; this output difference is outside the explicit written obligations.",
+  "uncertainty": ""
+}

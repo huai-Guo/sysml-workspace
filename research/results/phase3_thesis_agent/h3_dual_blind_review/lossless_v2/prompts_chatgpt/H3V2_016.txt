@@ -1,0 +1,126 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_016 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: Model a medical device failure causality chain linking subsystem battery faults to device malfunction and patient impact.
+  - OB_02: Represent a medical device assembly containing an internal battery component and referencing an external patient entity.
+  - OB_03: Within the battery component, define two failure event occurrences: battery depletion and inability to be charged.
+  - OB_04: At the medical device level, define a device-failure event occurrence, and within the referenced patient entity, define a therapy-delayed event occurrence.
+  - OB_05: Capture the fault propagation logic using two causal connections.
+  - OB_06: First, establish a multi-causation relationship in which both the battery depletion event and the battery cannot-be-charged event jointly act as causes producing the device-failure effect.
+  - OB_07: Second, define a direct causation link connecting the device-failure event to the patient therapy-delayed event.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_016",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 7 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_016):
+----------------------------------------------------------------------------------------
+Model a medical device failure causality chain linking subsystem battery faults to device malfunction and patient impact. Represent a medical device assembly containing an internal battery component and referencing an external patient entity. Within the battery component, define two failure event occurrences: battery depletion and inability to be charged. At the medical device level, define a device-failure event occurrence, and within the referenced patient entity, define a therapy-delayed event occurrence. Capture the fault propagation logic using two causal connections. First, establish a multi-causation relationship in which both the battery depletion event and the battery cannot-be-charged event jointly act as causes producing the device-failure effect. Second, define a direct causation link connecting the device-failure event to the patient therapy-delayed event.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MedicalDeviceFailureCausality {
+L002 
+L003     occurrence def BatteryDepletionEvent;
+L004     occurrence def BatteryCannotBeChargedEvent;
+L005     occurrence def DeviceFailureEvent;
+L006     occurrence def TherapyDelayedEvent;
+L007 
+L008     connection def Multicausation {
+L009         end cause1 : BatteryDepletionEvent;
+L010         end cause2 : BatteryCannotBeChargedEvent;
+L011         end effect : DeviceFailureEvent;
+L012     }
+L013 
+L014     part def Battery {
+L015         event occurrence batteryDepletion : BatteryDepletionEvent;
+L016         event occurrence batteryCannotBeCharged : BatteryCannotBeChargedEvent;
+L017     }
+L018 
+L019     part def Patient {
+L020         event occurrence therapyDelayed : TherapyDelayedEvent;
+L021     }
+L022 
+L023     part def MedicalDevice {
+L024         part battery : Battery;
+L025         ref patient : Patient;
+L026 
+L027         event occurrence deviceFailure : DeviceFailureEvent;
+L028 
+L029         connect battery.batteryDepletion, battery.batteryCannotBeCharged to deviceFailure : Multicausation;
+L030 
+L031         connect deviceFailure to patient.therapyDelayed;
+L032     }
+L033 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MedicalDeviceFailureCausality {
+L002 
+L003     occurrence def BatteryDepletionEvent;
+L004     occurrence def BatteryCannotBeChargedEvent;
+L005     occurrence def DeviceFailureEvent;
+L006     occurrence def TherapyDelayedEvent;
+L007 
+L008     part def Battery {
+L009         occurrence batteryDepletion : BatteryDepletionEvent;
+L010         occurrence batteryCannotBeCharged : BatteryCannotBeChargedEvent;
+L011     }
+L012 
+L013     part def Patient {
+L014         occurrence therapyDelayed : TherapyDelayedEvent;
+L015     }
+L016 
+L017     part def MedicalDevice {
+L018         part battery : Battery;
+L019         ref patient : Patient;
+L020 
+L021         occurrence deviceFailure : DeviceFailureEvent;
+L022 
+L023         connect battery.batteryDepletion to deviceFailure;
+L024         connect battery.batteryCannotBeCharged to deviceFailure;
+L025 
+L026         connect deviceFailure to patient.therapyDelayed;
+L027     }
+L028 }
+~~~

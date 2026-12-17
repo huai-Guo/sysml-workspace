@@ -1,0 +1,78 @@
+{
+  "id": "H3V2_012",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_012.txt",
+  "prompt_sha256": "546c6592bfb9cb06b148966d5ced5b08b67b85647647e764f5ca182df0048e1f",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "total_literal_asterisks": 122,
+    "candidate_a_asterisks": 62,
+    "candidate_b_asterisks": 60,
+    "sample_asterisk_line": "L015 \tprivate import Actions::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L037-L085",
+      "b_lines": "L037-L082",
+      "note": "Both candidates formally model concurrent execution. A introduces a terminate action nested inside stop, but its implicit termination target is the immediately containing action, stop, rather than MonitoredActivity. B provides no formal termination action. Neither establishes forced termination of the monitored workflow."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L021-L057",
+      "b_lines": "L021-L057",
+      "note": "Both candidates declare three reusable action definitions and corresponding typed action usages for monitoring, critical activity execution, and timeout waiting."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L048-L083",
+      "b_lines": "L048-L080",
+      "note": "Both candidates establish an immediate succession from start to a fork node, with outgoing successions to monitor and waitTimeout."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L065-L080",
+      "b_lines": "L065-L077",
+      "note": "Both candidates establish monitor followed by executeCritical followed by stop. A additionally declares an actual terminate action within stop at L074, satisfying the existence of an internal termination step, although its termination scope is incorrect for OB_06 and OB_07. B's stop is an ordinary action with documentation only."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L057-L084",
+      "b_lines": "L057-L081",
+      "note": "Both candidates formally declare waitTimeout as a usage of WaitForTimeout and connect the fork directly to that action."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L065-L084",
+      "b_lines": "L065-L081",
+      "note": "Both candidates connect the branch endpoints directly to the shared stop action. However, A's unqualified terminate action is nested inside stop and does not formally designate MonitoredActivity as its termination target. B lacks any executable termination declaration."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L065-L084",
+      "b_lines": "L065-L081",
+      "note": "Neither candidate establishes termination of the enclosing monitored activity and its remaining concurrent execution. A's local termination action is insufficient to establish workflow-wide cancellation, while B has no termination action."
+    }
+  ],
+  "elements": "A",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "Both candidates preserve the same reusable action definitions and typed usages (L021-L057), immediate fork (L048-L050), and branch succession topology (A L078-L084; B L075-L081). A additionally declares an executable terminate action at L074, whereas B's stop action contains documentation only (L065-L072). This gives A a formal termination element and corresponding behavioral advantage for OB_04. Nevertheless, A's termination action is nested within stop rather than directly within MonitoredActivity and does not explicitly target the enclosing workflow. Its documentation cannot override that formal scope. Neither candidate satisfies OB_01, OB_06, or OB_07. No applicable formal constraint obligations distinguish the candidates.",
+  "uncertainty": ""
+}

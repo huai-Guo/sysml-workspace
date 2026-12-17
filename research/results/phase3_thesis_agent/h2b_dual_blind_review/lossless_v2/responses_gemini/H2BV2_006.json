@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_006",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_006.txt",
+  "prompt_sha256": "06d6296d2994c652cacea33b8662621caa7e426e0d3d52b899a64048c230a3bf",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L009     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "equal",
+  "evidence": "1_engine_type | A L013-L015 part def Engine with attribute performanceScore : Real | B L013-L015 identical | equivalent; 2_engine_candidates | A L018-L019 part engine1 : Engine and part engine2 : Engine | B L018-L019 identical | equivalent; 3_tradestudy_analysis | A L010,L028 imports TradeStudies::* and declares analysis engineTradeStudy : TradeStudy | B L010,L028 identical | equivalent; 4_subject_collection_binding | A L035 subject alternatives : Engine[1..*] = (engine1, engine2) | B L035 identical | equivalent; 5_maximize_objective | A L038 attribute tradeObjective : MaximizeObjective (invalid SysML v2: AttributeUsage requires a DataType, disjoint from RequirementDefinition MaximizeObjective; also misses objective keyword) | B L038 calc tradeObjective : MaximizeObjective (metamodel-valid CalculationUsage since RequirementDefinition <: ConstraintDefinition <: Predicate <: Function, though still misses objective RequirementUsage to bind TradeStudy objective) | B superior on element kind and valid MaximizeObjective requirement/predicate typing while both miss objective binding; 6_override_evaluation_function | A L022-L025,L041 defines calc def EngineEvaluation (in candidate : Engine, return score : Real = candidate.performanceScore) and local calc engineEvaluation : EngineEvaluation without redefining :>> evaluationFunction | B L022-L025,L041 identical | equivalent (override missing in both); 7_selected_engine_output | A L044 return selectedEngine : Engine (no part keyword or selection binding) | B L044 identical | equivalent",
+  "uncertainty": "",
+  "review_source": "user_supplied_followup",
+  "review_selection": "opposite_overall_verdict"
+}

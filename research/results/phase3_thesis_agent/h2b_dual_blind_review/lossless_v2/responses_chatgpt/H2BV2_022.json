@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_022",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_022.txt",
+  "prompt_sha256": "6e9585fbeff3d41b8a4b2f0b22cb7ced1064725d0747c2359507fa421d0aba8e",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "obligation_1 (package IssueMetadataExample) | A L001-L002 present | B L001-L002 present | equivalent; obligation_2 (Issue metadata definition and description attribute) | A L007-L009 present | B L007-L009 present | equivalent; obligation_3 (DrivePwrPort and ClutchPort definitions) | A L014-L016 present | B L014-L016 present | equivalent; obligation_4 (EngineToTransmissionInterface with p1: DrivePwrPort and p2: ClutchPort) | A L021-L024 present | B L021-L024 present | equivalent; obligation_5 (Engine component and drivePwrPort) | A L029-L031 present | B L029-L031 present | equivalent; obligation_6 (Transmission component with mating reversed DrivePwrPort) | A L033-L036 present | B L033-L036 present | equivalent; obligation_7 (Drivetrain assembly and component usages) | A L041-L043 present | B L041-L043 present | equivalent; obligation_8 (named interface connector, typing, and connection) | A L045-L046 present | B L045-L046 present | equivalent; obligation_9 (InterfaceCompatibilityIssue metadata annotation attached to the connector) | A L048-L050 present | B L049-L057 present | equivalent; obligation_10 (descriptive compatibility mismatch recording the DrivePwrPort versus ClutchPort discrepancy) | A L049-L050 present | B L050-L056 present | equivalent; obligation_11 (top-level drivetrain instance) | A L054 present | B L060 present | equivalent. A uses direct feature redefinition syntax ':>> description' while B explicitly prefixes the redefinition with 'attribute'; B also expresses the description through string concatenation. These are semantically equivalent encodings. No required elements or relations are missing or added. No constraints or behavioral obligations are specified.",
+  "uncertainty": ""
+}

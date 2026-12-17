@@ -1,0 +1,76 @@
+{
+  "id": "H3V2_016",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_016.txt",
+  "prompt_sha256": "87a32eb92a23ab65152eb422526a6af49dd376ed47f20fa6627640935f6579b1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "literal_asterisk_count": 0,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L008-L032",
+      "b_lines": "L008-L027",
+      "note": "A attempts a typed multicausation connection followed by a generic connection, but its multicausation usage is syntactically invalid and neither relationship establishes formal causation semantics. B establishes pairwise structural connections without formal causal semantics. Neither candidate formally realizes the complete failure causality chain."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L023-L025",
+      "b_lines": "L017-L019",
+      "note": "Both candidates declare an internally owned battery part and a referential patient usage within MedicalDevice, satisfying the assembly and external-reference requirements."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L014-L017",
+      "b_lines": "L008-L011",
+      "note": "A explicitly declares both required battery failures using event occurrence usages. B declares generic occurrence usages whose types do not formally establish event occurrence semantics. Event-oriented naming alone is insufficient."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L019-L027",
+      "b_lines": "L013-L021",
+      "note": "A explicitly declares therapyDelayed and deviceFailure as event occurrence usages in their required owning contexts. B preserves their names, types and ownership but declares only generic occurrence usages."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L029-L031",
+      "b_lines": "L023-L026",
+      "note": "A attempts two connections, but its first connection has invalid syntax and its second lacks formal causation semantics. B declares three generic binary connections rather than two causal connections."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L008-L012, L029",
+      "b_lines": "L023-L024",
+      "note": "A defines a ternary connection with two cause-named ends and one effect-named end. However, L029 does not use legal n-ary connection usage syntax or valid placement of the connection type. Furthermore, the custom connection definition does not formally establish joint causation semantics. B uses two independent binary connections, which do not express joint causation."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L031-L031",
+      "b_lines": "L026-L026",
+      "note": "Both candidates connect deviceFailure to patient.therapyDelayed using a generic connection. Neither supplies a causation-specific relationship type or another formal encoding establishing the required causal semantics."
+    }
+  ],
+  "elements": "A",
+  "relations": "mixed",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "A is superior in explicit event occurrence modeling at L015-L016, L020 and L027, compared with B's generic occurrences at L009-L010, L014 and L021. Relations are mixed: A introduces a formally declared ternary connection definition at L008-L012, preserving the intended three-role structure, but fails to instantiate it legally at L029. B provides structurally well-formed binary connections at L023-L024 but loses the joint relationship structure. A L031 and B L026 are equivalent generic connections without formal causation semantics. Neither candidate supplies the required complete causal chain. A is preferred in behavior solely for its explicit event occurrence representation, not for executable fault propagation. No independent constraint obligation applies. Primary obligation coverage: A 3/7; B 1/7. Exact local text inspection confirms zero literal asterisks across both candidate code blocks; neither contains a wildcard import.",
+  "uncertainty": ""
+}

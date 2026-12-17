@@ -1,0 +1,542 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_009 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_009",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_009):
+----------------------------------------------------------------------------------------
+This product-line variability specification organizes a vehicle family across a base design architecture, a superset variability model, and a concrete product configuration. In the base design, a vehicle comprises one engine, one transmission, and an optional sunroof. Each engine provides an automotive interface port and two or more cylinders with diameter attributes, supporting four-cylinder and six-cylinder engine variants alongside manual and automatic transmissions. Behaviorally, the vehicle performs power provision operations through torque generation and torque amplification actions.
+
+The superset model introduces compatibility constraints across structural and behavioral variation points. A four-cylinder engine pairs exclusively with a manual transmission and corresponding torque actions, whereas a six-cylinder engine pairs exclusively with an automatic transmission, matching actions, and coupled port-to-diameter choices. The concrete four-cylinder vehicle configuration resolves all variation points by selecting the four-cylinder engine, manual transmission, omitted sunroof, and matching torque actions.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleProductLine {
+L002 
+L003     private import ScalarValues::*;
+L004     private import ISQ::*;
+L005     private import SI::*;
+L006 
+L007     // =================================================================
+L008     //  BASE DESIGN ARCHITECTURE
+L009     // =================================================================
+L010     package BaseDesign {
+L011 
+L012         // ----- Items conveyed across the automotive interface -----
+L013         item def Torque {
+L014             attribute magnitude : Real;
+L015         }
+L016 
+L017         // ----- Ports -----
+L018         port def AutomotiveInterface {
+L019             out item torque : Torque;
+L020         }
+L021 
+L022         port def FourCylinderAutomotiveInterface :> AutomotiveInterface;
+L023         port def SixCylinderAutomotiveInterface :> AutomotiveInterface;
+L024 
+L025         interface def EngineTransmissionLink {
+L026             end engineEnd : AutomotiveInterface;
+L027             end transmissionEnd : ~AutomotiveInterface;
+L028         }
+L029 
+L030         // ----- Structure -----
+L031         part def Cylinder {
+L032             attribute diameter : LengthValue;
+L033         }
+L034 
+L035         part def Engine {
+L036             port automotivePort : AutomotiveInterface;
+L037             part cylinder : Cylinder[2..*];   // two or more cylinders
+L038         }
+L039 
+L040         // four-cylinder engine variant
+L041         part def FourCylinderEngine :> Engine {
+L042             :>> port automotivePort : FourCylinderAutomotiveInterface;
+L043             :>> part cylinder : Cylinder[4] {
+L044                 :>> attribute diameter : LengthValue = 80 [mm];
+L045             }
+L046         }
+L047 
+L048         // six-cylinder engine variant
+L049         part def SixCylinderEngine :> Engine {
+L050             :>> port automotivePort : SixCylinderAutomotiveInterface;
+L051             :>> part cylinder : Cylinder[6] {
+L052                 :>> attribute diameter : LengthValue = 90 [mm];
+L053             }
+L054         }
+L055 
+L056         part def Transmission {
+L057             port automotivePort : ~AutomotiveInterface;
+L058         }
+L059 
+L060         // transmission variants
+L061         part def ManualTransmission :> Transmission;
+L062         part def AutomaticTransmission :> Transmission;
+L063 
+L064         part def Sunroof;
+L065 
+L066         // ----- Behavior -----
+L067         action def TorqueGeneration {
+L068             out torque : Torque;
+L069         }
+L070 
+L071         action def TorqueAmplification {
+L072             in inputTorque : Torque;
+L073             out amplifiedTorque : Torque;
+L074         }
+L075 
+L076         // power provision operations performed through
+L077         // torque generation and torque amplification actions
+L078         action def PowerProvision {
+L079             first action torqueGeneration : TorqueGeneration;
+L080             then action torqueAmplification : TorqueAmplification;
+L081             flow from torqueGeneration.torque to torqueAmplification.inputTorque;
+L082         }
+L083 
+L084         // torque action variants
+L085         action def FourCylinderTorqueGeneration :> TorqueGeneration;
+L086         action def FourCylinderTorqueAmplification :> TorqueAmplification;
+L087         action def SixCylinderTorqueGeneration :> TorqueGeneration;
+L088         action def SixCylinderTorqueAmplification :> TorqueAmplification;
+L089 
+L090         // ----- Vehicle -----
+L091         part def Vehicle {
+L092             part engine : Engine[1];
+L093             part transmission : Transmission[1];
+L094             part sunroof : Sunroof[0..1];   // optional sunroof
+L095             interface engineToTransmission : EngineTransmissionLink
+L096                 connect engine.automotivePort to transmission.automotivePort;
+L097             perform action powerProvision : PowerProvision;
+L098         }
+L099     }
+L100 
+L101     // =================================================================
+L102     //  SUPERSET VARIABILITY MODEL
+L103     // =================================================================
+L104     package SupersetModel {
+L105 
+L106         private import BaseDesign::*;
+L107 
+L108         // ----- coupled behavioral variation points -----
+L109         action def FourCylinderPowerProvision :> PowerProvision {
+L110             :>> action torqueGeneration : FourCylinderTorqueGeneration;
+L111             :>> action torqueAmplification : FourCylinderTorqueAmplification;
+L112         }
+L113 
+L114         action def SixCylinderPowerProvision :> PowerProvision {
+L115             :>> action torqueGeneration : SixCylinderTorqueGeneration;
+L116             :>> action torqueAmplification : SixCylinderTorqueAmplification;
+L117         }
+L118 
+L119         part def SupersetVehicle :> Vehicle {
+L120 
+L121             // ----- structural variation points -----
+L122             attribute hasFourCylinderEngine : Boolean;
+L123             attribute hasSixCylinderEngine : Boolean;
+L124             attribute hasManualTransmission : Boolean;
+L125             attribute hasAutomaticTransmission : Boolean;
+L126             attribute hasSunroof : Boolean;
+L127 
+L128             // ----- behavioral variation points -----
+L129             attribute hasFourCylinderTorqueActions : Boolean;
+L130             attribute hasSixCylinderTorqueActions : Boolean;
+L131 
+L132             // ----- port-to-diameter variation points -----
+L133             attribute hasFourCylinderPort : Boolean;
+L134             attribute hasSixCylinderPort : Boolean;
+L135             attribute hasStandardBoreDiameter : Boolean;
+L136             attribute hasLargeBoreDiameter : Boolean;
+L137 
+L138             // exactly one selection per variation point
+L139             constraint engineVariantChoice {
+L140                 (hasFourCylinderEngine or hasSixCylinderEngine)
+L141                 and not (hasFourCylinderEngine and hasSixCylinderEngine)
+L142             }
+L143 
+L144             constraint transmissionVariantChoice {
+L145                 (hasManualTransmission or hasAutomaticTransmission)
+L146                 and not (hasManualTransmission and hasAutomaticTransmission)
+L147             }
+L148 
+L149             constraint torqueActionSetChoice {
+L150                 (hasFourCylinderTorqueActions or hasSixCylinderTorqueActions)
+L151                 and not (hasFourCylinderTorqueActions and hasSixCylinderTorqueActions)
+L152             }
+L153 
+L154             // a four-cylinder engine pairs exclusively with a manual
+L155             // transmission and the corresponding torque actions
+L156             constraint fourCylinderManualPairing {
+L157                 hasFourCylinderEngine implies hasManualTransmission
+L158             }
+L159 
+L160             constraint manualTransmissionImpliesFourCylinder {
+L161                 hasManualTransmission implies hasFourCylinderEngine
+L162             }
+L163 
+L164             constraint fourCylinderTorqueActionPairing {
+L165                 hasFourCylinderEngine implies hasFourCylinderTorqueActions
+L166             }
+L167 
+L168             constraint fourCylinderTorqueActionsImplyFourCylinderEngine {
+L169                 hasFourCylinderTorqueActions implies hasFourCylinderEngine
+L170             }
+L171 
+L172             constraint fourCylinderPortDiameterPairing {
+L173                 hasFourCylinderEngine implies
+L174                     hasFourCylinderPort and hasStandardBoreDiameter
+L175             }
+L176 
+L177             // a six-cylinder engine pairs exclusively with an automatic
+L178             // transmission, matching actions, and coupled port-to-diameter choices
+L179             constraint sixCylinderAutomaticPairing {
+L180                 hasSixCylinderEngine implies hasAutomaticTransmission
+L181             }
+L182 
+L183             constraint automaticTransmissionImpliesSixCylinder {
+L184                 hasAutomaticTransmission implies hasSixCylinderEngine
+L185             }
+L186 
+L187             constraint sixCylinderTorqueActionPairing {
+L188                 hasSixCylinderEngine implies hasSixCylinderTorqueActions
+L189             }
+L190 
+L191             constraint sixCylinderTorqueActionsImplySixCylinderEngine {
+L192                 hasSixCylinderTorqueActions implies hasSixCylinderEngine
+L193             }
+L194 
+L195             constraint sixCylinderPortDiameterCoupling {
+L196                 hasSixCylinderEngine implies
+L197                     hasSixCylinderPort and hasLargeBoreDiameter
+L198             }
+L199 
+L200             constraint portToDiameterCoupling {
+L201                 (hasFourCylinderPort implies hasStandardBoreDiameter)
+L202                 and (hasStandardBoreDiameter implies hasFourCylinderPort)
+L203                 and (hasSixCylinderPort implies hasLargeBoreDiameter)
+L204                 and (hasLargeBoreDiameter implies hasSixCylinderPort)
+L205             }
+L206         }
+L207     }
+L208 
+L209     // =================================================================
+L210     //  CONCRETE PRODUCT CONFIGURATION
+L211     // =================================================================
+L212     package ConcreteConfiguration {
+L213 
+L214         private import BaseDesign::*;
+L215         private import SupersetModel::*;
+L216 
+L217         // concrete four-cylinder vehicle configuration resolving
+L218         // all variation points of the superset model
+L219         part def FourCylinderVehicleConfiguration :> SupersetVehicle {
+L220 
+L221             // resolve the structural variation points
+L222             :>> part engine : FourCylinderEngine[1];
+L223             :>> part transmission : ManualTransmission[1];
+L224             :>> part sunroof : Sunroof[0];   // sunroof omitted
+L225 
+L226             // resolve the behavioral variation points:
+L227             // matching four-cylinder torque actions
+L228             :>> perform action powerProvision : FourCylinderPowerProvision;
+L229 
+L230             // resolved variation point selections
+L231             :>> attribute hasFourCylinderEngine : Boolean = true;
+L232             :>> attribute hasSixCylinderEngine : Boolean = false;
+L233             :>> attribute hasManualTransmission : Boolean = true;
+L234             :>> attribute hasAutomaticTransmission : Boolean = false;
+L235             :>> attribute hasSunroof : Boolean = false;
+L236             :>> attribute hasFourCylinderTorqueActions : Boolean = true;
+L237             :>> attribute hasSixCylinderTorqueActions : Boolean = false;
+L238             :>> attribute hasFourCylinderPort : Boolean = true;
+L239             :>> attribute hasSixCylinderPort : Boolean = false;
+L240             :>> attribute hasStandardBoreDiameter : Boolean = true;
+L241             :>> attribute hasLargeBoreDiameter : Boolean = false;
+L242         }
+L243 
+L244         // concrete product individual of the four-cylinder configuration
+L245         part fourCylinderVehicle : FourCylinderVehicleConfiguration;
+L246     }
+L247 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleProductLine {
+L002 
+L003     private import ScalarValues::*;
+L004     private import ISQ::*;
+L005     private import SI::*;
+L006 
+L007     // =================================================================
+L008     //  BASE DESIGN ARCHITECTURE
+L009     // =================================================================
+L010     package BaseDesign {
+L011 
+L012         // ----- Items conveyed across the automotive interface -----
+L013         item def Torque {
+L014             attribute magnitude : Real;
+L015         }
+L016 
+L017         // ----- Ports -----
+L018         port def AutomotiveInterface {
+L019             out item torque : Torque;
+L020         }
+L021 
+L022         port def FourCylinderAutomotiveInterface :> AutomotiveInterface;
+L023         port def SixCylinderAutomotiveInterface :> AutomotiveInterface;
+L024 
+L025         interface def EngineTransmissionLink {
+L026             end engineEnd : AutomotiveInterface;
+L027             end transmissionEnd : ~AutomotiveInterface;
+L028         }
+L029 
+L030         // ----- Structure -----
+L031         part def Cylinder {
+L032             attribute diameter : LengthValue;
+L033         }
+L034 
+L035         part def Engine {
+L036             port automotivePort : AutomotiveInterface;
+L037             part cylinder : Cylinder[2..*];   // two or more cylinders
+L038         }
+L039 
+L040         // four-cylinder engine variant
+L041         part def FourCylinderEngine :> Engine {
+L042             port automotivePort : FourCylinderAutomotiveInterface;
+L043             part cylinder : Cylinder[4] {
+L044                 attribute diameter : LengthValue = 80 [mm];
+L045             }
+L046         }
+L047 
+L048         // six-cylinder engine variant
+L049         part def SixCylinderEngine :> Engine {
+L050             port automotivePort : SixCylinderAutomotiveInterface;
+L051             part cylinder : Cylinder[6] {
+L052                 attribute diameter : LengthValue = 90 [mm];
+L053             }
+L054         }
+L055 
+L056         part def Transmission {
+L057             port automotivePort : ~AutomotiveInterface;
+L058         }
+L059 
+L060         // transmission variants
+L061         part def ManualTransmission :> Transmission;
+L062         part def AutomaticTransmission :> Transmission;
+L063 
+L064         part def Sunroof;
+L065 
+L066         // ----- Behavior -----
+L067         action def TorqueGeneration {
+L068             out torque : Torque;
+L069         }
+L070 
+L071         action def TorqueAmplification {
+L072             in inputTorque : Torque;
+L073             out amplifiedTorque : Torque;
+L074         }
+L075 
+L076         // power provision operations performed through
+L077         // torque generation and torque amplification actions
+L078         action def PowerProvision {
+L079             action torqueGeneration : TorqueGeneration;
+L080             action torqueAmplification : TorqueAmplification;
+L081             flow from torqueGeneration.torque to torqueAmplification.inputTorque;
+L082         }
+L083 
+L084         // torque action variants
+L085         action def FourCylinderTorqueGeneration :> TorqueGeneration;
+L086         action def FourCylinderTorqueAmplification :> TorqueAmplification;
+L087         action def SixCylinderTorqueGeneration :> TorqueGeneration;
+L088         action def SixCylinderTorqueAmplification :> TorqueAmplification;
+L089 
+L090         // ----- Vehicle -----
+L091         part def Vehicle {
+L092             part engine : Engine[1];
+L093             part transmission : Transmission[1];
+L094             part sunroof : Sunroof[0..1];   // optional sunroof
+L095             interface engineToTransmission : EngineTransmissionLink
+L096                 connect engine.automotivePort to transmission.automotivePort;
+L097             perform action powerProvision : PowerProvision;
+L098         }
+L099     }
+L100 
+L101     // =================================================================
+L102     //  SUPERSET VARIABILITY MODEL
+L103     // =================================================================
+L104     package SupersetModel {
+L105 
+L106         private import BaseDesign::*;
+L107 
+L108         // ----- coupled behavioral variation points -----
+L109         action def FourCylinderPowerProvision :> PowerProvision {
+L110             action torqueGeneration : FourCylinderTorqueGeneration;
+L111             action torqueAmplification : FourCylinderTorqueAmplification;
+L112         }
+L113 
+L114         action def SixCylinderPowerProvision :> PowerProvision {
+L115             action torqueGeneration : SixCylinderTorqueGeneration;
+L116             action torqueAmplification : SixCylinderTorqueAmplification;
+L117         }
+L118 
+L119         part def SupersetVehicle :> Vehicle {
+L120 
+L121             // ----- structural variation points -----
+L122             attribute hasFourCylinderEngine : Boolean;
+L123             attribute hasSixCylinderEngine : Boolean;
+L124             attribute hasManualTransmission : Boolean;
+L125             attribute hasAutomaticTransmission : Boolean;
+L126             attribute hasSunroof : Boolean;
+L127 
+L128             // ----- behavioral variation points -----
+L129             attribute hasFourCylinderTorqueActions : Boolean;
+L130             attribute hasSixCylinderTorqueActions : Boolean;
+L131 
+L132             // ----- port-to-diameter variation points -----
+L133             attribute hasFourCylinderPort : Boolean;
+L134             attribute hasSixCylinderPort : Boolean;
+L135             attribute hasStandardBoreDiameter : Boolean;
+L136             attribute hasLargeBoreDiameter : Boolean;
+L137 
+L138             // exactly one selection per variation point
+L139             constraint engineVariantChoice {
+L140                 (hasFourCylinderEngine or hasSixCylinderEngine)
+L141                 and not (hasFourCylinderEngine and hasSixCylinderEngine)
+L142             }
+L143 
+L144             constraint transmissionVariantChoice {
+L145                 (hasManualTransmission or hasAutomaticTransmission)
+L146                 and not (hasManualTransmission and hasAutomaticTransmission)
+L147             }
+L148 
+L149             constraint torqueActionSetChoice {
+L150                 (hasFourCylinderTorqueActions or hasSixCylinderTorqueActions)
+L151                 and not (hasFourCylinderTorqueActions and hasSixCylinderTorqueActions)
+L152             }
+L153 
+L154             // a four-cylinder engine pairs exclusively with a manual
+L155             // transmission and the corresponding torque actions
+L156             constraint fourCylinderManualPairing {
+L157                 hasFourCylinderEngine implies hasManualTransmission
+L158             }
+L159 
+L160             constraint manualTransmissionImpliesFourCylinder {
+L161                 hasManualTransmission implies hasFourCylinderEngine
+L162             }
+L163 
+L164             constraint fourCylinderTorqueActionPairing {
+L165                 hasFourCylinderEngine implies hasFourCylinderTorqueActions
+L166             }
+L167 
+L168             constraint fourCylinderTorqueActionsImplyFourCylinderEngine {
+L169                 hasFourCylinderTorqueActions implies hasFourCylinderEngine
+L170             }
+L171 
+L172             constraint fourCylinderPortDiameterPairing {
+L173                 hasFourCylinderEngine implies
+L174                     hasFourCylinderPort and hasStandardBoreDiameter
+L175             }
+L176 
+L177             // a six-cylinder engine pairs exclusively with an automatic
+L178             // transmission, matching actions, and coupled port-to-diameter choices
+L179             constraint sixCylinderAutomaticPairing {
+L180                 hasSixCylinderEngine implies hasAutomaticTransmission
+L181             }
+L182 
+L183             constraint automaticTransmissionImpliesSixCylinder {
+L184                 hasAutomaticTransmission implies hasSixCylinderEngine
+L185             }
+L186 
+L187             constraint sixCylinderTorqueActionPairing {
+L188                 hasSixCylinderEngine implies hasSixCylinderTorqueActions
+L189             }
+L190 
+L191             constraint sixCylinderTorqueActionsImplySixCylinderEngine {
+L192                 hasSixCylinderTorqueActions implies hasSixCylinderEngine
+L193             }
+L194 
+L195             constraint sixCylinderPortDiameterCoupling {
+L196                 hasSixCylinderEngine implies
+L197                     hasSixCylinderPort and hasLargeBoreDiameter
+L198             }
+L199 
+L200             constraint portToDiameterCoupling {
+L201                 (hasFourCylinderPort implies hasStandardBoreDiameter)
+L202                 and (hasStandardBoreDiameter implies hasFourCylinderPort)
+L203                 and (hasSixCylinderPort implies hasLargeBoreDiameter)
+L204                 and (hasLargeBoreDiameter implies hasSixCylinderPort)
+L205             }
+L206         }
+L207     }
+L208 
+L209     // =================================================================
+L210     //  CONCRETE PRODUCT CONFIGURATION
+L211     // =================================================================
+L212     package ConcreteConfiguration {
+L213 
+L214         private import BaseDesign::*;
+L215         private import SupersetModel::*;
+L216 
+L217         // concrete four-cylinder vehicle configuration resolving
+L218         // all variation points of the superset model
+L219         part def FourCylinderVehicleConfiguration :> SupersetVehicle {
+L220 
+L221             // resolve the structural variation points
+L222             part engine : FourCylinderEngine[1];
+L223             part transmission : ManualTransmission[1];
+L224             part sunroof : Sunroof[0];   // sunroof omitted
+L225 
+L226             // resolve the behavioral variation points:
+L227             // matching four-cylinder torque actions
+L228             perform action powerProvision : FourCylinderPowerProvision;
+L229 
+L230             // resolved variation point selections
+L231             attribute hasFourCylinderEngine : Boolean = true;
+L232             attribute hasSixCylinderEngine : Boolean = false;
+L233             attribute hasManualTransmission : Boolean = true;
+L234             attribute hasAutomaticTransmission : Boolean = false;
+L235             attribute hasSunroof : Boolean = false;
+L236             attribute hasFourCylinderTorqueActions : Boolean = true;
+L237             attribute hasSixCylinderTorqueActions : Boolean = false;
+L238             attribute hasFourCylinderPort : Boolean = true;
+L239             attribute hasSixCylinderPort : Boolean = false;
+L240             attribute hasStandardBoreDiameter : Boolean = true;
+L241             attribute hasLargeBoreDiameter : Boolean = false;
+L242         }
+L243 
+L244         // concrete product individual of the four-cylinder configuration
+L245         part fourCylinderVehicle : FourCylinderVehicleConfiguration;
+L246     }
+L247 }
+~~~

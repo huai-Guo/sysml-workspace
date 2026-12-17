@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_013",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_013.txt",
+  "prompt_sha256": "e77f937ab8234a2caeb85739075be8952e6e0e9fb4c2362dc71a921339a7a4e1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "literal_asterisk_count": 8,
+    "candidate_a_asterisk_count": 4,
+    "candidate_b_asterisk_count": 4,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L006-L007, L017-L020, L028-L058",
+      "b_lines": "L006-L007, L017-L020, L028-L058",
+      "note": "Both candidates provide temporal structure and second-valued quantity literals. However, Duration specializes dimensionless Real rather than a duration quantity type. Importing SI and using second-valued literals does not establish elapseTime as a dimensionally valid duration."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L009-L011",
+      "b_lines": "L009-L011",
+      "note": "Both formally define item PwrCmd containing an Integer attribute pwrLevel."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L013-L026",
+      "b_lines": "L013-L026",
+      "note": "Both declare the requested attributes and a port exposing an output item named pwrCmd of type PwrCmd. A explicitly asserts currentTime == startTime + elapseTime. B declares the same constraint without asserting it, so its satisfaction is not enforced. A's coverage recognizes the port-based output declaration; neither candidate binds that output to the separate part-owned pwrCmd."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L028-L039",
+      "b_lines": "L028-L039",
+      "note": "Both explicitly assert the requested snapshot conditions and power levels. However, their elapsed-time comparisons involve second-valued quantities against an attribute typed by a dimensionless Real specialization. The constrained part-owned pwrCmd is also not formally connected to the port output."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L041-L057",
+      "b_lines": "L041-L057",
+      "note": "Both declare transportPeriod, assert its requested boundary values, and specify the intended power-level equation. However, dividing dimensionless elapseTime by a one-second quantity does not yield the required dimensionless elapsed-time magnitude. Additionally, Integer pwrLevel cannot represent arbitrary intermediate fractional results if elapsed time varies continuously. Neither candidate establishes the necessary dimensional or output-feature correspondence."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "The sole textual difference is L024: A declares 'assert constraint currentTimeEquation', whereas B declares 'constraint currentTimeEquation'. A therefore requires satisfaction of the clock equation at L025; B does not. All element declarations, output interfaces, temporal structures, snapshot assertions, and transportPeriod assertions are otherwise identical. Both share the dimensionless Duration modeling defect at L007 and the absence of a binding between the port output at L014 and the part-owned item at L021. A is strictly preferable in constraint enforcement, with no corresponding loss in the other evaluated dimensions.",
+  "uncertainty": ""
+}

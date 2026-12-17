@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_013",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_013.txt",
+  "prompt_sha256": "fe26e0d399e9428f49c6d0b0db5dfbb59899d3a8d1adbad5859953e1010ce237",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L016     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Package MassConstraintExample and standard mass quantity imports: A L001,L016-L019 present | B L001,L016-L019 present | equivalent; Engine and Transmission component types with mass attribute m: A L025-L033 | B L025-L033 | equivalent; Vehicle1 aggregates eng and trans and derives m from eng.m + trans.m: A L103-L107 | B L064-L068 | equivalent; Vehicle2 aggregates both components and asserts inline equality: A L113-L120 | B L074-L081 | equivalent; Vehicle3 defines and asserts MassConstraint3 with totalMass=m and partMasses=(eng.m,trans.m): A L039-L044,L126-L134 | B L039-L044,L087-L095 | equivalent; Vehicle4 defines MassConstraint4 and binds reusable constraint instance mc to m and both component masses: A L046-L051,L140-L153 | B L046-L051,L101-L114 | equivalent; both additionally assert mcAssertion using the bound instance inputs: A L150-L153 | B L111-L114 | equivalent; Vehicle5 derives m from the component sum and asserts MassLimit: A L160-L170 | B L121-L131 | equivalent; maximum threshold of 2500 kg: A L053-L058,L125,L166-L169,L179-L180 | B L053-L058,L125,L361-L364 | equivalent. Specifically, A gives MassLimit.massLimit a default of 2500 kg at L056 and explicitly redefines Vehicle5.maxMass to 2500 kg in its instantiation at L180. B leaves MassLimit.massLimit without a default at L056 but initializes Vehicle5.maxMass to 2500 kg at L125, which is supplied through the binding at L363. Both therefore enforce the same threshold in Vehicle5. Five alternative architecture instantiations with component masses: A L137-L187 | B L137-L187 | equivalent. No missing or added requirement-relevant elements, relations, constraints, or behavior.",
+  "uncertainty": ""
+}

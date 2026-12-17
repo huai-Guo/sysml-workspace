@@ -1,0 +1,77 @@
+{
+  "id": "H3V2_004",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_004.txt",
+  "prompt_sha256": "b98a6d246793ade9887ece103ceff3c5ea257ba0d8eb8033565c59566d740812",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_004.txt (same A/B orientation as ChatGPT H3V2_004); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 166,
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L045-L053, L128-L362, L413-L485, L655",
+      "b_lines": "L045-L053, L128-L362, L413-L485, L655",
+      "note": "Both A and B formally define LawnMower assembly (L413-L485, L655), Engine and its subcomponents (L162-L284), physical attributes across parts (L128-L314), ForceOutputPort/ForceInputPort (L045-L053), and CutGrass operation (L320-L362, L483)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L128-L150, L223-L225, L290-L314, L418-L427",
+      "b_lines": "L128-L150, L223-L225, L290-L314, L418-L427",
+      "note": "Both A and B specify Engine mass=190 (L225, L418), Blade diameter=24 and mass=5 (L290-L294, L419), blue Deck mass=50 (L296-L298, L420), Handle (L310-L314, L421), and four Wheels (L423-L427) with Rim diameter=5, width=2, mass=4 (L128-L132) and standardTread Tire mass=5 (L134-L137)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L070-L093, L152-L156, L429-L466",
+      "b_lines": "L070-L093, L152-L156, L429-L466",
+      "note": "Both A and B formally connect engine to deck (L438-L439), engine to blade (L441-L442), deck to handle (L444-L445), and four pins (L429-L433) each linking a wheel to the deck via WheelToPinMount and PinToDeckMount (L448-L466)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L320-L362, L483",
+      "b_lines": "L320-L362, L483",
+      "note": "Both A and B define StartEngine, PushMower, and ShutoffMower (L320-L336), sequence them in CutGrass via first start; then startEngine; then pushMower; then shutoffMower; then done; (L349-L353), and perform cutGrass in LawnMower (L483)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L162-L238, L281-L283",
+      "b_lines": "L162-L238, L281-L283",
+      "note": "Both A and B define iron Engine (L224, L281) with minimum operating temperature 0 C / 273.15 K (L228-L229, L282-L283) containing 1-diameter 3-mass Piston (L162-L167, L233), ConnectingRod (L190-L199, L234), 5-mass Crankshaft (L201-L205, L235), 2-mass CrankshaftBearing (L207-L211, L236), and 6-mass EngineBlock (L213-L217, L237)."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L045-L053, L063-L068, L245-L265, L611-L622",
+      "b_lines": "L045-L053, L063-L068, L245-L278, L611-L622",
+      "note": "Both A and B connect mating ForceOutputPort to ForceInputPort via five directional ForceTransferInterface usages (L245-L258) and five matching flows (L261-L265) in a closed loop piston->connectingRod->crankshaft->crankshaftBearing->engineBlock->piston; B additionally asserts forceLoopClosed inside Engine (L267)."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L169-L199, L578-L609",
+      "b_lines": "L169-L199, L578-L609",
+      "note": "Both A and B define abstract Bolt with length==2 (L169-L176), SteelBolt (length 2, mass 2.5, steel; L178-L182), AluminumBolt (length 2, mass 2.0, aluminum; L184-L188), and variation part bolt inside ConnectingRod offering both variants (L195-L198)."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "equal",
+  "evidence": "Candidates A and B are identical across all 682 lines except for two constraint assertions: B uses assert constraint forceLoopClosed : ClosedForceLoop in Engine (L267) and assert constraint assemblyMass in LawnMower (L472), whereas A declares both as unasserted constraint usages (L267, L472). Under OMG SysML v2.0 semantics, an unasserted ConstraintUsage does not require instances of the owning definition to satisfy the expression, whereas AssertConstraintUsage formally enforces both invariants without introducing any contradiction. All elements, relations, and behavioral specifications are identical.",
+  "uncertainty": ""
+}

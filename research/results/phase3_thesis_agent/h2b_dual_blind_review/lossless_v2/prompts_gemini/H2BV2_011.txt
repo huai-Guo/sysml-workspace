@@ -1,0 +1,250 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_011 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_011",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_011):
+----------------------------------------------------------------------------------------
+The ConnectionTest model captures structural linkages, bindings, ordering constraints, and message flows across multi-level components. A nested assembly p contains x and x1, while component P links p, p1.x, and p1.x1 to subcomponent y, binds subcomponents a and b directly and via named connectors ab and ab1, and enforces temporal sequencing from a to b using successions s and s1.
+
+An abstract three-ended connector C defines ends end1, end2, and end3 with an internal part p. It supports a four-way bus connection across parts d1 through d4, explicit three-end mappings to d1, d2, and d3, and a two-end connector embedding q. Additionally, an abstract flow F supports a self-directed message transfer on p, while typed connector AB links exactly one metadata-annotated component A (tagged with M) to component B.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ConnectionTest {
+L002     private import ScalarValues::*;
+L003 
+L004     item def Message;
+L005     metadata def M;
+L006 
+L007     part def X;
+L008     part def Y;
+L009 
+L010     @M
+L011     part def A;
+L012 
+L013     part def B;
+L014     part def D;
+L015     part def Q;
+L016 
+L017     part def Assembly {
+L018         part x : X;
+L019         part x1 : X;
+L020     }
+L021 
+L022     connection def FourWayBus {
+L023         end e1 : D;
+L024         end e2 : D;
+L025         end e3 : D;
+L026         end e4 : D;
+L027     }
+L028 
+L029     abstract connection def C {
+L030         end end1 : D;
+L031         end end2 : D;
+L032         end end3 : D;
+L033         part p : D;
+L034     }
+L035 
+L036     connection def CImpl :> C {
+L037         end :>> end1 : D;
+L038         end :>> end2 : D;
+L039         end :>> end3 : D;
+L040     }
+L041 
+L042     connection def TwoEndWithQ {
+L043         end e1 : D;
+L044         end e2 : D;
+L045         part q : Q;
+L046     }
+L047 
+L048     connection def AB {
+L049         end source : A[1];
+L050         end target : B[1];
+L051     }
+L052 
+L053     abstract flow def F {
+L054         end source : Assembly;
+L055         end target : Assembly;
+L056         item message : Message;
+L057     }
+L058 
+L059     flow def FImpl :> F {
+L060         end :>> source : Assembly;
+L061         end :>> target : Assembly;
+L062     }
+L063 
+L064     part def P {
+L065         part p : Assembly;
+L066         part p1 : Assembly;
+L067         part y : Y;
+L068         part a : A[1];
+L069         part b : B[1];
+L070 
+L071         connection linkPToY connect p to y;
+L072         connection linkP1XToY connect p1.x to y;
+L073         connection linkP1X1ToY connect p1.x1 to y;
+L074 
+L075         bind a = b;
+L076         connection ab : AB connect a to b;
+L077         connection ab1 : AB connect a to b;
+L078 
+L079         succession s first a then b;
+L080         succession s1 first a then b;
+L081 
+L082         flow selfDirectedMessage : FImpl from p to p;
+L083     }
+L084 
+L085     part def ConnectionContext {
+L086         part d1 : D;
+L087         part d2 : D;
+L088         part d3 : D;
+L089         part d4 : D;
+L090 
+L091         connection bus : FourWayBus {
+L092             end :>> e1 = d1;
+L093             end :>> e2 = d2;
+L094             end :>> e3 = d3;
+L095             end :>> e4 = d4;
+L096         }
+L097         connection explicitThreeEnd : CImpl {
+L098             end :>> end1 = d1;
+L099             end :>> end2 = d2;
+L100             end :>> end3 = d3;
+L101         }
+L102         connection twoEndEmbeddingQ : TwoEndWithQ connect d1 to d2;
+L103     }
+L104 
+L105     part connectionTest : ConnectionContext;
+L106     part pInstance : P;
+L107 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ConnectionTest {
+L002     private import ScalarValues::*;
+L003 
+L004     item def Message;
+L005     metadata def M;
+L006 
+L007     part def X;
+L008     part def Y;
+L009     part def A {
+L010         @M;
+L011     }
+L012     part def B;
+L013     part def D;
+L014     part def Q;
+L015 
+L016     part def Assembly {
+L017         part x : X;
+L018         part x1 : X;
+L019     }
+L020 
+L021     connection def FourWayBus {
+L022         end e1 : D;
+L023         end e2 : D;
+L024         end e3 : D;
+L025         end e4 : D;
+L026     }
+L027 
+L028     abstract connection def C {
+L029         end end1 : D;
+L030         end end2 : D;
+L031         end end3 : D;
+L032         part p : D;
+L033     }
+L034 
+L035     connection def TwoEndWithQ {
+L036         end e1 : D;
+L037         end e2 : D;
+L038         part q : Q;
+L039     }
+L040 
+L041     connection def AB {
+L042         end source : A[1];
+L043         end target : B[1];
+L044     }
+L045 
+L046     abstract flow def F {
+L047         end source : Assembly;
+L048         end target : Assembly;
+L049         payload message : Message;
+L050     }
+L051 
+L052     part def P {
+L053         part p : Assembly;
+L054         part p1 : Assembly;
+L055         part y : Y;
+L056         part a : A[1];
+L057         part b : B[1];
+L058 
+L059         connection linkPToY connect p to y;
+L060         connection linkP1XToY connect p1.x to y;
+L061         connection linkP1X1ToY connect p1.x1 to y;
+L062 
+L063         bind a = b;
+L064         connection ab : AB connect a to b;
+L065         connection ab1 : AB connect a to b;
+L066 
+L067         succession s first a then b;
+L068         succession s1 first a then b;
+L069 
+L070         flow selfDirectedMessage : F from p to p;
+L071     }
+L072 
+L073     part def ConnectionContext {
+L074         part d1 : D;
+L075         part d2 : D;
+L076         part d3 : D;
+L077         part d4 : D;
+L078 
+L079         connection bus : FourWayBus {
+L080             end :>> e1 = d1;
+L081             end :>> e2 = d2;
+L082             end :>> e3 = d3;
+L083             end :>> e4 = d4;
+L084         }
+L085         connection explicitThreeEnd : C {
+L086             end :>> end1 = d1;
+L087             end :>> end2 = d2;
+L088             end :>> end3 = d3;
+L089         }
+L090         connection twoEndEmbeddingQ : TwoEndWithQ connect d1 to d2;
+L091     }
+L092 
+L093     part connectionTest : ConnectionContext;
+L094     part pInstance : P;
+L095 }
+~~~

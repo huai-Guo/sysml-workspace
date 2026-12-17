@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_016",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_016.txt",
+  "prompt_sha256": "e962e14671e3b46b2ec856cfeecc2b80ca53c4e87c451de608d8f05de1fe74c3",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "O1 unique IO1 | A L003 correct | B L003 correct | equivalent; O2 unique IO2 containing individual io : IO1 | A L005-L007 correct | B L005-L007 correct | equivalent; O3 recursive individual item II1 containing ii : II1 | A L009-L011 correct | B L009-L011 correct | equivalent; O4 generic item I containing part i | A L013-L015 correct | B L013-L015 correct | equivalent; O5 individual II2 specializing I and refining i as individual II2 | A L017-L019 correct | B L017-L019 correct | equivalent; O6 recursive individual component IP1 containing p : IP1 | A L021-L023 correct | B L021-L023 correct | equivalent; O7 generic component P containing part p | A L025-L027 correct | B L025-L027 correct | equivalent; O8 individual IP2 specializing P and refining p as individual IP2 | A L029-L031 correct | B L029-L031 correct | equivalent; O9 recursive individual action AP1 containing a : AP1 | A L033-L035 correct | B L033-L035 correct | equivalent; O10 generic operation A specialized by individual action IA2 with individual sub-action a | A L037-L041 correct | B L037-L041 declares a : IA2 | A matches the required individual sub-action without imposing additional recursion; B adds an explicit self-typing relation and recursive sub-action not required by the written requirement. No constraint obligations are specified.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_015",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_015.txt",
+  "prompt_sha256": "dfc33b7f4e106dde2dcda28042fbc780a205cada2ece60fc15445b7da8524abb",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "IndividualTest package | A L001 present | B L001 present | equivalent; unique occurrence IO1 | A L003 present | B L003 present | equivalent; unique occurrence IO2 nesting individual io : IO1 | A L005-L007 present | B L005-L007 present | equivalent; unique item II1 recursively containing individual sub-item ii : II1 | A L009-L011 present | B L009-L011 present | equivalent; generic item I containing part i | A L013-L015 present | B L013-L015 present | equivalent; unique item II2 specializing I and refining i as individual II2 item | A L017-L019 present (omits explicit :>> redefinition) | B L017-L019 present (omits explicit :>> redefinition) | equivalent; unique component IP1 recursively embedding individual component p : IP1 | A L021-L023 present | B L021-L023 present | equivalent; generic component P containing part p | A L025-L027 present | B L025-L027 present | equivalent; unique component IP2 specializing P and refining p as individual IP2 | A L029-L031 present (omits explicit :>> redefinition) | B L029-L031 present (omits explicit :>> redefinition) | equivalent; unique action AP1 containing recursive individual action a : AP1 | A L033-L035 present | B L033-L035 present | equivalent; generic operation A specialized by unique action IA2 | A L037, L039 present | B L037, L039 present | equivalent; IA2 containing individual sub-action a (requirement specifies recursion for AP1 but omits typing/recursion for IA2::a) | A L040 adds unrequested recursive typing : IA2 (satisfies SysML v2 individualDefinition typing rule but over-specifies IA2::a as recursively typed by IA2) | B L040 declares untyped individual action a matching the requirement without adding recursive typing | added",
+  "uncertainty": ""
+}

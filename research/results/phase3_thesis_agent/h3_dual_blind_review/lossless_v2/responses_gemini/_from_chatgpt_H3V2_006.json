@@ -1,0 +1,69 @@
+{
+  "id": "H3V2_006",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_006.txt",
+  "prompt_sha256": "68609c787ae29e215961a1b901f32a24daea0fe0f67c98d597339593c506e0a8",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_006.txt (same A/B orientation as ChatGPT H3V2_006); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 56/56 input asterisks; only its rendered prose output lost paired '*' on copy-out (use the Code Block Copy button when available).",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 56,
+    "sample_asterisk_line": "L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. /"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L004, L069, L073",
+      "b_lines": "L001-L004, L069, L073",
+      "note": "Both define package HSUVRequirements and ground abstract and concrete requirement definitions in standard library Requirements::RequirementCheck."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L006-L023",
+      "b_lines": "L006-L023",
+      "note": "Both define 'UR1.1 Load' specializing FunctionalRequirement with composite sub-requirements passengers : Passengers, fuelCapacity : FuelCapacity, and cargo : Cargo."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L025-L035",
+      "b_lines": "L025-L035",
+      "note": "Both define 'UR1.2 EcoFriendliness' specializing PerformanceRequirement with composite sub-requirement emissions : 'URI1.2.1 Emissions', which specializes PerformanceRequirement and RegulatoryRequirement and formally requires meets2010KyotoAccordEmissionsStandards and isRegulatoryLimit."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L037-L067",
+      "b_lines": "L037-L067",
+      "note": "Both define 'UR1.3 Performance' specializing PerformanceRequirement with composite sub-requirements Acceleration, Braking, Range, Power, and 'UR1.3.1 FuelEconomy', which formally requires userFuelEconomy > thresholdFuelEconomy95Percent2004."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L069-L071",
+      "b_lines": "L069-L071",
+      "note": "Both define requirement def 'UR1.4 Ergonomics' specializing Requirements::RequirementCheck."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L073-L079",
+      "b_lines": "L073-L083",
+      "note": "In SysML v2.0, non-composite ref requirement usages alone (A L075-L078) do not populate requiredConstraints; only composite subrequirements or explicit require constraint memberships enforce satisfaction. B adds require load, require ecoFriendliness, require performance, and require ergonomics (B L076, L078, L080, L082), formally mandating all four referenced requirements."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are identical across L001-L074, covering OB_01-OB_05 equally. They differ only in HybridSUVSpec: A (L075-L078) declares four non-composite ref requirement usages without requiring them (leaving the mandate in doc text only at L074), whereas B (L075-L082) pairs each ref requirement with an explicit require statement (L076, L078, L080, L082) to add all four referenced requirements to HybridSUVSpec's requiredConstraints under OMG SysML v2.0 semantics. No :: wildcard imports appear in either candidate; all 56 literal '' characters occur intact in / ... */ doc comments.",
+  "uncertainty": ""
+}

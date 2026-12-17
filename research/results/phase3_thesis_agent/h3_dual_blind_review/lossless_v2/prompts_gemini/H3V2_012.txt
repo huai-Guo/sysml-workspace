@@ -1,0 +1,126 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_012 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: This temporal architecture defines occurrence and lifetime structures for tracking system entities across discrete snapshots and continuous timeslices.
+  - OB_02: A general occurrence type Occ contains an attribute a, a referenced occurrence occ1 of type Occ, an owned occurrence occ2 of type Occ, an item x, a part y, an individual snapshot s of type Ind, and a timeslice t.
+  - OB_03: An instance occ of Occ further includes an owned occurrence o1 and a referenced occurrence o2, both typed as Occ, alongside an item z.
+  - OB_04: To capture unique entity lifetimes, an individual occurrence type Ind encapsulates a snapshot s2 and a timeslice t2.
+  - OB_05: An individual instance ind conforms to both Ind and Occ, incorporating a snapshot s3, an individual timeslice t3 derived from ind itself, and an individual snapshot s4 of type Ind.
+  - OB_06: Finally, an untyped occurrence o1 nests a child occurrence o2.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_012",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 6 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_012):
+----------------------------------------------------------------------------------------
+This temporal architecture defines occurrence and lifetime structures for tracking system entities across discrete snapshots and continuous timeslices. A general occurrence type Occ contains an attribute a, a referenced occurrence occ1 of type Occ, an owned occurrence occ2 of type Occ, an item x, a part y, an individual snapshot s of type Ind, and a timeslice t. An instance occ of Occ further includes an owned occurrence o1 and a referenced occurrence o2, both typed as Occ, alongside an item z.
+
+To capture unique entity lifetimes, an individual occurrence type Ind encapsulates a snapshot s2 and a timeslice t2. An individual instance ind conforms to both Ind and Occ, incorporating a snapshot s3, an individual timeslice t3 derived from ind itself, and an individual snapshot s4 of type Ind. Finally, an untyped occurrence o1 nests a child occurrence o2.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 occurrence def Occ {
+L002     attribute a;
+L003     ref occurrence occ1 : Occ;
+L004     occurrence occ2 : Occ;
+L005     item x;
+L006     part y;
+L007     individual snapshot s : Ind;
+L008     timeslice t;
+L009 }
+L010 
+L011 individual occurrence def Ind {
+L012     snapshot s2;
+L013     timeslice t2;
+L014 }
+L015 
+L016 occurrence occ : Occ {
+L017     occurrence o1 : Occ;
+L018     ref occurrence o2 : Occ;
+L019     item z;
+L020 }
+L021 
+L022 individual occurrence ind : Ind, Occ {
+L023     snapshot s3;
+L024     individual timeslice t3 :> ind;
+L025     individual snapshot s4 : Ind;
+L026 }
+L027 
+L028 occurrence o1 {
+L029     occurrence o2;
+L030 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 occurrence def Occ {
+L002     attribute a;
+L003     ref occurrence occ1 : Occ;
+L004     occurrence occ2 : Occ;
+L005     item x;
+L006     part y;
+L007     individual occurrence s : Ind;
+L008     occurrence t;
+L009 }
+L010 
+L011 individual occurrence def Ind {
+L012     occurrence s2;
+L013     occurrence t2;
+L014 }
+L015 
+L016 occurrence occ : Occ {
+L017     occurrence o1 : Occ;
+L018     ref occurrence o2 : Occ;
+L019     item z;
+L020 }
+L021 
+L022 individual occurrence ind : Ind, Occ {
+L023     occurrence s3;
+L024     individual occurrence t3 :> ind;
+L025     individual occurrence s4 : Ind;
+L026 }
+L027 
+L028 occurrence o1 {
+L029     occurrence o2;
+L030 }
+~~~

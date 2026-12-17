@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_025",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_025.txt",
+  "prompt_sha256": "776a5311a7626c471bf3b6ca8adeccc3ac70385d99b76575a645d75b0ccef4da",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "obligation_1: System and User part definitions, Goal, UC1, UC2, UseSystem, UC3, and UC3Requirement | A L004-L025, L037-L042 | B L004-L025, L039-L044 | equivalent; obligation_2: UseSystem subject system and actor user declarations | A L022-L025 | B L022-L025 | equivalent; obligation_3: Goal objective declaration and binding of its subject to UseSystem::system | A L025, L034: objective declared but its subject is not explicitly bound to UseSystem::system | B L025-L027, L036: objective declared and subject explicitly bound to UseSystem::system | B adds required subject binding; obligation_4: inclusion of UC1 | A L027 | B L029 | equivalent; obligation_5: inline UC2 inclusion with subject bound to UseSystem::system and actor bound to UseSystem::user | A L029-L032 | B L031-L034 | equivalent; obligation_6: Goal satisfaction by system | A L034 | B L036 | equivalent; obligation_7: part user instantiates User | A L044 | B L046 | equivalent; obligation_8: standalone UC2 declares subject and actor user | A L046-L049 | B L048-L051 | equivalent; obligation_9: use case u instantiates UseSystem | A L051 | B L053 | equivalent; obligation_10: system references standalone UC2 | A L053-L055 | B L055-L057 | equivalent; obligation_11: system performs u | A L055 | B L057 | equivalent; obligation_12: system owns local UC1 | A L056 | B L058 | equivalent; obligation_13: UC3 includes u and system.uc1 | A L059-L062 | B L061-L064 | equivalent; obligation_14: UC3 fulfills UC3Requirement through satisfaction | A L064-L065 | B L066-L067 | equivalent. No missing required elements, constraints, or behavioral relationships otherwise identified.",
+  "uncertainty": ""
+}

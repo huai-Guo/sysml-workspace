@@ -1,0 +1,68 @@
+{
+  "id": "H3V2_003",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_003.txt",
+  "prompt_sha256": "4cbb74175d01828754e1619f031f1942ddaf51cf1d992666e154b71cbd4ec6ba",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L001-L026",
+      "b_lines": "L001-L026",
+      "note": "A declares ordinary occurrences and individual occurrences without formal snapshot or timeslice semantics. B explicitly establishes temporal occurrence structures through snapshot and timeslice usages."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L001-L009",
+      "b_lines": "L001-L009",
+      "note": "Both candidates correctly declare a, referenced occ1, owned occ2, item x, and part y. However, A declares s and t as ordinary occurrence usages rather than an individual snapshot and a timeslice. B satisfies all required declarations."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L016-L020",
+      "b_lines": "L016-L020",
+      "note": "Both candidates declare occ typed by Occ, an owned occurrence o1 typed by Occ, a referenced occurrence o2 typed by Occ, and item z."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L011-L014",
+      "b_lines": "L011-L014",
+      "note": "Both declare Ind as an individual occurrence definition. A declares s2 and t2 as ordinary occurrences, whereas B formally declares them as snapshot and timeslice usages respectively."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L022-L026",
+      "b_lines": "L022-L026",
+      "note": "Both candidates declare individual occurrence ind with multiple typing by Ind and Occ and explicitly subset ind through t3. A does not establish the required snapshot or timeslice semantics for s3, t3, and s4. B correctly declares snapshot s3, individual timeslice t3 subsetting ind, and individual snapshot s4 typed by Ind."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L028-L030",
+      "b_lines": "L028-L030",
+      "note": "Both candidates identically declare occurrence o1 without explicit typing and nest occurrence o2 within it."
+    }
+  ],
+  "elements": "B",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "B covers all six atomic obligations, whereas A covers only OB_03 and OB_06. A replaces seven required temporal usages with ordinary occurrence usages at L007-L008, L012-L013, and L023-L025, losing their formal snapshot and timeslice semantics. B preserves these temporal usage kinds and their associated semantic relationships to the containing occurrences. Explicit typing, ownership, reference declarations, and the subsetting relationship at L024 are otherwise preserved in both candidates. No independent constraint or executable behavior obligations are specified, so those dimensions are NA. Direct inspection of both code blocks confirms zero literal asterisks and no wildcard imports; the false wildcard readback indicates absence rather than detected character corruption.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_002",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_002.txt",
+  "prompt_sha256": "2d73d0874f7f1107c3400eae3c9562976afb1f35e51b12d75693be9587e88e8f",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "base_A_and_bindings | A L008-L020 present | B L008-L020 present | equivalent; a1_begins_at_merge_point | A L025,L052 has merge m1 and first start then m1 | B L025,L054 has merge m1 but omits first start then m1 | missing_in_B; a1_signal_delay_abs_dispatch_await | A L023,L027-L045,L053-L058 present | B L023,L027-L045,L054-L059 present | equivalent; a1_decide_loop_or_complete | A L047,L059-L062 uses decide decideLoop with guarded successions to loopBack/complete | B L047-L049,L060-L061 uses if-else inside action decideLoop | A_better_control_node_encoding; a2_flows_and_snd2_bind | A L065-L087 present | B L064-L086 present | equivalent; c_terminates_c1_and_self | A L089-L092 present | B L088-L091 present | equivalent",
+  "uncertainty": ""
+}

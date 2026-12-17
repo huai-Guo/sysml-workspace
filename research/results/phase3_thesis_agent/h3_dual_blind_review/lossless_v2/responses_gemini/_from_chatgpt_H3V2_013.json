@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_013",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_013.txt",
+  "prompt_sha256": "e77f937ab8234a2caeb85739075be8952e6e0e9fb4c2362dc71a921339a7a4e1",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_013.txt (same A/B orientation as ChatGPT H3V2_013); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 8/8 input asterisks and verified saw_wildcard_import_intact=true; paired '*' in rendered output prose were stripped on web copy-out.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count": 8,
+    "sample_asterisk_line": "L002     private import ScalarValues::;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L007, L017, L028-L058",
+      "b_lines": "L001-L007, L017, L028-L058",
+      "note": "Both A and B import SI:: and Occurrences::, define Transport2 with timeslices/snapshots, and express durations in seconds ([s]). Shared modeling caveat: Duration specializes ScalarValues::Real (L007) rather than ISQ::DurationValue, creating a strict quantity-type mismatch with [s] literals."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002, L009-L011",
+      "b_lines": "L002, L009-L011",
+      "note": "Both A and B import ScalarValues:: (L002) and formally define item def PwrCmd encapsulating attribute pwrLevel : Integer (L009-L011)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L013-L026",
+      "b_lines": "L013-L026",
+      "note": "Both declare startTime, elapseTime, currentTime, item pwrCmd : PwrCmd, and port pwrCmdOut : PwrCmdPort with out item pwrCmd : PwrCmd (though L021 pwrCmd is not bound to L022 pwrCmdOut.pwrCmd). However, A enforces currentTime == startTime + elapseTime via assert constraint at L024-L026, whereas B omits assert at L024, leaving currentTimeEquation as an unasserted constraint usage that does not formally constrain Transport2."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L028-L039",
+      "b_lines": "L028-L039",
+      "note": "Both declare timeslice portionOfLife with snapshot start asserting elapseTime == 0 [s] and pwrCmd.pwrLevel == 0 (L029-L033) and snapshot doneSnapshot asserting elapseTime == 2 [s] and pwrCmd.pwrLevel == 1 (L035-L039). Shared caveats: start/doneSnapshot are not formally bound to startShot/endShot, :>> Occurrence::portionOfLife at L028 is non-standard, and Duration :> Real clashes with [s]."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L041-L057",
+      "b_lines": "L041-L057",
+      "note": "Both nest timeslice transportPeriod with snapshot start asserting elapseTime == 1 [s] (L042-L046), snapshot doneSnapshot asserting elapseTime == 1.5 [s] (L048-L052), and assert constraint transportPwrLevelCondition asserting pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s]) (L054-L056). Shared caveat: Duration :> Real makes elapseTime / 1 [s] dimensionally mismatched in strict ISQ semantics."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "Candidates A and B are identical across L001-L023 and L027-L060, differing only at L024: Candidate A uses 'assert constraint currentTimeEquation' (L024-L026) to formally enforce currentTime == startTime + elapseTime on Transport2, whereas Candidate B uses an unasserted 'constraint currentTimeEquation' (L024-L026), which merely declares a boolean constraint usage without asserting it holds. Both share identical elements, relations, and temporal timeslice/snapshot structure (including the same shared caveats: Duration :> Real vs [s] quantity values, unbound L021 item pwrCmd vs L022 pwrCmdOut.pwrCmd, and start/doneSnapshot not bound to startShot/endShot).",
+  "uncertainty": ""
+}

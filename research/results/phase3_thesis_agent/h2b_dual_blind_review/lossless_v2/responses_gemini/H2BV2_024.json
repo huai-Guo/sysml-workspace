@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_024",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_024.txt",
+  "prompt_sha256": "5b85eda62f041aec19533ec5cedfb3296dfd803986f4b69730db4d811d9ab684",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "Package AllocationTest | A L001 present | B L001 present | equivalent; Logical part def with nested part component | A L006-L008 present | B L006-L008 present | equivalent; Physical part def with two-level hierarchy assembly housing element | A L013-L017 present | B L013-L017 present | equivalent; Concrete instances l : Logical and p : Physical | A L022, L024 present | B L022, L024 present | equivalent; Internal allocation in p binding l.component to assembly.element | A L024-L028 (L027) present | B L024-L028 (L027) present | equivalent; Abstract allocation def A | A L033 present | B L033 present | equivalent; Typed allocation def Logical_to_Physical refining A with logicalEnd : Logical and physicalEnd : Physical | A L035-L038 present | B L035-L038 present | equivalent; Positional allocation instance allocation1 mapping l to p | A L041 present | B L041 present | equivalent; Endpoint-qualified allocation instance allocation2 mapping l to p | A L044 valid SysML v2 ConnectorEnd reference subsetting syntax (logicalEnd ::> l to physicalEnd ::> p) | B L044 invalid ConnectorEnd syntax using feature-value '=' (logicalEnd = l to physicalEnd = p) instead of '::>' | A strictly better; Direct allocation from l.component to p.assembly.element | A L047 present | B L047 present | equivalent",
+  "uncertainty": ""
+}

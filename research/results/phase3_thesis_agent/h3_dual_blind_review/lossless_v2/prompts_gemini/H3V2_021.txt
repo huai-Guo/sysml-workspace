@@ -1,0 +1,302 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_021 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: This behavioral process defines a structured control-flow action operating on an integer attribute i initialized to 0 and a boolean attribute b.
+  - OB_02: First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1.
+  - OB_03: A second conditional operation then increments i by 1 whenever i exceeds 0.
+  - OB_04: Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true.
+  - OB_05: Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds.
+  - OB_06: Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_021",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 6 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_021):
+----------------------------------------------------------------------------------------
+This behavioral process defines a structured control-flow action operating on an integer attribute i initialized to 0 and a boolean attribute b. First, a multi-branch conditional step updates i: if i is less than 0 it is assigned 0, else if i equals 0 it is assigned 1, and otherwise i is incremented by 1. A second conditional operation then increments i by 1 whenever i exceeds 0.
+
+Following these branches, the sequence proceeds into a named loop step aLoop that decrements i by 1 while i remains greater than 0 until boolean condition b becomes true. Next, a sequential while-loop repeatedly decrements i by 1 as long as i exceeds 0, followed by an unconditional loop that decrements i by 1 until b holds. Finally, a for-loop iterates integer n over the sequence 1, 2, and 3, multiplying i by n on each step.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package StructuredControlFlow {
+L002     private import ScalarValues::*;
+L003 
+L004     action def StructuredControlFlowAction {
+L005         attribute i : Integer = 0;
+L006         attribute b : Boolean;
+L007 
+L008         // Control-flow succession:
+L009         // MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop
+L010         // -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop.
+L011 
+L012         // if (i < 0) { i := 0; }
+L013         // else if (i == 0) { i := 1; }
+L014         // else { i := i + 1; }
+L015         action MultiBranchConditionalUpdate {
+L016             attribute condition_i_less_than_0 : Boolean = i < 0;
+L017             attribute condition_i_equals_0 : Boolean = i == 0;
+L018             attribute condition_otherwise_i_greater_than_0 : Boolean = i > 0;
+L019 
+L020             action if_i_less_than_0_assign_i_0 {
+L021                 attribute iAssigned0 : Integer = 0;
+L022             }
+L023 
+L024             action else_if_i_equals_0_assign_i_1 {
+L025                 attribute iAssigned1 : Integer = 1;
+L026             }
+L027 
+L028             action else_increment_i_by_1 {
+L029                 attribute iAfterIncrementBy1 : Integer = i + 1;
+L030             }
+L031 
+L032             if (condition_i_less_than_0) {
+L033                 assign i := 0;
+L034             } else {
+L035                 if (condition_i_equals_0) {
+L036                     assign i := 1;
+L037                 } else {
+L038                     assign i := i + 1;
+L039                 }
+L040             }
+L041         }
+L042 
+L043         // if (i > 0) { i := i + 1; }
+L044         action SecondConditionalIncrement {
+L045             attribute condition_i_exceeds_0 : Boolean = i > 0;
+L046             attribute iAfterConditionalIncrement : Integer = i + 1;
+L047 
+L048             action increment_i_by_1 {
+L049                 attribute iIncrementedBy1 : Integer = i + 1;
+L050             }
+L051 
+L052             if (condition_i_exceeds_0) {
+L053                 assign i := i + 1;
+L054             }
+L055         }
+L056 
+L057         // loop aLoop while (i > 0) until (b) { i := i - 1; }
+L058         action aLoop {
+L059             attribute loopWhileGuard_i_greater_than_0 : Boolean = i > 0;
+L060             attribute loopUntilGuard_b : Boolean = b;
+L061             attribute bBecomesTrue : Boolean = b;
+L062 
+L063             action decrement_i_by_1_while_i_gt_0_until_b {
+L064                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L065             }
+L066 
+L067             loop {
+L068                 while (loopWhileGuard_i_greater_than_0) {
+L069                     assign i := i - 1;
+L070                 }
+L071             } until (loopUntilGuard_b);
+L072         }
+L073 
+L074         // while (i > 0) { i := i - 1; }
+L075         action SequentialWhileLoop {
+L076             attribute whileGuard_i_greater_than_0 : Boolean = i > 0;
+L077 
+L078             action repeated_decrement_i_by_1 {
+L079                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L080             }
+L081 
+L082             while (whileGuard_i_greater_than_0) {
+L083                 assign i := i - 1;
+L084             }
+L085         }
+L086 
+L087         // loop { i := i - 1; } until (b);
+L088         action UnconditionalLoopUntilB {
+L089             attribute untilGuard_b_holds : Boolean = b;
+L090 
+L091             action decrement_i_by_1_until_b_holds {
+L092                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L093             }
+L094 
+L095             loop {
+L096                 assign i := i - 1;
+L097             } until (untilGuard_b_holds);
+L098         }
+L099 
+L100         // for n : Integer in (1, 2, 3) { i := i * n; }
+L101         action FinalForLoop {
+L102             attribute n : Integer;
+L103             attribute nValue1 : Integer = 1;
+L104             attribute nValue2 : Integer = 2;
+L105             attribute nValue3 : Integer = 3;
+L106             attribute iAfterMultiplicationByN : Integer = i * n;
+L107 
+L108             action iteration_n_1 {
+L109                 // n := 1; i := i * n;
+L110                 attribute nAtStep : Integer = 1;
+L111                 attribute iAfterMultiplicationByN1 : Integer = i * nAtStep;
+L112             }
+L113 
+L114             action iteration_n_2 {
+L115                 // n := 2; i := i * n;
+L116                 attribute nAtStep : Integer = 2;
+L117                 attribute iAfterMultiplicationByN2 : Integer = i * nAtStep;
+L118             }
+L119 
+L120             action iteration_n_3 {
+L121                 // n := 3; i := i * n;
+L122                 attribute nAtStep : Integer = 3;
+L123                 attribute iAfterMultiplicationByN3 : Integer = i * nAtStep;
+L124             }
+L125 
+L126             for (n : Integer in (1, 2, 3)) {
+L127                 assign i := i * n;
+L128             }
+L129         }
+L130 
+L131         first MultiBranchConditionalUpdate then SecondConditionalIncrement;
+L132         first SecondConditionalIncrement then aLoop;
+L133         first aLoop then SequentialWhileLoop;
+L134         first SequentialWhileLoop then UnconditionalLoopUntilB;
+L135         first UnconditionalLoopUntilB then FinalForLoop;
+L136     }
+L137 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package StructuredControlFlow {
+L002     private import ScalarValues::*;
+L003 
+L004     action def StructuredControlFlowAction {
+L005         attribute i : Integer = 0;
+L006         attribute b : Boolean;
+L007 
+L008         // Control-flow succession:
+L009         // MultiBranchConditionalUpdate -> SecondConditionalIncrement -> aLoop
+L010         // -> SequentialWhileLoop -> UnconditionalLoopUntilB -> FinalForLoop.
+L011 
+L012         // if (i < 0) { i := 0; }
+L013         // else if (i == 0) { i := 1; }
+L014         // else { i := i + 1; }
+L015         action MultiBranchConditionalUpdate {
+L016             attribute condition_i_less_than_0 : Boolean = i < 0;
+L017             attribute condition_i_equals_0 : Boolean = i == 0;
+L018             attribute condition_otherwise_i_greater_than_0 : Boolean = i > 0;
+L019 
+L020             action if_i_less_than_0_assign_i_0 {
+L021                 attribute iAssigned0 : Integer = 0;
+L022             }
+L023 
+L024             action else_if_i_equals_0_assign_i_1 {
+L025                 attribute iAssigned1 : Integer = 1;
+L026             }
+L027 
+L028             action else_increment_i_by_1 {
+L029                 attribute iAfterIncrementBy1 : Integer = i + 1;
+L030             }
+L031         }
+L032 
+L033         // if (i > 0) { i := i + 1; }
+L034         action SecondConditionalIncrement {
+L035             attribute condition_i_exceeds_0 : Boolean = i > 0;
+L036             attribute iAfterConditionalIncrement : Integer = i + 1;
+L037 
+L038             action increment_i_by_1 {
+L039                 attribute iIncrementedBy1 : Integer = i + 1;
+L040             }
+L041         }
+L042 
+L043         // loop aLoop while (i > 0) until (b) { i := i - 1; }
+L044         action aLoop {
+L045             attribute loopWhileGuard_i_greater_than_0 : Boolean = i > 0;
+L046             attribute loopUntilGuard_b : Boolean = b;
+L047             attribute bBecomesTrue : Boolean = b;
+L048 
+L049             action decrement_i_by_1_while_i_gt_0_until_b {
+L050                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L051             }
+L052         }
+L053 
+L054         // while (i > 0) { i := i - 1; }
+L055         action SequentialWhileLoop {
+L056             attribute whileGuard_i_greater_than_0 : Boolean = i > 0;
+L057 
+L058             action repeated_decrement_i_by_1 {
+L059                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L060             }
+L061         }
+L062 
+L063         // loop { i := i - 1; } until (b);
+L064         action UnconditionalLoopUntilB {
+L065             attribute untilGuard_b_holds : Boolean = b;
+L066 
+L067             action decrement_i_by_1_until_b_holds {
+L068                 attribute iAfterDecrementBy1 : Integer = i - 1;
+L069             }
+L070         }
+L071 
+L072         // for n : Integer in (1, 2, 3) { i := i * n; }
+L073         action FinalForLoop {
+L074             attribute n : Integer;
+L075             attribute nValue1 : Integer = 1;
+L076             attribute nValue2 : Integer = 2;
+L077             attribute nValue3 : Integer = 3;
+L078             attribute iAfterMultiplicationByN : Integer = i * n;
+L079 
+L080             action iteration_n_1 {
+L081                 // n := 1; i := i * n;
+L082                 attribute nAtStep : Integer = 1;
+L083                 attribute iAfterMultiplicationByN1 : Integer = i * nAtStep;
+L084             }
+L085 
+L086             action iteration_n_2 {
+L087                 // n := 2; i := i * n;
+L088                 attribute nAtStep : Integer = 2;
+L089                 attribute iAfterMultiplicationByN2 : Integer = i * nAtStep;
+L090             }
+L091 
+L092             action iteration_n_3 {
+L093                 // n := 3; i := i * n;
+L094                 attribute nAtStep : Integer = 3;
+L095                 attribute iAfterMultiplicationByN3 : Integer = i * nAtStep;
+L096             }
+L097         }
+L098     }
+L099 }
+~~~

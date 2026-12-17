@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_008",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_008.txt",
+  "prompt_sha256": "078b7acfb53b62c462a0da14b7610d84baa40a9bb456ff8c0b53d94183964935",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L009     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "Engine definition and candidate instances: A L013-L019 present | B L013-L019 present | equivalent; TradeStudy analysis and subject collection: A L028-L035 formally instantiates TradeStudy and binds Engine[1..*] to (engine1, engine2) | B L028-L035 identical | equivalent; Maximization objective: A L038 declares attribute tradeObjective : MaximizeObjective, correctly representing the objective as an attribute | B L038 declares calc tradeObjective : MaximizeObjective, using the wrong declaration kind | A superior; Evaluation calculation: A L022-L025 defines EngineEvaluation with an Engine input and Real-valued return, L041 instantiates it | B L022-L025 and L041 identical | equivalent; explicit override of inherited evaluationFunction is not formally demonstrated in either candidate; Final analysis output: A L044 returns selectedEngine : Engine | B L044 identical | equivalent; Constraints: no explicit constraint obligation in the written requirement | neither candidate adds constraints | NA.",
+  "uncertainty": ""
+}

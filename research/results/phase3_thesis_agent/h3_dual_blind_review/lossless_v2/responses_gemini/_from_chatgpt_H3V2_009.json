@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_009",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_009.txt",
+  "prompt_sha256": "5b76a4d67a4aeddbe4f367290e0ede6423b66e9800e9a5890cf25f13f5e69622",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_009.txt (same A/B orientation as ChatGPT H3V2_009); preserved verbatim with exact prompt_sha256. Note: Gemini accurately counted 8/8 input asterisks; paired '*' in rendered output prose were stripped on web copy-out.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 8,
+    "sample_asterisk_line": "L008         end product : Product [0..] nonunique;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L051",
+      "b_lines": "L001-L051",
+      "note": "Both model package OnlineProductSelection with connection definitions featuring owned ends, specialized single-product variants, and OnlineCustomer usage bindings; specific end-multiplicity compliance defects are captured under OB_03 and OB_04."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002-L004",
+      "b_lines": "L002-L004",
+      "note": "Identical in A and B: attribute def SelectionInformation (L002), item def ShoppingCart (L003), and item def Product (L004)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L006-L020",
+      "b_lines": "L006-L020",
+      "note": "Both declare ProductSelection and ProductSelectionWithNamedEnds with attribute selectionInfo[1] (L009, L017), but neither uses valid SysML v2.0 cross-multiplicities (end [0..1] / end [0..] nonunique). A places [0..1] and [0..] after the type as end own-multiplicities (L007-L008, L015-L016), formally violating the 1..1 own-multiplicity rule for binary connection ends; B uses valid [1] own-multiplicities on all ends (L007-L008, L015-L016) but omits end cross-multiplicities, putting [0..1]/[0..] only on unrelated owned item features (L010-L011, L018-L019, also present in A)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L022-L032",
+      "b_lines": "L022-L032",
+      "note": "Identical in A and B: SingleProductSelection :> ProductSelection (L022-L026) and SingleProductSelectionWithNamedEnds :> ProductSelectionWithNamedEnds (L028-L032) keep end :>> product / selectedProduct at [1] without [0..1] cross-multiplicity (L024, L030), placing [0..1] only on the non-end item feature selectedProductsEndMultiplicity (L025, L031)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L034-L050",
+      "b_lines": "L034-L050",
+      "note": "Identical in A and B: part def OnlineCustomer owns customerSelectionInfo[1] (L035), customerCart[1] (L036), and customerProducts[0..] nonunique (L037), and instantiates uncountedProductSelection (L039-L043) and oneToOneProductSelection with [1] on both ends (L045-L049), both linking customerCart to customerProducts and binding selectionInfo = customerSelectionInfo (L042, L048)."
+    }
+  ],
+  "elements": "B",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are identical except on L007-L008 and L015-L016. Both fail to encode SysML v2.0 cross-multiplicities (end [0..1] / end [0..]) on connection ends and instead add non-end item features (L010-L011, L018-L019, L025, L031). However, B conforms to the OMG SysML v2.0 1..1 own-multiplicity requirement on binary connection definition ends (L007-L008, L015-L016) and stays consistent with the [1] end redefinitions in L023-L024 and L029-L030, whereas A places [0..1] and [0..] as end own-multiplicities (violating BinaryConnection 1..1 end multiplicity) and then inconsistently narrows shoppingCart/cart from [0..1] to [1] and product/selectedProduct from [0..] to [1] in L023-L024 and L029-L030.",
+  "uncertainty": ""
+}

@@ -1,0 +1,156 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_033 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_033",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_033):
+----------------------------------------------------------------------------------------
+The AnalysisTest model establishes a structured engineering verification and mass evaluation framework for a target system component. Component type V represents the system under evaluation and contains an intrinsic mass property m, instantiated by concrete component vv. A formal requirement specification named AnalysisObjective defines the verification criteria that an analytical study must satisfy.
+
+To perform the evaluation, AnalysisCase evaluates a subject v of type V, links objective obj of type AnalysisObjective to the analysis result, and computes property v.m. A higher-level AnalysisPlan also targets subject v of type V, declares its own documented verification objective, and invokes nested study analysisCase to return the resulting mass value. Finally, the system context assembly analysisContext executes analysisPlan while binding its subject parameter directly to concrete instance vv so the requirement verification operates on the physical component.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package AnalysisTest {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     // Component type V represents the system under evaluation,
+L007     // containing the intrinsic mass property m.
+L008     part def V {
+L009         attribute m : MassValue = 15.0 [kg];
+L010     }
+L011 
+L012     // Concrete component instantiating the system under evaluation.
+L013     part vv : V;
+L014 
+L015     // Formal requirement specification defining the verification criteria
+L016     // that the analytical study must satisfy.
+L017     requirement def AnalysisObjective {
+L018         doc /* The analytical study shall verify that the subject mass meets the analysis criteria. */
+L019         subject v : V;
+L020         attribute massLimit : MassValue = 100.0 [kg];
+L021         require constraint {
+L022             v.m <= massLimit
+L023         }
+L024     }
+L025 
+L026     // Analysis case evaluating subject v of type V, linking the objective
+L027     // obj of type AnalysisObjective to the analysis result and computing v.m.
+L028     analysis def AnalysisCase {
+L029         subject v : V;
+L030         objective obj : AnalysisObjective;
+L031         return result : MassValue = v.m;
+L032     }
+L033 
+L034     // Higher-level analysis plan targeting subject v of type V, declaring its
+L035     // own documented verification objective and invoking the nested study.
+L036     analysis def AnalysisPlan {
+L037         subject v : V;
+L038         objective {
+L039             doc /* Determine the mass of the subject through the nested analysis study and confirm it against the analysis objective. */
+L040         }
+L041         analysis analysisCase : AnalysisCase {
+L042             subject :>> v;
+L043         }
+L044         return result : MassValue = analysisCase.result;
+L045     }
+L046 
+L047     // System context assembly executing the analysis plan with its subject
+L048     // bound directly to the concrete component instance vv.
+L049     part analysisContext {
+L050         analysis analysisPlan : AnalysisPlan {
+L051             subject :>> vv;
+L052         }
+L053     }
+L054 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package AnalysisTest {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     // Component type V represents the system under evaluation,
+L007     // containing the intrinsic mass property m.
+L008     part def V {
+L009         attribute m : MassValue = 15.0 [kg];
+L010     }
+L011 
+L012     // Concrete component instantiating the system under evaluation.
+L013     part vv : V;
+L014 
+L015     // Formal requirement specification defining the verification criteria
+L016     // that the analytical study must satisfy.
+L017     requirement def AnalysisObjective {
+L018         doc /* The analytical study shall verify that the subject mass meets the analysis criteria. */
+L019         subject v : V;
+L020         attribute massLimit : MassValue = 100.0 [kg];
+L021         require constraint {
+L022             v.m <= massLimit
+L023         }
+L024     }
+L025 
+L026     // Analysis case evaluating subject v of type V, linking the objective
+L027     // obj of type AnalysisObjective to the analysis result and computing v.m.
+L028     analysis def AnalysisCase {
+L029         subject v : V;
+L030         objective obj : AnalysisObjective;
+L031         return result : MassValue = v.m;
+L032     }
+L033 
+L034     // Higher-level analysis plan targeting subject v of type V, declaring its
+L035     // own documented verification objective and invoking the nested study.
+L036     analysis def AnalysisPlan {
+L037         subject v : V;
+L038         objective {
+L039             doc /* Determine the mass of the subject through the nested analysis study and confirm it against the analysis objective. */
+L040         }
+L041         perform action analysisCase : AnalysisCase {
+L042             subject = v;
+L043         }
+L044         return result : MassValue = analysisCase.result;
+L045     }
+L046 
+L047     // System context assembly executing the analysis plan with its subject
+L048     // bound directly to the concrete component instance vv.
+L049     part analysisContext {
+L050         perform action analysisPlan : AnalysisPlan {
+L051             subject = vv;
+L052         }
+L053     }
+L054 }
+~~~

@@ -1,0 +1,217 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_002 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_002",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_002):
+----------------------------------------------------------------------------------------
+This manufacturing asset model captures industrial presses, their technical attributes, and technician assignments during a November operating period. An enumeration distinguishes two press manufacturers, heim and minster. An abstract industrial press defines a string identifier, name, press model, real-valued tonnage, and a reference to a press technician operator, while a straight-side press extends this with an integer crank count.
+
+Three individual straight-side presses are specified: Heim S2-200-78 #4 (id heim_4, heim model, 200 tonnage) operated by Alice, Minster E2-250-60-48 #8 (id minster_8, minster model, 250 tonnage) operated by Bob, and Minster 40-10 #12 (id minster_12, minster model, 300 tonnage) operated by Charlie during their November operation timeslices. Personnel derive from person to technician, carrying competency years and type, to press technician with competency type Press, instantiated for Alice (3 years), Bob (5 years), and Charlie (7 years).
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package PressAssetModel {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005     private import Time::*;
+L006 
+L007     enum def PressManufacturer {
+L008         enum heim;
+L009         enum minster;
+L010     }
+L011 
+L012     part def Person {
+L013     }
+L014 
+L015     part def Technician :> Person {
+L016         attribute competencyYears : Integer;
+L017         attribute competencyType : String;
+L018     }
+L019 
+L020     part def PressTechnician :> Technician {
+L021         attribute :>> competencyType = "Press";
+L022     }
+L023 
+L024     part alice : PressTechnician {
+L025         attribute :>> competencyYears = 3;
+L026     }
+L027 
+L028     part bob : PressTechnician {
+L029         attribute :>> competencyYears = 5;
+L030     }
+L031 
+L032     part charlie : PressTechnician {
+L033         attribute :>> competencyYears = 7;
+L034     }
+L035 
+L036     abstract part def IndustrialPress {
+L037         attribute identifier : String;
+L038         attribute name : String;
+L039         attribute pressModel : PressManufacturer;
+L040         attribute tonnage : Real;
+L041         ref operator : PressTechnician[1];
+L042     }
+L043 
+L044     part def StraightSidePress :> IndustrialPress {
+L045         attribute crankCount : Integer;
+L046     }
+L047 
+L048     part def NovemberOperationTimeslice {
+L049         attribute month : String = "November";
+L050         attribute startTime : Iso8601DateTime;
+L051         attribute endTime : Iso8601DateTime;
+L052     }
+L053 
+L054     part heim4 : StraightSidePress {
+L055         attribute :>> identifier = "heim_4";
+L056         attribute :>> name = "Heim S2-200-78 #4";
+L057         attribute :>> pressModel = PressManufacturer::heim;
+L058         attribute :>> tonnage = 200.0;
+L059         ref :>> operator = alice;
+L060         part novemberOperation : NovemberOperationTimeslice {
+L061         }
+L062     }
+L063 
+L064     part minster8 : StraightSidePress {
+L065         attribute :>> identifier = "minster_8";
+L066         attribute :>> name = "Minster E2-250-60-48 #8";
+L067         attribute :>> pressModel = PressManufacturer::minster;
+L068         attribute :>> tonnage = 250.0;
+L069         ref :>> operator = bob;
+L070         part novemberOperation : NovemberOperationTimeslice {
+L071         }
+L072     }
+L073 
+L074     part minster12 : StraightSidePress {
+L075         attribute :>> identifier = "minster_12";
+L076         attribute :>> name = "Minster 40-10 #12";
+L077         attribute :>> pressModel = PressManufacturer::minster;
+L078         attribute :>> tonnage = 300.0;
+L079         ref :>> operator = charlie;
+L080         part novemberOperation : NovemberOperationTimeslice {
+L081         }
+L082     }
+L083 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package PressAssetModel {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005     private import Time::*;
+L006 
+L007     enum def PressManufacturer {
+L008         enum heim;
+L009         enum minster;
+L010     }
+L011 
+L012     part def Person {
+L013     }
+L014 
+L015     part def Technician :> Person {
+L016         attribute competencyYears : Integer;
+L017         attribute competencyType : String;
+L018     }
+L019 
+L020     part def PressTechnician :> Technician {
+L021         attribute :>> competencyType = "Press";
+L022     }
+L023 
+L024     part alice : PressTechnician {
+L025         attribute :>> competencyYears = 3;
+L026     }
+L027 
+L028     part bob : PressTechnician {
+L029         attribute :>> competencyYears = 5;
+L030     }
+L031 
+L032     part charlie : PressTechnician {
+L033         attribute :>> competencyYears = 7;
+L034     }
+L035 
+L036     abstract part def IndustrialPress {
+L037         attribute identifier : String;
+L038         attribute name : String;
+L039         attribute pressModel : PressManufacturer;
+L040         attribute tonnage : Real;
+L041         ref operator : PressTechnician[1];
+L042     }
+L043 
+L044     part def StraightSidePress :> IndustrialPress {
+L045         attribute crankCount : Integer;
+L046     }
+L047 
+L048     part def NovemberOperationTimeslice {
+L049         attribute month : String = "November";
+L050         attribute startTime : Iso8601DateTime;
+L051         attribute endTime : Iso8601DateTime;
+L052     }
+L053 
+L054     part heim4 : StraightSidePress {
+L055         attribute :>> identifier = "heim_4";
+L056         attribute :>> name = "Heim S2-200-78 #4";
+L057         attribute :>> pressModel = PressManufacturer::heim;
+L058         attribute :>> tonnage = 200.0;
+L059         ref :>> operator = alice;
+L060         part novemberOperation : NovemberOperationTimeslice {
+L061             attribute :>> month = "November";
+L062         }
+L063     }
+L064 
+L065     part minster8 : StraightSidePress {
+L066         attribute :>> identifier = "minster_8";
+L067         attribute :>> name = "Minster E2-250-60-48 #8";
+L068         attribute :>> pressModel = PressManufacturer::minster;
+L069         attribute :>> tonnage = 250.0;
+L070         ref :>> operator = bob;
+L071         part novemberOperation : NovemberOperationTimeslice {
+L072             attribute :>> month = "November";
+L073         }
+L074     }
+L075 
+L076     part minster12 : StraightSidePress {
+L077         attribute :>> identifier = "minster_12";
+L078         attribute :>> name = "Minster 40-10 #12";
+L079         attribute :>> pressModel = PressManufacturer::minster;
+L080         attribute :>> tonnage = 300.0;
+L081         ref :>> operator = charlie;
+L082         part novemberOperation : NovemberOperationTimeslice {
+L083             attribute :>> month = "November";
+L084         }
+L085     }
+L086 }
+~~~

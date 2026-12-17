@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_020",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_020.txt",
+  "prompt_sha256": "2268d1800abc4ce8cf346742b68e693054d36760c249628e955ffb2941c192fa",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "Logical structure: A L003-L005 present | B L003-L005 present | equivalent; Physical hierarchy: A L007-L011 present | B L007-L011 present | equivalent; Concrete instances and internal binding: A L013-L017 present | B L013-L017 present | equivalent; Abstract allocation A and typed Logical_to_Physical refinement: A L019-L024 present | B L019-L024 present | equivalent; allocation1 positional binding: A L026 present | B L026 present | equivalent; allocation2 endpoint-qualified bindings: A L028-L031 explicitly allocates logical to l and physical to p | B L028 uses positional allocate l to p | A satisfies the endpoint-qualified obligation, B missing; Direct component allocation: A L033 present | B L030 present | equivalent. No explicit constraint or behavioral obligations in the Written Requirement.",
+  "uncertainty": ""
+}

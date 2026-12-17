@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_028",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_028.txt",
+  "prompt_sha256": "413ee6f11f34c1a6ded26c7edf03802d877a2123fc894a81413161ee7f7f85b9",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "Package RationaleMetadataExample | A L001 present | B L001 present | equivalent; baseline Engine definition and engine instance | A L035-L047 present | B L035-L047 present | equivalent; engine4cyl and engine6cyl extend baseline engine | A L052-L061,L066-L075 present | B L052-L061,L066-L075 present | equivalent; trade study definition and two subject alternatives | A L080-L096 present | B L080-L096 present | equivalent; analysis instance binds alternatives to engine4cyl and engine6cyl | A L101-L106 present | B L101-L106 present | equivalent; selectedEngine return typed Engine and assigned engine4cyl, which specializes baseline engine | A L091-L092,L121 present | B L091-L092,L121 present | equivalent; optimalSelection constraint | A L093-L095 present | B L093-L095 present | equivalent; evaluation action computes both candidate scores and derives selectedScore | A L108-L119 present | B L108-L119 present | equivalent; Rationale metadata definition | A L127-L130 present | B L127-L130 present | equivalent; annotation directly attached to engine4cyl | A L135 present | B L148 present | equivalent; explanatory text references engineTradeOffAnalysis | A L136-L142 present | B L141 present | equivalent; explanation field directly references engineTradeOffAnalysis | A L143 present | B L142 present through EngineSelectionRationale specialization at L137 and annotation usage at L148 | semantically equivalent; B introduces a specialized metadata definition as a legal refactoring, without losing any required annotation configuration, attachment, or provenance.",
+  "uncertainty": ""
+}

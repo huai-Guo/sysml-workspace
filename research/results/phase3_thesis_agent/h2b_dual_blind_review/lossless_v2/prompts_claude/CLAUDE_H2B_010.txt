@@ -1,0 +1,140 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_010 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_010",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_010):
+----------------------------------------------------------------------------------------
+This trade study specification establishes an analytical decision framework for comparing and selecting candidate propulsion components against a maximization requirement. A component type Engine is instantiated into two alternative design candidates, engine1 and engine2. To determine the optimal configuration, an analysis named engineTradeStudy instantiates a TradeStudy over a subject collection containing one or more Engine alternatives, specifically bound to the candidate pair engine1 and engine2.
+
+The trade study operates under a MaximizeObjective goal, which requires evaluating each candidate so the highest-scoring option is chosen. For this purpose, the analysis overrides the evaluationFunction calculation, taking an Engine candidate as input and returning a real-valued performance score. Upon evaluating all candidates against this scoring requirement, the trade study must return the selected Engine part as its final analysis output.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package EngineTradeStudyPackage {
+L002     doc
+L003     /*
+L004      * Analytical decision framework comparing candidate propulsion components
+L005      * (Engine alternatives) against a maximization objective, selecting the
+L006      * highest-scoring candidate as the trade study result.
+L007      */
+L008 
+L009     private import ScalarValues::*;
+L010     private import TradeStudies::*;
+L011 
+L012     // Component type under evaluation
+L013     part def Engine {
+L014         attribute performanceScore : Real;
+L015     }
+L016 
+L017     // Alternative design candidates
+L018     part engine1 : Engine;
+L019     part engine2 : Engine;
+L020 
+L021     // Candidate evaluation calculation: Engine in, real-valued score out
+L022     calc def EngineEvaluation {
+L023         in candidate : Engine;
+L024         return score : Real = candidate.performanceScore;
+L025     }
+L026 
+L027     // Trade study analysis over one or more Engine alternatives
+L028     analysis engineTradeStudy : TradeStudy {
+L029         doc
+L030         /*
+L031          * Evaluates every Engine alternative with the EngineEvaluation
+L032          * calculation under a maximize objective and returns the selected Engine.
+L033          */
+L034 
+L035         subject alternatives : Engine[1..*] = (engine1, engine2);
+L036 
+L037         // Goal: highest-scoring candidate is chosen
+L038         attribute tradeObjective : MaximizeObjective;
+L039 
+L040         // Evaluation function applied to each Engine candidate
+L041         calc engineEvaluation : EngineEvaluation;
+L042 
+L043         // Final analysis output: the selected Engine part
+L044         return selectedEngine : Engine;
+L045     }
+L046 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package EngineTradeStudyPackage {
+L002     doc
+L003     /*
+L004      * Analytical decision framework comparing candidate propulsion components
+L005      * (Engine alternatives) against a maximization objective, selecting the
+L006      * highest-scoring candidate as the trade study result.
+L007      */
+L008 
+L009     private import ScalarValues::*;
+L010     private import TradeStudies::*;
+L011 
+L012     // Component type under evaluation
+L013     part def Engine {
+L014         attribute performanceScore : Real;
+L015     }
+L016 
+L017     // Alternative design candidates
+L018     part engine1 : Engine;
+L019     part engine2 : Engine;
+L020 
+L021     // Candidate evaluation calculation: Engine in, real-valued score out
+L022     calc def EngineEvaluation {
+L023         in candidate : Engine;
+L024         return score : Real = candidate.performanceScore;
+L025     }
+L026 
+L027     // Trade study analysis over one or more Engine alternatives
+L028     analysis engineTradeStudy : TradeStudy {
+L029         doc
+L030         /*
+L031          * Evaluates every Engine alternative with the EngineEvaluation
+L032          * calculation under a maximize objective and returns the selected Engine.
+L033          */
+L034 
+L035         subject alternatives : Engine[1..*] = (engine1, engine2);
+L036 
+L037         // Goal: highest-scoring candidate is chosen
+L038         calc tradeObjective : MaximizeObjective;
+L039 
+L040         // Evaluation function applied to each Engine candidate
+L041         calc engineEvaluation : EngineEvaluation;
+L042 
+L043         // Final analysis output: the selected Engine part
+L044         return selectedEngine : Engine;
+L045     }
+L046 }
+~~~

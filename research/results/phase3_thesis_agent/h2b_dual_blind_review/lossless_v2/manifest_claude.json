@@ -1,0 +1,268 @@
+[
+  {
+    "id": "CLAUDE_H2B_001",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_001.txt",
+    "prompt_sha256": "1569a79ca56021016a4b18decfef0e8257ecc2498595096d08f88da01ae6a9de",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 92
+  },
+  {
+    "id": "CLAUDE_H2B_002",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_002.txt",
+    "prompt_sha256": "c02361421fe3f27f1ebb2ec231b164f051f306be540546191ef303465d223f3e",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 40
+  },
+  {
+    "id": "CLAUDE_H2B_003",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_003.txt",
+    "prompt_sha256": "0cbd24f6e9a7ddb0e24791218a3c60d5bfb2e0ae69d9a9baf3fa1fdbe169dc92",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 325
+  },
+  {
+    "id": "CLAUDE_H2B_004",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_004.txt",
+    "prompt_sha256": "97591528e79dbbd0797a03fad69a0a9ae2a0da50428cc3b6c78fc032141b03ed",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 56
+  },
+  {
+    "id": "CLAUDE_H2B_005",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_005.txt",
+    "prompt_sha256": "8b447f4f374a3bbcea11b9bce71d09a70bd56ce97ad0898205adf52347a0bef2",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 2
+  },
+  {
+    "id": "CLAUDE_H2B_006",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_006.txt",
+    "prompt_sha256": "ade41bbc56727b4333d0a120ceea7db002ac24b9d50e6b6e41b5d7af2681ac97",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 54
+  },
+  {
+    "id": "CLAUDE_H2B_007",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_007.txt",
+    "prompt_sha256": "a0bb818736b9cc6a4e0a74b2795c9312b81dd1d567dc5ceab579e84e93c5b51e",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 68
+  },
+  {
+    "id": "CLAUDE_H2B_008",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_008.txt",
+    "prompt_sha256": "d2cc8caa6abb06607e67d2c5cc8ffc8802ac00d958b02c8faf3644ef3738e657",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 131
+  },
+  {
+    "id": "CLAUDE_H2B_009",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_009.txt",
+    "prompt_sha256": "85fc0a31735912ef467966ae08348f2b73a48830c5a3f8e8326417c4b21d5b9a",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_010",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_010.txt",
+    "prompt_sha256": "d5fd8ce1b995ccae58602272c0ad6b3e57b940be95b15bc4b7078fe0462129e8",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 24
+  },
+  {
+    "id": "CLAUDE_H2B_011",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_011.txt",
+    "prompt_sha256": "4a9abf4411eeac8650aa038794cc00009cf7d7697540f3a974c6ffecdccaa122",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 74
+  },
+  {
+    "id": "CLAUDE_H2B_012",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_012.txt",
+    "prompt_sha256": "6751c7bdce44745cdc410091406ccc339c8daf6190cba12efd433b3636e60601",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_013",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_013.txt",
+    "prompt_sha256": "f3063c5b15d0f4af2d6c3eff4c1f26e97fcc6f65e3d52296af16246049414d5c",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 2
+  },
+  {
+    "id": "CLAUDE_H2B_014",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_014.txt",
+    "prompt_sha256": "508923c2e8d2fd187e903841d810d998783ba0d7d0c6a3b5a67dbb9e406d1d37",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 4
+  },
+  {
+    "id": "CLAUDE_H2B_015",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_015.txt",
+    "prompt_sha256": "ba24eaadc2ba1bf0524b036c9a77b552c5854911adf3e1a623a91d38abbe6699",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_016",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_016.txt",
+    "prompt_sha256": "582190f000c35f5b7e51fd7d0c8f0135d1080b4270d50aaebb0fef5fa3c6a90a",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 340
+  },
+  {
+    "id": "CLAUDE_H2B_017",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_017.txt",
+    "prompt_sha256": "c5718dfcc34725dcac023c3af366d051c3dc0af4c3775ef8013224c2ebb31b56",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_018",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_018.txt",
+    "prompt_sha256": "08abea61b101ba16fd9c28165a2908211bacc2d3f3a3783a58199563762cd670",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 2
+  },
+  {
+    "id": "CLAUDE_H2B_019",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_019.txt",
+    "prompt_sha256": "c26de61d277fae15abfe87bed6bb375b9fc3e38db7dcc80bce09256a686c48df",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 122
+  },
+  {
+    "id": "CLAUDE_H2B_020",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_020.txt",
+    "prompt_sha256": "7b30afebf18a04cfbdaab724a74bd705002c6cf17125ba308ec8a78b6b45a8b5",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 180
+  },
+  {
+    "id": "CLAUDE_H2B_021",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_021.txt",
+    "prompt_sha256": "fc62f30c9a35d2e4399f4a03726fa8f4a31b76d4166ab7f14a6204f1bd82661f",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 2
+  },
+  {
+    "id": "CLAUDE_H2B_022",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_022.txt",
+    "prompt_sha256": "a9ab303d7bc2cb4fb42a203e34a9ac1315c583d3a354a82e37b06f41f8eb6905",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 2
+  },
+  {
+    "id": "CLAUDE_H2B_023",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_023.txt",
+    "prompt_sha256": "c88523624cbcb6036028cf652f258ae980b07544fb3b6a9bca21430747d5903e",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 56
+  },
+  {
+    "id": "CLAUDE_H2B_024",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_024.txt",
+    "prompt_sha256": "647ccf4367be456844776ab044a545dc2867d0be3002e535e1d27a7a5f0890bc",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_025",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_025.txt",
+    "prompt_sha256": "3a9d676a21b5b76c599b400656cd8c3fae67ca155bb8806acd656f51f0fd0693",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 92
+  },
+  {
+    "id": "CLAUDE_H2B_026",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_026.txt",
+    "prompt_sha256": "0307873bfa3a79984d8ba97043a3836829c704e23af37b7a4f21de9f8dc8b60f",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 4
+  },
+  {
+    "id": "CLAUDE_H2B_027",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_027.txt",
+    "prompt_sha256": "b890cc8806392d004274b208fafafa9ba376b4c97f59492e445a489b7c745ad0",
+    "has_asterisk_in_code": false,
+    "asterisk_count": 0
+  },
+  {
+    "id": "CLAUDE_H2B_028",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_028.txt",
+    "prompt_sha256": "1b6135c54823d0aa4b96b665cb99e123c2def10c4e349938f1e1a9164b5bd8a8",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 8
+  },
+  {
+    "id": "CLAUDE_H2B_029",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_029.txt",
+    "prompt_sha256": "5e4ccdf8bfae8aec3f10c275515493482cf05f3d729e383299bf26b7cdc2c535",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 131
+  },
+  {
+    "id": "CLAUDE_H2B_030",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_030.txt",
+    "prompt_sha256": "80eba3e93a1338abccb5cc0e3dd871591b88c6d19ed6772df40256a4bf595737",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 6
+  },
+  {
+    "id": "CLAUDE_H2B_031",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_031.txt",
+    "prompt_sha256": "14a518e72d0a932b64d7dd84d66dbbc0613c2376dee4a365ca64704bea66f5b9",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 14
+  },
+  {
+    "id": "CLAUDE_H2B_032",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_032.txt",
+    "prompt_sha256": "b5e9b1b2b2fe6668f81abdcd4d37bf6e737a7c1755d925240bc85c71aa6eb4b3",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 134
+  },
+  {
+    "id": "CLAUDE_H2B_033",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_033.txt",
+    "prompt_sha256": "26d9acdab0b7625188e91346cf66d11c49e02a464e3b836913746e6e9d2cc1b1",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 12
+  },
+  {
+    "id": "CLAUDE_H2B_034",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_034.txt",
+    "prompt_sha256": "02383252f2560972be308a20eb83e5a8f9e3caead33aa3492a5c19b3e42ed64d",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 92
+  },
+  {
+    "id": "CLAUDE_H2B_035",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_035.txt",
+    "prompt_sha256": "e4f1bc333ea6f32ec745229120c43250b9e102f7d850390a13879cc5637e440d",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 14
+  },
+  {
+    "id": "CLAUDE_H2B_036",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_036.txt",
+    "prompt_sha256": "2c8e0f725ec090ed75ef36be0d1e811e74b1c40d4fb053620e675bfd7bd2efd8",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 4
+  },
+  {
+    "id": "CLAUDE_H2B_037",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_037.txt",
+    "prompt_sha256": "4cffb2424aef3c9b1c0372b00e2d3980b4cc31585a0d0b77a88b02876c99bc0b",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 60
+  },
+  {
+    "id": "CLAUDE_H2B_038",
+    "prompt_file": "prompts_claude/CLAUDE_H2B_038.txt",
+    "prompt_sha256": "861c15f5c2fc76f5246993bb528d46e544d4a4e1ca2202923fb249ef6a57730e",
+    "has_asterisk_in_code": true,
+    "asterisk_count": 60
+  }
+]

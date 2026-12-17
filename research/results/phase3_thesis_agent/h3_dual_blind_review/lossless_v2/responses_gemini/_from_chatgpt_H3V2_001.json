@@ -1,0 +1,69 @@
+{
+  "id": "H3V2_001",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_001.txt",
+  "prompt_sha256": "c5df5ed0c9e02fa44954dfae1aff67fb1c9a63d690056c54313b0afe00cdbb88",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_001.txt (same A/B orientation as ChatGPT H3V2_001); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 4,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "L003     doc /*"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L062",
+      "b_lines": "L001-L069",
+      "note": "Both define package VehicleArchitecture with baseline part vehicle : Vehicle (A/B L021-L031) and two variant usages vehicleModel1 :> vehicle and vehicleModel2 :> vehicle (A L036-L061; B L037-L068)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L010-L018",
+      "b_lines": "L010-L018",
+      "note": "Both declare all nine required part defs (Vehicle, ChassisAssembly, Wheel, LugBolt, RollBar, HeavyRollBar :> RollBar, LightRollBar :> RollBar, Engine, Cylinder) with valid specialization."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L021-L031",
+      "b_lines": "L021-L031",
+      "note": "Both accurately model baseline vehicle with chs : ChassisAssembly [1] (rb : RollBar [0..1], w : Wheel [4] containing lb : LugBolt [6..10]) and eng : Engine [1] (cyl : Cylinder [4..8])."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L036-L061",
+      "b_lines": "L037-L068",
+      "note": "Both variants declare nested parts (chs, rb, w, lb, eng, cyl) using subsetting (:>) rather than redefinition (:>>). In SysML v2, subsetting only constrains the subset and leaves inherited baseline upper multiplicities unconstrained; A L040 also contradicts baseline [6..10] with [24] per wheel."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L036-L046",
+      "b_lines": "L037-L053",
+      "note": "Both use :> instead of :>> on rb and cyl, failing to narrow inherited rb to LightRollBar or cap inherited cyl at 4. For the 24-lug-bolt total, A L040 puts [24] inside w : Wheel [4] (24 per wheel = 96 total, violating baseline [6..10]); B L050-L052 uses an ill-typed assert constraint (chs::w::lb == 24 uses :: instead of feature chaining chs.w.lb and compares LugBolt instances directly to integer 24 without size())."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L051-L061",
+      "b_lines": "L058-L068",
+      "note": "Both use subsetting (:>) instead of redefinition (:>>) on rb [0] (A L053, B L060), lb [6..7] (A L055, B L062), and cyl [6..8] (A L059, B L066). Because an empty or smaller subset satisfies subsetting without capping the superset, inherited vehicle::chs::rb can still hold 1 RollBar and vehicle::chs::w::lb can still hold 8..10 LugBolts per wheel."
+    }
+  ],
+  "elements": "B",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "A and B are identical except for vehicleModel1 lug-bolt handling (A L039-L041 vs B L040-L042, L050-L052). On elements, B is strictly better because B L041 preserves the valid baseline per-wheel multiplicity [6..10] on lb inside w : Wheel [4], whereas A L040 sets lb to [24] per wheel (96 total, contradicting baseline [6..10]). On relations, both share the same formal defect of using subsetting (:>) instead of redefinition (:>>) for all nested variant parts (A L037-L044, L052-L059; B L038-L045, L059-L066). On constraints, both fail to validly express the aggregate 24-lug-bolt count: A omits an assert constraint entirely, while B's assert constraint at L050-L052 (chs::w::lb == 24) is ill-typed/invalid in SysML v2 (using :: instead of . feature chaining and omitting SequenceFunctions::size). Behavior is NA for this purely structural model.",
+  "uncertainty": ""
+}

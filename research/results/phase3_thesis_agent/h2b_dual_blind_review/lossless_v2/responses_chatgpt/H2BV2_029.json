@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_029",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_029.txt",
+  "prompt_sha256": "62e123022c05515557cee20cf30b83f27572183bc597377c667325f7b06f8e4a",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "Package RationaleMetadataExample: A L001 present | B L001 present | equivalent; baseline Engine and candidate definitions: A L005-L008 present | B L005-L008 present | equivalent; trade study definition with two subject alternatives and selectedEngine return: A L010-L012 present | B L010-L012 present | equivalent; named rationale metadata: A L015-L020 defines Rationale and a specialized metadata definition engineSelectionRationale | B L015-L020 defines Rationale and a named metadata usage engineSelectionRationale | B more directly provides the named metadata annotation; annotation attachment: A L022-L026 applies engineSelectionRationale directly before engine4cyl | B L020-L026 declares and applies the named metadata usage directly before engine4cyl | equivalent attachment, B has more explicit named usage; explanatory text: A L022-L023 | B L020-L021 | equivalent; explanation binding: A L017 declares ref explanation : EngineTradeOffAnalysis and L024 binds explanation = engineTradeOffAnalysis | B L017 declares attribute explanation : EngineTradeOffAnalysis and L022 binds explanation = engineTradeOffAnalysis | A provides an explicit reference relationship to the analysis element, whereas B declares a value attribute rather than an explicit reference; subject alternatives and selection: A L030-L032 | B L030-L032 | equivalent; exact two-alternative multiplicity: A L011 and L030-L031 | B L011 and L030-L031 | equivalent; selectedEngine typed by baseline Engine and assigned engine4cyl: A L012 and L032 | B L012 and L032 | equivalent.",
+  "uncertainty": ""
+}

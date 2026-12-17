@@ -1,0 +1,130 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_033 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_033",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_033):
+----------------------------------------------------------------------------------------
+This requirement specification defines constraints, concerns, and satisfaction assertions across system components p and q, incorporating definitions from external scope q. A baseline constraint C is instantiated as c. Requirement R assumes constraint c1 of C, requires c, contains an unnamed sub-requirement, and defines a nested requirement A (identifier 1) documented with Text and targeting subject s. Requirement R1 further requires constraint c1 overriding c.
+
+Component q instantiates requirement r of type R, declaring that r is satisfied by component p and asserting satisfaction by q itself. Conversely, requirement r1 of type R1 is explicitly not satisfied by p, with an assertion confirming non-satisfaction by q. Finally, requirement R2 assumes zero or more instances of constraint c1, requires zero or more instances of constraint c2, and frames zero or more instances of concern c3 as minimum-to-unbounded limits.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package q {
+L002     public part p;
+L003 }
+L004 
+L005 package Requirements {
+L006     private import q::*;
+L007 
+L008     constraint def C;
+L009     constraint c : C;
+L010 
+L011     requirement def R {
+L012         assume constraint c1 : C;
+L013         require c;
+L014         requirement;
+L015         requirement <'1'> A {
+L016             doc /* Text */
+L017             subject s;
+L018         }
+L019     }
+L020 
+L021     requirement def R1 {
+L022         require constraint c1 redefines c;
+L023     }
+L024 
+L025     part q {
+L026         requirement r : R;
+L027         satisfy r by p;
+L028         assert satisfy r by q;
+L029 
+L030         requirement r1 : R1;
+L031         not satisfy r1 by p;
+L032         assert not satisfy r1 by q;
+L033     }
+L034 
+L035     requirement def R2 {
+L036         assume constraint c1[0..*];
+L037         require constraint c2[0..*];
+L038         frame concern c3[0..*];
+L039     }
+L040 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package q {
+L002     public part p;
+L003 }
+L004 
+L005 package Requirements {
+L006     private import q::*;
+L007 
+L008     constraint def C;
+L009     constraint c : C;
+L010 
+L011     requirement def R {
+L012         assume constraint c1 : C;
+L013         require c;
+L014         requirement;
+L015         requirement <'1'> A {
+L016             doc /* Text */
+L017             subject s;
+L018         }
+L019     }
+L020 
+L021     requirement def R1 {
+L022         require constraint c1 redefines c;
+L023     }
+L024 
+L025     part q {
+L026         part p;
+L027 
+L028         requirement r : R;
+L029         satisfy r by p;
+L030         assert satisfy r by q;
+L031 
+L032         requirement r1 : R1;
+L033         not satisfy r1 by p;
+L034         assert not satisfy r1 by q;
+L035     }
+L036 
+L037     requirement def R2 {
+L038         assume constraint c1[0..*];
+L039         require constraint c2[0..*];
+L040         frame concern c3[0..*];
+L041     }
+L042 }
+~~~

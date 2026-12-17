@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_037",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_037.txt",
+  "prompt_sha256": "7af03576b3e4a976de5f320393c68678104403cf87947216c35f583327a03469",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L016     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Package MassConstraintExample and standard quantity imports: A L001, L016-L019; B L001, L016-L019; equivalent. Engine and Transmission component types, each with mass attribute m: A L025-L027, L030-L032; B L025-L027, L030-L032; equivalent. Five vehicle architecture definitions with eng and trans parts and total mass attribute m: A L064-L067, L074-L077, L087-L090, L101-L104, L121-L125; B L064-L067, L074-L077, L087-L090, L101-L104, L121-L125; equivalent. Vehicle1 direct mass derivation: A L067; B L067; equivalent. Vehicle2 inline asserted equality: A L077-L080; B L077-L080; equivalent. Vehicle3 MassConstraint3 definition and asserted parameter bindings: A L039-L044, L091-L094; B L039-L044, L091-L094; equivalent. Vehicle4 MassConstraint4 definition, reusable instance mc and its parameter bindings/assertion: A L046-L051, L106-L114; B L046-L051, L106-L114; equivalent. Vehicle5 component-sum derivation and MassLimit assertion: A L053-L058, L124-L129, L166-L169; B L053-L058, L124-L129, L361-L364; equivalent. Threshold verification: A L056 defines a default 2500 kg constraint input and L180 explicitly specializes maxMass to 2500 kg; B L056 declares the constraint input without a default, while L125 defines maxMass as 2500 kg and L128-L129 bind it to MassLimit; equivalent effective threshold. Concrete alternative architecture instantiations: A L137-L187; B L137-L187; equivalent. No explicit behavioral obligation exists in the Written Requirement; behavior is not applicable. Overall, the differences in default-value placement and redundant specialization do not produce a demonstrated semantic gain or loss.",
+  "uncertainty": ""
+}

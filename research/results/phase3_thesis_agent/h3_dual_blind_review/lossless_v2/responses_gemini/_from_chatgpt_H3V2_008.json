@@ -1,0 +1,53 @@
+{
+  "id": "H3V2_008",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_008.txt",
+  "prompt_sha256": "63b5bb214df45971d086d224ae373f75c91f9f927c7fff2edf797713ad6483b6",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_008.txt (same A/B orientation as ChatGPT H3V2_008); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 24,
+    "sample_asterisk_line": "L064             :>> radius = (22 / 2) * inch + 110;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L183",
+      "b_lines": "L007-L183",
+      "note": "Both model a 3D vehicle assembly (Box, Cylinder, Chassis, LugBolt, Wheel, Vehicle), nested CoordinateFrame hierarchies via ref parent (L007-L016, L093-L182), and parametric BoltPatternConstraint (L045-L058); B formally asserts the bolt constraints in Wheel (L075-L087) whereas A leaves them unasserted."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L005, L018-L043, L060-L065",
+      "b_lines": "L005, L018-L043, L060-L065",
+      "note": "Both formally define Chassis with a 4800x1840x1350 Box (L029-L035), LugBolt with a radius=14, height=40 Cylinder (L037-L043), and Wheel with a height=220 Cylinder and radius=(22 / 2) * inch + 110 using inch=25.4 (L005, L062-L065); millimeter units are implicit rather than formally typed."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L045-L058, L067-L087",
+      "b_lines": "L045-L058, L067-L087",
+      "note": "Both declare lugBolts : LugBolt[1..5] (L073) and bolt-pattern parameters (5 bolts, 72 deg, 60 placement circle, -8 axial offset; L067-L071), but Candidate A uses unasserted constraint usages at L075 and L080 (and an unsatisfied requirement def at L253-L273), so the bolt-pattern constraints are not enforced in SysML v2.0. Candidate B formally enforces them via assert constraint at L075-L087 (though per-bolt boltFrames transforms are not populated)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L090-L183",
+      "b_lines": "L090-L183",
+      "note": "Both declare only part def Vehicle (L090-L183) with no part usage instantiating a vehicle, and leave the millimeter datum and +X forward/+Z upward orientation in doc comments only (L008, L091), although chassis boxFrame centering (-2400, -920, 0; L113-L121) and all four wheel mounts (x=1670/-1820, y=±720, z=80, rx=90; L124-L182) are formally specified inside part def Vehicle."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are verbatim identical across L001-L326 except for L075 and L080 in part def Wheel: Candidate A declares unasserted constraint boltCountRange (L075) and constraint boltPattern : BoltPatternConstraint (L080), which in OMG SysML v2.0 only define Boolean-valued constraint features without asserting they hold, whereas Candidate B uses assert constraint at L075 and L080 to formally enforce both invariants on Wheel. Both candidates share the same omissions: no part usage instantiating Vehicle (only part def Vehicle at L090-L183), unsatisfied requirement defs (L185-L325), doc-only unit/axis semantics (L008, L091), and unpopulated boltFrames coordinates (L134-L181).",
+  "uncertainty": ""
+}

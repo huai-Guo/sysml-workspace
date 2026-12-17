@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_031",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_031.txt",
+  "prompt_sha256": "c5828c0150fa94b04048be5bdc4ad2fa427c639b89f49ed28065e26265b7c1ea",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "mixed",
+  "relations": "mixed",
+  "constraints": "B",
+  "behavior": "A",
+  "evidence": "Core declarations: package, item S, part A, abstract part B, private port definition C, and public part f:A are present in both (A L001,L006,L009,L012,L054,L080; B L001,L006,L009,L012,L051,L077). B.id=xx appears in both (A L014; B L014), but B uses = rather than A's := for the value binding. Public abstract a:A[1..2], subcollections b and c [0..1], mating port x:~C with port p and ref port q, timeslice B1, and part P are present in both (A L017,L020-L028,L030,L033; B L017,L020-L028,L030,L033). For x1, A declares ref timeslice x1 (L027), whereas B declares the required unqualified timeslice x1 (L027). Flow from x.p to a1.aa.receiver is declared in both (A L036; B L036). Both declare acceptance of S via x (A L040; B L041), action a2, and states s1 and s2 (A L046,L050-L051; B L043,L047-L048). However, A declares nested action aa with input item receiver:S (L043-L045), supporting the required nested action and flow endpoint. B instead declares accept aa:S (L042), without the nested action structure or receiver feature. Interface C has input reference y typed by A and B in both (A L057; B L054). B uses namespace-qualified redefinition targets B::b, B::c, B::x, whereas A uses B.b, B.c, B.x; B is the more faithful qualification (A L057; B L054). Both include aliases z1 and z2 (A L060-L061; B L057-L058), ports c1 and c2, and ports p1-p4 (A L065-L072; B L062-L069). Both establish the four-edge cyclic connection topology (A L074-L077; B L071-L074), although A adds ref to each connect declaration. Part f contains b:B with id 1, protected port c:C, constant x[0..2], derived constant y, and integer z in both (A L080-L093; B L077-L090). B uses = for the id redefinition (A L083; B L080). For derived constant y, A uses :> x (L090), expressing extension/specialization, whereas B uses :>> x (L087), expressing redefinition instead. Elements are mixed: A better preserves nested aa and receiver, while B correctly declares unqualified timeslice x1. Relations are mixed: A correctly expresses y extending x, while B better expresses the qualified redefinition targets and direct cyclic connections. Constraints favor B because the multiplicities are identical and B uses the appropriate = value-binding notation for id. Behavior favors A because its nested aa and receiver support the explicitly required flow endpoint; B's accept aa does not establish that endpoint.",
+  "uncertainty": ""
+}

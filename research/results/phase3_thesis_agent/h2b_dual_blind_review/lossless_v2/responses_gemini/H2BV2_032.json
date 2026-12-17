@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_032",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_032.txt",
+  "prompt_sha256": "f0c5727559418cf9ff0e7f76a2289e453107d349e7ab6994f8d56c99788e59f7",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "SI (ISO/IEC 80000) & US Customary (NIST SP 811) framework alignment | A L323-L329, L546-L810, L812-L943 present | B L316-L322, L539-L803, L805-L936 present | equivalent; Shared MeasurementReference abstraction generalizing units and scales | A L043-L047, L061, L113 present | B L043-L047, L061, L113 present | equivalent; Quantity represented as numerical value paired with measurement reference | A L050-L058, L301-L320 present | B L050-L058, L294-L313 present | equivalent; Simple/derived unit types and matching quantity dimension constraint | A L022-L040, L071-L082, L159-L182, L185-L199, L245-L247 formally encodes MatchingQuantityDimensionConstraint via DimensionsMatch(...) over all 7 base dimension exponents | B L022-L040, L071-L082, L159-L182, L185-L192, L238-L240 replaces the formal expression in MatchingQuantityDimensionConstraint with an empty comment-only require constraint block | missing formal constraint expression in B; One base unit per base quantity (SI m, kg, s, A, K, mol, cd) and automated unit conversion calculations | A L143-L157, L202-L209, L226-L244, L274-L286, L552-L670 present | B L143-L157, L195-L202, L219-L237, L267-L279, L545-L663 present | equivalent; Standalone units as ratio scales with shared zero points and convention/decimal/binary prefix factors | A L015-L019, L086-L110, L258-L262, L411-L467, L741-L809, L904-L942 present | B L015-L019, L086-L110, L251-L255, L404-L460, L734-L802, L897-L935 present | equivalent; Ordinal, interval, cyclic ratio, and logarithmic scales alongside custom unit libraries | A L007-L013, L118-L140, L212-L223, L264-L271, L469-L544, L945-L1046 present | B L007-L013, L118-L140, L205-L216, L257-L264, L462-L537, L938-L1039 present | equivalent",
+  "uncertainty": ""
+}

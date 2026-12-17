@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_010",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_010.txt",
+  "prompt_sha256": "377f4587bc4065849ab8c903b1e47bdb03fecde8ab5410897f7167670bed0068",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L006     private import q::*;"
+  },
+  "elements": "B",
+  "relations": "mixed",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "external_scope_q_and_part_p | A L001-L003 package q { public part p; } | B L001-L003 package q { public part p; } | equivalent; import_from_external_scope_q | A L005-L006 private import q::*; (shadowed by L025 part q) | B L005-L006 private import q::*; (shadowed by L025 part q) | equivalent; constraint_C_and_instance_c | A L008-L009 constraint def C; constraint c : C; | B L008-L009 constraint def C; constraint c : C; | equivalent; requirement_R_assumes_c1_requires_c_unnamed_subreq_and_nested_A_with_id_1_doc_Text_subject_s | A L011-L019 present | B L011-L019 present | equivalent; requirement_R1_requires_c1_redefining_c | A L021-L023 require constraint c1 redefines c; | B L021-L023 require constraint c1 redefines c; | equivalent; component_q_no_nested_subpart_p | A L025-L026 adds unrequested nested part p inside part q (Requirements::q::p) creating a duplicate element and unrequested ownership relation | B L025 part q without nested part p | added in A; requirement_r_and_assert_satisfy_by_q | A L028,L030 present | B L026,L028 present | equivalent; satisfy_r_by_p | A L029 resolves to unrequested local sub-part L026 Requirements::q::p rather than external L002 q::p | B L027 targets external p without local shadowing but p is unresolved in strict SysML v2 scoping because L025 part q shadows L001 package q in L006 | mixed; requirement_r1_and_assert_not_satisfy_by_q | A L032,L034 present | B L030,L032 present | equivalent; not_satisfy_r1_by_p | A L033 resolves to unrequested local sub-part L026 Requirements::q::p rather than external L002 q::p | B L031 targets external p without local shadowing but p is unresolved due to L025 part q shadowing L001 package q in L006 | mixed; requirement_R2_unbounded_constraints_and_concern | A L037-L041 assume c1[0..*], require c2[0..*], frame concern c3[0..*] | B L035-L039 assume c1[0..*], require c2[0..*], frame concern c3[0..*] | equivalent; behavior | A none | B none | NA",
+  "uncertainty": "",
+  "review_selection": "asterisk_readback",
+  "review_source": "user_supplied_followup"
+}

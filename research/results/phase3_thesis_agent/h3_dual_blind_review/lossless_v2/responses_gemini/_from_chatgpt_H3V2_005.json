@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_005",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_005.txt",
+  "prompt_sha256": "699543f999b8f3c310dd8b9907de97b8d8b98ee6b618ff2e106910b1843aa67a",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_005.txt (same A/B orientation as ChatGPT H3V2_005); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L001-L033",
+      "note": "B formally models explicit lifecycle termination across Processor and WorkflowProcess using terminate actions at L013 and L019 sequenced in terminateProcessing (L022-L032); A comments out both terminate statements at L013 and L019, leaving no formal termination behavior."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002, L004-L008",
+      "b_lines": "L002, L004-L008",
+      "note": "Both A and B identically define action def WorkflowProcess (L002) and part def Processor (L004-L008) owning action internalProcess : WorkflowProcess (L005) and referencing ref action activeWorkflowProcess : WorkflowProcess (L006)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L022-L023",
+      "b_lines": "L022-L023",
+      "note": "Both A and B identically declare action def terminateProcessing (L022) with input parameter in part targetProcessor : Processor (L023)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L010-L020, L022-L032",
+      "note": "B formally performs both sequential termination steps via terminate targetProcessor.activeWorkflowProcess (L013) and terminate targetProcessor (L019), ordered by succession terminationSequence first forceTerminateWorkflowProcess then terminateProcessorComponent (L026, L029, L031) (though neither candidate explicitly binds terminateProcessing::targetProcessor at L023 to the sub-actions' in parameters at L026/L029). A has the same succession (L031) but comments out both terminate actions (L013, L019)."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L002, L004-L008, L010-L020, L022-L032",
+      "note": "B integrates Processor and WorkflowProcess with executable terminate statements for both the referenced workflow process (L013) and the hosting processor component (L019) inside a sequenced control action (L022-L032); A only describes termination in comments (L013, L019) and fails to formally shut down either element."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "Candidates A and B are identical across L001-L012, L014-L018, and L020-L033, including structural definitions (L002, L004-L008), parameter declarations (L011, L017, L023), step usages (L026, L029), succession ordering (L031), and the shared omission of explicit input-parameter bindings from L023 to L026/L029. The decisive difference is executable termination behavior: B formally declares terminate targetProcessor.activeWorkflowProcess; (L013) and terminate targetProcessor; (L019), whereas A leaves both lines commented out (// terminate ... at L013 and L019).",
+  "uncertainty": ""
+}

@@ -1,0 +1,114 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_027 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_027",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_027):
+----------------------------------------------------------------------------------------
+Specify an engineering design rationale and trade study model named RationaleMetadataExample that documents the selection of an engine configuration. Define a baseline engine component along with two candidate variants, engine4cyl and engine6cyl, each extending the engine component. Incorporate a trade study analysis named engineTradeOffAnalysis that evaluates the set of two subject alternatives, engine4cyl and engine6cyl, and outputs a return value named selectedEngine derived from the engine baseline. Attach a Rationale metadata annotation named engineSelectionRationale directly to the engine4cyl component to record the justification for choosing that variant. Configure engineSelectionRationale with explanatory text referencing engineTradeOffAnalysis and bind its explanation field directly to the engineTradeOffAnalysis element, establishing traceable engineering provenance between the selected component and its supporting trade-off evaluation.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package RationaleMetadataExample {
+L002     private import ScalarValues::*;
+L003     private import TradeStudies::*;
+L004 
+L005     part def Engine;
+L006 
+L007     part def Engine4Cyl :> Engine;
+L008     part def Engine6Cyl :> Engine;
+L009 
+L010     analysis def EngineTradeOffAnalysis {
+L011         subject alternatives : Engine[2];
+L012         return selectedEngine : Engine;
+L013     }
+L014 
+L015     metadata def Rationale {
+L016         attribute text : String;
+L017         ref explanation : EngineTradeOffAnalysis;
+L018     }
+L019 
+L020     metadata def engineSelectionRationale :> Rationale;
+L021 
+L022     @engineSelectionRationale {
+L023         text = "Selected engine4cyl based on the engineTradeOffAnalysis trade-off evaluation.";
+L024         explanation = engineTradeOffAnalysis;
+L025     }
+L026     part engine4cyl : Engine4Cyl;
+L027 
+L028     part engine6cyl : Engine6Cyl;
+L029 
+L030     analysis engineTradeOffAnalysis : EngineTradeOffAnalysis {
+L031         subject alternatives = (engine4cyl, engine6cyl);
+L032         return selectedEngine = engine4cyl;
+L033     }
+L034 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package RationaleMetadataExample {
+L002     private import ScalarValues::*;
+L003     private import TradeStudies::*;
+L004 
+L005     part def Engine;
+L006 
+L007     part def Engine4Cyl :> Engine;
+L008     part def Engine6Cyl :> Engine;
+L009 
+L010     analysis def EngineTradeOffAnalysis {
+L011         subject alternatives : Engine[2];
+L012         return selectedEngine : Engine;
+L013     }
+L014 
+L015     metadata def Rationale {
+L016         attribute text : String;
+L017         attribute explanation : EngineTradeOffAnalysis;
+L018     }
+L019 
+L020     metadata engineSelectionRationale : Rationale {
+L021         text = "Selected engine4cyl based on the engineTradeOffAnalysis trade-off evaluation.";
+L022         explanation = engineTradeOffAnalysis;
+L023     }
+L024 
+L025     @engineSelectionRationale
+L026     part engine4cyl : Engine4Cyl;
+L027 
+L028     part engine6cyl : Engine6Cyl;
+L029 
+L030     analysis engineTradeOffAnalysis : EngineTradeOffAnalysis {
+L031         subject alternatives = (engine4cyl, engine6cyl);
+L032         return selectedEngine = engine4cyl;
+L033     }
+L034 }
+~~~

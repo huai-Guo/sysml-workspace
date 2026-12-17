@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_004",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_004.txt",
+  "prompt_sha256": "d1dd17fd31b021000f2b76f28e19c3bc37bdcefe4a415f21f2c4f9e560319463",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "model RationaleMetadataExample | A L001 present | B L001 present | equivalent; baseline engine and variants engine4cyl/engine6cyl extending engine | A L045,L052,L066 present | B L045,L052,L066 present | equivalent; trade study engineTradeOffAnalysis with subject alternatives (engine4cyl, engine6cyl) and return selectedEngine | A L080-L122 present | B L080-L122 present | equivalent; Rationale metadata annotation engineSelectionRationale attached to engine4cyl with explanatory text referencing engineTradeOffAnalysis and explanation bound to engineTradeOffAnalysis | A L127-L144 configures directly on metadata usage | B L127-L148 configures via specialized metadata def EngineSelectionRationale :> Rationale and instantiates engineSelectionRationale about engine4cyl | equivalent legal refactoring; constraints and behavior (EngineTradeScore, optimalSelection, evaluateAlternatives) | A L021-L030,L093-L095,L108-L115 | B L021-L030,L093-L095,L108-L115 | identical",
+  "uncertainty": ""
+}

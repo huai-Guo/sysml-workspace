@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_005",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_005.txt",
+  "prompt_sha256": "3b7e6865ee33f5cfee6f93e221dfbaada9f3ab82810c31ca7e01fd616f85bf4d",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L006     private import q::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "External scope q and public component p | A L001-L003 present | B L001-L003 present | equivalent; Wildcard import from external scope q | A L006 present | B L006 present | equivalent; Baseline constraint definition C | A L008 present | B L008 present | equivalent; Constraint c typed by C | A L009 present | B L009 present | equivalent; Requirement definition R | A L011 present | B L011 present | equivalent; Assumed constraint c1 typed by C | A L012 present | B L012 present | equivalent; Required constraint c | A L013 present | B L013 present | equivalent; Unnamed sub-requirement | A L014 present | B L014 present | equivalent; Nested requirement A with identifier 1 | A L015 present | B L015 present | equivalent; Documentation Text | A L016 present | B L016 present | equivalent; Subject s | A L017 present | B L017 present | equivalent; Requirement definition R1 | A L021 present | B L021 present | equivalent; Required constraint c1 redefining c | A L022 present | B L022 present | equivalent; Component q | A L025 present | B L025 present | equivalent; Local component p owned by component q | A L026 present | B L025-L033 absent | additional element and ownership in A, but neither is explicitly required by the written requirement; Requirement r typed by R within component q | A L028 present | B L026 present | equivalent; Satisfaction of r by p | A L029 references locally declared p at L026 | B L027 references externally declared p at L002 through the import at L006 | different reference targets, but both fulfill the explicitly stated satisfaction obligation because ownership of p is unspecified; Asserted satisfaction of r by q | A L030 present | B L028 present | equivalent; Requirement r1 typed by R1 within component q | A L032 present | B L030 present | equivalent; Explicit non-satisfaction of r1 by p | A L033 references local p | B L031 references imported p | different reference targets but equivalent against the explicit written obligation; Asserted non-satisfaction of r1 by q | A L034 present | B L032 present | equivalent; Requirement definition R2 | A L037 present | B L035 present | equivalent; Assumed constraint c1 with multiplicity [0..*] | A L038 present | B L036 present | equivalent; Required constraint c2 with multiplicity [0..*] | A L039 present | B L037 present | equivalent; Framed concern c3 with multiplicity [0..*] | A L040 present | B L038 present | equivalent; Executable behavior | neither candidate declares executable behavior and none is explicitly required | NA. Assessment is based on closed-book textual inspection, without parser validation. The additional local p in A changes ownership and reference resolution but does not establish a fidelity advantage against the explicit written requirement.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_038",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_038.txt",
+  "prompt_sha256": "abffda304fdc09d0632f68ff84d97c07066a9db6e8db56c4d19119d9d6c8980a",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "A",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "obligation_1_top_level_instance_and_public_type_A | A L002,L020 correct | B L002,L020 correct | equivalent; obligation_2_nested_item_b_and_protected_reference_part_c | A L003-L004 correct | B L003-L004 correct | equivalent; obligation_3_abstract_item_B_and_public_abstract_component_a | A L007-L008 correct | B L007-L008 correct | equivalent; obligation_4_private_component_C_and_private_directional_input_reference_y_jointly_typed_A_and_B | A L011-L012 correct | B L011-L012 correct | equivalent; obligation_5_port_P_directional_input_and_output_flow_endpoints_typed_A | A L015-L017 declares in flow a1:A and out flow a2:A, satisfying required flow feature kinds | B L015-L017 declares in item a1:A and out item a2:A, preserving direction and typing but substituting item features for required flow features | A has correct elements; direction and typing relations remain equivalent. No explicit constraints or behavioral declarations are required.",
+  "uncertainty": ""
+}

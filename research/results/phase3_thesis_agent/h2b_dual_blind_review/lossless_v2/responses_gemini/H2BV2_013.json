@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_013",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_013.txt",
+  "prompt_sha256": "76299f1c8aedf60fa38ac4beafe855022ffb759f04ddb4788fd456923bffc746",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "package IssueMetadataExample | A L001 present | B L001 present | equivalent; metadata def Issue with description attribute | A L007-L009 present | B L007-L009 present | equivalent; port defs DrivePwrPort and ClutchPort | A L014,L016 present | B L014,L016 present | equivalent; interface def EngineToTransmissionInterface with ends p1 : DrivePwrPort and p2 : ClutchPort | A L021-L024 present | B L021-L024 present | equivalent; engine component exposing drivePwrPort : DrivePwrPort | A L029-L031,L042 present | B L029-L031,L042 present | equivalent; transmission component exposing clutchPort : ~DrivePwrPort | A L033-L036,L043 present | B L033-L036,L043 present | equivalent; drivetrain assembly and instance | A L041,L054 present | B L041,L060 present | equivalent; interface connector engineToTransmissionInterface : EngineToTransmissionInterface connecting engine.drivePwrPort to transmission.clutchPort | A L045-L046 present | B L045-L046 present | equivalent; Issue metadata annotation InterfaceCompatibilityIssue attached about engineToTransmissionInterface | A L048 present | B L048 present | equivalent; descriptive mismatch text recorded on description | A L049-L051 present using standard MetadataBodyUsage syntax (:>> description) and single String literal | B L049-L057 present with identical descriptive text but using non-conformant syntax (attribute :>> inside MetadataBody and + string concatenation) | equivalent in requirement coverage and semantic content (only syntactic encoding differs); constraints and behavior | A none required/present | B none required/present | NA",
+  "uncertainty": ""
+}

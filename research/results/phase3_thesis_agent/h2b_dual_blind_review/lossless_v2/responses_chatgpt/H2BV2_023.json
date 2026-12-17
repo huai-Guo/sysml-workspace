@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_023",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_023.txt",
+  "prompt_sha256": "3bfd41a8952b4e88875d30b195080046ec4bfff547a0a8060060b2dad32eabc1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "obligation_1 (base operation A, input x, nested sub-action b, and direct binding): A L008-L017 declares A, x, nested b.y, and bind x = b.y; B L008-L017 provides the same declarations and binding; equivalent. obligation_2 (S type and timed/conditional event handling): A L006, L028, L032, L036, L044; B L006, L028, L032, L036, L044; equivalent. obligation_3 (a1 entry at merge, event acceptance, delay, absolute timestamp, dispatch, flag waiting, and branching): A L025-L062; B L025-L061. Both declare merge m1, accept S, wait 10 seconds, wait for tAbs, dispatch S to b, and await b.f. A explicitly connects start to m1 at L052, whereas B has no corresponding start-to-m1 succession; B L054 begins its declared succession at m1. This is a missing initial control-flow relation in B. A's decision node and guarded branches at L047-L060 are semantically equivalent to B's conditional action at L047-L049. The explicit entry relation makes A more faithful. obligation_4 (a2 input/output, sub-action aa, receiver flow, self-routed snd2, and payload binding): A L065-L086; B L064-L085; equivalent. Both establish the required input, output, sub-action, flows, self-routed transmission, and binding. obligation_5 (b references A; c terminates c1 and itself): A L020, L089-L091; B L020, L088-L090; equivalent. Overall, A preserves the required initial merge-point control-flow connection that is absent in B; no compensating gain in B.",
+  "uncertainty": ""
+}

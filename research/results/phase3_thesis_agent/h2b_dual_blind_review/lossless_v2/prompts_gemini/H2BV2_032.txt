@@ -1,0 +1,2151 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_032 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_032",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_032):
+----------------------------------------------------------------------------------------
+This specification defines a framework for systems of measurement units and scales aligned with the International System of Units (ISO/IEC 80000) and US Customary Units (NIST SP 811). Measurement units and scales generalize under a shared measurement reference abstraction, allowing any quantity to be represented as a numerical value paired with a reference. Actual units instantiate simple or derived unit types with matching quantity dimensions, and each system of units designates exactly one base unit per base quantity, such as m, kg, s, A, K, mol, and cd for SI, to enable automated unit conversion.
+
+Standalone units represent ratio scales with shared zero points and conversion factors defined by convention or decimal and binary prefixes. The architecture also supports ordinal, interval, cyclic ratio, and logarithmic scales alongside custom unit libraries.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MeasurementUnitsScalesFramework {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     /* ===== Enumerations ===== */
+L007     enum def ScaleKind {
+L008         enum ratio;
+L009         enum ordinal;
+L010         enum interval;
+L011         enum cyclic_ratio;
+L012         enum logarithmic;
+L013     }
+L014 
+L015     enum def FactorDefinitionKind {
+L016         enum convention;
+L017         enum decimalPrefix;
+L018         enum binaryPrefix;
+L019     }
+L020 
+L021     /* ===== Quantity dimensions and quantity kinds ===== */
+L022     item def QuantityDimension {
+L023         attribute lengthExp : Real = 0.0;
+L024         attribute massExp : Real = 0.0;
+L025         attribute timeExp : Real = 0.0;
+L026         attribute currentExp : Real = 0.0;
+L027         attribute temperatureExp : Real = 0.0;
+L028         attribute amountExp : Real = 0.0;
+L029         attribute luminousExp : Real = 0.0;
+L030     }
+L031 
+L032     abstract item def QuantityKind {
+L033         attribute quantityName : String;
+L034         attribute quantitySymbol : String;
+L035         item quantityDimension : QuantityDimension [1];
+L036     }
+L037 
+L038     item def BaseQuantity specializes QuantityKind;
+L039 
+L040     item def DerivedQuantityKind specializes QuantityKind;
+L041 
+L042     /* ===== Shared measurement reference abstraction ===== */
+L043     abstract item def MeasurementReference {
+L044         attribute referenceName : String;
+L045         attribute referenceSymbol : String;
+L046         attribute definitionNote : String;
+L047     }
+L048 
+L049     /* A quantity is a numerical value paired with exactly one measurement reference */
+L050     item def QuantityValue {
+L051         attribute numericalValue : Real;
+L052         attribute quantityNameText : String;
+L053         attribute unitSymbolText : String;
+L054         ref measurementReference : MeasurementReference [1];
+L055         constraint pairedWithExactlyOneReference {
+L056             /* A quantity shall be represented as one numerical value paired with exactly one measurement reference. */
+L057         }
+L058     }
+L059 
+L060     /* ===== Measurement units ===== */
+L061     item def MeasurementUnit specializes MeasurementReference {
+L062         attribute unitSymbol : String;
+L063         attribute measuredQuantityName : String;
+L064         /* valueInPivotBaseUnit = numericalValue * conversionFactorValue + conversionOffsetValue
+L065            (pivot base unit = SI base unit of the same quantity dimension) */
+L066         attribute conversionFactorValue : Real = 1.0;
+L067         attribute conversionOffsetValue : Real = 0.0;
+L068         attribute zeroPointValue : Real = 0.0;
+L069         attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L070         attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L071         item unitDimension : QuantityDimension [1];
+L072         constraint dimensionMatchesQuantityKind {
+L073             /* The unitDimension of an actual unit shall match the quantity dimension of the QuantityKind it measures. */
+L074         }
+L075     }
+L076 
+L077     item def SimpleUnit specializes MeasurementUnit;
+L078 
+L079     item def DerivedUnit specializes MeasurementUnit {
+L080         attribute derivationExpression : String;
+L081         ref componentUnit : MeasurementUnit[*] ordered;
+L082     }
+L083 
+L084     /* Standalone units represent ratio scales with shared zero points; conversion factors
+L085        are defined by convention or by decimal and binary prefixes */
+L086     item def StandaloneUnit specializes SimpleUnit {
+L087         attribute sharedZeroPointValue : Real = 0.0;
+L088         constraint ratioScaleRepresentation {
+L089             /* A standalone unit shall represent a ratio scale with a shared zero point:
+L090                usedScaleKind shall be ScaleKind::ratio. */
+L091         }
+L092     }
+L093 
+L094     item def PrefixedUnit specializes StandaloneUnit {
+L095         attribute baseUnitSymbol : String;
+L096         attribute appliedPrefixName : String;
+L097         attribute appliedPrefixSymbol : String;
+L098         attribute appliedPrefixFactor : Real;
+L099         constraint prefixKindConsistency {
+L100             /* factorDefinitionKind shall be decimalPrefix or binaryPrefix, and
+L101                conversionFactorValue shall equal ApplyPrefixFactor(base unit factor, appliedPrefixFactor). */
+L102         }
+L103     }
+L104 
+L105     item def UnitPrefix {
+L106         attribute prefixName : String;
+L107         attribute prefixSymbol : String;
+L108         attribute prefixFactorValue : Real;
+L109         attribute prefixKindValue : FactorDefinitionKind;
+L110     }
+L111 
+L112     /* ===== Measurement scales ===== */
+L113     item def MeasurementScale specializes MeasurementReference {
+L114         attribute scaleKindValue : ScaleKind = ScaleKind::ratio;
+L115         attribute zeroPointValue : Real = 0.0;
+L116     }
+L117 
+L118     item def RatioScale specializes MeasurementScale {
+L119         attribute sharedZeroPointValue : Real = 0.0;
+L120         attribute conversionFactorValue : Real = 1.0;
+L121     }
+L122 
+L123     item def OrdinalScale specializes MeasurementScale {
+L124         attribute rankCountValue : Integer;
+L125         attribute orderedLabelList : String;
+L126     }
+L127 
+L128     item def IntervalScale specializes MeasurementScale {
+L129         attribute intervalZeroPointValue : Real;
+L130         attribute degreesPerBaseUnitValue : Real = 1.0;
+L131     }
+L132 
+L133     item def CyclicRatioScale specializes RatioScale {
+L134         attribute cycleLengthValue : Real;
+L135     }
+L136 
+L137     item def LogarithmicScale specializes MeasurementScale {
+L138         attribute logarithmBaseValue : Real;
+L139         attribute referenceValueForRatio : Real = 1.0;
+L140     }
+L141 
+L142     /* ===== Calculations for automated unit conversion ===== */
+L143     calc def ConvertQuantityValue {
+L144         in valueInSourceUnit : Real;
+L145         in sourceUnitFactorValue : Real;
+L146         in sourceUnitOffsetValue : Real;
+L147         in targetUnitFactorValue : Real;
+L148         in targetUnitOffsetValue : Real;
+L149         return valueInTargetUnit : Real =
+L150             (((valueInSourceUnit * sourceUnitFactorValue) + sourceUnitOffsetValue) - targetUnitOffsetValue) / targetUnitFactorValue;
+L151     }
+L152 
+L153     calc def ApplyPrefixFactor {
+L154         in baseUnitFactorValue : Real;
+L155         in prefixFactorValue : Real;
+L156         return prefixedUnitFactorValue : Real = baseUnitFactorValue * prefixFactorValue;
+L157     }
+L158 
+L159     calc def DimensionsMatch {
+L160         in firstLengthExp : Real;
+L161         in secondLengthExp : Real;
+L162         in firstMassExp : Real;
+L163         in secondMassExp : Real;
+L164         in firstTimeExp : Real;
+L165         in secondTimeExp : Real;
+L166         in firstCurrentExp : Real;
+L167         in secondCurrentExp : Real;
+L168         in firstTemperatureExp : Real;
+L169         in secondTemperatureExp : Real;
+L170         in firstAmountExp : Real;
+L171         in secondAmountExp : Real;
+L172         in firstLuminousExp : Real;
+L173         in secondLuminousExp : Real;
+L174         return dimensionsAreMatching : Boolean =
+L175             (firstLengthExp == secondLengthExp) and
+L176             (firstMassExp == secondMassExp) and
+L177             (firstTimeExp == secondTimeExp) and
+L178             (firstCurrentExp == secondCurrentExp) and
+L179             (firstTemperatureExp == secondTemperatureExp) and
+L180             (firstAmountExp == secondAmountExp) and
+L181             (firstLuminousExp == secondLuminousExp);
+L182     }
+L183 
+L184     /* ===== Constraints ===== */
+L185     constraint def MatchingQuantityDimensionConstraint {
+L186         in sourceUnit : MeasurementUnit;
+L187         in targetUnit : MeasurementUnit;
+L188         /* sourceUnit.unitDimension and targetUnit.unitDimension shall have identical
+L189            exponent values for all seven base quantity dimensions. */
+L190         DimensionsMatch(
+L191             sourceUnit.unitDimension.lengthExp, targetUnit.unitDimension.lengthExp,
+L192             sourceUnit.unitDimension.massExp, targetUnit.unitDimension.massExp,
+L193             sourceUnit.unitDimension.timeExp, targetUnit.unitDimension.timeExp,
+L194             sourceUnit.unitDimension.currentExp, targetUnit.unitDimension.currentExp,
+L195             sourceUnit.unitDimension.temperatureExp, targetUnit.unitDimension.temperatureExp,
+L196             sourceUnit.unitDimension.amountExp, targetUnit.unitDimension.amountExp,
+L197             sourceUnit.unitDimension.luminousExp, targetUnit.unitDimension.luminousExp
+L198         )
+L199     }
+L200 
+L201     /* ===== Base unit designation ===== */
+L202     item def BaseUnitDesignation {
+L203         attribute baseQuantityName : String;
+L204         attribute baseQuantitySymbol : String;
+L205         item designatedUnit : SimpleUnit [1];
+L206         constraint designatedUnitIsSimple {
+L207             /* The designated base unit shall instantiate SimpleUnit. */
+L208         }
+L209     }
+L210 
+L211     /* ===== Unit libraries ===== */
+L212     part def UnitLibrary {
+L213         attribute libraryName : String;
+L214         attribute libraryStandardReference : String;
+L215         attribute libraryVersion : String;
+L216         item unit : MeasurementUnit[*] ordered;
+L217         item scale : MeasurementScale[*] ordered;
+L218         item prefix : UnitPrefix[*] ordered;
+L219     }
+L220 
+L221     part def CustomUnitLibrary specializes UnitLibrary {
+L222         attribute isCustom : Boolean = true;
+L223     }
+L224 
+L225     /* ===== System of units ===== */
+L226     part def SystemOfUnits {
+L227         attribute systemName : String;
+L228         attribute standardReference : String;
+L229         attribute designatedBaseQuantityCount : Integer;
+L230         attribute enablesAutomatedConversion : Boolean = true;
+L231         item baseUnitDesignation : BaseUnitDesignation[*] ordered;
+L232         item derivedUnit : DerivedUnit[*] ordered;
+L233         item standaloneUnit : StandaloneUnit[*] ordered;
+L234         item prefixedUnit : PrefixedUnit[*] ordered;
+L235         item scaleDefinition : MeasurementScale[*] ordered;
+L236         part adoptedUnitLibrary : UnitLibrary[*];
+L237         constraint exactlyOneBaseUnitPerBaseQuantity {
+L238             /* For each base quantity of the system, exactly one baseUnitDesignation shall exist,
+L239                and each designation shall designate exactly one SimpleUnit. */
+L240         }
+L241         constraint conversionRequiresMatchingDimensions {
+L242             /* Automated unit conversion shall be performed only between units
+L243                with matching quantity dimensions. */
+L244         }
+L245         constraint dimensionMatchConstraintUsage : MatchingQuantityDimensionConstraint {
+L246             /* Applied for every conversion executed within this system of units. */
+L247         }
+L248     }
+L249 
+L250     /* ===== Catalogs ===== */
+L251     part def QuantityKindCatalog {
+L252         attribute catalogName : String;
+L253         attribute standardReference : String;
+L254         item baseQuantity : BaseQuantity[*] ordered;
+L255         item derivedQuantityKind : DerivedQuantityKind[*] ordered;
+L256     }
+L257 
+L258     part def PrefixCatalog {
+L259         attribute catalogName : String;
+L260         item decimalPrefix : UnitPrefix[*] ordered;
+L261         item binaryPrefix : UnitPrefix[*] ordered;
+L262     }
+L263 
+L264     part def ScaleCatalog {
+L265         attribute catalogName : String;
+L266         item ratioScale : RatioScale[*] ordered;
+L267         item ordinalScale : OrdinalScale[*] ordered;
+L268         item intervalScale : IntervalScale[*] ordered;
+L269         item cyclicRatioScale : CyclicRatioScale[*] ordered;
+L270         item logarithmicScale : LogarithmicScale[*] ordered;
+L271     }
+L272 
+L273     /* ===== Requirements ===== */
+L274     requirement def ExactlyOneBaseUnitPerBaseQuantityRequirement {
+L275         doc /* Each system of units shall designate exactly one base unit for each base quantity. */
+L276         attribute requirementId : String = "MUSF-REQ-001";
+L277     }
+L278 
+L279     requirement def AutomatedUnitConversionRequirement {
+L280         doc /* The framework shall enable automated unit conversion between units with matching quantity dimensions. */
+L281         attribute requirementId : String = "MUSF-REQ-002";
+L282         require constraint conversionOnlyBetweenMatchingDimensions {
+L283             /* Conversion shall be automated only when DimensionsMatch evaluates to true
+L284                for the source unit and the target unit. */
+L285         }
+L286     }
+L287 
+L288     requirement def ScaleVarietySupportRequirement {
+L289         doc /* The architecture shall support ordinal, interval, cyclic ratio, and logarithmic
+L290                scales in addition to ratio scales. */
+L291         attribute requirementId : String = "MUSF-REQ-003";
+L292     }
+L293 
+L294     requirement def CustomUnitLibrarySupportRequirement {
+L295         doc /* The architecture shall support custom unit libraries in addition to the
+L296                SI and US Customary systems of units. */
+L297         attribute requirementId : String = "MUSF-REQ-004";
+L298     }
+L299 
+L300     /* ===== Quantity pairing examples ===== */
+L301     part def QuantityMeasurementExample {
+L302         attribute massMeasurement : MassValue = 12.5 [kg];
+L303         attribute lengthMeasurement : LengthValue = 3.6 [m];
+L304         attribute durationMeasurement : DurationValue = 45.0 [s];
+L305         attribute shortInterval : DurationValue = 2.0 [min];
+L306         attribute pressureReading : PressureValue = 101325.0 [Pa];
+L307         attribute powerRating : PowerValue = 1.5 [kW];
+L308         attribute lengthInKilometres : Real = ConvertQuantityValue(3.6, 1.0, 0.0, 1000.0, 0.0);
+L309         attribute shortIntervalInSeconds : Real = ConvertQuantityValue(2.0, 60.0, 0.0, 1.0, 0.0);
+L310         attribute kilometrePrefixFactor : Real = ApplyPrefixFactor(1.0, 1000.0);
+L311         attribute lengthDimensionsMatch : Boolean =
+L312             DimensionsMatch(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+L313         attribute lengthVersusMassDimensionsMatch : Boolean =
+L314             DimensionsMatch(1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+L315         item exampleMassQuantityValue : QuantityValue {
+L316             attribute numericalValue : Real = 12.5;
+L317             attribute quantityNameText : String = "mass";
+L318             attribute unitSymbolText : String = "kg";
+L319         }
+L320     }
+L321 
+L322     /* ===== Framework root ===== */
+L323     part def MeasurementUnitsAndScalesFramework {
+L324         attribute frameworkName : String = "Systems of Measurement Units and Scales Framework";
+L325         attribute frameworkVersion : String = "1.0";
+L326         attribute alignedInternationalStandard : String = "ISO/IEC 80000 (International System of Quantities)";
+L327         attribute alignedUsCustomaryStandard : String = "NIST SP 811 (US Customary Units)";
+L328         attribute supportsCustomUnitLibraries : Boolean = true;
+L329         attribute supportsAutomatedUnitConversion : Boolean = true;
+L330 
+L331         part isqQuantityKinds : QuantityKindCatalog {
+L332             attribute catalogName : String = "ISQ quantity kinds";
+L333             attribute standardReference : String = "ISO/IEC 80000";
+L334             item lengthQuantity : BaseQuantity {
+L335                 attribute quantityName : String = "length";
+L336                 attribute quantitySymbol : String = "L";
+L337                 item quantityDimension : QuantityDimension {
+L338                     attribute lengthExp : Real = 1.0;
+L339                 }
+L340             }
+L341             item massQuantity : BaseQuantity {
+L342                 attribute quantityName : String = "mass";
+L343                 attribute quantitySymbol : String = "M";
+L344                 item quantityDimension : QuantityDimension {
+L345                     attribute massExp : Real = 1.0;
+L346                 }
+L347             }
+L348             item timeQuantity : BaseQuantity {
+L349                 attribute quantityName : String = "time";
+L350                 attribute quantitySymbol : String = "T";
+L351                 item quantityDimension : QuantityDimension {
+L352                     attribute timeExp : Real = 1.0;
+L353                 }
+L354             }
+L355             item electricCurrentQuantity : BaseQuantity {
+L356                 attribute quantityName : String = "electric current";
+L357                 attribute quantitySymbol : String = "I";
+L358                 item quantityDimension : QuantityDimension {
+L359                     attribute currentExp : Real = 1.0;
+L360                 }
+L361             }
+L362             item thermodynamicTemperatureQuantity : BaseQuantity {
+L363                 attribute quantityName : String = "thermodynamic temperature";
+L364                 attribute quantitySymbol : String = "Theta";
+L365                 item quantityDimension : QuantityDimension {
+L366                     attribute temperatureExp : Real = 1.0;
+L367                 }
+L368             }
+L369             item amountOfSubstanceQuantity : BaseQuantity {
+L370                 attribute quantityName : String = "amount of substance";
+L371                 attribute quantitySymbol : String = "N";
+L372                 item quantityDimension : QuantityDimension {
+L373                     attribute amountExp : Real = 1.0;
+L374                 }
+L375             }
+L376             item luminousIntensityQuantity : BaseQuantity {
+L377                 attribute quantityName : String = "luminous intensity";
+L378                 attribute quantitySymbol : String = "J";
+L379                 item quantityDimension : QuantityDimension {
+L380                     attribute luminousExp : Real = 1.0;
+L381                 }
+L382             }
+L383             item speedQuantityKind : DerivedQuantityKind {
+L384                 attribute quantityName : String = "speed";
+L385                 attribute quantitySymbol : String = "v";
+L386                 item quantityDimension : QuantityDimension {
+L387                     attribute lengthExp : Real = 1.0;
+L388                     attribute timeExp : Real = -1.0;
+L389                 }
+L390             }
+L391             item forceQuantityKind : DerivedQuantityKind {
+L392                 attribute quantityName : String = "force";
+L393                 attribute quantitySymbol : String = "F";
+L394                 item quantityDimension : QuantityDimension {
+L395                     attribute lengthExp : Real = 1.0;
+L396                     attribute massExp : Real = 1.0;
+L397                     attribute timeExp : Real = -2.0;
+L398                 }
+L399             }
+L400             item energyQuantityKind : DerivedQuantityKind {
+L401                 attribute quantityName : String = "energy";
+L402                 attribute quantitySymbol : String = "E";
+L403                 item quantityDimension : QuantityDimension {
+L404                     attribute lengthExp : Real = 2.0;
+L405                     attribute massExp : Real = 1.0;
+L406                     attribute timeExp : Real = -2.0;
+L407                 }
+L408             }
+L409         }
+L410 
+L411         part standardPrefixes : PrefixCatalog {
+L412             attribute catalogName : String = "Decimal prefixes (SI) and binary prefixes (IEC 80000-13)";
+L413             item kiloPrefix : UnitPrefix {
+L414                 attribute prefixName : String = "kilo";
+L415                 attribute prefixSymbol : String = "k";
+L416                 attribute prefixFactorValue : Real = 1000.0;
+L417                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L418             }
+L419             item megaPrefix : UnitPrefix {
+L420                 attribute prefixName : String = "mega";
+L421                 attribute prefixSymbol : String = "M";
+L422                 attribute prefixFactorValue : Real = 1000000.0;
+L423                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L424             }
+L425             item gigaPrefix : UnitPrefix {
+L426                 attribute prefixName : String = "giga";
+L427                 attribute prefixSymbol : String = "G";
+L428                 attribute prefixFactorValue : Real = 1000000000.0;
+L429                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L430             }
+L431             item milliPrefix : UnitPrefix {
+L432                 attribute prefixName : String = "milli";
+L433                 attribute prefixSymbol : String = "m";
+L434                 attribute prefixFactorValue : Real = 0.001;
+L435                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L436             }
+L437             item microPrefix : UnitPrefix {
+L438                 attribute prefixName : String = "micro";
+L439                 attribute prefixSymbol : String = "u";
+L440                 attribute prefixFactorValue : Real = 0.000001;
+L441                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L442             }
+L443             item nanoPrefix : UnitPrefix {
+L444                 attribute prefixName : String = "nano";
+L445                 attribute prefixSymbol : String = "n";
+L446                 attribute prefixFactorValue : Real = 0.000000001;
+L447                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L448             }
+L449             item kibiPrefix : UnitPrefix {
+L450                 attribute prefixName : String = "kibi";
+L451                 attribute prefixSymbol : String = "Ki";
+L452                 attribute prefixFactorValue : Real = 1024.0;
+L453                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L454             }
+L455             item mebiPrefix : UnitPrefix {
+L456                 attribute prefixName : String = "mebi";
+L457                 attribute prefixSymbol : String = "Mi";
+L458                 attribute prefixFactorValue : Real = 1048576.0;
+L459                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L460             }
+L461             item gibiPrefix : UnitPrefix {
+L462                 attribute prefixName : String = "gibi";
+L463                 attribute prefixSymbol : String = "Gi";
+L464                 attribute prefixFactorValue : Real = 1073741824.0;
+L465                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L466             }
+L467         }
+L468 
+L469         part standardScales : ScaleCatalog {
+L470             attribute catalogName : String = "Supported measurement scales";
+L471             item kelvinRatioScale : RatioScale {
+L472                 attribute referenceName : String = "Kelvin ratio scale";
+L473                 attribute definitionNote : String = "Ratio scale with shared zero point at absolute zero.";
+L474                 attribute scaleKindValue : ScaleKind = ScaleKind::ratio;
+L475                 attribute zeroPointValue : Real = 0.0;
+L476                 attribute sharedZeroPointValue : Real = 0.0;
+L477                 attribute conversionFactorValue : Real = 1.0;
+L478             }
+L479             item celsiusIntervalScale : IntervalScale {
+L480                 attribute referenceName : String = "Celsius interval scale";
+L481                 attribute definitionNote : String = "0 degC corresponds to 273.15 K on the pivot ratio scale.";
+L482                 attribute scaleKindValue : ScaleKind = ScaleKind::interval;
+L483                 attribute zeroPointValue : Real = 273.15;
+L484                 attribute intervalZeroPointValue : Real = 273.15;
+L485                 attribute degreesPerBaseUnitValue : Real = 1.0;
+L486             }
+L487             item fahrenheitIntervalScale : IntervalScale {
+L488                 attribute referenceName : String = "Fahrenheit interval scale";
+L489                 attribute definitionNote : String = "0 degF corresponds to 459.67 degR on the pivot ratio scale.";
+L490                 attribute scaleKindValue : ScaleKind = ScaleKind::interval;
+L491                 attribute zeroPointValue : Real = 459.67;
+L492                 attribute intervalZeroPointValue : Real = 459.67;
+L493                 attribute degreesPerBaseUnitValue : Real = 5.0 / 9.0;
+L494             }
+L495             item mohsHardnessOrdinalScale : OrdinalScale {
+L496                 attribute referenceName : String = "Mohs hardness ordinal scale";
+L497                 attribute definitionNote : String = "Ordinal ranking of mineral hardness; differences of rank are not quantitative.";
+L498                 attribute scaleKindValue : ScaleKind = ScaleKind::ordinal;
+L499                 attribute zeroPointValue : Real = 0.0;
+L500                 attribute rankCountValue : Integer = 10;
+L501                 attribute orderedLabelList : String = "1 talc; 2 gypsum; 3 calcite; 4 fluorite; 5 apatite; 6 orthoclase; 7 quartz; 8 topaz; 9 corundum; 10 diamond";
+L502             }
+L503             item beaufortWindOrdinalScale : OrdinalScale {
+L504                 attribute referenceName : String = "Beaufort wind force ordinal scale";
+L505                 attribute definitionNote : String = "Ordinal ranking of wind force from 0 (calm) to 12 (hurricane).";
+L506                 attribute scaleKindValue : ScaleKind = ScaleKind::ordinal;
+L507                 attribute zeroPointValue : Real = 0.0;
+L508                 attribute rankCountValue : Integer = 13;
+L509                 attribute orderedLabelList : String = "0 calm; 1 light air; ... 12 hurricane";
+L510             }
+L511             item planeAngleCyclicScale : CyclicRatioScale {
+L512                 attribute referenceName : String = "Plane angle cyclic ratio scale";
+L513                 attribute definitionNote : String = "One full cycle equals 360 degrees; the scale wraps around at the cycle length.";
+L514                 attribute scaleKindValue : ScaleKind = ScaleKind::cyclic_ratio;
+L515                 attribute zeroPointValue : Real = 0.0;
+L516                 attribute sharedZeroPointValue : Real = 0.0;
+L517                 attribute conversionFactorValue : Real = 1.0;
+L518                 attribute cycleLengthValue : Real = 360.0;
+L519             }
+L520             item decibelLogarithmicScale : LogarithmicScale {
+L521                 attribute referenceName : String = "Decibel logarithmic scale";
+L522                 attribute definitionNote : String = "Level in dB equals 10 times the base-10 logarithm of the power ratio.";
+L523                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L524                 attribute zeroPointValue : Real = 0.0;
+L525                 attribute logarithmBaseValue : Real = 10.0;
+L526                 attribute referenceValueForRatio : Real = 1.0;
+L527             }
+L528             item phLogarithmicScale : LogarithmicScale {
+L529                 attribute referenceName : String = "pH logarithmic scale";
+L530                 attribute definitionNote : String = "pH is the negative base-10 logarithm of hydrogen ion activity relative to 1 mol/L.";
+L531                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L532                 attribute zeroPointValue : Real = 0.0;
+L533                 attribute logarithmBaseValue : Real = 10.0;
+L534                 attribute referenceValueForRatio : Real = 1.0;
+L535             }
+L536             item neperLogarithmicScale : LogarithmicScale {
+L537                 attribute referenceName : String = "Neper logarithmic scale";
+L538                 attribute definitionNote : String = "Level in Np equals the natural logarithm (base e) of the amplitude ratio.";
+L539                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L540                 attribute zeroPointValue : Real = 0.0;
+L541                 attribute logarithmBaseValue : Real = 2.718281828;
+L542                 attribute referenceValueForRatio : Real = 1.0;
+L543             }
+L544         }
+L545 
+L546         part internationalSystemOfUnits : SystemOfUnits {
+L547             attribute systemName : String = "International System of Units (SI)";
+L548             attribute standardReference : String = "ISO/IEC 80000";
+L549             attribute designatedBaseQuantityCount : Integer = 7;
+L550             attribute enablesAutomatedConversion : Boolean = true;
+L551 
+L552             item lengthBaseDesignation : BaseUnitDesignation {
+L553                 attribute baseQuantityName : String = "length";
+L554                 attribute baseQuantitySymbol : String = "L";
+L555                 item designatedUnit : SimpleUnit {
+L556                     attribute referenceName : String = "metre";
+L557                     attribute unitSymbol : String = "m";
+L558                     attribute measuredQuantityName : String = "length";
+L559                     attribute conversionFactorValue : Real = 1.0;
+L560                     attribute conversionOffsetValue : Real = 0.0;
+L561                     attribute zeroPointValue : Real = 0.0;
+L562                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L563                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L564                     item unitDimension : QuantityDimension {
+L565                         attribute lengthExp : Real = 1.0;
+L566                     }
+L567                 }
+L568             }
+L569             item massBaseDesignation : BaseUnitDesignation {
+L570                 attribute baseQuantityName : String = "mass";
+L571                 attribute baseQuantitySymbol : String = "M";
+L572                 item designatedUnit : SimpleUnit {
+L573                     attribute referenceName : String = "kilogram";
+L574                     attribute unitSymbol : String = "kg";
+L575                     attribute measuredQuantityName : String = "mass";
+L576                     attribute conversionFactorValue : Real = 1.0;
+L577                     attribute conversionOffsetValue : Real = 0.0;
+L578                     attribute zeroPointValue : Real = 0.0;
+L579                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L580                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L581                     item unitDimension : QuantityDimension {
+L582                         attribute massExp : Real = 1.0;
+L583                     }
+L584                 }
+L585             }
+L586             item timeBaseDesignation : BaseUnitDesignation {
+L587                 attribute baseQuantityName : String = "time";
+L588                 attribute baseQuantitySymbol : String = "T";
+L589                 item designatedUnit : SimpleUnit {
+L590                     attribute referenceName : String = "second";
+L591                     attribute unitSymbol : String = "s";
+L592                     attribute measuredQuantityName : String = "time";
+L593                     attribute conversionFactorValue : Real = 1.0;
+L594                     attribute conversionOffsetValue : Real = 0.0;
+L595                     attribute zeroPointValue : Real = 0.0;
+L596                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L597                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L598                     item unitDimension : QuantityDimension {
+L599                         attribute timeExp : Real = 1.0;
+L600                     }
+L601                 }
+L602             }
+L603             item electricCurrentBaseDesignation : BaseUnitDesignation {
+L604                 attribute baseQuantityName : String = "electric current";
+L605                 attribute baseQuantitySymbol : String = "I";
+L606                 item designatedUnit : SimpleUnit {
+L607                     attribute referenceName : String = "ampere";
+L608                     attribute unitSymbol : String = "A";
+L609                     attribute measuredQuantityName : String = "electric current";
+L610                     attribute conversionFactorValue : Real = 1.0;
+L611                     attribute conversionOffsetValue : Real = 0.0;
+L612                     attribute zeroPointValue : Real = 0.0;
+L613                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L614                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L615                     item unitDimension : QuantityDimension {
+L616                         attribute currentExp : Real = 1.0;
+L617                     }
+L618                 }
+L619             }
+L620             item thermodynamicTemperatureBaseDesignation : BaseUnitDesignation {
+L621                 attribute baseQuantityName : String = "thermodynamic temperature";
+L622                 attribute baseQuantitySymbol : String = "Theta";
+L623                 item designatedUnit : SimpleUnit {
+L624                     attribute referenceName : String = "kelvin";
+L625                     attribute unitSymbol : String = "K";
+L626                     attribute measuredQuantityName : String = "thermodynamic temperature";
+L627                     attribute conversionFactorValue : Real = 1.0;
+L628                     attribute conversionOffsetValue : Real = 0.0;
+L629                     attribute zeroPointValue : Real = 0.0;
+L630                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L631                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L632                     item unitDimension : QuantityDimension {
+L633                         attribute temperatureExp : Real = 1.0;
+L634                     }
+L635                 }
+L636             }
+L637             item amountOfSubstanceBaseDesignation : BaseUnitDesignation {
+L638                 attribute baseQuantityName : String = "amount of substance";
+L639                 attribute baseQuantitySymbol : String = "N";
+L640                 item designatedUnit : SimpleUnit {
+L641                     attribute referenceName : String = "mole";
+L642                     attribute unitSymbol : String = "mol";
+L643                     attribute measuredQuantityName : String = "amount of substance";
+L644                     attribute conversionFactorValue : Real = 1.0;
+L645                     attribute conversionOffsetValue : Real = 0.0;
+L646                     attribute zeroPointValue : Real = 0.0;
+L647                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L648                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L649                     item unitDimension : QuantityDimension {
+L650                         attribute amountExp : Real = 1.0;
+L651                     }
+L652                 }
+L653             }
+L654             item luminousIntensityBaseDesignation : BaseUnitDesignation {
+L655                 attribute baseQuantityName : String = "luminous intensity";
+L656                 attribute baseQuantitySymbol : String = "J";
+L657                 item designatedUnit : SimpleUnit {
+L658                     attribute referenceName : String = "candela";
+L659                     attribute unitSymbol : String = "cd";
+L660                     attribute measuredQuantityName : String = "luminous intensity";
+L661                     attribute conversionFactorValue : Real = 1.0;
+L662                     attribute conversionOffsetValue : Real = 0.0;
+L663                     attribute zeroPointValue : Real = 0.0;
+L664                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L665                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L666                     item unitDimension : QuantityDimension {
+L667                         attribute luminousExp : Real = 1.0;
+L668                     }
+L669                 }
+L670             }
+L671 
+L672             item newtonUnit : DerivedUnit {
+L673                 attribute referenceName : String = "newton";
+L674                 attribute unitSymbol : String = "N";
+L675                 attribute measuredQuantityName : String = "force";
+L676                 attribute derivationExpression : String = "kg * m / s^2";
+L677                 attribute conversionFactorValue : Real = 1.0;
+L678                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L679                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L680                 item unitDimension : QuantityDimension {
+L681                     attribute lengthExp : Real = 1.0;
+L682                     attribute massExp : Real = 1.0;
+L683                     attribute timeExp : Real = -2.0;
+L684                 }
+L685             }
+L686             item jouleUnit : DerivedUnit {
+L687                 attribute referenceName : String = "joule";
+L688                 attribute unitSymbol : String = "J";
+L689                 attribute measuredQuantityName : String = "energy";
+L690                 attribute derivationExpression : String = "kg * m^2 / s^2";
+L691                 attribute conversionFactorValue : Real = 1.0;
+L692                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L693                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L694                 item unitDimension : QuantityDimension {
+L695                     attribute lengthExp : Real = 2.0;
+L696                     attribute massExp : Real = 1.0;
+L697                     attribute timeExp : Real = -2.0;
+L698                 }
+L699             }
+L700             item wattUnit : DerivedUnit {
+L701                 attribute referenceName : String = "watt";
+L702                 attribute unitSymbol : String = "W";
+L703                 attribute measuredQuantityName : String = "power";
+L704                 attribute derivationExpression : String = "J / s";
+L705                 attribute conversionFactorValue : Real = 1.0;
+L706                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L707                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L708                 item unitDimension : QuantityDimension {
+L709                     attribute lengthExp : Real = 2.0;
+L710                     attribute massExp : Real = 1.0;
+L711                     attribute timeExp : Real = -3.0;
+L712                 }
+L713             }
+L714             item pascalUnit : DerivedUnit {
+L715                 attribute referenceName : String = "pascal";
+L716                 attribute unitSymbol : String = "Pa";
+L717                 attribute measuredQuantityName : String = "pressure";
+L718                 attribute derivationExpression : String = "N / m^2";
+L719                 attribute conversionFactorValue : Real = 1.0;
+L720                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L721                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L722                 item unitDimension : QuantityDimension {
+L723                     attribute lengthExp : Real = -1.0;
+L724                     attribute massExp : Real = 1.0;
+L725                     attribute timeExp : Real = -2.0;
+L726                 }
+L727             }
+L728             item hertzUnit : DerivedUnit {
+L729                 attribute referenceName : String = "hertz";
+L730                 attribute unitSymbol : String = "Hz";
+L731                 attribute measuredQuantityName : String = "frequency";
+L732                 attribute derivationExpression : String = "1 / s";
+L733                 attribute conversionFactorValue : Real = 1.0;
+L734                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L735                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L736                 item unitDimension : QuantityDimension {
+L737                     attribute timeExp : Real = -1.0;
+L738                 }
+L739             }
+L740 
+L741             item minuteStandaloneUnit : StandaloneUnit {
+L742                 attribute referenceName : String = "minute";
+L743                 attribute unitSymbol : String = "min";
+L744                 attribute measuredQuantityName : String = "time";
+L745                 attribute conversionFactorValue : Real = 60.0;
+L746                 attribute sharedZeroPointValue : Real = 0.0;
+L747                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L748                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L749                 item unitDimension : QuantityDimension {
+L750                     attribute timeExp : Real = 1.0;
+L751                 }
+L752             }
+L753             item hourStandaloneUnit : StandaloneUnit {
+L754                 attribute referenceName : String = "hour";
+L755                 attribute unitSymbol : String = "h";
+L756                 attribute measuredQuantityName : String = "time";
+L757                 attribute conversionFactorValue : Real = 3600.0;
+L758                 attribute sharedZeroPointValue : Real = 0.0;
+L759                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L760                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L761                 item unitDimension : QuantityDimension {
+L762                     attribute timeExp : Real = 1.0;
+L763                 }
+L764             }
+L765             item litreStandaloneUnit : StandaloneUnit {
+L766                 attribute referenceName : String = "litre";
+L767                 attribute unitSymbol : String = "L";
+L768                 attribute measuredQuantityName : String = "volume";
+L769                 attribute conversionFactorValue : Real = 0.001;
+L770                 attribute sharedZeroPointValue : Real = 0.0;
+L771                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L772                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L773                 item unitDimension : QuantityDimension {
+L774                     attribute lengthExp : Real = 3.0;
+L775                 }
+L776             }
+L777 
+L778             item kilometrePrefixedUnit : PrefixedUnit {
+L779                 attribute referenceName : String = "kilometre";
+L780                 attribute unitSymbol : String = "km";
+L781                 attribute measuredQuantityName : String = "length";
+L782                 attribute conversionFactorValue : Real = 1000.0;
+L783                 attribute sharedZeroPointValue : Real = 0.0;
+L784                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L785                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L786                 attribute baseUnitSymbol : String = "m";
+L787                 attribute appliedPrefixName : String = "kilo";
+L788                 attribute appliedPrefixSymbol : String = "k";
+L789                 attribute appliedPrefixFactor : Real = 1000.0;
+L790                 item unitDimension : QuantityDimension {
+L791                     attribute lengthExp : Real = 1.0;
+L792                 }
+L793             }
+L794             item millimetrePrefixedUnit : PrefixedUnit {
+L795                 attribute referenceName : String = "millimetre";
+L796                 attribute unitSymbol : String = "mm";
+L797                 attribute measuredQuantityName : String = "length";
+L798                 attribute conversionFactorValue : Real = 0.001;
+L799                 attribute sharedZeroPointValue : Real = 0.0;
+L800                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L801                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L802                 attribute baseUnitSymbol : String = "m";
+L803                 attribute appliedPrefixName : String = "milli";
+L804                 attribute appliedPrefixSymbol : String = "m";
+L805                 attribute appliedPrefixFactor : Real = 0.001;
+L806                 item unitDimension : QuantityDimension {
+L807                     attribute lengthExp : Real = 1.0;
+L808                 }
+L809             }
+L810         }
+L811 
+L812         part usCustomarySystemOfUnits : SystemOfUnits {
+L813             attribute systemName : String = "US Customary System of Units";
+L814             attribute standardReference : String = "NIST SP 811";
+L815             attribute designatedBaseQuantityCount : Integer = 5;
+L816             attribute enablesAutomatedConversion : Boolean = true;
+L817 
+L818             item lengthBaseDesignation : BaseUnitDesignation {
+L819                 attribute baseQuantityName : String = "length";
+L820                 attribute baseQuantitySymbol : String = "L";
+L821                 item designatedUnit : SimpleUnit {
+L822                     attribute referenceName : String = "foot";
+L823                     attribute unitSymbol : String = "ft";
+L824                     attribute measuredQuantityName : String = "length";
+L825                     attribute conversionFactorValue : Real = 0.3048;
+L826                     attribute conversionOffsetValue : Real = 0.0;
+L827                     attribute zeroPointValue : Real = 0.0;
+L828                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L829                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L830                     item unitDimension : QuantityDimension {
+L831                         attribute lengthExp : Real = 1.0;
+L832                     }
+L833                 }
+L834             }
+L835             item massBaseDesignation : BaseUnitDesignation {
+L836                 attribute baseQuantityName : String = "mass";
+L837                 attribute baseQuantitySymbol : String = "M";
+L838                 item designatedUnit : SimpleUnit {
+L839                     attribute referenceName : String = "pound (avoirdupois)";
+L840                     attribute unitSymbol : String = "lb";
+L841                     attribute measuredQuantityName : String = "mass";
+L842                     attribute conversionFactorValue : Real = 0.45359237;
+L843                     attribute conversionOffsetValue : Real = 0.0;
+L844                     attribute zeroPointValue : Real = 0.0;
+L845                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L846                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L847                     item unitDimension : QuantityDimension {
+L848                         attribute massExp : Real = 1.0;
+L849                     }
+L850                 }
+L851             }
+L852             item timeBaseDesignation : BaseUnitDesignation {
+L853                 attribute baseQuantityName : String = "time";
+L854                 attribute baseQuantitySymbol : String = "T";
+L855                 item designatedUnit : SimpleUnit {
+L856                     attribute referenceName : String = "second";
+L857                     attribute unitSymbol : String = "s";
+L858                     attribute measuredQuantityName : String = "time";
+L859                     attribute conversionFactorValue : Real = 1.0;
+L860                     attribute conversionOffsetValue : Real = 0.0;
+L861                     attribute zeroPointValue : Real = 0.0;
+L862                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L863                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L864                     item unitDimension : QuantityDimension {
+L865                         attribute timeExp : Real = 1.0;
+L866                     }
+L867                 }
+L868             }
+L869             item electricCurrentBaseDesignation : BaseUnitDesignation {
+L870                 attribute baseQuantityName : String = "electric current";
+L871                 attribute baseQuantitySymbol : String = "I";
+L872                 item designatedUnit : SimpleUnit {
+L873                     attribute referenceName : String = "ampere (adopted from SI)";
+L874                     attribute unitSymbol : String = "A";
+L875                     attribute measuredQuantityName : String = "electric current";
+L876                     attribute conversionFactorValue : Real = 1.0;
+L877                     attribute conversionOffsetValue : Real = 0.0;
+L878                     attribute zeroPointValue : Real = 0.0;
+L879                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L880                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L881                     item unitDimension : QuantityDimension {
+L882                         attribute currentExp : Real = 1.0;
+L883                     }
+L884                 }
+L885             }
+L886             item thermodynamicTemperatureBaseDesignation : BaseUnitDesignation {
+L887                 attribute baseQuantityName : String = "thermodynamic temperature";
+L888                 attribute baseQuantitySymbol : String = "Theta";
+L889                 item designatedUnit : SimpleUnit {
+L890                     attribute referenceName : String = "degree Rankine";
+L891                     attribute unitSymbol : String = "R";
+L892                     attribute measuredQuantityName : String = "thermodynamic temperature";
+L893                     attribute conversionFactorValue : Real = 5.0 / 9.0;
+L894                     attribute conversionOffsetValue : Real = 0.0;
+L895                     attribute zeroPointValue : Real = 0.0;
+L896                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L897                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L898                     item unitDimension : QuantityDimension {
+L899                         attribute temperatureExp : Real = 1.0;
+L900                     }
+L901                 }
+L902             }
+L903 
+L904             item mileStandaloneUnit : StandaloneUnit {
+L905                 attribute referenceName : String = "mile";
+L906                 attribute unitSymbol : String = "mi";
+L907                 attribute measuredQuantityName : String = "length";
+L908                 attribute conversionFactorValue : Real = 1609.344;
+L909                 attribute sharedZeroPointValue : Real = 0.0;
+L910                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L911                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L912                 item unitDimension : QuantityDimension {
+L913                     attribute lengthExp : Real = 1.0;
+L914                 }
+L915             }
+L916             item gallonStandaloneUnit : StandaloneUnit {
+L917                 attribute referenceName : String = "gallon";
+L918                 attribute unitSymbol : String = "gal";
+L919                 attribute measuredQuantityName : String = "volume";
+L920                 attribute conversionFactorValue : Real = 0.003785411784;
+L921                 attribute sharedZeroPointValue : Real = 0.0;
+L922                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L923                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L924                 item unitDimension : QuantityDimension {
+L925                     attribute lengthExp : Real = 3.0;
+L926                 }
+L927             }
+L928             item fahrenheitDegreeStandaloneUnit : StandaloneUnit {
+L929                 attribute referenceName : String = "degree Fahrenheit";
+L930                 attribute definitionNote : String = "Interval-scale unit: K = (5/9) * (value degF + 459.67).";
+L931                 attribute unitSymbol : String = "F";
+L932                 attribute measuredQuantityName : String = "temperature";
+L933                 attribute conversionFactorValue : Real = 5.0 / 9.0;
+L934                 attribute conversionOffsetValue : Real = 255.3722222;
+L935                 attribute zeroPointValue : Real = 459.67;
+L936                 attribute sharedZeroPointValue : Real = 0.0;
+L937                 attribute usedScaleKind : ScaleKind = ScaleKind::interval;
+L938                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L939                 item unitDimension : QuantityDimension {
+L940                     attribute temperatureExp : Real = 1.0;
+L941                 }
+L942             }
+L943         }
+L944 
+L945         part iecBinaryPrefixUnits : CustomUnitLibrary {
+L946             attribute libraryName : String = "IEC 80000-13 binary prefix units library";
+L947             attribute libraryStandardReference : String = "IEC 80000-13";
+L948             attribute libraryVersion : String = "1.0";
+L949             attribute isCustom : Boolean = true;
+L950             item byteStandaloneUnit : StandaloneUnit {
+L951                 attribute referenceName : String = "byte";
+L952                 attribute unitSymbol : String = "B";
+L953                 attribute measuredQuantityName : String = "information quantity";
+L954                 attribute conversionFactorValue : Real = 1.0;
+L955                 attribute sharedZeroPointValue : Real = 0.0;
+L956                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L957                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L958                 item unitDimension : QuantityDimension;
+L959             }
+L960             item kibibytePrefixedUnit : PrefixedUnit {
+L961                 attribute referenceName : String = "kibibyte";
+L962                 attribute unitSymbol : String = "KiB";
+L963                 attribute measuredQuantityName : String = "information quantity";
+L964                 attribute conversionFactorValue : Real = 1024.0;
+L965                 attribute sharedZeroPointValue : Real = 0.0;
+L966                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L967                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L968                 attribute baseUnitSymbol : String = "B";
+L969                 attribute appliedPrefixName : String = "kibi";
+L970                 attribute appliedPrefixSymbol : String = "Ki";
+L971                 attribute appliedPrefixFactor : Real = 1024.0;
+L972                 item unitDimension : QuantityDimension;
+L973             }
+L974             item mebibytePrefixedUnit : PrefixedUnit {
+L975                 attribute referenceName : String = "mebibyte";
+L976                 attribute unitSymbol : String = "MiB";
+L977                 attribute measuredQuantityName : String = "information quantity";
+L978                 attribute conversionFactorValue : Real = 1048576.0;
+L979                 attribute sharedZeroPointValue : Real = 0.0;
+L980                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L981                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L982                 attribute baseUnitSymbol : String = "B";
+L983                 attribute appliedPrefixName : String = "mebi";
+L984                 attribute appliedPrefixSymbol : String = "Mi";
+L985                 attribute appliedPrefixFactor : Real = 1048576.0;
+L986                 item unitDimension : QuantityDimension;
+L987             }
+L988             item gibibytePrefixedUnit : PrefixedUnit {
+L989                 attribute referenceName : String = "gibibyte";
+L990                 attribute unitSymbol : String = "GiB";
+L991                 attribute measuredQuantityName : String = "information quantity";
+L992                 attribute conversionFactorValue : Real = 1073741824.0;
+L993                 attribute sharedZeroPointValue : Real = 0.0;
+L994                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L995                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L996                 attribute baseUnitSymbol : String = "B";
+L997                 attribute appliedPrefixName : String = "gibi";
+L998                 attribute appliedPrefixSymbol : String = "Gi";
+L999                 attribute appliedPrefixFactor : Real = 1073741824.0;
+L1000                 item unitDimension : QuantityDimension;
+L1001             }
+L1002         }
+L1003 
+L1004         part nauticalCustomUnits : CustomUnitLibrary {
+L1005             attribute libraryName : String = "Nautical custom unit library";
+L1006             attribute libraryStandardReference : String = "Custom library example";
+L1007             attribute libraryVersion : String = "1.0";
+L1008             attribute isCustom : Boolean = true;
+L1009             item nauticalMileStandaloneUnit : StandaloneUnit {
+L1010                 attribute referenceName : String = "nautical mile";
+L1011                 attribute unitSymbol : String = "nmi";
+L1012                 attribute measuredQuantityName : String = "length";
+L1013                 attribute conversionFactorValue : Real = 1852.0;
+L1014                 attribute sharedZeroPointValue : Real = 0.0;
+L1015                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1016                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1017                 item unitDimension : QuantityDimension {
+L1018                     attribute lengthExp : Real = 1.0;
+L1019                 }
+L1020             }
+L1021             item fathomStandaloneUnit : StandaloneUnit {
+L1022                 attribute referenceName : String = "fathom";
+L1023                 attribute unitSymbol : String = "ftm";
+L1024                 attribute measuredQuantityName : String = "length";
+L1025                 attribute conversionFactorValue : Real = 1.8288;
+L1026                 attribute sharedZeroPointValue : Real = 0.0;
+L1027                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1028                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1029                 item unitDimension : QuantityDimension {
+L1030                     attribute lengthExp : Real = 1.0;
+L1031                 }
+L1032             }
+L1033             item knotDerivedUnit : DerivedUnit {
+L1034                 attribute referenceName : String = "knot";
+L1035                 attribute unitSymbol : String = "kn";
+L1036                 attribute measuredQuantityName : String = "speed";
+L1037                 attribute derivationExpression : String = "nmi / h";
+L1038                 attribute conversionFactorValue : Real = 1852.0 / 3600.0;
+L1039                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1040                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1041                 item unitDimension : QuantityDimension {
+L1042                     attribute lengthExp : Real = 1.0;
+L1043                     attribute timeExp : Real = -1.0;
+L1044                 }
+L1045             }
+L1046         }
+L1047 
+L1048         part quantityPairingExamples : QuantityMeasurementExample;
+L1049 
+L1050         requirement reqExactlyOneBaseUnit : ExactlyOneBaseUnitPerBaseQuantityRequirement;
+L1051         requirement reqAutomatedConversion : AutomatedUnitConversionRequirement;
+L1052         requirement reqScaleVariety : ScaleVarietySupportRequirement;
+L1053         requirement reqCustomUnitLibraries : CustomUnitLibrarySupportRequirement;
+L1054     }
+L1055 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package MeasurementUnitsScalesFramework {
+L002     private import ScalarValues::*;
+L003     private import ISQ::*;
+L004     private import SI::*;
+L005 
+L006     /* ===== Enumerations ===== */
+L007     enum def ScaleKind {
+L008         enum ratio;
+L009         enum ordinal;
+L010         enum interval;
+L011         enum cyclic_ratio;
+L012         enum logarithmic;
+L013     }
+L014 
+L015     enum def FactorDefinitionKind {
+L016         enum convention;
+L017         enum decimalPrefix;
+L018         enum binaryPrefix;
+L019     }
+L020 
+L021     /* ===== Quantity dimensions and quantity kinds ===== */
+L022     item def QuantityDimension {
+L023         attribute lengthExp : Real = 0.0;
+L024         attribute massExp : Real = 0.0;
+L025         attribute timeExp : Real = 0.0;
+L026         attribute currentExp : Real = 0.0;
+L027         attribute temperatureExp : Real = 0.0;
+L028         attribute amountExp : Real = 0.0;
+L029         attribute luminousExp : Real = 0.0;
+L030     }
+L031 
+L032     abstract item def QuantityKind {
+L033         attribute quantityName : String;
+L034         attribute quantitySymbol : String;
+L035         item quantityDimension : QuantityDimension [1];
+L036     }
+L037 
+L038     item def BaseQuantity specializes QuantityKind;
+L039 
+L040     item def DerivedQuantityKind specializes QuantityKind;
+L041 
+L042     /* ===== Shared measurement reference abstraction ===== */
+L043     abstract item def MeasurementReference {
+L044         attribute referenceName : String;
+L045         attribute referenceSymbol : String;
+L046         attribute definitionNote : String;
+L047     }
+L048 
+L049     /* A quantity is a numerical value paired with exactly one measurement reference */
+L050     item def QuantityValue {
+L051         attribute numericalValue : Real;
+L052         attribute quantityNameText : String;
+L053         attribute unitSymbolText : String;
+L054         ref measurementReference : MeasurementReference [1];
+L055         constraint pairedWithExactlyOneReference {
+L056             /* A quantity shall be represented as one numerical value paired with exactly one measurement reference. */
+L057         }
+L058     }
+L059 
+L060     /* ===== Measurement units ===== */
+L061     item def MeasurementUnit specializes MeasurementReference {
+L062         attribute unitSymbol : String;
+L063         attribute measuredQuantityName : String;
+L064         /* valueInPivotBaseUnit = numericalValue * conversionFactorValue + conversionOffsetValue
+L065            (pivot base unit = SI base unit of the same quantity dimension) */
+L066         attribute conversionFactorValue : Real = 1.0;
+L067         attribute conversionOffsetValue : Real = 0.0;
+L068         attribute zeroPointValue : Real = 0.0;
+L069         attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L070         attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L071         item unitDimension : QuantityDimension [1];
+L072         constraint dimensionMatchesQuantityKind {
+L073             /* The unitDimension of an actual unit shall match the quantity dimension of the QuantityKind it measures. */
+L074         }
+L075     }
+L076 
+L077     item def SimpleUnit specializes MeasurementUnit;
+L078 
+L079     item def DerivedUnit specializes MeasurementUnit {
+L080         attribute derivationExpression : String;
+L081         ref componentUnit : MeasurementUnit[*] ordered;
+L082     }
+L083 
+L084     /* Standalone units represent ratio scales with shared zero points; conversion factors
+L085        are defined by convention or by decimal and binary prefixes */
+L086     item def StandaloneUnit specializes SimpleUnit {
+L087         attribute sharedZeroPointValue : Real = 0.0;
+L088         constraint ratioScaleRepresentation {
+L089             /* A standalone unit shall represent a ratio scale with a shared zero point:
+L090                usedScaleKind shall be ScaleKind::ratio. */
+L091         }
+L092     }
+L093 
+L094     item def PrefixedUnit specializes StandaloneUnit {
+L095         attribute baseUnitSymbol : String;
+L096         attribute appliedPrefixName : String;
+L097         attribute appliedPrefixSymbol : String;
+L098         attribute appliedPrefixFactor : Real;
+L099         constraint prefixKindConsistency {
+L100             /* factorDefinitionKind shall be decimalPrefix or binaryPrefix, and
+L101                conversionFactorValue shall equal ApplyPrefixFactor(base unit factor, appliedPrefixFactor). */
+L102         }
+L103     }
+L104 
+L105     item def UnitPrefix {
+L106         attribute prefixName : String;
+L107         attribute prefixSymbol : String;
+L108         attribute prefixFactorValue : Real;
+L109         attribute prefixKindValue : FactorDefinitionKind;
+L110     }
+L111 
+L112     /* ===== Measurement scales ===== */
+L113     item def MeasurementScale specializes MeasurementReference {
+L114         attribute scaleKindValue : ScaleKind = ScaleKind::ratio;
+L115         attribute zeroPointValue : Real = 0.0;
+L116     }
+L117 
+L118     item def RatioScale specializes MeasurementScale {
+L119         attribute sharedZeroPointValue : Real = 0.0;
+L120         attribute conversionFactorValue : Real = 1.0;
+L121     }
+L122 
+L123     item def OrdinalScale specializes MeasurementScale {
+L124         attribute rankCountValue : Integer;
+L125         attribute orderedLabelList : String;
+L126     }
+L127 
+L128     item def IntervalScale specializes MeasurementScale {
+L129         attribute intervalZeroPointValue : Real;
+L130         attribute degreesPerBaseUnitValue : Real = 1.0;
+L131     }
+L132 
+L133     item def CyclicRatioScale specializes RatioScale {
+L134         attribute cycleLengthValue : Real;
+L135     }
+L136 
+L137     item def LogarithmicScale specializes MeasurementScale {
+L138         attribute logarithmBaseValue : Real;
+L139         attribute referenceValueForRatio : Real = 1.0;
+L140     }
+L141 
+L142     /* ===== Calculations for automated unit conversion ===== */
+L143     calc def ConvertQuantityValue {
+L144         in valueInSourceUnit : Real;
+L145         in sourceUnitFactorValue : Real;
+L146         in sourceUnitOffsetValue : Real;
+L147         in targetUnitFactorValue : Real;
+L148         in targetUnitOffsetValue : Real;
+L149         return valueInTargetUnit : Real =
+L150             (((valueInSourceUnit * sourceUnitFactorValue) + sourceUnitOffsetValue) - targetUnitOffsetValue) / targetUnitFactorValue;
+L151     }
+L152 
+L153     calc def ApplyPrefixFactor {
+L154         in baseUnitFactorValue : Real;
+L155         in prefixFactorValue : Real;
+L156         return prefixedUnitFactorValue : Real = baseUnitFactorValue * prefixFactorValue;
+L157     }
+L158 
+L159     calc def DimensionsMatch {
+L160         in firstLengthExp : Real;
+L161         in secondLengthExp : Real;
+L162         in firstMassExp : Real;
+L163         in secondMassExp : Real;
+L164         in firstTimeExp : Real;
+L165         in secondTimeExp : Real;
+L166         in firstCurrentExp : Real;
+L167         in secondCurrentExp : Real;
+L168         in firstTemperatureExp : Real;
+L169         in secondTemperatureExp : Real;
+L170         in firstAmountExp : Real;
+L171         in secondAmountExp : Real;
+L172         in firstLuminousExp : Real;
+L173         in secondLuminousExp : Real;
+L174         return dimensionsAreMatching : Boolean =
+L175             (firstLengthExp == secondLengthExp) and
+L176             (firstMassExp == secondMassExp) and
+L177             (firstTimeExp == secondTimeExp) and
+L178             (firstCurrentExp == secondCurrentExp) and
+L179             (firstTemperatureExp == secondTemperatureExp) and
+L180             (firstAmountExp == secondAmountExp) and
+L181             (firstLuminousExp == secondLuminousExp);
+L182     }
+L183 
+L184     /* ===== Constraints ===== */
+L185     constraint def MatchingQuantityDimensionConstraint {
+L186         in sourceUnit : MeasurementUnit;
+L187         in targetUnit : MeasurementUnit;
+L188         require constraint {
+L189             /* sourceUnit.unitDimension and targetUnit.unitDimension shall have identical
+L190                exponent values for all seven base quantity dimensions. */
+L191         }
+L192     }
+L193 
+L194     /* ===== Base unit designation ===== */
+L195     item def BaseUnitDesignation {
+L196         attribute baseQuantityName : String;
+L197         attribute baseQuantitySymbol : String;
+L198         item designatedUnit : SimpleUnit [1];
+L199         constraint designatedUnitIsSimple {
+L200             /* The designated base unit shall instantiate SimpleUnit. */
+L201         }
+L202     }
+L203 
+L204     /* ===== Unit libraries ===== */
+L205     part def UnitLibrary {
+L206         attribute libraryName : String;
+L207         attribute libraryStandardReference : String;
+L208         attribute libraryVersion : String;
+L209         item unit : MeasurementUnit[*] ordered;
+L210         item scale : MeasurementScale[*] ordered;
+L211         item prefix : UnitPrefix[*] ordered;
+L212     }
+L213 
+L214     part def CustomUnitLibrary specializes UnitLibrary {
+L215         attribute isCustom : Boolean = true;
+L216     }
+L217 
+L218     /* ===== System of units ===== */
+L219     part def SystemOfUnits {
+L220         attribute systemName : String;
+L221         attribute standardReference : String;
+L222         attribute designatedBaseQuantityCount : Integer;
+L223         attribute enablesAutomatedConversion : Boolean = true;
+L224         item baseUnitDesignation : BaseUnitDesignation[*] ordered;
+L225         item derivedUnit : DerivedUnit[*] ordered;
+L226         item standaloneUnit : StandaloneUnit[*] ordered;
+L227         item prefixedUnit : PrefixedUnit[*] ordered;
+L228         item scaleDefinition : MeasurementScale[*] ordered;
+L229         part adoptedUnitLibrary : UnitLibrary[*];
+L230         constraint exactlyOneBaseUnitPerBaseQuantity {
+L231             /* For each base quantity of the system, exactly one baseUnitDesignation shall exist,
+L232                and each designation shall designate exactly one SimpleUnit. */
+L233         }
+L234         constraint conversionRequiresMatchingDimensions {
+L235             /* Automated unit conversion shall be performed only between units
+L236                with matching quantity dimensions. */
+L237         }
+L238         constraint dimensionMatchConstraintUsage : MatchingQuantityDimensionConstraint {
+L239             /* Applied for every conversion executed within this system of units. */
+L240         }
+L241     }
+L242 
+L243     /* ===== Catalogs ===== */
+L244     part def QuantityKindCatalog {
+L245         attribute catalogName : String;
+L246         attribute standardReference : String;
+L247         item baseQuantity : BaseQuantity[*] ordered;
+L248         item derivedQuantityKind : DerivedQuantityKind[*] ordered;
+L249     }
+L250 
+L251     part def PrefixCatalog {
+L252         attribute catalogName : String;
+L253         item decimalPrefix : UnitPrefix[*] ordered;
+L254         item binaryPrefix : UnitPrefix[*] ordered;
+L255     }
+L256 
+L257     part def ScaleCatalog {
+L258         attribute catalogName : String;
+L259         item ratioScale : RatioScale[*] ordered;
+L260         item ordinalScale : OrdinalScale[*] ordered;
+L261         item intervalScale : IntervalScale[*] ordered;
+L262         item cyclicRatioScale : CyclicRatioScale[*] ordered;
+L263         item logarithmicScale : LogarithmicScale[*] ordered;
+L264     }
+L265 
+L266     /* ===== Requirements ===== */
+L267     requirement def ExactlyOneBaseUnitPerBaseQuantityRequirement {
+L268         doc /* Each system of units shall designate exactly one base unit for each base quantity. */
+L269         attribute requirementId : String = "MUSF-REQ-001";
+L270     }
+L271 
+L272     requirement def AutomatedUnitConversionRequirement {
+L273         doc /* The framework shall enable automated unit conversion between units with matching quantity dimensions. */
+L274         attribute requirementId : String = "MUSF-REQ-002";
+L275         require constraint conversionOnlyBetweenMatchingDimensions {
+L276             /* Conversion shall be automated only when DimensionsMatch evaluates to true
+L277                for the source unit and the target unit. */
+L278         }
+L279     }
+L280 
+L281     requirement def ScaleVarietySupportRequirement {
+L282         doc /* The architecture shall support ordinal, interval, cyclic ratio, and logarithmic
+L283                scales in addition to ratio scales. */
+L284         attribute requirementId : String = "MUSF-REQ-003";
+L285     }
+L286 
+L287     requirement def CustomUnitLibrarySupportRequirement {
+L288         doc /* The architecture shall support custom unit libraries in addition to the
+L289                SI and US Customary systems of units. */
+L290         attribute requirementId : String = "MUSF-REQ-004";
+L291     }
+L292 
+L293     /* ===== Quantity pairing examples ===== */
+L294     part def QuantityMeasurementExample {
+L295         attribute massMeasurement : MassValue = 12.5 [kg];
+L296         attribute lengthMeasurement : LengthValue = 3.6 [m];
+L297         attribute durationMeasurement : DurationValue = 45.0 [s];
+L298         attribute shortInterval : DurationValue = 2.0 [min];
+L299         attribute pressureReading : PressureValue = 101325.0 [Pa];
+L300         attribute powerRating : PowerValue = 1.5 [kW];
+L301         attribute lengthInKilometres : Real = ConvertQuantityValue(3.6, 1.0, 0.0, 1000.0, 0.0);
+L302         attribute shortIntervalInSeconds : Real = ConvertQuantityValue(2.0, 60.0, 0.0, 1.0, 0.0);
+L303         attribute kilometrePrefixFactor : Real = ApplyPrefixFactor(1.0, 1000.0);
+L304         attribute lengthDimensionsMatch : Boolean =
+L305             DimensionsMatch(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+L306         attribute lengthVersusMassDimensionsMatch : Boolean =
+L307             DimensionsMatch(1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+L308         item exampleMassQuantityValue : QuantityValue {
+L309             attribute numericalValue : Real = 12.5;
+L310             attribute quantityNameText : String = "mass";
+L311             attribute unitSymbolText : String = "kg";
+L312         }
+L313     }
+L314 
+L315     /* ===== Framework root ===== */
+L316     part def MeasurementUnitsAndScalesFramework {
+L317         attribute frameworkName : String = "Systems of Measurement Units and Scales Framework";
+L318         attribute frameworkVersion : String = "1.0";
+L319         attribute alignedInternationalStandard : String = "ISO/IEC 80000 (International System of Quantities)";
+L320         attribute alignedUsCustomaryStandard : String = "NIST SP 811 (US Customary Units)";
+L321         attribute supportsCustomUnitLibraries : Boolean = true;
+L322         attribute supportsAutomatedUnitConversion : Boolean = true;
+L323 
+L324         part isqQuantityKinds : QuantityKindCatalog {
+L325             attribute catalogName : String = "ISQ quantity kinds";
+L326             attribute standardReference : String = "ISO/IEC 80000";
+L327             item lengthQuantity : BaseQuantity {
+L328                 attribute quantityName : String = "length";
+L329                 attribute quantitySymbol : String = "L";
+L330                 item quantityDimension : QuantityDimension {
+L331                     attribute lengthExp : Real = 1.0;
+L332                 }
+L333             }
+L334             item massQuantity : BaseQuantity {
+L335                 attribute quantityName : String = "mass";
+L336                 attribute quantitySymbol : String = "M";
+L337                 item quantityDimension : QuantityDimension {
+L338                     attribute massExp : Real = 1.0;
+L339                 }
+L340             }
+L341             item timeQuantity : BaseQuantity {
+L342                 attribute quantityName : String = "time";
+L343                 attribute quantitySymbol : String = "T";
+L344                 item quantityDimension : QuantityDimension {
+L345                     attribute timeExp : Real = 1.0;
+L346                 }
+L347             }
+L348             item electricCurrentQuantity : BaseQuantity {
+L349                 attribute quantityName : String = "electric current";
+L350                 attribute quantitySymbol : String = "I";
+L351                 item quantityDimension : QuantityDimension {
+L352                     attribute currentExp : Real = 1.0;
+L353                 }
+L354             }
+L355             item thermodynamicTemperatureQuantity : BaseQuantity {
+L356                 attribute quantityName : String = "thermodynamic temperature";
+L357                 attribute quantitySymbol : String = "Theta";
+L358                 item quantityDimension : QuantityDimension {
+L359                     attribute temperatureExp : Real = 1.0;
+L360                 }
+L361             }
+L362             item amountOfSubstanceQuantity : BaseQuantity {
+L363                 attribute quantityName : String = "amount of substance";
+L364                 attribute quantitySymbol : String = "N";
+L365                 item quantityDimension : QuantityDimension {
+L366                     attribute amountExp : Real = 1.0;
+L367                 }
+L368             }
+L369             item luminousIntensityQuantity : BaseQuantity {
+L370                 attribute quantityName : String = "luminous intensity";
+L371                 attribute quantitySymbol : String = "J";
+L372                 item quantityDimension : QuantityDimension {
+L373                     attribute luminousExp : Real = 1.0;
+L374                 }
+L375             }
+L376             item speedQuantityKind : DerivedQuantityKind {
+L377                 attribute quantityName : String = "speed";
+L378                 attribute quantitySymbol : String = "v";
+L379                 item quantityDimension : QuantityDimension {
+L380                     attribute lengthExp : Real = 1.0;
+L381                     attribute timeExp : Real = -1.0;
+L382                 }
+L383             }
+L384             item forceQuantityKind : DerivedQuantityKind {
+L385                 attribute quantityName : String = "force";
+L386                 attribute quantitySymbol : String = "F";
+L387                 item quantityDimension : QuantityDimension {
+L388                     attribute lengthExp : Real = 1.0;
+L389                     attribute massExp : Real = 1.0;
+L390                     attribute timeExp : Real = -2.0;
+L391                 }
+L392             }
+L393             item energyQuantityKind : DerivedQuantityKind {
+L394                 attribute quantityName : String = "energy";
+L395                 attribute quantitySymbol : String = "E";
+L396                 item quantityDimension : QuantityDimension {
+L397                     attribute lengthExp : Real = 2.0;
+L398                     attribute massExp : Real = 1.0;
+L399                     attribute timeExp : Real = -2.0;
+L400                 }
+L401             }
+L402         }
+L403 
+L404         part standardPrefixes : PrefixCatalog {
+L405             attribute catalogName : String = "Decimal prefixes (SI) and binary prefixes (IEC 80000-13)";
+L406             item kiloPrefix : UnitPrefix {
+L407                 attribute prefixName : String = "kilo";
+L408                 attribute prefixSymbol : String = "k";
+L409                 attribute prefixFactorValue : Real = 1000.0;
+L410                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L411             }
+L412             item megaPrefix : UnitPrefix {
+L413                 attribute prefixName : String = "mega";
+L414                 attribute prefixSymbol : String = "M";
+L415                 attribute prefixFactorValue : Real = 1000000.0;
+L416                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L417             }
+L418             item gigaPrefix : UnitPrefix {
+L419                 attribute prefixName : String = "giga";
+L420                 attribute prefixSymbol : String = "G";
+L421                 attribute prefixFactorValue : Real = 1000000000.0;
+L422                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L423             }
+L424             item milliPrefix : UnitPrefix {
+L425                 attribute prefixName : String = "milli";
+L426                 attribute prefixSymbol : String = "m";
+L427                 attribute prefixFactorValue : Real = 0.001;
+L428                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L429             }
+L430             item microPrefix : UnitPrefix {
+L431                 attribute prefixName : String = "micro";
+L432                 attribute prefixSymbol : String = "u";
+L433                 attribute prefixFactorValue : Real = 0.000001;
+L434                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L435             }
+L436             item nanoPrefix : UnitPrefix {
+L437                 attribute prefixName : String = "nano";
+L438                 attribute prefixSymbol : String = "n";
+L439                 attribute prefixFactorValue : Real = 0.000000001;
+L440                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L441             }
+L442             item kibiPrefix : UnitPrefix {
+L443                 attribute prefixName : String = "kibi";
+L444                 attribute prefixSymbol : String = "Ki";
+L445                 attribute prefixFactorValue : Real = 1024.0;
+L446                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L447             }
+L448             item mebiPrefix : UnitPrefix {
+L449                 attribute prefixName : String = "mebi";
+L450                 attribute prefixSymbol : String = "Mi";
+L451                 attribute prefixFactorValue : Real = 1048576.0;
+L452                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L453             }
+L454             item gibiPrefix : UnitPrefix {
+L455                 attribute prefixName : String = "gibi";
+L456                 attribute prefixSymbol : String = "Gi";
+L457                 attribute prefixFactorValue : Real = 1073741824.0;
+L458                 attribute prefixKindValue : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L459             }
+L460         }
+L461 
+L462         part standardScales : ScaleCatalog {
+L463             attribute catalogName : String = "Supported measurement scales";
+L464             item kelvinRatioScale : RatioScale {
+L465                 attribute referenceName : String = "Kelvin ratio scale";
+L466                 attribute definitionNote : String = "Ratio scale with shared zero point at absolute zero.";
+L467                 attribute scaleKindValue : ScaleKind = ScaleKind::ratio;
+L468                 attribute zeroPointValue : Real = 0.0;
+L469                 attribute sharedZeroPointValue : Real = 0.0;
+L470                 attribute conversionFactorValue : Real = 1.0;
+L471             }
+L472             item celsiusIntervalScale : IntervalScale {
+L473                 attribute referenceName : String = "Celsius interval scale";
+L474                 attribute definitionNote : String = "0 degC corresponds to 273.15 K on the pivot ratio scale.";
+L475                 attribute scaleKindValue : ScaleKind = ScaleKind::interval;
+L476                 attribute zeroPointValue : Real = 273.15;
+L477                 attribute intervalZeroPointValue : Real = 273.15;
+L478                 attribute degreesPerBaseUnitValue : Real = 1.0;
+L479             }
+L480             item fahrenheitIntervalScale : IntervalScale {
+L481                 attribute referenceName : String = "Fahrenheit interval scale";
+L482                 attribute definitionNote : String = "0 degF corresponds to 459.67 degR on the pivot ratio scale.";
+L483                 attribute scaleKindValue : ScaleKind = ScaleKind::interval;
+L484                 attribute zeroPointValue : Real = 459.67;
+L485                 attribute intervalZeroPointValue : Real = 459.67;
+L486                 attribute degreesPerBaseUnitValue : Real = 5.0 / 9.0;
+L487             }
+L488             item mohsHardnessOrdinalScale : OrdinalScale {
+L489                 attribute referenceName : String = "Mohs hardness ordinal scale";
+L490                 attribute definitionNote : String = "Ordinal ranking of mineral hardness; differences of rank are not quantitative.";
+L491                 attribute scaleKindValue : ScaleKind = ScaleKind::ordinal;
+L492                 attribute zeroPointValue : Real = 0.0;
+L493                 attribute rankCountValue : Integer = 10;
+L494                 attribute orderedLabelList : String = "1 talc; 2 gypsum; 3 calcite; 4 fluorite; 5 apatite; 6 orthoclase; 7 quartz; 8 topaz; 9 corundum; 10 diamond";
+L495             }
+L496             item beaufortWindOrdinalScale : OrdinalScale {
+L497                 attribute referenceName : String = "Beaufort wind force ordinal scale";
+L498                 attribute definitionNote : String = "Ordinal ranking of wind force from 0 (calm) to 12 (hurricane).";
+L499                 attribute scaleKindValue : ScaleKind = ScaleKind::ordinal;
+L500                 attribute zeroPointValue : Real = 0.0;
+L501                 attribute rankCountValue : Integer = 13;
+L502                 attribute orderedLabelList : String = "0 calm; 1 light air; ... 12 hurricane";
+L503             }
+L504             item planeAngleCyclicScale : CyclicRatioScale {
+L505                 attribute referenceName : String = "Plane angle cyclic ratio scale";
+L506                 attribute definitionNote : String = "One full cycle equals 360 degrees; the scale wraps around at the cycle length.";
+L507                 attribute scaleKindValue : ScaleKind = ScaleKind::cyclic_ratio;
+L508                 attribute zeroPointValue : Real = 0.0;
+L509                 attribute sharedZeroPointValue : Real = 0.0;
+L510                 attribute conversionFactorValue : Real = 1.0;
+L511                 attribute cycleLengthValue : Real = 360.0;
+L512             }
+L513             item decibelLogarithmicScale : LogarithmicScale {
+L514                 attribute referenceName : String = "Decibel logarithmic scale";
+L515                 attribute definitionNote : String = "Level in dB equals 10 times the base-10 logarithm of the power ratio.";
+L516                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L517                 attribute zeroPointValue : Real = 0.0;
+L518                 attribute logarithmBaseValue : Real = 10.0;
+L519                 attribute referenceValueForRatio : Real = 1.0;
+L520             }
+L521             item phLogarithmicScale : LogarithmicScale {
+L522                 attribute referenceName : String = "pH logarithmic scale";
+L523                 attribute definitionNote : String = "pH is the negative base-10 logarithm of hydrogen ion activity relative to 1 mol/L.";
+L524                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L525                 attribute zeroPointValue : Real = 0.0;
+L526                 attribute logarithmBaseValue : Real = 10.0;
+L527                 attribute referenceValueForRatio : Real = 1.0;
+L528             }
+L529             item neperLogarithmicScale : LogarithmicScale {
+L530                 attribute referenceName : String = "Neper logarithmic scale";
+L531                 attribute definitionNote : String = "Level in Np equals the natural logarithm (base e) of the amplitude ratio.";
+L532                 attribute scaleKindValue : ScaleKind = ScaleKind::logarithmic;
+L533                 attribute zeroPointValue : Real = 0.0;
+L534                 attribute logarithmBaseValue : Real = 2.718281828;
+L535                 attribute referenceValueForRatio : Real = 1.0;
+L536             }
+L537         }
+L538 
+L539         part internationalSystemOfUnits : SystemOfUnits {
+L540             attribute systemName : String = "International System of Units (SI)";
+L541             attribute standardReference : String = "ISO/IEC 80000";
+L542             attribute designatedBaseQuantityCount : Integer = 7;
+L543             attribute enablesAutomatedConversion : Boolean = true;
+L544 
+L545             item lengthBaseDesignation : BaseUnitDesignation {
+L546                 attribute baseQuantityName : String = "length";
+L547                 attribute baseQuantitySymbol : String = "L";
+L548                 item designatedUnit : SimpleUnit {
+L549                     attribute referenceName : String = "metre";
+L550                     attribute unitSymbol : String = "m";
+L551                     attribute measuredQuantityName : String = "length";
+L552                     attribute conversionFactorValue : Real = 1.0;
+L553                     attribute conversionOffsetValue : Real = 0.0;
+L554                     attribute zeroPointValue : Real = 0.0;
+L555                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L556                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L557                     item unitDimension : QuantityDimension {
+L558                         attribute lengthExp : Real = 1.0;
+L559                     }
+L560                 }
+L561             }
+L562             item massBaseDesignation : BaseUnitDesignation {
+L563                 attribute baseQuantityName : String = "mass";
+L564                 attribute baseQuantitySymbol : String = "M";
+L565                 item designatedUnit : SimpleUnit {
+L566                     attribute referenceName : String = "kilogram";
+L567                     attribute unitSymbol : String = "kg";
+L568                     attribute measuredQuantityName : String = "mass";
+L569                     attribute conversionFactorValue : Real = 1.0;
+L570                     attribute conversionOffsetValue : Real = 0.0;
+L571                     attribute zeroPointValue : Real = 0.0;
+L572                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L573                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L574                     item unitDimension : QuantityDimension {
+L575                         attribute massExp : Real = 1.0;
+L576                     }
+L577                 }
+L578             }
+L579             item timeBaseDesignation : BaseUnitDesignation {
+L580                 attribute baseQuantityName : String = "time";
+L581                 attribute baseQuantitySymbol : String = "T";
+L582                 item designatedUnit : SimpleUnit {
+L583                     attribute referenceName : String = "second";
+L584                     attribute unitSymbol : String = "s";
+L585                     attribute measuredQuantityName : String = "time";
+L586                     attribute conversionFactorValue : Real = 1.0;
+L587                     attribute conversionOffsetValue : Real = 0.0;
+L588                     attribute zeroPointValue : Real = 0.0;
+L589                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L590                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L591                     item unitDimension : QuantityDimension {
+L592                         attribute timeExp : Real = 1.0;
+L593                     }
+L594                 }
+L595             }
+L596             item electricCurrentBaseDesignation : BaseUnitDesignation {
+L597                 attribute baseQuantityName : String = "electric current";
+L598                 attribute baseQuantitySymbol : String = "I";
+L599                 item designatedUnit : SimpleUnit {
+L600                     attribute referenceName : String = "ampere";
+L601                     attribute unitSymbol : String = "A";
+L602                     attribute measuredQuantityName : String = "electric current";
+L603                     attribute conversionFactorValue : Real = 1.0;
+L604                     attribute conversionOffsetValue : Real = 0.0;
+L605                     attribute zeroPointValue : Real = 0.0;
+L606                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L607                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L608                     item unitDimension : QuantityDimension {
+L609                         attribute currentExp : Real = 1.0;
+L610                     }
+L611                 }
+L612             }
+L613             item thermodynamicTemperatureBaseDesignation : BaseUnitDesignation {
+L614                 attribute baseQuantityName : String = "thermodynamic temperature";
+L615                 attribute baseQuantitySymbol : String = "Theta";
+L616                 item designatedUnit : SimpleUnit {
+L617                     attribute referenceName : String = "kelvin";
+L618                     attribute unitSymbol : String = "K";
+L619                     attribute measuredQuantityName : String = "thermodynamic temperature";
+L620                     attribute conversionFactorValue : Real = 1.0;
+L621                     attribute conversionOffsetValue : Real = 0.0;
+L622                     attribute zeroPointValue : Real = 0.0;
+L623                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L624                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L625                     item unitDimension : QuantityDimension {
+L626                         attribute temperatureExp : Real = 1.0;
+L627                     }
+L628                 }
+L629             }
+L630             item amountOfSubstanceBaseDesignation : BaseUnitDesignation {
+L631                 attribute baseQuantityName : String = "amount of substance";
+L632                 attribute baseQuantitySymbol : String = "N";
+L633                 item designatedUnit : SimpleUnit {
+L634                     attribute referenceName : String = "mole";
+L635                     attribute unitSymbol : String = "mol";
+L636                     attribute measuredQuantityName : String = "amount of substance";
+L637                     attribute conversionFactorValue : Real = 1.0;
+L638                     attribute conversionOffsetValue : Real = 0.0;
+L639                     attribute zeroPointValue : Real = 0.0;
+L640                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L641                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L642                     item unitDimension : QuantityDimension {
+L643                         attribute amountExp : Real = 1.0;
+L644                     }
+L645                 }
+L646             }
+L647             item luminousIntensityBaseDesignation : BaseUnitDesignation {
+L648                 attribute baseQuantityName : String = "luminous intensity";
+L649                 attribute baseQuantitySymbol : String = "J";
+L650                 item designatedUnit : SimpleUnit {
+L651                     attribute referenceName : String = "candela";
+L652                     attribute unitSymbol : String = "cd";
+L653                     attribute measuredQuantityName : String = "luminous intensity";
+L654                     attribute conversionFactorValue : Real = 1.0;
+L655                     attribute conversionOffsetValue : Real = 0.0;
+L656                     attribute zeroPointValue : Real = 0.0;
+L657                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L658                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L659                     item unitDimension : QuantityDimension {
+L660                         attribute luminousExp : Real = 1.0;
+L661                     }
+L662                 }
+L663             }
+L664 
+L665             item newtonUnit : DerivedUnit {
+L666                 attribute referenceName : String = "newton";
+L667                 attribute unitSymbol : String = "N";
+L668                 attribute measuredQuantityName : String = "force";
+L669                 attribute derivationExpression : String = "kg * m / s^2";
+L670                 attribute conversionFactorValue : Real = 1.0;
+L671                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L672                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L673                 item unitDimension : QuantityDimension {
+L674                     attribute lengthExp : Real = 1.0;
+L675                     attribute massExp : Real = 1.0;
+L676                     attribute timeExp : Real = -2.0;
+L677                 }
+L678             }
+L679             item jouleUnit : DerivedUnit {
+L680                 attribute referenceName : String = "joule";
+L681                 attribute unitSymbol : String = "J";
+L682                 attribute measuredQuantityName : String = "energy";
+L683                 attribute derivationExpression : String = "kg * m^2 / s^2";
+L684                 attribute conversionFactorValue : Real = 1.0;
+L685                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L686                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L687                 item unitDimension : QuantityDimension {
+L688                     attribute lengthExp : Real = 2.0;
+L689                     attribute massExp : Real = 1.0;
+L690                     attribute timeExp : Real = -2.0;
+L691                 }
+L692             }
+L693             item wattUnit : DerivedUnit {
+L694                 attribute referenceName : String = "watt";
+L695                 attribute unitSymbol : String = "W";
+L696                 attribute measuredQuantityName : String = "power";
+L697                 attribute derivationExpression : String = "J / s";
+L698                 attribute conversionFactorValue : Real = 1.0;
+L699                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L700                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L701                 item unitDimension : QuantityDimension {
+L702                     attribute lengthExp : Real = 2.0;
+L703                     attribute massExp : Real = 1.0;
+L704                     attribute timeExp : Real = -3.0;
+L705                 }
+L706             }
+L707             item pascalUnit : DerivedUnit {
+L708                 attribute referenceName : String = "pascal";
+L709                 attribute unitSymbol : String = "Pa";
+L710                 attribute measuredQuantityName : String = "pressure";
+L711                 attribute derivationExpression : String = "N / m^2";
+L712                 attribute conversionFactorValue : Real = 1.0;
+L713                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L714                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L715                 item unitDimension : QuantityDimension {
+L716                     attribute lengthExp : Real = -1.0;
+L717                     attribute massExp : Real = 1.0;
+L718                     attribute timeExp : Real = -2.0;
+L719                 }
+L720             }
+L721             item hertzUnit : DerivedUnit {
+L722                 attribute referenceName : String = "hertz";
+L723                 attribute unitSymbol : String = "Hz";
+L724                 attribute measuredQuantityName : String = "frequency";
+L725                 attribute derivationExpression : String = "1 / s";
+L726                 attribute conversionFactorValue : Real = 1.0;
+L727                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L728                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L729                 item unitDimension : QuantityDimension {
+L730                     attribute timeExp : Real = -1.0;
+L731                 }
+L732             }
+L733 
+L734             item minuteStandaloneUnit : StandaloneUnit {
+L735                 attribute referenceName : String = "minute";
+L736                 attribute unitSymbol : String = "min";
+L737                 attribute measuredQuantityName : String = "time";
+L738                 attribute conversionFactorValue : Real = 60.0;
+L739                 attribute sharedZeroPointValue : Real = 0.0;
+L740                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L741                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L742                 item unitDimension : QuantityDimension {
+L743                     attribute timeExp : Real = 1.0;
+L744                 }
+L745             }
+L746             item hourStandaloneUnit : StandaloneUnit {
+L747                 attribute referenceName : String = "hour";
+L748                 attribute unitSymbol : String = "h";
+L749                 attribute measuredQuantityName : String = "time";
+L750                 attribute conversionFactorValue : Real = 3600.0;
+L751                 attribute sharedZeroPointValue : Real = 0.0;
+L752                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L753                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L754                 item unitDimension : QuantityDimension {
+L755                     attribute timeExp : Real = 1.0;
+L756                 }
+L757             }
+L758             item litreStandaloneUnit : StandaloneUnit {
+L759                 attribute referenceName : String = "litre";
+L760                 attribute unitSymbol : String = "L";
+L761                 attribute measuredQuantityName : String = "volume";
+L762                 attribute conversionFactorValue : Real = 0.001;
+L763                 attribute sharedZeroPointValue : Real = 0.0;
+L764                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L765                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L766                 item unitDimension : QuantityDimension {
+L767                     attribute lengthExp : Real = 3.0;
+L768                 }
+L769             }
+L770 
+L771             item kilometrePrefixedUnit : PrefixedUnit {
+L772                 attribute referenceName : String = "kilometre";
+L773                 attribute unitSymbol : String = "km";
+L774                 attribute measuredQuantityName : String = "length";
+L775                 attribute conversionFactorValue : Real = 1000.0;
+L776                 attribute sharedZeroPointValue : Real = 0.0;
+L777                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L778                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L779                 attribute baseUnitSymbol : String = "m";
+L780                 attribute appliedPrefixName : String = "kilo";
+L781                 attribute appliedPrefixSymbol : String = "k";
+L782                 attribute appliedPrefixFactor : Real = 1000.0;
+L783                 item unitDimension : QuantityDimension {
+L784                     attribute lengthExp : Real = 1.0;
+L785                 }
+L786             }
+L787             item millimetrePrefixedUnit : PrefixedUnit {
+L788                 attribute referenceName : String = "millimetre";
+L789                 attribute unitSymbol : String = "mm";
+L790                 attribute measuredQuantityName : String = "length";
+L791                 attribute conversionFactorValue : Real = 0.001;
+L792                 attribute sharedZeroPointValue : Real = 0.0;
+L793                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L794                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::decimalPrefix;
+L795                 attribute baseUnitSymbol : String = "m";
+L796                 attribute appliedPrefixName : String = "milli";
+L797                 attribute appliedPrefixSymbol : String = "m";
+L798                 attribute appliedPrefixFactor : Real = 0.001;
+L799                 item unitDimension : QuantityDimension {
+L800                     attribute lengthExp : Real = 1.0;
+L801                 }
+L802             }
+L803         }
+L804 
+L805         part usCustomarySystemOfUnits : SystemOfUnits {
+L806             attribute systemName : String = "US Customary System of Units";
+L807             attribute standardReference : String = "NIST SP 811";
+L808             attribute designatedBaseQuantityCount : Integer = 5;
+L809             attribute enablesAutomatedConversion : Boolean = true;
+L810 
+L811             item lengthBaseDesignation : BaseUnitDesignation {
+L812                 attribute baseQuantityName : String = "length";
+L813                 attribute baseQuantitySymbol : String = "L";
+L814                 item designatedUnit : SimpleUnit {
+L815                     attribute referenceName : String = "foot";
+L816                     attribute unitSymbol : String = "ft";
+L817                     attribute measuredQuantityName : String = "length";
+L818                     attribute conversionFactorValue : Real = 0.3048;
+L819                     attribute conversionOffsetValue : Real = 0.0;
+L820                     attribute zeroPointValue : Real = 0.0;
+L821                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L822                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L823                     item unitDimension : QuantityDimension {
+L824                         attribute lengthExp : Real = 1.0;
+L825                     }
+L826                 }
+L827             }
+L828             item massBaseDesignation : BaseUnitDesignation {
+L829                 attribute baseQuantityName : String = "mass";
+L830                 attribute baseQuantitySymbol : String = "M";
+L831                 item designatedUnit : SimpleUnit {
+L832                     attribute referenceName : String = "pound (avoirdupois)";
+L833                     attribute unitSymbol : String = "lb";
+L834                     attribute measuredQuantityName : String = "mass";
+L835                     attribute conversionFactorValue : Real = 0.45359237;
+L836                     attribute conversionOffsetValue : Real = 0.0;
+L837                     attribute zeroPointValue : Real = 0.0;
+L838                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L839                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L840                     item unitDimension : QuantityDimension {
+L841                         attribute massExp : Real = 1.0;
+L842                     }
+L843                 }
+L844             }
+L845             item timeBaseDesignation : BaseUnitDesignation {
+L846                 attribute baseQuantityName : String = "time";
+L847                 attribute baseQuantitySymbol : String = "T";
+L848                 item designatedUnit : SimpleUnit {
+L849                     attribute referenceName : String = "second";
+L850                     attribute unitSymbol : String = "s";
+L851                     attribute measuredQuantityName : String = "time";
+L852                     attribute conversionFactorValue : Real = 1.0;
+L853                     attribute conversionOffsetValue : Real = 0.0;
+L854                     attribute zeroPointValue : Real = 0.0;
+L855                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L856                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L857                     item unitDimension : QuantityDimension {
+L858                         attribute timeExp : Real = 1.0;
+L859                     }
+L860                 }
+L861             }
+L862             item electricCurrentBaseDesignation : BaseUnitDesignation {
+L863                 attribute baseQuantityName : String = "electric current";
+L864                 attribute baseQuantitySymbol : String = "I";
+L865                 item designatedUnit : SimpleUnit {
+L866                     attribute referenceName : String = "ampere (adopted from SI)";
+L867                     attribute unitSymbol : String = "A";
+L868                     attribute measuredQuantityName : String = "electric current";
+L869                     attribute conversionFactorValue : Real = 1.0;
+L870                     attribute conversionOffsetValue : Real = 0.0;
+L871                     attribute zeroPointValue : Real = 0.0;
+L872                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L873                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L874                     item unitDimension : QuantityDimension {
+L875                         attribute currentExp : Real = 1.0;
+L876                     }
+L877                 }
+L878             }
+L879             item thermodynamicTemperatureBaseDesignation : BaseUnitDesignation {
+L880                 attribute baseQuantityName : String = "thermodynamic temperature";
+L881                 attribute baseQuantitySymbol : String = "Theta";
+L882                 item designatedUnit : SimpleUnit {
+L883                     attribute referenceName : String = "degree Rankine";
+L884                     attribute unitSymbol : String = "R";
+L885                     attribute measuredQuantityName : String = "thermodynamic temperature";
+L886                     attribute conversionFactorValue : Real = 5.0 / 9.0;
+L887                     attribute conversionOffsetValue : Real = 0.0;
+L888                     attribute zeroPointValue : Real = 0.0;
+L889                     attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L890                     attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L891                     item unitDimension : QuantityDimension {
+L892                         attribute temperatureExp : Real = 1.0;
+L893                     }
+L894                 }
+L895             }
+L896 
+L897             item mileStandaloneUnit : StandaloneUnit {
+L898                 attribute referenceName : String = "mile";
+L899                 attribute unitSymbol : String = "mi";
+L900                 attribute measuredQuantityName : String = "length";
+L901                 attribute conversionFactorValue : Real = 1609.344;
+L902                 attribute sharedZeroPointValue : Real = 0.0;
+L903                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L904                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L905                 item unitDimension : QuantityDimension {
+L906                     attribute lengthExp : Real = 1.0;
+L907                 }
+L908             }
+L909             item gallonStandaloneUnit : StandaloneUnit {
+L910                 attribute referenceName : String = "gallon";
+L911                 attribute unitSymbol : String = "gal";
+L912                 attribute measuredQuantityName : String = "volume";
+L913                 attribute conversionFactorValue : Real = 0.003785411784;
+L914                 attribute sharedZeroPointValue : Real = 0.0;
+L915                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L916                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L917                 item unitDimension : QuantityDimension {
+L918                     attribute lengthExp : Real = 3.0;
+L919                 }
+L920             }
+L921             item fahrenheitDegreeStandaloneUnit : StandaloneUnit {
+L922                 attribute referenceName : String = "degree Fahrenheit";
+L923                 attribute definitionNote : String = "Interval-scale unit: K = (5/9) * (value degF + 459.67).";
+L924                 attribute unitSymbol : String = "F";
+L925                 attribute measuredQuantityName : String = "temperature";
+L926                 attribute conversionFactorValue : Real = 5.0 / 9.0;
+L927                 attribute conversionOffsetValue : Real = 255.3722222;
+L928                 attribute zeroPointValue : Real = 459.67;
+L929                 attribute sharedZeroPointValue : Real = 0.0;
+L930                 attribute usedScaleKind : ScaleKind = ScaleKind::interval;
+L931                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L932                 item unitDimension : QuantityDimension {
+L933                     attribute temperatureExp : Real = 1.0;
+L934                 }
+L935             }
+L936         }
+L937 
+L938         part iecBinaryPrefixUnits : CustomUnitLibrary {
+L939             attribute libraryName : String = "IEC 80000-13 binary prefix units library";
+L940             attribute libraryStandardReference : String = "IEC 80000-13";
+L941             attribute libraryVersion : String = "1.0";
+L942             attribute isCustom : Boolean = true;
+L943             item byteStandaloneUnit : StandaloneUnit {
+L944                 attribute referenceName : String = "byte";
+L945                 attribute unitSymbol : String = "B";
+L946                 attribute measuredQuantityName : String = "information quantity";
+L947                 attribute conversionFactorValue : Real = 1.0;
+L948                 attribute sharedZeroPointValue : Real = 0.0;
+L949                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L950                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L951                 item unitDimension : QuantityDimension;
+L952             }
+L953             item kibibytePrefixedUnit : PrefixedUnit {
+L954                 attribute referenceName : String = "kibibyte";
+L955                 attribute unitSymbol : String = "KiB";
+L956                 attribute measuredQuantityName : String = "information quantity";
+L957                 attribute conversionFactorValue : Real = 1024.0;
+L958                 attribute sharedZeroPointValue : Real = 0.0;
+L959                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L960                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L961                 attribute baseUnitSymbol : String = "B";
+L962                 attribute appliedPrefixName : String = "kibi";
+L963                 attribute appliedPrefixSymbol : String = "Ki";
+L964                 attribute appliedPrefixFactor : Real = 1024.0;
+L965                 item unitDimension : QuantityDimension;
+L966             }
+L967             item mebibytePrefixedUnit : PrefixedUnit {
+L968                 attribute referenceName : String = "mebibyte";
+L969                 attribute unitSymbol : String = "MiB";
+L970                 attribute measuredQuantityName : String = "information quantity";
+L971                 attribute conversionFactorValue : Real = 1048576.0;
+L972                 attribute sharedZeroPointValue : Real = 0.0;
+L973                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L974                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L975                 attribute baseUnitSymbol : String = "B";
+L976                 attribute appliedPrefixName : String = "mebi";
+L977                 attribute appliedPrefixSymbol : String = "Mi";
+L978                 attribute appliedPrefixFactor : Real = 1048576.0;
+L979                 item unitDimension : QuantityDimension;
+L980             }
+L981             item gibibytePrefixedUnit : PrefixedUnit {
+L982                 attribute referenceName : String = "gibibyte";
+L983                 attribute unitSymbol : String = "GiB";
+L984                 attribute measuredQuantityName : String = "information quantity";
+L985                 attribute conversionFactorValue : Real = 1073741824.0;
+L986                 attribute sharedZeroPointValue : Real = 0.0;
+L987                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L988                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::binaryPrefix;
+L989                 attribute baseUnitSymbol : String = "B";
+L990                 attribute appliedPrefixName : String = "gibi";
+L991                 attribute appliedPrefixSymbol : String = "Gi";
+L992                 attribute appliedPrefixFactor : Real = 1073741824.0;
+L993                 item unitDimension : QuantityDimension;
+L994             }
+L995         }
+L996 
+L997         part nauticalCustomUnits : CustomUnitLibrary {
+L998             attribute libraryName : String = "Nautical custom unit library";
+L999             attribute libraryStandardReference : String = "Custom library example";
+L1000             attribute libraryVersion : String = "1.0";
+L1001             attribute isCustom : Boolean = true;
+L1002             item nauticalMileStandaloneUnit : StandaloneUnit {
+L1003                 attribute referenceName : String = "nautical mile";
+L1004                 attribute unitSymbol : String = "nmi";
+L1005                 attribute measuredQuantityName : String = "length";
+L1006                 attribute conversionFactorValue : Real = 1852.0;
+L1007                 attribute sharedZeroPointValue : Real = 0.0;
+L1008                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1009                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1010                 item unitDimension : QuantityDimension {
+L1011                     attribute lengthExp : Real = 1.0;
+L1012                 }
+L1013             }
+L1014             item fathomStandaloneUnit : StandaloneUnit {
+L1015                 attribute referenceName : String = "fathom";
+L1016                 attribute unitSymbol : String = "ftm";
+L1017                 attribute measuredQuantityName : String = "length";
+L1018                 attribute conversionFactorValue : Real = 1.8288;
+L1019                 attribute sharedZeroPointValue : Real = 0.0;
+L1020                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1021                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1022                 item unitDimension : QuantityDimension {
+L1023                     attribute lengthExp : Real = 1.0;
+L1024                 }
+L1025             }
+L1026             item knotDerivedUnit : DerivedUnit {
+L1027                 attribute referenceName : String = "knot";
+L1028                 attribute unitSymbol : String = "kn";
+L1029                 attribute measuredQuantityName : String = "speed";
+L1030                 attribute derivationExpression : String = "nmi / h";
+L1031                 attribute conversionFactorValue : Real = 1852.0 / 3600.0;
+L1032                 attribute usedScaleKind : ScaleKind = ScaleKind::ratio;
+L1033                 attribute factorDefinitionKind : FactorDefinitionKind = FactorDefinitionKind::convention;
+L1034                 item unitDimension : QuantityDimension {
+L1035                     attribute lengthExp : Real = 1.0;
+L1036                     attribute timeExp : Real = -1.0;
+L1037                 }
+L1038             }
+L1039         }
+L1040 
+L1041         part quantityPairingExamples : QuantityMeasurementExample;
+L1042 
+L1043         requirement reqExactlyOneBaseUnit : ExactlyOneBaseUnitPerBaseQuantityRequirement;
+L1044         requirement reqAutomatedConversion : AutomatedUnitConversionRequirement;
+L1045         requirement reqScaleVariety : ScaleVarietySupportRequirement;
+L1046         requirement reqCustomUnitLibraries : CustomUnitLibrarySupportRequirement;
+L1047     }
+L1048 }
+~~~

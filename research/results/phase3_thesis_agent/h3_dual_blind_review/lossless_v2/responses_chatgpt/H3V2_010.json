@@ -1,0 +1,60 @@
+{
+  "id": "H3V2_010",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_010.txt",
+  "prompt_sha256": "1811870205acce9fcce3d2be9f459a431ffbccf4442d3eee2c7ab74c20a670b1",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L009-L028",
+      "b_lines": "L009-L030",
+      "note": "A declares and sequences termination-named actions without implementing lifecycle termination. B explicitly implements termination of both the workflow process and the processor."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002-L007",
+      "b_lines": "L002-L007",
+      "note": "Both define WorkflowProcess and Processor, with an owned internalProcess action and an activeWorkflow reference typed by WorkflowProcess with multiplicity [0..1]."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L017-L018",
+      "b_lines": "L019-L020",
+      "note": "Both define terminateProcessing with a directed input parameter named targetProcessor typed by Processor. B explicitly specifies reference semantics; A uses implicit reference semantics."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L009-L028",
+      "b_lines": "L009-L030",
+      "note": "A establishes execution order and target parameter bindings but provides no formal termination behavior. B explicitly terminates workflowProcess at L011 and processor at L016, supplies the corresponding targets at L023 and L027, and establishes the required sequence at L030. Terminating the processor terminates its owned processing activities."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L009-L029",
+      "b_lines": "L009-L031",
+      "note": "A does not formally realize shutdown despite its action names and succession. B combines explicit termination actions, target references, and ordered execution to realize shutdown of both the referenced behavior and its hosting component."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "Both candidates preserve the required architectural elements, ownership, multiplicity, input parameters, target bindings, and execution order. A L009-L015 contains termination-named action definitions without executable termination semantics. B L011 and L016 add explicit terminate statements, providing the essential behavioral witnesses absent from A. B L030 preserves the succession established by A L028. B's explicit ref modifiers do not constitute an independent semantic improvement over the corresponding implicit reference usages in A. Neither candidate specifies handling of an absent activeWorkflow; coverage is assessed for the required scenario in which an active workflow exists. Direct inspection confirms zero literal asterisks in both candidate blocks. Neither contains a wildcard import, and no character-stripping anomaly was detected.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_028",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_028.txt",
+  "prompt_sha256": "37f4d0b4cd267ef99678ebc25d7468130911dd2b9534e59fbb54d07d59d87025",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L016     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "package MassConstraintExample & ISQ/SI imports | A L001, L016-L019 present | B L001, L016-L019 present | equivalent; Engine & Transmission with attribute m:MassValue | A L025-L033 present | B L025-L033 present | equivalent; Vehicle1 direct derivation m = eng.m + trans.m | A L064-L068 present | B L064-L068 present | equivalent; Vehicle2 inline asserted equality m == eng.m + trans.m | A L074-L081 present | B L074-L081 present | equivalent; Vehicle3 asserted MassConstraint3 with totalMass == sum(partMasses) | A L039-L044, L087-L095 present | B L039-L044, L087-L095 present | equivalent; Vehicle4 reusable constraint instance mc of MassConstraint4 | A L046-L051, L101-L115 present | B L046-L051, L101-L115 present | equivalent; Vehicle5 component sum & MassLimit enforcing 2500 kg threshold | A L053-L058 (default 2500 [kg] on massLimit), L121-L131, L179-L187 present | B L053-L058 (no default on massLimit), L121-L131, L179-L186 present | equivalent (both Vehicle5 definitions bind massLimit = maxMass = 2500 [kg]); behavior | A none | B none | NA (no behavior required)",
+  "uncertainty": ""
+}

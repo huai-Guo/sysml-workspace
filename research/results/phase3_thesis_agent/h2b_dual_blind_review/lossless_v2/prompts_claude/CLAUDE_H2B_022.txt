@@ -1,0 +1,182 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_022 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_022",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_022):
+----------------------------------------------------------------------------------------
+This operational specification defines use cases, actors, and system-level behavioral inclusion relationships between System and User entities. A primary use case UseSystem targets a subject system of type System, involves an actor user of type User, and establishes a Goal objective that the system must satisfy. UseSystem incorporates an included use case uc1 of type UC1 alongside an inline included use case uc2 whose subject binds to system and whose user actor binds to UseSystem's user.
+
+At the instance level, part user instantiates User, standalone use case uc2 declares a subject and overrides actor user, and use case u instantiates UseSystem. Component system of type System includes uc2, performs u, and owns a local uc1 of type UC1. Finally, composite use case uc3 fulfills its requirement by including both u and system.uc1.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package OperationalUseCases {
+L002     private import ScalarValues::*;
+L003 
+L004     part def User;
+L005     part def System;
+L006 
+L007     requirement def Goal {
+L008         subject system : System;
+L009         require constraint { true }
+L010     }
+L011 
+L012     use case def UC1 {
+L013         subject system : System;
+L014         actor user : User;
+L015     }
+L016 
+L017     use case def UC2 {
+L018         subject system : System;
+L019         actor user : User;
+L020     }
+L021 
+L022     use case def UseSystem {
+L023         subject system : System;
+L024         actor user : User;
+L025         objective goal : Goal;
+L026 
+L027         include use case uc1 : UC1;
+L028 
+L029         include use case uc2 : UC2 {
+L030             subject system : System = UseSystem::system;
+L031             actor user : User = UseSystem::user;
+L032         }
+L033 
+L034         satisfy goal by system;
+L035     }
+L036 
+L037     use case def UC3;
+L038 
+L039     requirement def UC3Requirement {
+L040         subject uc : UC3;
+L041         require constraint { true }
+L042     }
+L043 
+L044     part user : User;
+L045 
+L046     use case uc2 : UC2 {
+L047         subject system : System;
+L048         actor user : User;
+L049     }
+L050 
+L051     use case u : UseSystem;
+L052 
+L053     part system : System {
+L054         ref use case uc2 : UC2 = OperationalUseCases::uc2;
+L055         perform u;
+L056         use case uc1 : UC1;
+L057     }
+L058 
+L059     use case uc3 : UC3 {
+L060         include u;
+L061         include system.uc1;
+L062     }
+L063 
+L064     requirement uc3Requirement : UC3Requirement;
+L065     satisfy uc3Requirement by uc3;
+L066 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package OperationalUseCases {
+L002     private import ScalarValues::*;
+L003 
+L004     part def User;
+L005     part def System;
+L006 
+L007     requirement def Goal {
+L008         subject system : System;
+L009         require constraint { true }
+L010     }
+L011 
+L012     use case def UC1 {
+L013         subject system : System;
+L014         actor user : User;
+L015     }
+L016 
+L017     use case def UC2 {
+L018         subject system : System;
+L019         actor user : User;
+L020     }
+L021 
+L022     use case def UseSystem {
+L023         subject system : System;
+L024         actor user : User;
+L025         objective goal : Goal {
+L026             subject system : System = UseSystem::system;
+L027         }
+L028 
+L029         include use case uc1 : UC1;
+L030 
+L031         include use case uc2 : UC2 {
+L032             subject system : System = UseSystem::system;
+L033             actor user : User = UseSystem::user;
+L034         }
+L035 
+L036         satisfy goal by system;
+L037     }
+L038 
+L039     use case def UC3;
+L040 
+L041     requirement def UC3Requirement {
+L042         subject uc : UC3;
+L043         require constraint { true }
+L044     }
+L045 
+L046     part user : User;
+L047 
+L048     use case uc2 : UC2 {
+L049         subject system : System;
+L050         actor user : User;
+L051     }
+L052 
+L053     use case u : UseSystem;
+L054 
+L055     part system : System {
+L056         ref use case uc2 : UC2 = OperationalUseCases::uc2;
+L057         perform u;
+L058         use case uc1 : UC1;
+L059     }
+L060 
+L061     use case uc3 : UC3 {
+L062         include u;
+L063         include system.uc1;
+L064     }
+L065 
+L066     requirement uc3Requirement : UC3Requirement;
+L067     satisfy uc3Requirement by uc3;
+L068 }
+~~~

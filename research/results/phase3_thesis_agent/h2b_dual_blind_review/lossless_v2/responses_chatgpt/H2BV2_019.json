@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_019",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_019.txt",
+  "prompt_sha256": "be7dd9b54e1820769f0e7cac432042a9c12e95556607c75fa0f84716d4c0be4c",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "CartInput, CartOutput, CartState, CartStateDerivative and PusherOutput definitions: A L005-L024 present | B L005-L024 present | equivalent. Cart mass attribute: A L050-L052 present | B L050-L052 present | equivalent. CartStateDerivative reference: A L018 ref state : CartState and L031 ref state = cartState | B L018 ref stateRef : CartState and L031 ref stateRef = cartState | equivalent; legal attribute renaming, same reference type and binding. Derivative calculation: A L026-L034, especially L032 input.force / mass | B L026-L034, especially L032 input.force / mass | equivalent. Cart output calculation: A L036-L041, especially L040 stateSpace.velocity | B L036-L041, especially L040 stateSpace.velocity | equivalent. Pusher force attribute and output calculation: A L062-L069, especially L063 and L067-L068 | B L062-L069, especially L063 and L067-L068 | equivalent. Cart behavior input, output and stateSpace: A L053-L059 | B L053-L059 | equivalent. Pusher behavior and output: A L065-L068 | B L065-L068 | equivalent. Context assembly with cart and pusher parts: A L071-L074 | B L071-L074 | equivalent. Continuous signal flow directly connecting pusher.pusherBehavior.output to cart.cartBehavior.input: A L075 | B L075 | equivalent. No explicit constraint obligation in the Written Requirement; constraints dimension NA. No missing or added substantive obligations identified.",
+  "uncertainty": ""
+}

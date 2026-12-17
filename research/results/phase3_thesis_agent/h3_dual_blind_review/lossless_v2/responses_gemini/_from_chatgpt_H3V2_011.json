@@ -1,0 +1,69 @@
+{
+  "id": "H3V2_011",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_011.txt",
+  "prompt_sha256": "ed1669dc44689aac94ff6192fd14966317439de587430232a82f58d83511f9ed",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_011.txt (same A/B orientation as ChatGPT H3V2_011); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 19,
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L004-L006",
+      "b_lines": "L004-L006",
+      "note": "Both declare action def StructuredControlFlowAction with attribute i : Integer = 0 and attribute b : Boolean (note: both use binding '=' rather than initial-value ':=' for mutable i, and A lacks actual control flow)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L015-L018, L032-L041, L131",
+      "note": "A only comments the if/else-if/else (L012-L014) and defines passive attributes/sub-actions (L015-L031). B formally implements nested if/else with assign i := 0, assign i := 1, and assign i := i + 1 (L032-L040) sequenced first via L131."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L044-L045, L052-L055, L131",
+      "note": "A only comments the conditional increment (L033) with passive attributes/sub-actions (L034-L041). B formally implements if (condition_i_exceeds_0) { assign i := i + 1; } (L052-L054) following MultiBranchConditionalUpdate via L131."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "A has only comments (L043) and passive declarations (L044-L052). B sequences aLoop via L132, but L067-L071 nests a while-loop inside an outer loop...until instead of a single while...until loop; this violates termination semantics (b is never checked between decrements, and i <= 0 with !b loops infinitely) and uses bound attribute guards (L059-L060) rather than re-evaluated inline expressions."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L075-L076, L082-L085, L088-L089, L095-L098, L133-L134",
+      "note": "A has only comments (L054, L063) and passive declarations (L055-L070). B formally sequences SequentialWhileLoop (while loop decrementing i at L082-L084) then UnconditionalLoopUntilB (loop...until decrementing i at L095-L097) via L133-L134 (caveat: guards are bound attributes at L076/L089 rather than inline expressions i > 0 and b)."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "A has only comments (L072, L081, L087, L093) and unsequenced passive actions (L073-L097). B attempts a for-loop at L126-L128, but 'for (n : Integer in (1, 2, 3))' is invalid OMG SysML v2.0 ForLoopActionUsage syntax (enclosing parentheses around ForVariableDeclarationMember 'in' NodeParameterMember are illegal)."
+    }
+  ],
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "B",
+  "behavior": "B",
+  "evidence": "A and B share identical package, action def, attribute, and named sub-action declarations (A L001-L099 vs B L001-L125). A leaves all control flow, assignments, and successions commented out (A L008-L014, L033, L043, L054, L063, L072). B adds formal top-level successions (B L131-L135), valid conditional branches and assignments (B L032-L040, L052-L054), and valid sequential while and loop...until constructs (B L082-L084, L095-L097), despite a semantic nesting error in aLoop (B L067-L071), a syntax error in FinalForLoop (B L126), and bound-attribute guards/initial '=' on i (B L005, L059-L060, L076, L089).",
+  "uncertainty": ""
+}

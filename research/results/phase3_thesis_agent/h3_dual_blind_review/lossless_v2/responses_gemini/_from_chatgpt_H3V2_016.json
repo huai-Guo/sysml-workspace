@@ -1,0 +1,77 @@
+{
+  "id": "H3V2_016",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_016.txt",
+  "prompt_sha256": "87a32eb92a23ab65152eb422526a6af49dd376ed47f20fa6627640935f6579b1",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_016.txt (same A/B orientation as ChatGPT H3V2_016); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "none",
+      "b_lines": "L008-L027",
+      "note": "A attempts the end-to-end chain (L014-L031), but L029 is syntactically invalid SysML v2 (connect a, b to c : Type;), breaking the formal battery-to-device link. B validly links battery faults -> deviceFailure -> patient.therapyDelayed via legal directed binary connections (L023-L026), though using plain occurrences and untyped connections."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L014-L025",
+      "b_lines": "L008-L019",
+      "note": "Both define part def Battery, part def Patient, and part def MedicalDevice containing composite part battery : Battery; (A L024, B L018) and referential ref patient : Patient; (A L025, B L019)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L014-L017",
+      "b_lines": "none",
+      "note": "A formally declares both battery failure event occurrences using event occurrence (EventOccurrenceUsage, L015-L016). B uses plain composite occurrence (OccurrenceUsage, L009-L010), omitting event occurrence semantics."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L019-L027",
+      "b_lines": "none",
+      "note": "A formally declares event occurrence deviceFailure in MedicalDevice (L027) and event occurrence therapyDelayed in Patient (L020). B uses plain occurrence in both scopes (L014, L021) rather than event occurrence."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "A writes two connection statements (L029, L031), but L029 is syntactically invalid SysML v2, leaving only one valid untyped connection. B uses three separate untyped binary connections (L023, L024, L026) instead of two causal connections."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "none",
+      "b_lines": "none",
+      "note": "A validly defines 3-ary connection def Multicausation (L008-L012), but its usage at L029 (connect battery.batteryDepletion, battery.batteryCannotBeCharged to deviceFailure : Multicausation;) violates SysML v2 grammar (n-ary connect requires parenthesized comma-separated ends with no to, and : Multicausation must precede connect via connection : Multicausation connect (...)). B omits multi-causation entirely, splitting it into two independent binary connections (L023-L024)."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L031",
+      "b_lines": "L026",
+      "note": "Both validly declare the directed binary connection connect deviceFailure to patient.therapyDelayed; (A L031, B L026), though neither types it with CauseAndEffect::Causation or adds temporal succession (and B connects plain occurrences rather than event occurrences)."
+    }
+  ],
+  "elements": "A",
+  "relations": "mixed",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "A preserves SysML v2 event occurrence semantics on all four events (L015-L016, L020, L027) and defines a valid 3-ary connection def Multicausation with cause1/cause2/effect ends (L008-L012), but fails to validly instantiate it due to syntax errors on L029 (connect a, b to c : Multicausation;), leaving the battery-to-device link broken. B compiles cleanly and validly links battery faults -> deviceFailure -> patient.therapyDelayed via three binary connect statements (L023-L026), but downgrades all four event occurrences to plain occurrences (L009-L010, L014, L021) and drops joint multi-causation in favor of two separate binary links (L023-L024). Both share identical untyped direct links at A L031 / B L026 and contain no formal constraints.",
+  "uncertainty": ""
+}

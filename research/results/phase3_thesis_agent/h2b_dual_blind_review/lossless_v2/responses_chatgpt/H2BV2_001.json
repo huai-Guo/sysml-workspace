@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_001",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_001.txt",
+  "prompt_sha256": "ee8118040c685ea7c84c1df67d86025cc33f42bb747a1389f28d2fc55435f16b",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "Obligation 1 — named engineering rationale and trade study model RationaleMetadataExample | A L001 present | B L001 present | equivalent; Obligation 2 — baseline engine component | A L005 defines Engine | B L005 defines Engine | equivalent; Obligation 3 — candidate variants engine4cyl and engine6cyl extending Engine | A L007-L008 establish specialization and L025/L032 declare the corresponding part usages | B L007-L008 establish specialization and L025/L032 declare the corresponding part usages | equivalent; Obligation 4 — named trade study analysis engineTradeOffAnalysis | A L010-L013 and L034-L037 define and instantiate the analysis | B L010-L013 and L034-L037 define and instantiate the analysis | equivalent; Obligation 5 — exactly two subject alternatives comprising engine4cyl and engine6cyl | A L011 specifies Engine[2] and L035 binds the two alternatives | B L011 specifies Engine[2] and L035 binds the two alternatives | equivalent; Obligation 6 — return value selectedEngine typed by the engine baseline | A L012 declares selectedEngine : Engine and L036 binds it to engine4cyl | B L012 declares selectedEngine : Engine and L036 binds it to engine4cyl | equivalent; Obligation 7 — Rationale metadata annotation named engineSelectionRationale attached directly to engine4cyl | A L015-L018 defines Rationale and L025-L030 contains the nested metadata annotation | B L015-L018 defines Rationale and L025-L030 contains the nested metadata annotation | equivalent; Obligation 8 — explanatory text referencing engineTradeOffAnalysis and justifying selection of engine4cyl | A L016 and L027 provide the text declaration and value | B L016 and L027 provide the text declaration and value | equivalent; Obligation 9 — direct explanation reference to the engineTradeOffAnalysis model element establishing engineering provenance | A L017 declares explanation as an attribute typed by an analysis definition, which is incompatible with attribute value semantics; L022 and L028 attempt the required binding but do not resolve that declaration-kind mismatch | B L017 declares explanation as a reference usage typed by EngineTradeOffAnalysis, with L022 and L028 binding it directly to the named analysis usage at L034 | B preserves the required reference semantics more faithfully; Shared additional declaration — A L020-L023 and B L020-L023 both introduce a separate package-level metadata usage not explicitly required by the specification | equivalent addition; Shared behavior limitation — A L035-L036 and B L035-L036 identify the alternatives and explicitly designate engine4cyl as the result, but neither implements comparative evaluation criteria or decision logic | equivalent behavioral incompleteness; Dimensional conclusion — both candidates contain the same named elements, explicit multiplicity constraints, and modeled selection behavior, while B improves the formal provenance relationship through the reference declaration at L017. This assessment is based on closed-book static inspection, not parser or execution validation.",
+  "uncertainty": ""
+}

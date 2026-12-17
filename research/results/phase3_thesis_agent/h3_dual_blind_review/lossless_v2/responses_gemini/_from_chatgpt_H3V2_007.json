@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_007",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_007.txt",
+  "prompt_sha256": "5682a4d94ad87cd923c2a72bc3f2f0dd1ef22417c3069e402e66d1641dc12fd8",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_007.txt (same A/B orientation as ChatGPT H3V2_007); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 2,
+    "sample_asterisk_line": "L045                     pwrCmd.pwrLevel == 2 * (elapseTime / 1.0 [SI::s])"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001, L007, L009-L011, L019-L055",
+      "b_lines": "L001, L007, L009-L011, L019-L055",
+      "note": "Both declare package TemporalTransport2Spec and part def Transport2 with ISQ::time attributes, SI::s duration units, and timeslice/snapshot temporal evolution structure (though L010 binds elapseTime = 0 [SI::s] unconditionally)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L005",
+      "b_lines": "L003-L005",
+      "note": "Both formally define item def PwrCmd containing attribute pwrLevel : ScalarValues::Integer[1]."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L007-L017",
+      "b_lines": "L007-L017",
+      "note": "Both declare startTime, elapseTime, currentTime (:> ISQ::time) and out item pwrCmd : PwrCmd[1] (modeling currentTime directly rather than via localClock). Candidate A formally enforces currentTime == startTime + elapseTime with assert constraint clockEquation (L015-L017), whereas Candidate B uses an unasserted constraint clockEquation (L015-L017), which only defines an unconstrained boolean check feature in SysML v2.0."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L010, L019-L026, L049-L055",
+      "b_lines": "L010, L019-L026, L049-L055",
+      "note": "In both A and B, snapshot start (L022-L025) and snapshot done (L050-L053) use unasserted constraint blocks (lacking assert) rather than asserted constraints or attribute value redefinitions; L010 unconditionally binds elapseTime = 0 [SI::s] on Transport2 (not default = or :=), contradicting elapseTime == 2 [SI::s] at L051; and portionOfLife lacks startShot/endShot redefinitions or then successions ordering start, transportPeriod, and done."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L010, L028-L047",
+      "b_lines": "L010, L028-L047",
+      "note": "In both A and B, transportPeriod orders start before done via then snapshot done (L030-L042), but all three constraints—start (L031-L034), done (L038-L041), and powerVariesWithElapsedTime (L044-L046)—are unasserted constraint usages (missing assert), so neither boundary values nor the dynamic formula are formally enforced; additionally, L010 unconditionally binds elapseTime = 0 [SI::s], conflicting with 1 [SI::s], 1.5 [SI::s], and dynamic variation."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "Candidate A and Candidate B are identical on all lines except L015: Candidate A writes assert constraint clockEquation (L015-L017), formally asserting currentTime == startTime + elapseTime on Transport2, whereas Candidate B writes an unasserted constraint clockEquation (L015-L017), which has no constraining effect in OMG SysML v2.0. Both share the same remaining defects: unasserted constraint blocks inside snapshots and timeslices (L022, L031, L038, L044, L050), an unconditional feature binding elapseTime = 0 [SI::s] at L010 that conflicts with non-zero snapshot times, and missing temporal ordering between portionOfLife.start (L021), transportPeriod (L028), and portionOfLife.done (L049).",
+  "uncertainty": ""
+}

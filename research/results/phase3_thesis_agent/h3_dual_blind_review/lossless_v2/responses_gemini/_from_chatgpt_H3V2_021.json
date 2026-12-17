@@ -1,0 +1,77 @@
+{
+  "id": "H3V2_021",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_021.txt",
+  "prompt_sha256": "d611748bf0b93e3f8a3316038613d1ed8c5d76ef1810c105455442101a15bf24",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_021.txt (same A/B orientation as ChatGPT H3V2_021); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 0,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L007-L013, L015-L038",
+      "b_lines": "L001, L010-L033",
+      "note": "Both model MonitoredActivity with concurrent fork execution, but A wraps untargeted terminate; inside helper action defs (L007-L013), which only terminate those helper actions and provide no forced termination control over MonitoredActivity; B declares TerminateActionUsages directly inside MonitoredActivity (L017, L021)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L005, L020-L021, L024",
+      "b_lines": "L003-L005, L015-L016, L019",
+      "note": "Both define reusable action defs MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeoutCondition and instantiate them inside MonitoredActivity."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L017-L018, L028-L029, L031, L036",
+      "b_lines": "L012-L013, L023-L024, L026, L031",
+      "note": "Both transition from start through an empty initialStart step to fork initialFork, branching concurrently to monitorCriticalActivity and waitForTimeout."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L009, L020-L022, L031-L033",
+      "b_lines": "L015-L017, L026-L028",
+      "note": "Both sequence monitorCriticalActivity -> executeCriticalActivity -> internalTermination on branch 1. In A, internalTermination : InternalTerminationStep (L007-L009, L022) terminates only that local step so execution can proceed to stop; in B, action internalTermination terminate; (L017) is directly owned by MonitoredActivity, so its untargeted terminate; prematurely terminates MonitoredActivity itself before L029 can reach stop."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L024, L036",
+      "b_lines": "L019, L031",
+      "note": "Both execute waitForTimeout : WaitForTimeoutCondition on the second branch from initialFork."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L011-L013, L026, L034, L037",
+      "b_lines": "L021, L029, L032",
+      "note": "Both connect both branches directly via successions to stop, but in A stop : TerminateEnclosingMonitoredActivity (L026) invokes an untargeted terminate; inside TerminateEnclosingMonitoredActivity (L011-L013), which under SysML v2.0 defaults terminatedOccurrence to that (TerminateEnclosingMonitoredActivity itself), NOT MonitoredActivity. In B, action stop terminate; (L021) is directly inside MonitoredActivity, properly targeting MonitoredActivity (though L017 already terminates MonitoredActivity on branch 1)."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L007-L013, L022, L026, L034, L037",
+      "b_lines": "L017, L021, L029, L032",
+      "note": "In A, neither internalTermination nor stop terminates MonitoredActivity, and stop lacks a merge node. In B, although L017 and L021 target MonitoredActivity, two direct incoming successions (L029, L032) into ActionUsage stop without a merge node impose implicit AND-join semantics in SysML v2.0; thus if waitForTimeout elapses first, stop cannot execute until internalTermination also completes (which itself terminates MonitoredActivity before L029 reaches stop), failing timeout-first preemption."
+    }
+  ],
+  "elements": "mixed",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "mixed",
+  "evidence": "All 8 successions and the 3 reusable operations are identical across A and B. Key differences: (1) Enclosing termination scope (B wins): B declares action stop terminate; directly in MonitoredActivity (L021), properly defaulting terminatedOccurrence to MonitoredActivity, whereas A wraps terminate; inside action def TerminateEnclosingMonitoredActivity (L011-L013, L026), which only terminates stop itself and fails OB_01/OB_06. (2) Internal termination & clean typing (A wins): A types internalTermination with InternalTerminationStep { terminate; } (L007-L009, L022) so branch 1 can actually transition via L034 to stop without dead defs; B places action internalTermination terminate; directly in MonitoredActivity (L017), prematurely terminating MonitoredActivity before L029 reaches stop, and leaves InternalTerminationStep {} and TerminateEnclosingMonitoredActivity {} (L007-L008) empty and unused. (3) Shared behavioral defect: neither uses a merge node before stop (A L034/L037, B L029/L032), creating an implicit AND-join that blocks timeout-first termination (OB_07).",
+  "uncertainty": ""
+}

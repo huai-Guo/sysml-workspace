@@ -1,0 +1,77 @@
+{
+  "id": "H3V2_019",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_019.txt",
+  "prompt_sha256": "7c2ca0aa10b2578ea0fc77dd0aa92e8a120e0ade735db1da1c2614c9acf89637",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_019.txt (same A/B orientation as ChatGPT H3V2_019); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 4,
+    "sample_asterisk_line": "L029         doc /* Reaching the shared stop step shall terminate the enclosing MonitoredActivity and halt all remaining concurrent execution. */"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001, L032-L046",
+      "b_lines": "L001, L025-L027, L033-L047",
+      "note": "Both model MonitoredActivityWorkflow containing MonitoredActivity with concurrent forking (startFork) and termination constructs (stopStep in both; InternalTerminationStep terminate in B)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L010-L023, L034-L035, L037",
+      "b_lines": "L010-L023, L035-L036, L038",
+      "note": "Both identically define and reuse three action defs: MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeout."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L033, L040-L042",
+      "b_lines": "L034, L041-L043",
+      "note": "Both transition immediately from start to fork startFork and fork concurrently to monitor and waitTimeout."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L025-L026, L034-L036, L041, L043-L044",
+      "b_lines": "L025-L027, L035-L037, L042, L044-L045",
+      "note": "Both sequence monitor -> execute -> internalTermination on branch 1, but A leaves InternalTerminationStep completely empty (L025-L026) with no formal termination behavior, whereas B formally includes terminate; inside InternalTerminationStep (L026), terminating the internal step itself."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L037, L042",
+      "b_lines": "L038, L043",
+      "note": "Both execute waitTimeout : WaitForTimeout on the second forked branch."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L038, L045-L046",
+      "b_lines": "L039, L046-L047",
+      "note": "Both connect internalTermination and waitTimeout directly to stopStep. A uses valid SysML v2 TerminateActionUsage syntax (action stopStep terminate; at L038), whose omitted target defaults to terminating the enclosing MonitoredActivity. B declares a plain ActionUsage typed by Actions::TerminateAction (L039) without binding its in terminatedOccurrence parameter to MonitoredActivity."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L028-L030, L038, L045-L046, L048-L049",
+      "b_lines": "L029-L031, L039, L046-L047, L049-L050",
+      "note": "In OMG SysML v2.0, two unconditional direct incoming successions to stopStep (A L045-L046; B L046-L047) without a merge node or [0..1] source multiplicity form an implicit join requiring both branches to finish before stopStep can start, failing the whichever-finishes-first preemption semantics. Additionally, B L039 fails to bind terminatedOccurrence to MonitoredActivity, and TerminationHaltsExecution (A L028-L030; B L029-L031) is doc-only."
+    }
+  ],
+  "elements": "mixed",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "mixed",
+  "evidence": "Candidates A and B are identical except in two places: (1) InternalTerminationStep is an empty action def in A (L025-L026) but formally owns a TerminateActionUsage (terminate;) in B (L025-L027), so B covers OB_04 while A misses it; (2) stopStep in A is a TerminateActionUsage (action stopStep terminate;, L038) defaulting its target to the enclosing MonitoredActivity, whereas B uses a plain ActionUsage typed by Actions::TerminateAction (L039) with terminatedOccurrence unbound, so A covers OB_06 while B misses it. Both share identical explicit successions, doc-only requirement TerminationHaltsExecution, and the implicit-join flaw on the two direct incoming successions to stopStep (A L045-L046; B L046-L047) that prevents either branch from preempting the other (OB_07).",
+  "uncertainty": ""
+}

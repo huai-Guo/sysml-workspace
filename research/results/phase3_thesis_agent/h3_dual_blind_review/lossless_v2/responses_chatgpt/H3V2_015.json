@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_015",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_015.txt",
+  "prompt_sha256": "5e8ae3107b02820234173abeca691c109dd4f8fc5943a5bffad41acff615bd7b",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE",
+    "candidate_a_asterisk_count": 0,
+    "candidate_b_asterisk_count": 0,
+    "total_asterisk_count": 0
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L083",
+      "b_lines": "L007-L083",
+      "note": "Both candidates formally define binary and multi-end causation connections and instantiate them across structural and behavioral elements."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L019-L029",
+      "b_lines": "L019-L029",
+      "note": "Both candidates define four component types and a four-way connection definition with two typed cause ends and two typed effect ends, each having multiplicity [1]."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L031-L048",
+      "b_lines": "L031-L048",
+      "note": "Both candidates instantiate all four component types and provide typed and untyped connections with explicit endpoint references."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L050-L069",
+      "b_lines": "L050-L069",
+      "note": "Both candidates declare the required occurrence, item, part, and action, and establish two multi-causation connections with the correct cause and effect role references. The explicit connection-body encoding is accepted as a semantically equivalent alternative to inline connection shorthand."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L071-L083",
+      "b_lines": "L071-L083",
+      "note": "Both candidates establish the required pairwise connections. A places CausationMetadata inside the item-to-action connection body, specifying necessity = true and probability = 0.1. B places the metadata usage at package scope without an explicit annotation target, so it does not annotate the required connection."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "A and B have identical component definitions, connection definitions, instances, multiplicities, and endpoint references at L001-L074. The decisive difference is metadata attachment: A L076-L083 nests the metadata usage within itemCausesOperationalAction, whereas B L076-L079 declares it separately at package scope before the connection at L080-L083. Both metadata values are preserved textually, but only A attaches them to the required connection. No executable behavior, execution ordering, or state transitions are required. Locally defined causation connection types are accepted because the written requirement does not explicitly mandate standard-library causation types.",
+  "uncertainty": ""
+}

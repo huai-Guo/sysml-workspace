@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_031",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_031.txt",
+  "prompt_sha256": "5e9111b6a07c4c782bd6ab9e5a1dbda4c78993f9d829a26fd7a57a0a148470f8",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "PressManufacturer enum (heim, minster) | A L007-L010 present | B L007-L010 present | equivalent; Personnel hierarchy Person -> Technician (competencyYears: Integer, competencyType: String) -> PressTechnician (competencyType='Press') | A L012-L022 present | B L012-L022 present | equivalent; Personnel instances alice (3), bob (5), charlie (7) | A L024-L034 present | B L024-L034 present | equivalent; abstract IndustrialPress (identifier: String, name: String, pressModel: PressManufacturer, tonnage: Real, ref operator: PressTechnician[1]) | A L036-L042 present | B L036-L042 present | equivalent; StraightSidePress :> IndustrialPress (crankCount: Integer) | A L044-L046 present | B L044-L046 present | equivalent; NovemberOperationTimeslice (month='November', startTime, endTime) | A L048-L052 present | B L048-L052 present | equivalent; heim4 (heim_4, 'Heim S2-200-78 #4', heim, 200.0, operator=alice, novemberOperation) | A L054-L062 present (inherits month='November' from L049) | B L054-L063 present (redundantly redefines month='November' at L061) | equivalent; minster8 (minster_8, 'Minster E2-250-60-48 #8', minster, 250.0, operator=bob, novemberOperation) | A L064-L072 present (inherits month='November' from L049) | B L065-L074 present (redundantly redefines month='November' at L072) | equivalent; minster12 (minster_12, 'Minster 40-10 #12', minster, 300.0, operator=charlie, novemberOperation) | A L074-L082 present (inherits month='November' from L049) | B L076-L085 present (redundantly redefines month='November' at L083) | equivalent; formal constraints and behavior | A none (only standard [1] multiplicity at L041 and value bindings) | B none (only standard [1] multiplicity at L041 and value bindings) | NA",
+  "uncertainty": ""
+}

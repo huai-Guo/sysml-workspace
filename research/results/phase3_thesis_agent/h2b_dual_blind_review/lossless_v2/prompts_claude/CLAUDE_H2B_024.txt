@@ -1,0 +1,156 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_024 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_024",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_024):
+----------------------------------------------------------------------------------------
+This structural decomposition model (subclause 8.4.5 Constraining Decomposition) defines a Vehicle product architecture and two constrained configuration variants. Core component types include Vehicle, Chassis Assembly, Wheel, LugBolt, RollBar (extended by HeavyRollBar and LightRollBar), Engine, and Cylinder. The baseline vehicle comprises 1 Chassis Assembly chs (housing 0 to 1 RollBar rb and 4 Wheels w each with 6 to 10 LugBolts lb) and 1 Engine eng containing 4 to 8 Cylinders cyl.
+
+Two refined configurations extend this baseline by tightening multiplicities. Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24. Variant vehicle model 2 omits the roll bar (multiplicity 0 for rb), restricts each wheel to 6 to 7 lug bolts lb, and configures eng with 6 to 8 cylinders.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleDecomposition {
+L002     part def LugBolt;
+L003     part def Cylinder;
+L004 
+L005     part def RollBar;
+L006     part def HeavyRollBar :> RollBar;
+L007     part def LightRollBar :> RollBar;
+L008 
+L009     part def Wheel {
+L010         part lb : LugBolt[6..10];
+L011     }
+L012 
+L013     part def ChassisAssembly {
+L014         part rb : RollBar[0..1];
+L015         part w : Wheel[4];
+L016     }
+L017 
+L018     part def Engine {
+L019         part cyl : Cylinder[4..8];
+L020     }
+L021 
+L022     part def Vehicle {
+L023         part chs : ChassisAssembly[1];
+L024         part eng : Engine[1];
+L025     }
+L026 
+L027     part vehicleModel1 : Vehicle {
+L028     part :>> chs {
+L029         part :>> rb : LightRollBar[0..1];
+L030 
+L031         part :>> w {
+L032             part :>> lb : LugBolt[6];
+L033         }
+L034     }
+L035 
+L036     part :>> eng {
+L037         part :>> cyl : Cylinder[4];
+L038     }
+L039 }
+L040 
+L041     part vehicleModel2 : Vehicle {
+L042         part :>> chs {
+L043             part :>> rb : RollBar[0];
+L044 
+L045             part :>> w {
+L046                 part :>> lb : LugBolt[6..7];
+L047             }
+L048         }
+L049 
+L050         part :>> eng {
+L051             part :>> cyl : Cylinder[6..8];
+L052         }
+L053     }
+L054 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleDecomposition {
+L002     part def LugBolt;
+L003     part def Cylinder;
+L004 
+L005     part def RollBar;
+L006     part def HeavyRollBar :> RollBar;
+L007     part def LightRollBar :> RollBar;
+L008 
+L009     part def Wheel {
+L010         part lb : LugBolt[6..10];
+L011     }
+L012 
+L013     part def ChassisAssembly {
+L014         part rb : RollBar[0..1];
+L015         part w : Wheel[4];
+L016     }
+L017 
+L018     part def Engine {
+L019         part cyl : Cylinder[4..8];
+L020     }
+L021 
+L022     part def Vehicle {
+L023         part chs : ChassisAssembly[1];
+L024         part eng : Engine[1];
+L025     }
+L026 
+L027     part vehicleModel1 : Vehicle {
+L028         part :>> chs {
+L029             part :>> rb : LightRollBar[0..1];
+L030         }
+L031 
+L032         part :>> eng {
+L033             part :>> cyl : Cylinder[4];
+L034         }
+L035 
+L036         assert constraint {
+L037             chs.w.lb->size() == 24
+L038         }
+L039     }
+L040 
+L041     part vehicleModel2 : Vehicle {
+L042         part :>> chs {
+L043             part :>> rb : RollBar[0];
+L044 
+L045             part :>> w {
+L046                 part :>> lb : LugBolt[6..7];
+L047             }
+L048         }
+L049 
+L050         part :>> eng {
+L051             part :>> cyl : Cylinder[6..8];
+L052         }
+L053     }
+L054 }
+~~~

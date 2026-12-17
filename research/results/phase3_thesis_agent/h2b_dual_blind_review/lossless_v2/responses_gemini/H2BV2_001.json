@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_001",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_001.txt",
+  "prompt_sha256": "f988487dd9680aaa6f192bf1b567fdeab809716dc9951909c142e8a4c0829002",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "AllocationTest package | A L001 present | B L001 present | equivalent; Logical part def with nested component | A L003-L005 present | B L003-L005 present | equivalent; Physical part def with assembly housing element | A L007-L011 present | B L007-L011 present | equivalent; Concrete instances l : Logical and p : Physical | A L013,L015 present | B L013,L015 present | equivalent; Internal binding in p of l.component to assembly.element | A L016 present (bind l.component = assembly.element) | B L016 present (bind l.component = assembly.element) | equivalent; Abstract allocation def A | A L019 present | B L019 present | equivalent; Logical_to_Physical refining A with ends logical : Logical and physical : Physical | A L021-L024 present | B L021-L024 present | equivalent; allocation1 : Logical_to_Physical positional mapping l to p | A L026 present | B L026 present | equivalent; allocation2 : Logical_to_Physical mapping l to p (endpoint-qualified) | A L028 present via semantically equivalent positional allocate l to p (no explicit endpoint-qualified syntax) | B L028-L031 broken: allocation2 ends are unbound to l and p, while L029 allocate logical to l and L030 allocate physical to p declare two erroneous nested allocation usages instead of valid SysML v2 endpoint subsetting (::>) | A semantically equivalent, B missing l-to-p relation and added spurious nested allocations; Direct allocation from l.component to p.assembly.element | A L030 present | B L033 present | equivalent",
+  "uncertainty": "",
+  "review_source": "user_supplied_followup",
+  "review_selection": "opposite_overall_verdict"
+}

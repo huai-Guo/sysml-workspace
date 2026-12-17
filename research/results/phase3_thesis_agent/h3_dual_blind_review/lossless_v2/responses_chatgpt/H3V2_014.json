@@ -1,0 +1,60 @@
+{
+  "id": "H3V2_014",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_014.txt",
+  "prompt_sha256": "ccc1a60dbf326d4ff2345692fc5b7ab68bc6911b90c8f17115dfcfab77771ac4",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count": 6,
+    "sample_asterisk_line": "L020             elapseTime == elapseTimeInSeconds * (1 [SI::s])"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L002-L021",
+      "b_lines": "L002-L021",
+      "note": "Both candidates introduce temporal attributes and second-denominated expressions, but define Duration as a specialization of Real rather than a unit-aware time quantity. A asserts the conversion equation, whereas B merely declares it. Neither resolves the underlying quantity typing defect."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L009",
+      "b_lines": "L007-L009",
+      "note": "Both formally define PwrCmd with a mandatory Integer attribute pwrLevel."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L011-L025",
+      "b_lines": "L011-L025",
+      "note": "Both declare startTime, elapseTime, currentTime and an output item pwrCmd typed by PwrCmd. The bound feature value at L015 establishes the required clock equation in both candidates. A additionally asserts the same equation."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L029-L046",
+      "b_lines": "L029-L046",
+      "note": "Both explicitly model portionOfLife and its start and done snapshots with the requested numerical values. However, the snapshot equations are ordinary constraint usages rather than asserted constraints or bound feature values. Their truth is therefore not formally enforced. The duration quantity typing defect also remains."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L048-L068",
+      "b_lines": "L048-L068",
+      "note": "Both declare transportPeriod, its requested endpoint expressions and two equivalent power-level equations. None of these constraints is asserted. Furthermore, Integer-valued pwrLevel cannot satisfy the specified relationship at arbitrary intermediate elapsed-time values, such as 1.25 seconds, which would require pwrLevel equal to 2.5."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "The only textual differences are at L019 and L023, where A uses assert constraint and B uses constraint. A consequently asserts two predicates that B merely declares. Nevertheless, the clock predicate is already established by the identical bound feature value at L015, while the seconds-conversion predicate retains the shared Real-versus-quantity typing defect originating at L003-L004. Thus, A's additional assertions do not establish an additional correctly satisfied requirement obligation. Both candidates have identical structural declarations, output direction, temporal nesting, snapshot constraints and power-level dynamics. The snapshot and dynamics constraints at L029-L068 remain unasserted in both. Exactly three literal asterisks occur in each candidate, at L020, L062 and L066. Neither candidate contains a wildcard import; its absence is not evidence of character stripping.",
+  "uncertainty": ""
+}

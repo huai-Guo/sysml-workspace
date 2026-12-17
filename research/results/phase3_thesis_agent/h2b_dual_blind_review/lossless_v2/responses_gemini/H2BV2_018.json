@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_018",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_018.txt",
+  "prompt_sha256": "b1ed3641775e427726c1601426ccd1584bd3adff3d113e62ddfe8d8490c5931c",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L010     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "model_organization | A L001,L017,L107,L164,L258,L338 present | B L001,L017,L107,L164,L258,L341 present | equivalent; scalar_equations_six_calc_defs | A L022-L101 IdealGasLaw/ReversibleAdiabaticDensityRatio/ReversibleAdiabaticTemperatureRatio/TotalPressure/TotalTemperature/TotalEnthalpy | B L022-L101 identical | equivalent; ideal_gas_parcel_attributes | A L171-L209 molarMass(L174)/specificGasConstant(L180)/density(L183)/temperature(L186)/pressure(L189)/enthalpy(L199) | B L171-L209 identical | equivalent; moving_gas_parcel_derivation_and_mappings | A L211-L252 specializes IdealGasParcel(L211), maps static(L230-L232), adds stagnation(L235-L240) | B L211-L252 identical | equivalent; thermodynamic_and_adiabatic_processes | A L266-L302 ThermodynamicProcess, AdiabaticProcess with initialStage/finalStage sequencing(L292-L295) and interStageFlow(L297) | B L266-L302 identical | equivalent; reversible_adiabatic_process_and_caller_bindings | A L304-L332 declares in gasSpecificHeatRatio(L314) and binds it in LowPressureCompressor.compression(L357-L360) and LowPressureCompressorAnalysis.stageCompression(L415-L418) | B L304-L335 demotes gasSpecificHeatRatio to hardcoded attribute=1.4(L316) and omits bindings in compression(L360-L362, leaving specificHeatRatio L354 unwired) and stageCompression(L418-L420) | missing parameterization and parameter-binding relations in B; inlet_gas_parcel_ideal_gas_law_and_enclosing_bindings | A L382-L395 instantiates inletGas, binds enclosing inputs via lexical refs(L383-L388), binds density/specificGasConstant/temperature to inletIdealGasLaw(L391-L395) and pressure(L389) | B L385-L398 identical inletIdealGasLaw(L394-L398) and pressure(L392), but enclosing input bindings(L386-L391) use invalid dot-chaining on analysis def name LowPressureCompressorAnalysis. | equivalent on IdealGasLaw calc binding, degraded enclosing-input bind syntax in B; static_pressure_constraint_and_all_constraints | A L107-L159,L203-L208,L242-L251,L276-L281,L299-L301,L329-L331,L397-L402 asserts IdealGasStaticPressureEquation | B L107-L159,L203-L208,L242-L251,L276-L281,L299-L301,L332-L334,L400-L405 identical | equivalent; analysis_result_outputs_non_obligated | A L429-L437 nine return params | B L431-L440 eight attributes plus one return(inletStaticPressureResult) | legal single-return refactoring in B preserving all 9 named result elements",
+  "uncertainty": ""
+}

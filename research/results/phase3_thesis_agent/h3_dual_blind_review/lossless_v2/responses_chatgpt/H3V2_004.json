@@ -1,0 +1,78 @@
+{
+  "id": "H3V2_004",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_004.txt",
+  "prompt_sha256": "b98a6d246793ade9887ece103ceff3c5ea257ba0d8eb8033565c59566d740812",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count": 166,
+    "candidate_a_asterisk_count": 83,
+    "candidate_b_asterisk_count": 83,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L045-L484",
+      "b_lines": "L045-L484",
+      "note": "Both candidates formally define the lawnmower assembly, engine subcomponents, physical attributes, directional force ports, and performed CutGrass action. The relevant declarations are equivalent."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L128-L427",
+      "b_lines": "L128-L427",
+      "note": "Both specify the 190-mass engine (L225), 24-diameter and 5-mass blade (L290-L294), blue 50-mass deck (L296-L298), handle and four-wheel multiplicity (L418-L427), and all required rim and tire properties (L128-L142)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L423-L466",
+      "b_lines": "L423-L466",
+      "note": "Both declare four pins and identical formal engine-to-deck, engine-to-blade, deck-to-handle, wheel-to-pin, and pin-to-deck connections for all four named wheel positions."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L320-L362",
+      "b_lines": "L320-L362",
+      "note": "Both explicitly declare the three action usages and their ordered successions from start through startEngine, pushMower, and shutoffMower to done (L345-L353). Both perform CutGrass at L483."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L162-L237",
+      "b_lines": "L162-L237",
+      "note": "Both formally specify iron material, minimum operating temperature of 0 Celsius with the corresponding 273.15 K value, all five engine subcomponents, and the required piston diameter and component masses."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L245-L278",
+      "b_lines": "L245-L278",
+      "note": "Both declare five typed interfaces connecting the required output-to-input port pairs and explicit directional flows forming the closed loop. B additionally asserts the ClosedForceLoop constraint at L267, whereas A declares an unasserted constraint usage. This strengthens enforcement without changing connector coverage."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L169-L199",
+      "b_lines": "L169-L199",
+      "note": "Both define a formal bolt variation point with SteelBolt and AluminumBolt variants, each having length 2 and the required respective material and mass values of 2.5 and 2.0."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "equal",
+  "evidence": "The candidates differ at exactly two lines. At L267, B changes 'constraint forceLoopClosed' to 'assert constraint forceLoopClosed', formally requiring the bound force-equality predicate to hold. At L472, B changes 'constraint assemblyMass' to 'assert constraint assemblyMass', formally requiring the assembly mass equation to hold. An ordinary constraint usage does not by itself assert that its Boolean result is true. B therefore strengthens constraint enforcement without introducing any corresponding loss. Both candidates cover all seven fixed atomic obligations. Their structural elements, connector endpoints, directional flows, multiplicities, bolt variants, action successions, and state transitions are otherwise identical. The constraint preference reflects stronger formal enforcement rather than additional atomic-obligation coverage. Assessment is closed-book and based on static semantic inspection, without parser or execution validation.",
+  "uncertainty": ""
+}

@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_020",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_020.txt",
+  "prompt_sha256": "cd88b1f92f2a7b837bb073ee0351cb800fcc224afeea38149e890a6d026acb1c",
+  "canary_verified": true,
+  "canary_readback": {
+    "literal_asterisk_count": 0,
+    "candidate_a_asterisk_count": 0,
+    "candidate_b_asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L079",
+      "b_lines": "L003-L079",
+      "note": "Both candidates formally declare custom multi-causation and pairwise causation connection definitions and corresponding usages involving structural and behavioral elements."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L005-L020",
+      "b_lines": "L005-L020",
+      "note": "Both declare four component types and a four-ended MultiCausation connection definition containing two named cause ends and two named effect ends, all typed by CausalNode."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L027-L044",
+      "b_lines": "L027-L044",
+      "note": "Both instantiate one part of each component type and establish explicitly typed and untyped connection usages with reference-subsetted ends identifying the corresponding parts."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L046-L068",
+      "b_lines": "L046-L068",
+      "note": "Both declare the occurrence, item, part and action and provide two connection usages with the required cause/effect endpoint assignments. Both usages employ the same named-end reference-subsetting encoding rather than distinct inline connect and named-role syntactic forms. The equivalent endpoint encoding is accepted under the permitted semantic-equivalence rule."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L070-L079",
+      "b_lines": "L070-L079",
+      "note": "Both establish the required pairwise connections. A places the metadata usage inside itemToAction at L076, associating necessity=true and probability=0.1 with that connection. B places the standalone metadata usage at package scope at L075 without an explicit annotation target. Its preceding position does not establish annotation of the subsequent itemToAction connection."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "A and B are identical at L001-L074 and L077-L080. Their substantive difference is metadata placement at L075-L076. A owns the CausationMetadata usage within the itemToAction connection, whereas B declares it outside that connection without explicitly identifying the intended annotated element. Consequently, A better satisfies OB_05. Both candidates have equivalent structural elements, connection definitions and endpoint references. Neither specifies executable behavioral sequencing, which is not required by the written requirement.",
+  "uncertainty": ""
+}

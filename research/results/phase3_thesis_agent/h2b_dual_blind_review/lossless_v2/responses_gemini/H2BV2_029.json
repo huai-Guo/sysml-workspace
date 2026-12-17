@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_029",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_029.txt",
+  "prompt_sha256": "c8fa18b44a065972a25278832b8e7fa5b38851119e80e6276e6111e9a81a69b1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "Base operation A, signal S, instance a binding x to b.y, b referencing A with flag b.f, action a2, and action c terminating c1 and itself | A L011-L060, L101-L125 present | B L011-L060, L103-L127 present | equivalent; Action a1 workflow (merge point, accept S, after 10s, at 2022-01-30T01:00:00Z, dispatch S to b, await b.f, loop back or complete) | A L063-L098 exhibits state a1Flow inside action a1 and routes flow from a1Flow.dispatching.send.signal to b.received | B L063-L100 defines a1Flow as a detached package-level state def never exhibited or instantiated by action a1, leaving action a1 with only an uninstantiated flow reference | missing exhibit relation and behavior attachment in B",
+  "uncertainty": ""
+}

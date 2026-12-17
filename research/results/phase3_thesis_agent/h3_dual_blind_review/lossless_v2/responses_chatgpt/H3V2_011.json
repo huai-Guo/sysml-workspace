@@ -1,0 +1,70 @@
+{
+  "id": "H3V2_011",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_011.txt",
+  "prompt_sha256": "ed1669dc44689aac94ff6192fd14966317439de587430232a82f58d83511f9ed",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "asterisk_count_total": 19,
+    "asterisk_count_a": 9,
+    "asterisk_count_b": 10,
+    "sample_asterisk_line": "L002 private import ScalarValues::*;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L004-L006",
+      "b_lines": "L004-L006",
+      "note": "Both candidates formally declare the action definition and correctly typed attributes i and b. However, '= 0' specifies a bound feature value rather than the initial value ':= 0' required for the subsequently mutable integer attribute."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L015-L031",
+      "b_lines": "L015-L041",
+      "note": "A declares Boolean expressions and subsidiary attributes without executable branching or assignment. B introduces actual nested if-else constructs and assignment actions at L032-L040, but the binding of i to 0 at L005 conflicts with the required mutable updates."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L034-L041",
+      "b_lines": "L044-L055",
+      "note": "A computes an incremented value without conditionally assigning it to i. B explicitly introduces a guarded assignment at L052-L054 and succession at L131, but the assignment conflicts with the bound value of i at L005."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L044-L052",
+      "b_lines": "L058-L072",
+      "note": "A provides a named action and guard-valued attributes without executable iteration. B introduces nested loop constructs, but the outer until condition is evaluated after completion of the entire inner while-loop, rather than after each decrement. This does not faithfully implement a single named loop with combined while and until semantics. The assignment also conflicts with L005."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L055-L070",
+      "b_lines": "L075-L098",
+      "note": "A declares separate actions containing computed decrement values without repetition, assignment or formal succession. B provides explicit while and unconditional-until loop constructs and their succession at L134, but the repeated assignments remain incompatible with the bound value of i at L005."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L073-L097",
+      "b_lines": "L101-L129",
+      "note": "A declares three separately named actions and multiplication-valued attributes without executable iteration or cumulative assignment. B attempts a for-loop over the required sequence at L126-L128, but the enclosing parentheses around the iteration-variable declaration and in-clause do not conform to SysML v2 for-loop syntax. The assignment additionally conflicts with L005."
+    }
+  ],
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "B",
+  "behavior": "B",
+  "evidence": "Both candidates preserve the action definition, explicit attribute declarations, subsidiary actions and their computed values. Both share the incorrect bound-value encoding of mutable i at L005. B improves relational fidelity through explicit successions at L131-L135, which A represents only through comments at L008-L010. B also introduces operational guards and assignment actions at L032-L040 and L052-L054, and explicit iteration constructs at L067-L071, L082-L084 and L095-L097. These are meaningful formal improvements over A's descriptive decomposition, although they do not establish complete obligation coverage. B's nested-loop structure at L067-L071 changes the required termination semantics, and its for-loop header at L126 is nonconforming. Dimension preferences recognize local formal improvements independently of complete obligation satisfaction; comments receive no semantic credit.",
+  "uncertainty": ""
+}

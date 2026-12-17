@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_027",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_027.txt",
+  "prompt_sha256": "a19efb3676a5ecde4fd93e47f997e5490112e918184a1b553f9b58c2767b464e",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "equal",
+  "evidence": "Package RationaleMetadataExample: A L001 present | B L001 present | equivalent. Baseline Engine and engine component: A L035,L051,L081-L088 formally declares component and attributes but leaves baseline attribute values unspecified; B L035-L045 formally declares the same component and attributes with baseline defaults at L036-L042 | B adds formal baseline property values rather than relying on documentation. Candidate variants: A L061,L075 | B L052,L066 | both formally declare engine4cyl and engine6cyl specializing engine through :> relationships. Trade study definition: A L089-L105 | B L080-L096 | equivalent. Two subject alternatives: A L115 | B L106 | both bind alternatives to (engine4cyl, engine6cyl). Return value: A L100,L139 | B L091,L121 | both declare selectedEngine : Engine and return engine4cyl, which specializes the baseline engine. Rationale metadata definition and annotation: A L145-L148,L153-L161 | B L127-L130,L135-L143 | both attach engineSelectionRationale directly to engine4cyl, provide explanatory text referencing engineTradeOffAnalysis, and bind explanation directly to that analysis through ref :>> explanation. Constraints: A L102-L104,L133-L137 formally binds selectedScore to score4cyl and asserts score4cyl <= score6cyl, ensuring the selected variant is the lower-scoring alternative; B L093-L095,L119 computes selectedScore using min(score4cyl, score6cyl), but its optimalSelection assertion is satisfied by that minimum expression and does not enforce score4cyl <= score6cyl or formally ensure that the fixed engine4cyl return corresponds to the minimum. A has the stronger selection constraint. Behavior: A L117-L124,L139 | B L108-L115,L121 | equivalent score-evaluation actions and selectedEngine return behavior.",
+  "uncertainty": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_017",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_017.txt",
+  "prompt_sha256": "252dbaa9a29d1b19e527bb4fbfe5dfb58e3ca08288afefdf7fc624863333aa84",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "package RationaleMetadataExample | A L001 present | B L001 present | equivalent; baseline engine component (part def Engine, part engine) | A L035-L047 present | B L035-L047 present | equivalent; candidate variants engine4cyl and engine6cyl extending engine (:> engine) | A L052-L075 present | B L052-L075 present | equivalent; trade study analysis engineTradeOffAnalysis (typed by EngineTradeOffAnalysis) evaluating subject alternatives (engine4cyl, engine6cyl) with multiplicity [2] and EngineTradeScore evaluation action | A L021-L030, L080-L120 present | B L021-L030, L080-L120 present | equivalent; optimalSelection constraint on weighted trade-off scores | A L093-L095 present | B L093-L095 present | equivalent; return value selectedEngine typed by Engine and bound to engine4cyl (which extends engine) | A L091, L121 present | B L091, L121 present | equivalent; Rationale metadata def and engineSelectionRationale metadata usage attached directly about engine4cyl | A L127-L135 present | B L127-L135 present | equivalent; explanatory text in explanationText referencing engineTradeOffAnalysis | A L136-L142 uses 'attribute :>> explanationText' with '+' string concatenation | B L136-L137 uses standard MetadataBodyUsage ':>> explanationText' with an identical single string literal | equivalent semantic content (B uses cleaner valid MetadataBodyUsage and literal syntax); direct provenance binding of explanation to engineTradeOffAnalysis | A L143 uses 'ref :>> explanation = engineTradeOffAnalysis;' | B L138 uses ':>> explanation = engineTradeOffAnalysis;' | equivalent",
+  "uncertainty": ""
+}

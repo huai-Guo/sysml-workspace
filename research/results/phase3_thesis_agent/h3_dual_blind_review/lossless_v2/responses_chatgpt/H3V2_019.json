@@ -1,0 +1,76 @@
+{
+  "id": "H3V2_019",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_019.txt",
+  "prompt_sha256": "7c2ca0aa10b2578ea0fc77dd0aa92e8a120e0ade735db1da1c2614c9acf89637",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "literal_asterisk_count": 4,
+    "sample_asterisk_line": "L029         doc /* Reaching the shared stop step shall terminate the enclosing MonitoredActivity and halt all remaining concurrent execution. */"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L032-L046",
+      "b_lines": "L033-L047",
+      "note": "A formally models concurrent execution and enclosing-action termination through its fork and terminate action usage. B models concurrency but does not establish the enclosing activity as the termination target."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L010-L023",
+      "b_lines": "L010-L023",
+      "note": "Both candidates formally declare the three reusable action definitions: MonitorCriticalActivity, ExecuteCriticalActivity, and WaitForTimeout."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L032-L042",
+      "b_lines": "L033-L043",
+      "note": "Both candidates declare a fork immediately following start, with outgoing successions to the monitoring and timeout actions."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L025-L026; L034-L044",
+      "b_lines": "L025-L027; L035-L045",
+      "note": "Both candidates establish the required monitoring, execution, and internalTermination sequence. However, A's InternalTerminationStep is an empty action definition. B formally supplies an unqualified terminate action within that definition, providing internal termination behavior."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L037-L042",
+      "b_lines": "L038-L043",
+      "note": "Both candidates instantiate WaitForTimeout and connect it directly to the fork as the second concurrent branch."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L032-L046",
+      "b_lines": "L033-L047",
+      "note": "Both candidates connect the branch endpoints directly to stopStep. A uses the terminate action usage notation, whose implicit termination target is the enclosing activity. B merely types stopStep as Actions::TerminateAction without establishing the required termination target."
+    },
+    {
+      "obligation_id": "OB_07",
+      "a_status": "unknown",
+      "b_status": "missing",
+      "a_lines": "L038-L046",
+      "b_lines": "L039-L047",
+      "note": "A establishes enclosing-action termination but whether the two incoming ordinary successions enable stopStep independently upon either branch completing is not conclusively established. B additionally lacks an established enclosing-activity termination target. Neither candidate explicitly models merge semantics."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "mixed",
+  "evidence": "Both candidates preserve the three reusable operation definitions, principal workflow roles, fork, explicit succession topology, requirement usage, and satisfaction relationship. A has superior enclosing-activity termination semantics through its specialized terminate action usage at L038. B has superior internal termination semantics through its nested terminate statement at L026, whereas A's corresponding definition at L025-L026 is empty. B's shared stop action at L039 does not establish the required termination target. These independent behavioral gains and losses warrant mixed rather than cancellation. Neither candidate's documentary requirement constitutes a formal executable termination constraint.",
+  "uncertainty": "The exact asterisk count is four, comprising two comment-delimiter asterisks in each candidate. No wildcard import occurs in either candidate; the false canary value indicates absence, not character corruption. No apparent asterisk stripping was detected. Under closed-book review, whether A's two ordinary incoming successions guarantee first-completer activation of stopStep cannot be established with sufficient confidence, so OB_07 for A is rated unknown. The secondary elements and relations ratings compare the principal structural declarations and explicit relationship topology; termination-specific differences are assessed under behavior."
+}

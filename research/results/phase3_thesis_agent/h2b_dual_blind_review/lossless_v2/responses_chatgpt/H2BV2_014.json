@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_014",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_014.txt",
+  "prompt_sha256": "290f95e5554f4c7ea6ee04aefdfee3d9f7a10ba6590ebed78c457a834049e473",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "B",
+  "evidence": "obligation_1 (four component types) | A L012-L015 present | B L012-L015 present | equivalent; obligation_2 (four-way multi-causation connection definition) | A L018-L023 present | B L018-L023 present | equivalent; obligation_3 (one part of each type) | A L027-L031 present | B L027-L031 present | equivalent; obligation_4 (typed and untyped four-way bindings) | A L033-L039 uses only two-end connect statements and does not explicitly bind all four connection ends | B L033-L047 explicitly redefines and binds all four ends in both connections | A missing complete four-way bindings; B satisfies; obligation_5 (occurrence, item, part, operational action) | A L062-L067 all declared, action nested within part | B L070-L074 all declared, action declared separately | equivalent for required elements; obligation_6 (inline multi-causation) | A L071-L072 connects only occurrence to part, omitting item and action | B L078-L083 explicitly binds occurrence and item as causes and part and action as effects | A missing two required role bindings; B satisfies; obligation_7 (named cause-and-effect role references) | A L075-L076 connects only item to part and omits occurrence and action role bindings | B L086-L091 explicitly binds all four named roles | A incomplete; B satisfies; obligation_8 (direct occurrence-to-part causation) | A L079-L080 present | B L094-L095 present | equivalent; obligation_9 (direct item-to-action causation and metadata) | A L084-L089 has the connection and necessity=true, probability=0.1 | B L099-L104 has the connection and necessity=true, probability=0.1 | equivalent; obligation_10 (constraints) | A no explicit constraints required or declared | B no explicit constraints required or declared | NA.",
+  "uncertainty": ""
+}

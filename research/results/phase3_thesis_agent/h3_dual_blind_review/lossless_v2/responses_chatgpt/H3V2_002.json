@@ -1,0 +1,54 @@
+{
+  "id": "H3V2_002",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_002.txt",
+  "prompt_sha256": "7341ed8ef275f3a4a601c240a8ae20befe324845e352eabcd5a3a2f5ceaa212b",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "L005     attribute zeroAngle : ScalarValues::Real = 0.0 * oneDegree;",
+    "a_asterisk_count": 95,
+    "b_asterisk_count": 95,
+    "total_asterisk_count": 190
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L028-L938",
+      "b_lines": "L028-L938",
+      "note": "Both formally declare three-dimensional geometry, coordinate frames, relative transformations, nested vehicle-wheel-bolt ownership, and parameter-dependent bolt positions. A additionally asserts the constraint expressions, whereas B declares non-asserted constraint usages. Coverage here concerns the existence of the assembly and parametric modeling structure, not global satisfiability."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L099-L308; L434-L459; L549-L578",
+      "b_lines": "L099-L308; L434-L459; L549-L578",
+      "note": "Both bind the chassis box dimensions to 4800 x 1840 x 1350 mm, the lug cylinder radius and height to 14 and 40 mm, and the wheel cylinder width to 220 mm. Both formally derive the wheel radius as 22 * 25.4 / 2 + 110 = 389.4 mm. B preserves these feature-value bindings despite removing the assertions."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L015-L026; L354-L395; L443-L547; L624-L698",
+      "b_lines": "L015-L026; L354-L395; L443-L547; L624-L698",
+      "note": "Both implement one mandatory and four optional lug-bolt slots, a nominal 72-degree angular increment, a 60 mm placement radius, and a -8 mm axial offset. A asserts angular, circle, and adjacency constraints, but its fixed decimal direction components contradict exact unit-circle and adjacency equalities. For example, the squared norm of the L019-L020 components is 0.9999999999999998788320437788237525, not 1.0 as asserted at L658. B avoids asserting these contradictory equalities but does not formally enforce exact angular spacing through its non-asserted constraint usages. Neither fully satisfies the strict geometric constraint obligation."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L002-L013; L149-L195; L591-L607; L701-L938",
+      "b_lines": "L002-L013; L149-L195; L591-L607; L701-L938",
+      "note": "Both instantiate the vehicle, specify the millimeter datum and axis directions, center the chassis by negative half-dimension translations, and bind all four wheel translations and nominal 90-degree X-axis rotations correctly. However, A asserts at L595 that wheelXAxisRotation equals 1.5707963267948966, whereas the binding at L013 evaluates to 1.570796326794896550 under exact real arithmetic. B retains the required rotation expression without asserting this conflicting equality."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "mixed",
+  "behavior": "NA",
+  "evidence": "The candidates differ exclusively in the removal of 173 assert keywords from A's constraint usages to produce B's corresponding declarations. Structural definitions, ownership, multiplicities, feature-value bindings, transformation attributes, and constraint expressions remain identical. A provides explicit assertion semantics absent from B, particularly at L354-L395 and L639-L698. However, A introduces unsatisfiable exact numerical assertions at L594-L596 and L654-L698, which B does not impose. Consequently, A has stronger explicit constraint enforcement but B avoids specific contradictory assertions. Both share string-valued frame endpoint identification rather than explicit frame-reference relationships, including the generic wheelFrame name at L464 and wheel-specific child frame names at L731, L747, L763, and L779. No executable behavior is required by the written requirement.",
+  "uncertainty": "Neither candidate contains a literal wildcard import token (::*); its absence is not evidence of character stripping because all 190 literal asterisks are preserved. This is a closed-book static semantic review without compiler or solver validation. The numerical assessment uses exact real arithmetic rather than an implementation-specific floating-point tolerance. Nominal degree-to-radian conversion is accepted as a numerical representation, but explicitly contradictory asserted equalities are not. Obligations are evaluated independently, so local dimensional coverage does not imply global model satisfiability. The one-to-five bolt requirement is interpreted as occupancy of five fixed 72-degree sites rather than redistribution of every possible occupied bolt count evenly around the full circumference."
+}

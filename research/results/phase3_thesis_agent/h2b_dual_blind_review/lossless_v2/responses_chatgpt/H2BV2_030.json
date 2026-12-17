@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_030",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_030.txt",
+  "prompt_sha256": "8c129ec0801375492acb7a7ecfc5389541fcc4adb45f95e263a98a92cc90b345",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "equal",
+  "evidence": "Shared measurement reference abstraction and quantity pairing: A L043,L050,L054,L061,L113 | B L043,L050,L054,L061,L113 | equivalent. Simple and derived unit types, quantity dimensions and component-unit references: A L071,L077,L079,L081 | B L071,L077,L079,L081 | equivalent. Base-unit designation: A L195,L198,L224,L230-L233 | B L202,L205,L231,L237-L240 | equivalent structural declarations; each designation has exactly one SimpleUnit, but exactly one designation per base quantity remains comment-only in both. SI base-unit examples and system definitions: A L539,L545,L562,L579,L596,L613,L630,L647 | B L546,L552,L569,L586,L603,L620,L637,L654 | equivalent. Standards alignment and automated conversion support: A L316,L319,L320,L539,L805 | B L323,L326,L327,L546,L812 | equivalent. Dimension matching: A L185-L192 contains an empty require constraint with explanatory comment | B L185-L199 contains an operative DimensionsMatch expression at L190-L198 comparing all seven dimension exponents | B adds a formal matching-dimension predicate. However, the unit-to-quantity-kind constraint at A/B L072-L075 remains comment-only, and system-level conversion constraints at A L234-L240,L275-L279 and B L241-L247,L282-L286 remain without substantive constraint expressions. Standalone ratio-scale and shared-zero-point representation: A L086-L092 | B L086-L092 | equivalent declarations; enforcement remains comment-only. Prefix consistency and conversion-factor definition: A L094-L110 | B L094-L110 | equivalent declarations; enforcement remains comment-only. Ordinal, interval, cyclic ratio and logarithmic scales: A L007-L018,L113-L140,L462-L537 | B L007-L018,L113-L140,L469-L544 | equivalent. Custom unit libraries: A L214,L938-L1039 | B L221,L945-L1046 | equivalent. Conversion and prefix calculation behavior: A L143-L182 | B L143-L182 | equivalent; calculation expressions are unchanged. Overall: no element, relation or behavior losses; B adds one substantive formal dimension-matching constraint.",
+  "uncertainty": ""
+}

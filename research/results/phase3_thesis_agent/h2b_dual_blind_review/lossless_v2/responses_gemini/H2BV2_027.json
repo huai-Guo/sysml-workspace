@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_027",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_027.txt",
+  "prompt_sha256": "0d9ff7f855933783fe30bc3cdc9a09c5d1dc4f086fddaf140e3d40ebfabbadd1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "package RationaleMetadataExample | A L001 present | B L001 present | equal; Engine baseline and variants engine4cyl/engine6cyl | A L005, L007-L008, L026, L028 present | B L005, L007-L008, L026, L028 present | equal; trade study analysis engineTradeOffAnalysis with subject alternatives and return selectedEngine | A L010-L013, L030-L033 present | B L010-L013, L030-L033 present | equal; Rationale explanation field typed by EngineTradeOffAnalysis | A L017 uses valid ref explanation : EngineTradeOffAnalysis | B L017 uses invalid attribute explanation : EngineTradeOffAnalysis (analysis def is not an attribute def) | A better; engineSelectionRationale metadata annotation attached to engine4cyl with text and explanation binding | A L020 defines metadata def engineSelectionRationale :> Rationale and L022-L026 validly attaches @engineSelectionRationale { text = ...; explanation = engineTradeOffAnalysis; } to part engine4cyl | B L020-L023 defines a standalone metadata usage and L025-L026 invalidly applies @engineSelectionRationale to a metadata usage rather than a metadata def | A better",
+  "uncertainty": ""
+}

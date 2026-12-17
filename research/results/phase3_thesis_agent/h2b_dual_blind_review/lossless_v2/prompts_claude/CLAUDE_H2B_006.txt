@@ -1,0 +1,243 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_006 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_006",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_006):
+----------------------------------------------------------------------------------------
+Specify a cause-and-effect modeling example demonstrating multi-causation and single-causation connections across structural and behavioral elements. Define four component types—two causal entities and two affected entities—and a four-way multi-causation connection linking two cause ends to two effect ends. Instantiate one part of each type and bind them through both typed and untyped multi-causation connections. Additionally, declare an occurrence, an item, a part, and an operational action, and connect them using both an inline multi-causation connection and named cause-and-effect role references where the occurrence and item act as causes and the part and action serve as effects. Finally, establish two direct pairwise causation links: one from the occurrence to the part, and another from the item to the action annotated with causation metadata specifying necessity as true and probability as 0.1.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseEffectModel {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     /* ------------------------------------------------------------------
+L006        Cause-and-effect modeling example demonstrating multi-causation
+L007        and single-causation connections across structural (parts, items)
+L008        and behavioral (actions, occurrences) elements.
+L009        ------------------------------------------------------------------ */
+L010 
+L011     /* -------- Four component types: two causal entities and two affected entities -------- */
+L012     part def CausalEntityA;
+L013     part def CausalEntityB;
+L014     part def AffectedEntityA;
+L015     part def AffectedEntityB;
+L016 
+L017     /* -------- Four-way multi-causation connection linking two cause ends to two effect ends -------- */
+L018     connection def MultiCausationLink {
+L019         end causeA : CausalEntityA;
+L020         end causeB : CausalEntityB;
+L021         end effectA : AffectedEntityA;
+L022         end effectB : AffectedEntityB;
+L023     }
+L024 
+L025     /* -------- One part of each type, bound through both a typed
+L026                  and an untyped multi-causation connection -------- */
+L027     part def MultiCausalSystem {
+L028         part causalA : CausalEntityA;
+L029         part causalB : CausalEntityB;
+L030         part affectedA : AffectedEntityA;
+L031         part affectedB : AffectedEntityB;
+L032 
+L033         /* Typed multi-causation connection */
+L034         connection typedMultiCausation : MultiCausationLink {
+L035             end causeA :>> causalA;
+L036             end causeB :>> causalB;
+L037             end effectA :>> affectedA;
+L038             end effectB :>> affectedB;
+L039         }
+L040 
+L041         /* Untyped multi-causation connection */
+L042         connection untypedMultiCausation {
+L043             end causeA :>> causalA;
+L044             end causeB :>> causalB;
+L045             end effectA :>> affectedA;
+L046             end effectB :>> affectedB;
+L047         }
+L048     }
+L049 
+L050     /* -------- Declarations: an occurrence, an item, a part, and an operational action -------- */
+L051     occurrence def TriggerEvent;
+L052     item def CausalItem;
+L053     part def AffectedPart;
+L054     action def OperationalAction;
+L055 
+L056     /* Named cause-and-effect role references */
+L057     connection def CauseEffectRoles {
+L058         end causeOccurrence : TriggerEvent;
+L059         end causeItem : CausalItem;
+L060         end effectPart : AffectedPart;
+L061         end effectAction : OperationalAction;
+L062     }
+L063 
+L064     /* Causation metadata used to annotate pairwise causation links */
+L065     metadata def CausationMetadata {
+L066         attribute necessity : Boolean;
+L067         attribute probability : Real;
+L068     }
+L069 
+L070     part def CausalScenario {
+L071         occurrence triggerOccurrence : TriggerEvent;
+L072         item causalItem : CausalItem;
+L073         part affectedPart : AffectedPart;
+L074         action operationalAction : OperationalAction;
+L075 
+L076         /* Inline multi-causation connection: the occurrence and the item
+L077            act as causes; the part and the action serve as effects */
+L078         connection inlineMultiCausation {
+L079             end causeOccurrence :>> triggerOccurrence;
+L080             end causeItem :>> causalItem;
+L081             end effectPart :>> affectedPart;
+L082             end effectAction :>> operationalAction;
+L083         }
+L084 
+L085         /* Connection through named cause-and-effect role references */
+L086         connection roleReferencedCausation : CauseEffectRoles {
+L087             end causeOccurrence :>> triggerOccurrence;
+L088             end causeItem :>> causalItem;
+L089             end effectPart :>> affectedPart;
+L090             end effectAction :>> operationalAction;
+L091         }
+L092 
+L093         /* Direct pairwise causation link: occurrence -> part */
+L094         connection occurrenceCausesPart
+L095             connect triggerOccurrence to affectedPart;
+L096 
+L097         /* Direct pairwise causation link: item -> action,
+L098            annotated with causation metadata */
+L099         @ CausationMetadata {
+L100             :>> necessity = true;
+L101             :>> probability = 0.1;
+L102         }
+L103         connection itemCausesAction
+L104             connect causalItem to operationalAction;
+L105     }
+L106 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package CauseEffectModel {
+L002 
+L003     private import ScalarValues::*;
+L004 
+L005     /* ------------------------------------------------------------------
+L006        Cause-and-effect modeling example demonstrating multi-causation
+L007        and single-causation connections across structural (parts, items)
+L008        and behavioral (actions, occurrences) elements.
+L009        ------------------------------------------------------------------ */
+L010 
+L011     /* -------- Four component types: two causal entities and two affected entities -------- */
+L012     part def CausalEntityA;
+L013     part def CausalEntityB;
+L014     part def AffectedEntityA;
+L015     part def AffectedEntityB;
+L016 
+L017     /* -------- Four-way multi-causation connection linking two cause ends to two effect ends -------- */
+L018     connection def MultiCausationLink {
+L019         end causeA : CausalEntityA;
+L020         end causeB : CausalEntityB;
+L021         end effectA : AffectedEntityA;
+L022         end effectB : AffectedEntityB;
+L023     }
+L024 
+L025     /* -------- One part of each type, bound through both a typed
+L026                  and an untyped multi-causation connection -------- */
+L027     part def MultiCausalSystem {
+L028         part causalA : CausalEntityA;
+L029         part causalB : CausalEntityB;
+L030         part affectedA : AffectedEntityA;
+L031         part affectedB : AffectedEntityB;
+L032 
+L033         /* Typed multi-causation connection relating cause and effect parts */
+L034         connection typedMultiCausation : MultiCausationLink
+L035             connect causalA to affectedA;
+L036 
+L037         /* Untyped multi-causation connection relating cause and effect parts */
+L038         connection untypedMultiCausation
+L039             connect causalB to affectedB;
+L040     }
+L041 
+L042     /* -------- Declarations: an occurrence, an item, a part, and an operational action -------- */
+L043     occurrence def TriggerEvent;
+L044     item def CausalItem;
+L045     part def AffectedPart;
+L046     action def OperationalAction;
+L047 
+L048     /* Named cause-and-effect role references */
+L049     connection def CauseEffectRoles {
+L050         end causeOccurrence : TriggerEvent;
+L051         end causeItem : CausalItem;
+L052         end effectPart : AffectedPart;
+L053         end effectAction : OperationalAction;
+L054     }
+L055 
+L056     /* Causation metadata used to annotate pairwise causation links */
+L057     metadata def CausationMetadata {
+L058         attribute necessity : Boolean;
+L059         attribute probability : Real;
+L060     }
+L061 
+L062     part def CausalScenario {
+L063         occurrence triggerOccurrence : TriggerEvent;
+L064         item causalItem : CausalItem;
+L065         part affectedPart : AffectedPart {
+L066             action operationalAction : OperationalAction;
+L067         }
+L068 
+L069         /* Inline multi-causation connection: the occurrence and the item
+L070            act as causes; the part and the action serve as effects */
+L071         connection inlineMultiCausation
+L072             connect triggerOccurrence to affectedPart;
+L073 
+L074         /* Connection through named cause-and-effect role references */
+L075         connection roleReferencedCausation : CauseEffectRoles
+L076             connect causalItem to affectedPart;
+L077 
+L078         /* Direct pairwise causation link: occurrence -> part */
+L079         connection occurrenceCausesPart
+L080             connect triggerOccurrence to affectedPart;
+L081 
+L082         /* Direct pairwise causation link: item -> action,
+L083            annotated with causation metadata */
+L084         @ CausationMetadata {
+L085             :>> necessity = true;
+L086             :>> probability = 0.1;
+L087         }
+L088         connection itemCausesAction
+L089             connect causalItem to affectedPart.operationalAction;
+L090     }
+L091 }
+~~~

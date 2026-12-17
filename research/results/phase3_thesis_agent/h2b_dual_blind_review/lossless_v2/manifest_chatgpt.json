@@ -1,0 +1,382 @@
+{
+  "H2BV2_001": {
+    "file": "H2BV2_001.txt",
+    "sha256": "ee8118040c685ea7c84c1df67d86025cc33f42bb747a1389f28d2fc55435f16b",
+    "canary": {
+      "asterisks_total": 4,
+      "wildcard_imports": 4,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_002": {
+    "file": "H2BV2_002.txt",
+    "sha256": "db2e5852f68701e4f9ed2502dfa3e98c9ca990f7456cafee9466bf36e5dc7908",
+    "canary": {
+      "asterisks_total": 8,
+      "wildcard_imports": 8,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_003": {
+    "file": "H2BV2_003.txt",
+    "sha256": "d810f0b134c8b03fee0ee9f8b3692930806185559ddb4d955d44d0194575973e",
+    "canary": {
+      "asterisks_total": 325,
+      "wildcard_imports": 56,
+      "block_comment_opens": 62,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_004": {
+    "file": "H2BV2_004.txt",
+    "sha256": "f4bafb8c1e543b0e5f7fcf56dcb2615b53b4c9fed2dcd9cbf0d4da4859a87379",
+    "canary": {
+      "asterisks_total": 14,
+      "wildcard_imports": 6,
+      "block_comment_opens": 4,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_005": {
+    "file": "H2BV2_005.txt",
+    "sha256": "3b7e6865ee33f5cfee6f93e221dfbaada9f3ab82810c31ca7e01fd616f85bf4d",
+    "canary": {
+      "asterisks_total": 12,
+      "wildcard_imports": 2,
+      "block_comment_opens": 2,
+      "unbounded_mults": 6
+    }
+  },
+  "H2BV2_006": {
+    "file": "H2BV2_006.txt",
+    "sha256": "0b73f8a08acb63235354a02dccd244f03c351a25d72741e7474b351cc9314472",
+    "canary": {
+      "asterisks_total": 60,
+      "wildcard_imports": 48,
+      "block_comment_opens": 4,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_007": {
+    "file": "H2BV2_007.txt",
+    "sha256": "7190ab5f6d51faa61e24c125b6b70af3fe221d18ebc2d017610a4d0b526b6fa3",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_008": {
+    "file": "H2BV2_008.txt",
+    "sha256": "078b7acfb53b62c462a0da14b7610d84baa40a9bb456ff8c0b53d94183964935",
+    "canary": {
+      "asterisks_total": 24,
+      "wildcard_imports": 4,
+      "block_comment_opens": 4,
+      "unbounded_mults": 2
+    }
+  },
+  "H2BV2_009": {
+    "file": "H2BV2_009.txt",
+    "sha256": "b604def03aa5b625d510340068beb529ea7a431a1a31c4a1940697b1ef6a2ff7",
+    "canary": {
+      "asterisks_total": 122,
+      "wildcard_imports": 10,
+      "block_comment_opens": 28,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_010": {
+    "file": "H2BV2_010.txt",
+    "sha256": "fe55bad3cd46acb1eb1e01c38f327f939e3779238e142ceea5145912e4c11965",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_011": {
+    "file": "H2BV2_011.txt",
+    "sha256": "8aa38578f1f6fef3204f621528dbffd36c90b3b947a1b2eccafab87085af6f73",
+    "canary": {
+      "asterisks_total": 340,
+      "wildcard_imports": 56,
+      "block_comment_opens": 63,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_012": {
+    "file": "H2BV2_012.txt",
+    "sha256": "3317ea6dc1d6ca66cd7bf05ac5d08f344bcc62d0298cfcc980f8bbcf91440111",
+    "canary": {
+      "asterisks_total": 131,
+      "wildcard_imports": 8,
+      "block_comment_opens": 42,
+      "unbounded_mults": 39
+    }
+  },
+  "H2BV2_013": {
+    "file": "H2BV2_013.txt",
+    "sha256": "fe26e0d399e9428f49c6d0b0db5dfbb59899d3a8d1adbad5859953e1010ce237",
+    "canary": {
+      "asterisks_total": 56,
+      "wildcard_imports": 8,
+      "block_comment_opens": 14,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_014": {
+    "file": "H2BV2_014.txt",
+    "sha256": "290f95e5554f4c7ea6ee04aefdfee3d9f7a10ba6590ebed78c457a834049e473",
+    "canary": {
+      "asterisks_total": 54,
+      "wildcard_imports": 2,
+      "block_comment_opens": 26,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_015": {
+    "file": "H2BV2_015.txt",
+    "sha256": "aece7283cbd3e6b7d193abbe1bba99ba00785b58b295fed47c562eb7b2004494",
+    "canary": {
+      "asterisks_total": 60,
+      "wildcard_imports": 48,
+      "block_comment_opens": 4,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_016": {
+    "file": "H2BV2_016.txt",
+    "sha256": "e962e14671e3b46b2ec856cfeecc2b80ca53c4e87c451de608d8f05de1fe74c3",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_017": {
+    "file": "H2BV2_017.txt",
+    "sha256": "a247ec792ff4aacf9774ef8b1992468bf7d8c5157e9b49511a5d8dbf2a2a721a",
+    "canary": {
+      "asterisks_total": 92,
+      "wildcard_imports": 2,
+      "block_comment_opens": 42,
+      "unbounded_mults": 6
+    }
+  },
+  "H2BV2_018": {
+    "file": "H2BV2_018.txt",
+    "sha256": "5ff64ead43d1198beff18a3c1a735fb16b6bdbc1deb78d8feda56bcb8500b637",
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_019": {
+    "file": "H2BV2_019.txt",
+    "sha256": "be7dd9b54e1820769f0e7cac432042a9c12e95556607c75fa0f84716d4c0be4c",
+    "canary": {
+      "asterisks_total": 4,
+      "wildcard_imports": 4,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_020": {
+    "file": "H2BV2_020.txt",
+    "sha256": "2268d1800abc4ce8cf346742b68e693054d36760c249628e955ffb2941c192fa",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_021": {
+    "file": "H2BV2_021.txt",
+    "sha256": "b3e74f14367da0e711468612ca1f0d589e82c785965e113de33b0392b9158707",
+    "canary": {
+      "asterisks_total": 68,
+      "wildcard_imports": 6,
+      "block_comment_opens": 31,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_022": {
+    "file": "H2BV2_022.txt",
+    "sha256": "6e9585fbeff3d41b8a4b2f0b22cb7ced1064725d0747c2359507fa421d0aba8e",
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_023": {
+    "file": "H2BV2_023.txt",
+    "sha256": "3bfd41a8952b4e88875d30b195080046ec4bfff547a0a8060060b2dad32eabc1",
+    "canary": {
+      "asterisks_total": 6,
+      "wildcard_imports": 6,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_024": {
+    "file": "H2BV2_024.txt",
+    "sha256": "61701852939bd274ed02279cc76507ee03a24519383ef5696b95f86a748f947d",
+    "canary": {
+      "asterisks_total": 92,
+      "wildcard_imports": 2,
+      "block_comment_opens": 42,
+      "unbounded_mults": 6
+    }
+  },
+  "H2BV2_025": {
+    "file": "H2BV2_025.txt",
+    "sha256": "776a5311a7626c471bf3b6ca8adeccc3ac70385d99b76575a645d75b0ccef4da",
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_026": {
+    "file": "H2BV2_026.txt",
+    "sha256": "d4f1582b0e9d1e9c9800ed811b101e26e41614ae76d205564b1031d3f667d7a6",
+    "canary": {
+      "asterisks_total": 40,
+      "wildcard_imports": 10,
+      "block_comment_opens": 12,
+      "unbounded_mults": 2
+    }
+  },
+  "H2BV2_027": {
+    "file": "H2BV2_027.txt",
+    "sha256": "a19efb3676a5ecde4fd93e47f997e5490112e918184a1b553f9b58c2767b464e",
+    "canary": {
+      "asterisks_total": 134,
+      "wildcard_imports": 10,
+      "block_comment_opens": 30,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_028": {
+    "file": "H2BV2_028.txt",
+    "sha256": "413ee6f11f34c1a6ded26c7edf03802d877a2123fc894a81413161ee7f7f85b9",
+    "canary": {
+      "asterisks_total": 131,
+      "wildcard_imports": 10,
+      "block_comment_opens": 30,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_029": {
+    "file": "H2BV2_029.txt",
+    "sha256": "62e123022c05515557cee20cf30b83f27572183bc597377c667325f7b06f8e4a",
+    "canary": {
+      "asterisks_total": 4,
+      "wildcard_imports": 4,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_030": {
+    "file": "H2BV2_030.txt",
+    "sha256": "8c129ec0801375492acb7a7ecfc5389541fcc4adb45f95e263a98a92cc90b345",
+    "canary": {
+      "asterisks_total": 180,
+      "wildcard_imports": 6,
+      "block_comment_opens": 62,
+      "unbounded_mults": 38
+    }
+  },
+  "H2BV2_031": {
+    "file": "H2BV2_031.txt",
+    "sha256": "c5828c0150fa94b04048be5bdc4ad2fa427c639b89f49ed28065e26265b7c1ea",
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_032": {
+    "file": "H2BV2_032.txt",
+    "sha256": "1fc00039bf702c496237f24f812351daeeb70e07c894637d74b8428d641e2867",
+    "canary": {
+      "asterisks_total": 2,
+      "wildcard_imports": 2,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_033": {
+    "file": "H2BV2_033.txt",
+    "sha256": "17bcffee77726610c38cc5f00a62ef78dfa795f225c59ea25b625331172c3764",
+    "canary": {
+      "asterisks_total": 14,
+      "wildcard_imports": 12,
+      "block_comment_opens": 0,
+      "unbounded_mults": 2
+    }
+  },
+  "H2BV2_034": {
+    "file": "H2BV2_034.txt",
+    "sha256": "8187dc8d89e529e3aa4440af6df13a0e6412d07d3172dd764ac6fb215700cab1",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_035": {
+    "file": "H2BV2_035.txt",
+    "sha256": "8c8812fb97b3a5fd1d0af3253beb758c066b2b556c5991489c0edd7a800047a2",
+    "canary": {
+      "asterisks_total": 74,
+      "wildcard_imports": 6,
+      "block_comment_opens": 22,
+      "unbounded_mults": 20
+    }
+  },
+  "H2BV2_036": {
+    "file": "H2BV2_036.txt",
+    "sha256": "45d90223eb9773e0a1361aabd9e9b6019cb8d1eb7c294ec47adff1d649161c5d",
+    "canary": {
+      "asterisks_total": 92,
+      "wildcard_imports": 2,
+      "block_comment_opens": 42,
+      "unbounded_mults": 6
+    }
+  },
+  "H2BV2_037": {
+    "file": "H2BV2_037.txt",
+    "sha256": "7af03576b3e4a976de5f320393c68678104403cf87947216c35f583327a03469",
+    "canary": {
+      "asterisks_total": 56,
+      "wildcard_imports": 8,
+      "block_comment_opens": 14,
+      "unbounded_mults": 0
+    }
+  },
+  "H2BV2_038": {
+    "file": "H2BV2_038.txt",
+    "sha256": "abffda304fdc09d0632f68ff84d97c07066a9db6e8db56c4d19119d9d6c8980a",
+    "canary": {
+      "asterisks_total": 0,
+      "wildcard_imports": 0,
+      "block_comment_opens": 0,
+      "unbounded_mults": 0
+    }
+  }
+}

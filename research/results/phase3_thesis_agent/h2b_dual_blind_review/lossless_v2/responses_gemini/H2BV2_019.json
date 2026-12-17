@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_019",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_019.txt",
+  "prompt_sha256": "a40a4d2def3cc37e0156476bd08b732f76c19c52c01e5b768d7e6d07935f75d1",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "packages_and_signals | A L010-L033,L165,L201,L687 present | B L010-L033,L165,L201,L679 present | equivalent; pubsub_sequence_lifelines_and_three_messages | A L127-L157 present (singleton producer[1], server[1], consumer[1] and 3 message flows/transfers) | B L127-L157 identical | equivalent; outside_event_bindings | A L165-L195 present (6 MessageEvents bound to messageStart/messageCompletion) | B L165-L195 identical | equivalent; directional_ports_and_interfaces | A L210-L235 present (PublicationPort, SubscriptionPort, PublicationInterface, SubscriptionInterface mating standard and ~ reversed ports with signal flows) | B L210-L235 identical | equivalent; singleton_participants_and_instantaneous_internal_flows | A L250-L262,L583-L634,L646-L681 present (producer_3[1], server_3[1], consumer_3[1], internal flows, InstantaneousFlowConstraint 0 [s], satisfy) | B L250-L262,L575-L626,L638-L673 identical | equivalent; producer_and_consumer_behaviors | A L330-L396 present (ProducerBehavior outputs Publish; ConsumerBehavior subscribes then receives delivery) | B L330-L396 identical | equivalent; server_subscribing_and_constraints | A L399-L449,L502-L580 present (ServerSubscribing, Delivering with TopicsMatchConstraint, ServerBehavior subscribing then publishing, ServerStateMachine) | B L399-L449,L494-L572 identical | equivalent; server_publishing_loop_and_decision_transition | A L451-L500 present (valid action handlePublications L462 with cyclic loop succession first awaitNext then receivePublication L482, and valid decision transitions decide topicDecision; if topicsMatch then delivering; else discarding; L466-L468 entered via L478) | B L451-L492 degraded (malformed SysML v2 loop handlePublications { L460 missing action keyword and omitting explicit back-edge; decide topicDecision L463 has no attached outgoing guarded/else transitions because L471 writes invalid hybrid if topicsMatch == true then delivering else discarding; after L470 first evaluateTopics then topicDecision, leaving topicDecision disconnected) | A superior on behavior; realization_2_event_mapping_and_multihop_routing | A L687-L798 present (Realization2System allocates lifelines and all 6 events to actions L701-L717, multi-hop Subscribe/Publish/Deliver/receipt flows L720-L785, message/link allocations L788-L794, realization_2[1] L797) | B L679-L790 identical | equivalent",
+  "uncertainty": ""
+}

@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_007",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_007.txt",
+  "prompt_sha256": "b82230be981db9b8b6d121c27436b00cec207082c0fb3dd5e1236cbd66d87482",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L008 private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "B",
+  "evidence": "profile_library_and_packages | A L010, L017, L047, L153 present | B L010, L017, L047, L154 present | equivalent; sos_cloud_system_hierarchy | A L079-L106 present (SoS -> [1..*] LocalCloud -> [1..*] ArrowheadSystem with systemName, address, portNumber, [1..*] ServicePort with serviceDefinition, serviceUrl, protocol) | B L079-L106 present | equivalent; detailed_service_ports_encoding | A L110-L128 present (ProtocolInterfacePort with encodingKind nested in DetailedServicePort) | B L110-L128 present | equivalent; assign_service_method_actions | A L136-L139, L144-L146 invalid ('perform serviceMethods : ServiceMethodAction[1..*];' omits the 'action' keyword, so SysML v2 parses 'serviceMethods' as an unresolved OwnedReferenceSubsetting rather than declaring a named ActionUsage) | B L136-L139, L144-L148 valid (declares 'action serviceMethods : ServiceMethodAction[1..*];' at L146 and binds performance via 'perform serviceMethods : ServiceMethodAction[1..*];' at L147) | B valid action usage and performance, A broken; semantic_metadata_definitions | A L017-L042, L080, L089, L097, L104, L111 present | B L017-L042, L080, L089, L097, L104, L111 present | equivalent; core_cloud_mandatory_services | A L160-L214 present (ServiceRegistrySystem, OrchestrationSystem, HTTP AuthorizationSystem with publicKey in ArrowheadCoreCloud) | B L161-L215 present | equivalent; detailed_core_http_mqtt_ports | A L117-L123, L130-L133, L218-L220, L224-L225, L229-L230, L234-L235 present | B L117-L123, L130-L133, L219-L221, L225-L226, L231-L232, L237-L238 present | equivalent; detailed_core_echo_behavior | A L142, L226, L231, L236 invalid ('perform echoBehavior : EchoBehavior[1] :> serviceMethods;' omits 'action', causing unresolved OwnedReferenceSubsetting 'echoBehavior' and unresolved subsetting ':> serviceMethods'; EchoBehavior body is comment-only at L141-L142) | B L142, L227-L228, L233-L234, L239-L240 valid (declares 'action echoBehavior : EchoBehavior[1] :> serviceMethods;' resolving to B L146 and binds via 'perform echoBehavior : EchoBehavior[1];'; same empty EchoBehavior body at L141-L142) | B valid action usages, subsettings, and performance bindings, A broken; constraints_and_deployment | A L092-L105, L127-L132, L146, L161-L213, L226, L231, L236, L241-L278 same multiplicities ([1..*], [1]), Positive type, value bindings, interfaces, and flows | B L092-L105, L127-L132, L146-L147, L162-L214, L227-L228, L233-L234, L239-L240, L245-L282 same multiplicities, Positive type, value bindings, interfaces, and flows | equivalent",
+  "uncertainty": "",
+  "review_source": "user_supplied_followup",
+  "review_selection": "opposite_overall_verdict"
+}

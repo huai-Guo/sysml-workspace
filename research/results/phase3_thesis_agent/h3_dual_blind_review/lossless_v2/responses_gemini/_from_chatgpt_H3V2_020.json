@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_020",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_020.txt",
+  "prompt_sha256": "cd88b1f92f2a7b837bb073ee0351cb800fcc224afeea38149e890a6d026acb1c",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_020.txt (same A/B orientation as ChatGPT H3V2_020); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L001-L080",
+      "b_lines": "L001-L080",
+      "note": "Both define CauseAndEffectExample with single-causation (Causation, L010-L013) and multi-causation (MultiCausation, L015-L020) connections spanning structural (part, item, occurrence) and behavioral (action) elements."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L003-L008, L015-L020",
+      "b_lines": "L003-L008, L015-L020",
+      "note": "Both define four part defs (CausalEntityA, CausalEntityB, AffectedEntityA, AffectedEntityB) specializing CausalNode (L003-L008) and the 4-way MultiCausation connection def with cause1, cause2, effect1, and effect2 ends (L015-L020)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L027-L044",
+      "b_lines": "L027-L044",
+      "note": "Both instantiate causalA, causalB, affectedA, and affectedB (L027-L030) and bind them through both typedMultiCausation : MultiCausation (L032-L037) and untypedMultiCausation (L039-L044)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L046-L068",
+      "b_lines": "L046-L068",
+      "note": "Both declare operationalOccurrence, operationalItem, operationalPart, and operationalAction (L046-L054) and link occurrence/item as cause1/cause2 to part/action as effect1/effect2 via two MultiCausation connections (L056-L061, L063-L068); inlineMultiCausation uses semantically equivalent block-body end syntax rather than connect (...) shorthand."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L022-L025, L070-L079",
+      "b_lines": "L022-L025, L070-L079",
+      "note": "Both establish occurrenceToPart (L070-L073) and itemToAction (A: L075-L079; B: L076-L079). Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside itemToAction's body (L076), formally annotating itemToAction. Candidate B places @CausationMetadata outside as a sibling package member at L075 without an 'about itemToAction' clause (and '@' with a body is not SysML v2 '#' prefix metadata), so under SysML v2 semantics it annotates the owning package CauseAndEffectExample rather than itemToAction."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are identical across L001-L074 and L080, differing only in metadata placement on L075-L076. Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside connection itemToAction (L075-L079), properly attaching the metadata to itemToAction per OMG SysML v2.0 semantics. Candidate B places @CausationMetadata at package scope above itemToAction without an 'about' clause (L075), which annotates package CauseAndEffectExample instead of itemToAction (prefix annotations in SysML v2 require '#' and cannot take a value body), causing OB_05 to fail in B.",
+  "uncertainty": ""
+}

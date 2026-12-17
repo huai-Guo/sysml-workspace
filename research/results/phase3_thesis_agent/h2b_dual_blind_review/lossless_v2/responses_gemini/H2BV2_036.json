@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_036",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_036.txt",
+  "prompt_sha256": "8e6d084da2982d881d3d555fa9b8fc6c8ee1202248338f9f2bef42f04138b2db",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "A",
+  "evidence": "Cart with mass attribute | A L050-L051 present | B L050-L051 present | equivalent; CartInput with force | A L005-L007 present (package-level) | B L005-L007 present (package-level) | equivalent; CartOutput with velocity | A L009-L011 present | B L009-L011 present | equivalent; CartState with velocity | A L013-L015 present | B L013-L015 present | equivalent; CartStateDerivative referencing CartState and holding accel | A L017-L020 valid ReferenceUsage 'ref stateRef : CartState' and accel | B L017-L020 invalid 'ref state : CartState' because 'state' is a SysML v2 reserved keyword (parses as an unnamed StateUsage illegally typed by attribute def CartState rather than a named ReferenceUsage) | A valid, B broken element and reference relation; Pusher with pusherForce and PusherOutput with force | A L022-L024, L062-L063 present | B L022-L024, L062-L063 present | equivalent; Context containing cart and pusher | A L071-L073 present | B L071-L073 present | equivalent; cartBehavior with input, output, stateSpace | A L053-L059 present | B L053-L059 present | equivalent; getDerivative calculation deriving CartStateDerivative with CartState ref and input.force / mass | A L026-L034, L057 valid ('ref stateRef = cartState' at L031 and 'input.force / mass' at L032) | B L026-L034, L057 broken at L031 ('ref state = cartState' collides with reserved keyword 'state', parsing as an unnamed StateUsage assigned a DataValue instead of binding the CartState reference) | A valid, B broken behavior; Cart getOutput producing CartOutput with stateSpace.velocity | A L036-L041, L055, L058 present | B L036-L041, L055, L058 present | equivalent; pusherBehavior and getOutput producing PusherOutput carrying pusherForce | A L043-L048, L065-L068 present | B L043-L048, L065-L068 present | equivalent; continuous signal flow from pusher.pusherBehavior.output to cart.cartBehavior.input | A L075 present | B L075 present | equivalent; formal constraints | A none | B none | NA (none required)",
+  "uncertainty": ""
+}

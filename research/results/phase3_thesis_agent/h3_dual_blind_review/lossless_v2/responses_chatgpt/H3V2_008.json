@@ -1,0 +1,54 @@
+{
+  "id": "H3V2_008",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_008.txt",
+  "prompt_sha256": "63b5bb214df45971d086d224ae373f75c91f9f927c7fff2edf797713ad6483b6",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "total_asterisk_count": 24,
+    "candidate_a_asterisk_count": 12,
+    "candidate_b_asterisk_count": 12,
+    "sample_asterisk_line": "L064             :>> radius = (22 / 2) * inch + 110;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "covered",
+      "a_lines": "L045-L183",
+      "b_lines": "L045-L183",
+      "note": "Both candidates formally represent hierarchical coordinate frames through parent references and translation/rotation attributes. A declares bolt-pattern constraint usages without asserting them. B explicitly asserts both constraints at L075 and L080, thereby imposing the parametric conditions on Wheel usages. B satisfies the assembly-level obligation at the parameterized frame-representation level, although individual bolt positioning remains incomplete under OB_03."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L005-L064",
+      "b_lines": "L005-L064",
+      "note": "Both candidates correctly declare the box and cylindrical geometry, all requested numerical dimensions, and the wheel-radius expression using the inch conversion factor of 25.4. However, the dimensional attributes lack formal quantity typing and millimeter unit assignments. The documented millimeter convention does not formally establish units under the strict coverage criterion."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L045-L087, L134-L180, L253-L273",
+      "b_lines": "L045-L087, L134-L180, L253-L273",
+      "note": "Both candidates declare LugBolt[1..5], a configured count of five, 72-degree spacing, a 60 mm placement-circle diameter represented numerically, and an axial offset of -8. B improves enforcement through asserted constraints. Neither candidate binds configuredBoltCount to the actual lugBolts cardinality, associates individual bolts with their corresponding boltFrames, or constrains individual bolt-frame coordinates and angular positions. The fixed configured count and spacing also prevent a genuinely variable evenly distributed pattern."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L090-L205, L220-L231, L275-L325",
+      "b_lines": "L090-L205, L220-L231, L275-L325",
+      "note": "Both candidates correctly encode the zero-origin datum, chassis translations of -2400 and -920, all four requested wheel coordinates, and 90-degree X-axis rotations. However, both stop at a Vehicle part definition without declaring a concrete vehicle usage or individual instance. Millimeter units and the +X forward/+Z upward axis conventions are not formally established. The separate requirement definitions do not remedy these omissions."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "The substantive difference is at L075 and L080: A declares ordinary constraint usages, whereas B declares asserted constraint usages. Ordinary constraint usages define Boolean evaluations but do not independently require those evaluations to be true. B therefore provides stronger formal enforcement of the bolt-count and bolt-pattern conditions. Structural elements, multiplicities, parent references, feature bindings, geometry declarations, frame parameters, and requirement definitions are otherwise identical. Both candidates lack formal dimensional units, actual lug-bolt cardinality bindings, individual bolt-placement constraints, and a concrete vehicle instantiation. No executable behavior is required by the written requirement.",
+  "uncertainty": "Neither candidate contains a wildcard import of the form ::*. This is an absence in the supplied source rather than evidence of character stripping. All 24 literal asterisks are intact. The review is closed-book and does not include parser or execution validation. Coverage is interpreted strictly: documented unit conventions do not establish formal dimensional semantics, and a part definition alone does not satisfy an explicit vehicle-instantiation obligation."
+}

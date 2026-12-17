@@ -1,0 +1,70 @@
+{
+  "id": "H3V2_001",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_001.txt",
+  "prompt_sha256": "c5df5ed0c9e02fa44954dfae1aff67fb1c9a63d690056c54313b0afe00cdbb88",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "L003     doc /*",
+    "asterisk_count_a": 2,
+    "asterisk_count_b": 2,
+    "asterisk_count_total": 4
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L010-L061",
+      "b_lines": "L010-L068",
+      "note": "Both candidates formally declare the baseline Vehicle architecture and two specializing configuration usages. Correctness of their individual refinements is assessed separately."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L010-L018",
+      "b_lines": "L010-L018",
+      "note": "Both declare all nine required component types, including HeavyRollBar and LightRollBar specializing RollBar."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L021-L031",
+      "b_lines": "L021-L031",
+      "note": "Both establish the required baseline decomposition, ownership hierarchy, role names, and multiplicities."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L036-L061",
+      "b_lines": "L037-L068",
+      "note": "Both specialize the baseline vehicle usage but use feature subsetting rather than redefinition for the nested components. Narrowing a subset does not necessarily narrow the inherited feature itself. Additionally, A introduces an incompatible per-wheel lug-bolt multiplicity of 24."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L036-L046",
+      "b_lines": "L037-L053",
+      "note": "A L040 specifies 24 lug bolts per wheel rather than 24 across four wheels, conflicting with the baseline upper bound of 10. B L041 preserves the correct per-wheel multiplicity, but L051 compares a lug-bolt feature with the integer 24 without computing its cardinality. Neither establishes the required aggregate count. Both also use subsetting rather than redefinition for the roll-bar and cylinder refinements."
+    },
+    {
+      "obligation_id": "OB_06",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L051-L061",
+      "b_lines": "L058-L068",
+      "note": "Both explicitly declare the requested local multiplicities of 0, 6..7, and 6..8. However, these declarations subset rather than redefine inherited features. An empty roll-bar subset does not prohibit an inherited roll bar, and the narrower lug-bolt and cylinder subsets do not necessarily constrain the complete inherited collections."
+    }
+  ],
+  "elements": "B",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Both candidates have identical and correct core component definitions and baseline decompositions at L010-L031. B is superior in element multiplicity fidelity because B L041 preserves the baseline per-wheel lug-bolt range of 6..10, whereas A L040 incorrectly assigns 24 lug bolts to each wheel. B L050-L052 introduces an asserted constraint, but its expression does not compute aggregate cardinality and therefore does not satisfy the required total of 24. Neither candidate receives credit for the aggregate constraint. Both share the same feature-subsetting versus redefinition deficiency in their configuration refinements. No behavioral obligations apply.",
+  "uncertainty": ""
+}

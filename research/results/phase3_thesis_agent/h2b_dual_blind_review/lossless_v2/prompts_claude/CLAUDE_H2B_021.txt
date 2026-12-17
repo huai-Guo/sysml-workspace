@@ -1,0 +1,162 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_021 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_021",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_021):
+----------------------------------------------------------------------------------------
+Specify a drivetrain interface and issue-tracking model named IssueMetadataExample that captures a port compatibility discrepancy between an engine and a transmission. Define two port types, DrivePwrPort and ClutchPort, along with an interface type named EngineToTransmissionInterface whose two ends are typed as p1 of DrivePwrPort and p2 of ClutchPort. Model an engine component exposing a drivePwrPort of type DrivePwrPort, and a transmission component exposing a clutchPort typed as a mating reversed DrivePwrPort. Connect engine.drivePwrPort to transmission.clutchPort using an interface connector named engineToTransmissionInterface typed by EngineToTransmissionInterface. Attach an Issue metadata annotation named InterfaceCompatibilityIssue to engineToTransmissionInterface, recording descriptive text that highlights the compatibility mismatch caused by connecting a mating reversed DrivePwrPort where EngineToTransmissionInterface specifies a ClutchPort end.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package IssueMetadataExample {
+L002     private import ScalarValues::*;
+L003 
+L004     // ---------------------------------------------------------------
+L005     // Metadata definition used to record engineering issues
+L006     // ---------------------------------------------------------------
+L007     metadata def Issue {
+L008         attribute description : String;
+L009     }
+L010 
+L011     // ---------------------------------------------------------------
+L012     // Port definitions
+L013     // ---------------------------------------------------------------
+L014     port def DrivePwrPort;
+L015 
+L016     port def ClutchPort;
+L017 
+L018     // ---------------------------------------------------------------
+L019     // Interface definition: specifies DrivePwrPort and ClutchPort ends
+L020     // ---------------------------------------------------------------
+L021     interface def EngineToTransmissionInterface {
+L022         end p1 : DrivePwrPort;
+L023         end p2 : ClutchPort;
+L024     }
+L025 
+L026     // ---------------------------------------------------------------
+L027     // Components
+L028     // ---------------------------------------------------------------
+L029     part def Engine {
+L030         port drivePwrPort : DrivePwrPort;
+L031     }
+L032 
+L033     part def Transmission {
+L034         // Mating (conjugated / reversed) DrivePwrPort, not a ClutchPort
+L035         port clutchPort : ~DrivePwrPort;
+L036     }
+L037 
+L038     // ---------------------------------------------------------------
+L039     // Drivetrain assembly with the discrepant interface connection
+L040     // ---------------------------------------------------------------
+L041     part def Drivetrain {
+L042         part engine : Engine;
+L043         part transmission : Transmission;
+L044 
+L045         interface engineToTransmissionInterface : EngineToTransmissionInterface
+L046             connect engine.drivePwrPort to transmission.clutchPort;
+L047 
+L048         metadata InterfaceCompatibilityIssue : Issue about engineToTransmissionInterface {
+L049             :>> description =
+L050                 "Port compatibility mismatch: engineToTransmissionInterface is typed by EngineToTransmissionInterface, whose ends are p1 : DrivePwrPort and p2 : ClutchPort. The connection instead binds engine.drivePwrPort : DrivePwrPort to transmission.clutchPort : ~DrivePwrPort (a mating reversed DrivePwrPort). A conjugated DrivePwrPort is provided where the interface definition specifies a ClutchPort end, so the actual connected port type does not conform to the declared interface end type p2 : ClutchPort.";
+L051         }
+L052     }
+L053 
+L054     part drivetrain : Drivetrain;
+L055 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package IssueMetadataExample {
+L002     private import ScalarValues::*;
+L003 
+L004     // ---------------------------------------------------------------
+L005     // Metadata definition used to record engineering issues
+L006     // ---------------------------------------------------------------
+L007     metadata def Issue {
+L008         attribute description : String;
+L009     }
+L010 
+L011     // ---------------------------------------------------------------
+L012     // Port definitions
+L013     // ---------------------------------------------------------------
+L014     port def DrivePwrPort;
+L015 
+L016     port def ClutchPort;
+L017 
+L018     // ---------------------------------------------------------------
+L019     // Interface definition: specifies DrivePwrPort and ClutchPort ends
+L020     // ---------------------------------------------------------------
+L021     interface def EngineToTransmissionInterface {
+L022         end p1 : DrivePwrPort;
+L023         end p2 : ClutchPort;
+L024     }
+L025 
+L026     // ---------------------------------------------------------------
+L027     // Components
+L028     // ---------------------------------------------------------------
+L029     part def Engine {
+L030         port drivePwrPort : DrivePwrPort;
+L031     }
+L032 
+L033     part def Transmission {
+L034         // Mating (conjugated / reversed) DrivePwrPort, not a ClutchPort
+L035         port clutchPort : ~DrivePwrPort;
+L036     }
+L037 
+L038     // ---------------------------------------------------------------
+L039     // Drivetrain assembly with the discrepant interface connection
+L040     // ---------------------------------------------------------------
+L041     part def Drivetrain {
+L042         part engine : Engine;
+L043         part transmission : Transmission;
+L044 
+L045         interface engineToTransmissionInterface : EngineToTransmissionInterface
+L046             connect engine.drivePwrPort to transmission.clutchPort;
+L047 
+L048         metadata InterfaceCompatibilityIssue : Issue about engineToTransmissionInterface {
+L049             attribute :>> description =
+L050                 "Port compatibility mismatch: engineToTransmissionInterface is typed by "
+L051                 + "EngineToTransmissionInterface, whose ends are p1 : DrivePwrPort and p2 : ClutchPort. "
+L052                 + "The connection instead binds engine.drivePwrPort : DrivePwrPort to "
+L053                 + "transmission.clutchPort : ~DrivePwrPort (a mating reversed DrivePwrPort). "
+L054                 + "A conjugated DrivePwrPort is provided where the interface definition specifies a "
+L055                 + "ClutchPort end, so the actual connected port type does not conform to the declared "
+L056                 + "interface end type p2 : ClutchPort.";
+L057         }
+L058     }
+L059 
+L060     part drivetrain : Drivetrain;
+L061 }
+~~~

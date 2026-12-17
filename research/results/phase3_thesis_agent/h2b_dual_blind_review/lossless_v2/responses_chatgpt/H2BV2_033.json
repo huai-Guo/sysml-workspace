@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_033",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_033.txt",
+  "prompt_sha256": "17bcffee77726610c38cc5f00a62ef78dfa795f225c59ea25b625331172c3764",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "B",
+  "constraints": "equal",
+  "behavior": "B",
+  "evidence": "obligation_1_base_vehicle_structure | A L133-L138 complete | B L386-L391 complete | equivalent; obligation_2_engine_port_cylinders_and_variants | A L76-L94 declares inherited features again without explicit redefinition | B L329-L347 explicitly redefines port, cylinder part, and diameter using :>> | B more faithful; obligation_3_transmission_and_sunroof | A L97-L105 complete | B L350-L358 complete | equivalent; obligation_4_power_provision_behavior | A L108-L129 declares torque generation and amplification with data flow | B L361-L382 declares corresponding actions, explicit first/then sequencing, and specialized action redefinitions | B adds formal sequencing and redefinition; obligation_5_superset_compatibility_constraints | A L139-L205 contains engine/transmission exclusivity, behavioral pairing, and port-to-diameter coupling | B L433-L499 contains the same constraint expressions | equivalent; obligation_6_concrete_configuration | A L219-L242 supplies four-cylinder, manual, omitted sunroof, matching actions, and Boolean selections but redeclares inherited features without :>> | B L519-L536 explicitly redefines inherited structural features, performed action, and variation-point attributes using :>> | B more faithfully resolves inherited variation points; obligation_7_engine_transmission_interface_relation | A L136-L137 declares interface connection | B L389-L390 declares equivalent interface connection | equivalent.",
+  "uncertainty": ""
+}

@@ -1,0 +1,61 @@
+{
+  "id": "H3V2_015",
+  "rater": "gemini",
+  "prompt_source": "prompts_chatgpt/H3V2_015.txt",
+  "prompt_sha256": "5e8ae3107b02820234173abeca691c109dd4f8fc5943a5bffad41acff615bd7b",
+  "note_cross_folder": "Evaluated using prompts_chatgpt/H3V2_015.txt (same A/B orientation as ChatGPT H3V2_015); preserved verbatim with exact prompt_sha256.",
+  "canary_verified": true,
+  "canary_readback": {
+    "asterisk_count": 0,
+    "saw_wildcard_import_intact": false,
+    "sample_asterisk_line": "NONE"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L007-L083",
+      "b_lines": "L007-L083",
+      "note": "Both define single-causation (Causation, L007-L010) and multi-causation (MultiCausation, L012-L017; FourWayMultiCausation, L024-L029) connections instantiated across structural (part, item, occurrence) and behavioral (action) elements (L031-L083)."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L019-L029",
+      "b_lines": "L019-L029",
+      "note": "Both define four component part defs (CausalEntity1, CausalEntity2, AffectedEntity1, AffectedEntity2 at L019-L022) and four-way connection def FourWayMultiCausation linking two cause ends to two effect ends (L024-L029)."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L031-L048",
+      "b_lines": "L031-L048",
+      "note": "Both instantiate one part of each type (L031-L034) and bind all four through typedFourWayMultiCausation : FourWayMultiCausation (L036-L041) and untyped untypedFourWayMultiCausation (L043-L048)."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L050-L069",
+      "b_lines": "L050-L069",
+      "note": "Both declare sourceOccurrence, sourceItem, affectedPart, and operationalAction : OperationalAction (L050-L055) and connect them via inlineMultiCausation (L057-L062) and namedRoleMultiCausation (L064-L069) with sourceOccurrence/sourceItem as cause1/cause2 and affectedPart/operationalAction as effect1/effect2; both encode the inline connection using semantically equivalent block end-reference syntax rather than connect (...) shorthand."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "covered",
+      "b_status": "missing",
+      "a_lines": "L002-L005, L071-L083",
+      "b_lines": "L002-L005, L071-L083",
+      "note": "Both define occurrenceCausesPart : Causation (L071-L074) and itemCausesOperationalAction : Causation (A: L076-L083; B: L080-L083). Candidate A places @CausationMetadata { necessity = true; probability = 0.1; } inside itemCausesOperationalAction (L077-L080), properly annotating the owning connection. Candidate B places @CausationMetadata { ... } outside the connection at package level without an about clause (L076-L079); in OMG SysML v2.0, @ MetadataUsage is not a prefix decorator (prefix metadata requires # without a body), so B's metadata implicitly annotates package CauseEffectExample rather than itemCausesOperationalAction."
+    }
+  ],
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "Candidates A and B are identical on L001-L075, covering OB_01 through OB_04 equally (including custom CausationMetadata, Causation, MultiCausation, FourWayMultiCausation, four part defs/usages, typed and untyped four-way connections, occurrence/item/part/action declarations, and two MultiCausation connections). They differ only at L076-L083: Candidate A validly embeds @CausationMetadata { necessity = true; probability = 0.1; } inside connection itemCausesOperationalAction (L076-L080), implicitly annotating that connection, whereas Candidate B places @CausationMetadata { ... } before the connection at package level without an about clause (L076-L079), which in SysML v2.0 annotates the owning package CauseEffectExample and leaves itemCausesOperationalAction (L080-L083) unannotated.",
+  "uncertainty": ""
+}

@@ -1,0 +1,128 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_003 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_003",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_003):
+----------------------------------------------------------------------------------------
+The FeaturePathTest model (Q) defines nested component structures, chained path bindings, and internal flow routing across interconnected assemblies. Component type F holds a subcomponent a of type A, instantiated globally as f, while component type A references a nested part g bound to f.a. Component type B combines an F instance f and an A instance a.
+
+Composite component C embeds an instance b of type B that establishes both a structural connection and an equivalence binding between f.a and a.g. Within C, subcomponent c refines b.f with nested element aa derived from a, and an internal flow transfers items from b.f.a to c.aa. Separately, enumeration E defines literals e1 and e2, component e1 binds its attribute x to literal e2, and top-level part g traverses three chained g references from a new A instance.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package FeaturePathTest {
+L002     part def A {
+L003         part g = f.a;
+L004     }
+L005 
+L006     part f : F;
+L007 
+L008     part def F {
+L009         part a : A;
+L010     }
+L011 
+L012     part def B {
+L013         part f : F;
+L014         part a : A;
+L015     }
+L016 
+L017     part def C {
+L018     part b : B {
+L019         connect f.a to a.g;
+L020         bind f.a = a.g;
+L021     }
+L022 
+L023     part c :>> b.f {
+L024         part aa :>> a;
+L025     }
+L026 
+L027     flow from b.f.a to c.aa;
+L028 }
+L029 
+L030     enum def E {
+L031         e1;
+L032         e2;
+L033     }
+L034 
+L035     part e1 {
+L036         attribute x = E::e2;
+L037     }
+L038 
+L039     part g = (new A()).g.g.g;
+L040 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package FeaturePathTest {
+L002     part def A {
+L003         part g = f.a;
+L004     }
+L005 
+L006     part f : F;
+L007 
+L008     part def F {
+L009         part a : A;
+L010     }
+L011 
+L012     part def B {
+L013         part f : F;
+L014         part a : A;
+L015     }
+L016 
+L017     part def C {
+L018     part b : B {
+L019         connect f.a to a.g;
+L020         bind f.a = a.g;
+L021     }
+L022 
+L023     part c :>> b::f {
+L024         part aa :>> a;
+L025     }
+L026 
+L027     flow from b.f.a to c.aa;
+L028 }
+L029 
+L030     enum def E {
+L031         e1;
+L032         e2;
+L033     }
+L034 
+L035     part e1 {
+L036         attribute x = E::e2;
+L037     }
+L038 
+L039     part g = (new A()).g.g.g;
+L040 }
+~~~

@@ -1,0 +1,197 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / H3V2_001 (chatgpt)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: This structural decomposition model (subclause 8.4.5 Constraining Decomposition) defines a Vehicle product architecture and two constrained configuration variants.
+  - OB_02: Core component types include Vehicle, Chassis Assembly, Wheel, LugBolt, RollBar (extended by HeavyRollBar and LightRollBar), Engine, and Cylinder.
+  - OB_03: The baseline vehicle comprises 1 Chassis Assembly chs (housing 0 to 1 RollBar rb and 4 Wheels w each with 6 to 10 LugBolts lb) and 1 Engine eng containing 4 to 8 Cylinders cyl.
+  - OB_04: Two refined configurations extend this baseline by tightening multiplicities.
+  - OB_05: Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24.
+  - OB_06: Variant vehicle model 2 omits the roll bar (multiplicity 0 for rb), restricts each wheel to 6 to 7 lug bolts lb, and configures eng with 6 to 8 cylinders.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H3V2_001",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 6 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H3V2_001):
+----------------------------------------------------------------------------------------
+This structural decomposition model (subclause 8.4.5 Constraining Decomposition) defines a Vehicle product architecture and two constrained configuration variants. Core component types include Vehicle, Chassis Assembly, Wheel, LugBolt, RollBar (extended by HeavyRollBar and LightRollBar), Engine, and Cylinder. The baseline vehicle comprises 1 Chassis Assembly chs (housing 0 to 1 RollBar rb and 4 Wheels w each with 6 to 10 LugBolts lb) and 1 Engine eng containing 4 to 8 Cylinders cyl.
+
+Two refined configurations extend this baseline by tightening multiplicities. Variant vehicle model 1 narrows chs to use 0 to 1 LightRollBar for rb, fixes eng to exactly 4 cylinders, and constrains the total count of lugBolts across all four wheels to 24. Variant vehicle model 2 omits the roll bar (multiplicity 0 for rb), restricts each wheel to 6 to 7 lug bolts lb, and configures eng with 6 to 8 cylinders.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleArchitecture {
+L002 
+L003     doc /*
+L004         Structural decomposition model (Constraining Decomposition):
+L005         a baseline Vehicle product architecture and two constrained
+L006         configuration variants.
+L007     */
+L008 
+L009     // ---------- Core component types ----------
+L010     part def Vehicle;
+L011     part def ChassisAssembly;
+L012     part def Wheel;
+L013     part def LugBolt;
+L014     part def RollBar;
+L015     part def HeavyRollBar :> RollBar;
+L016     part def LightRollBar :> RollBar;
+L017     part def Engine;
+L018     part def Cylinder;
+L019 
+L020     // ---------- Baseline vehicle decomposition ----------
+L021     part vehicle : Vehicle {
+L022         part chs : ChassisAssembly [1] {
+L023             part rb : RollBar [0..1];
+L024             part w : Wheel [4] {
+L025                 part lb : LugBolt [6..10];
+L026             }
+L027         }
+L028         part eng : Engine [1] {
+L029             part cyl : Cylinder [4..8];
+L030         }
+L031     }
+L032 
+L033     // ---------- Constrained configuration variant 1 ----------
+L034     // rb refined to LightRollBar [0..1]; eng fixed to 4 cylinders;
+L035     // total count of lug bolts across the 4 wheels constrained to 24.
+L036     part vehicleModel1 :> vehicle {
+L037         part chs : ChassisAssembly :> vehicle::chs {
+L038             part rb : LightRollBar [0..1] :> vehicle::chs::rb;
+L039             part w : Wheel [4] :> vehicle::chs::w {
+L040                 part lb : LugBolt [24] :> vehicle::chs::w::lb;
+L041             }
+L042         }
+L043         part eng : Engine :> vehicle::eng {
+L044             part cyl : Cylinder [4] :> vehicle::eng::cyl;
+L045         }
+L046     }
+L047 
+L048     // ---------- Constrained configuration variant 2 ----------
+L049     // Roll bar omitted (rb multiplicity 0); lb restricted to 6..7 per wheel;
+L050     // eng configured with 6..8 cylinders.
+L051     part vehicleModel2 :> vehicle {
+L052         part chs : ChassisAssembly :> vehicle::chs {
+L053             part rb : RollBar [0] :> vehicle::chs::rb;
+L054             part w : Wheel [4] :> vehicle::chs::w {
+L055                 part lb : LugBolt [6..7] :> vehicle::chs::w::lb;
+L056             }
+L057         }
+L058         part eng : Engine :> vehicle::eng {
+L059             part cyl : Cylinder [6..8] :> vehicle::eng::cyl;
+L060         }
+L061     }
+L062 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package VehicleArchitecture {
+L002 
+L003     doc /*
+L004         Structural decomposition model (Constraining Decomposition):
+L005         a baseline Vehicle product architecture and two constrained
+L006         configuration variants.
+L007     */
+L008 
+L009     // ---------- Core component types ----------
+L010     part def Vehicle;
+L011     part def ChassisAssembly;
+L012     part def Wheel;
+L013     part def LugBolt;
+L014     part def RollBar;
+L015     part def HeavyRollBar :> RollBar;
+L016     part def LightRollBar :> RollBar;
+L017     part def Engine;
+L018     part def Cylinder;
+L019 
+L020     // ---------- Baseline vehicle decomposition ----------
+L021     part vehicle : Vehicle {
+L022         part chs : ChassisAssembly [1] {
+L023             part rb : RollBar [0..1];
+L024             part w : Wheel [4] {
+L025                 part lb : LugBolt [6..10];
+L026             }
+L027         }
+L028         part eng : Engine [1] {
+L029             part cyl : Cylinder [4..8];
+L030         }
+L031     }
+L032 
+L033     // ---------- Constrained configuration variant 1 ----------
+L034     // rb refined to LightRollBar [0..1]; eng fixed to 4 cylinders;
+L035     // aggregate count of lug bolts across all four wheels constrained to 24
+L036     // (each wheel retains the baseline 6..10 per-wheel range).
+L037     part vehicleModel1 :> vehicle {
+L038         part chs : ChassisAssembly :> vehicle::chs {
+L039             part rb : LightRollBar [0..1] :> vehicle::chs::rb;
+L040             part w : Wheel [4] :> vehicle::chs::w {
+L041                 part lb : LugBolt [6..10] :> vehicle::chs::w::lb;
+L042             }
+L043         }
+L044         part eng : Engine :> vehicle::eng {
+L045             part cyl : Cylinder [4] :> vehicle::eng::cyl;
+L046         }
+L047 
+L048         // Aggregate multiplicity constraint: the total number of lug bolts
+L049         // across all four wheels of this configuration is exactly 24.
+L050         assert constraint {
+L051             chs::w::lb == 24
+L052         }
+L053     }
+L054 
+L055     // ---------- Constrained configuration variant 2 ----------
+L056     // Roll bar omitted (rb multiplicity 0); lb restricted to 6..7 per wheel;
+L057     // eng configured with 6..8 cylinders.
+L058     part vehicleModel2 :> vehicle {
+L059         part chs : ChassisAssembly :> vehicle::chs {
+L060             part rb : RollBar [0] :> vehicle::chs::rb;
+L061             part w : Wheel [4] :> vehicle::chs::w {
+L062                 part lb : LugBolt [6..7] :> vehicle::chs::w::lb;
+L063             }
+L064         }
+L065         part eng : Engine :> vehicle::eng {
+L066             part cyl : Cylinder [6..8] :> vehicle::eng::cyl;
+L067         }
+L068     }
+L069 }
+~~~

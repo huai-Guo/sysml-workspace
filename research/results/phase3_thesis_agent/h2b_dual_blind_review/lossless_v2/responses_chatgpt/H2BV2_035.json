@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_035",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_035.txt",
+  "prompt_sha256": "8c8812fb97b3a5fd1d0af3253beb758c066b2b556c5991489c0edd7a800047a2",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "obligation_1 shared measurement reference abstraction | A L041-L046, L073-L078 present | B L041-L046, L073-L078 present | equivalent; obligation_2 numerical value paired with measurement reference | A L041-L043 only defines referenceId, no numerical measurement value | B L041-L043 same | missing in both; obligation_3 simple and derived units with matching quantity dimensions | A L073-L089, L121-L129, L138-L185 defines unit hierarchy, quantity kinds, dimensions, factors and exponents | B L073-L089, L121-L129, L138-L206 same | equivalent in elements, but neither formally enforces dimension matching; obligation_4 exactly one base unit per base quantity | A L120-L130, L239-L261 | B L120-L130, L246-L268 | both define the base-unit collection, but ExactlyOneBaseUnitPerQuantity contains only a doc string and no formal constraint expression; missing formal enforcement in both; obligation_5 SI base units m, kg, s, A, K, mol and cd | A L138-L178, L239-L253 | B L138-L185, L246-L260 | equivalent; B explicitly overrides isBaseUnit=true for the seven units, which is semantically redundant with the inherited default at A L091-L093 and B L091-L093; obligation_6 standalone ratio scales, shared zero points and conversion factors | A L049-L052, L114-L118 | B L049-L052, L114-L118 | equivalent; obligation_7 decimal and binary prefixes | A L097-L112, L225-L237 | B L097-L112, L232-L244 | equivalent; prefix factors are declared but no formal conversion relationship connects them to standalone-unit conversion factors; obligation_8 ordinal, interval, cyclic ratio and logarithmic scales | A L054-L071 | B L054-L071 | equivalent; however, the MeasurementUnit scale feature remains restricted to RatioScale at A L076 and B L076, preventing general association of the other scale types; obligation_9 custom unit libraries | A L132-L136 | B L132-L136 | equivalent; obligation_10 automated unit conversion | A L165-L170, L316-L318 | B L461-L466, L619-L621 | both document the requirement but provide neither a formal conversion constraint nor conversion behavior; obligation_11 structural relationships for measurement scale and dimension | A L073-L078 declares part scale : RatioScale and part dimension : Dimension | B L073-L078 declares attribute scale : RatioScale and attribute dimension : Dimension | A is stronger: explicit part composition relationships are used instead of attribute features; this is the sole substantive comparative advantage.",
+  "uncertainty": ""
+}

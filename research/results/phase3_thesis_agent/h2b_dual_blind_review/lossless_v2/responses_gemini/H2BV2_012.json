@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_012",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_012.txt",
+  "prompt_sha256": "e71efecc7c7dd5529686483af0f3ed6ac8ac987e346e5ee8268236696d19aaa2",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "A",
+  "evidence": "packages ServerSequenceModel/ServerSequenceModelOutside/ServerSequenceOutsideRealization_3 | A L010,L153,L189 present | B L010,L153,L189 present | equivalent; signals Subscribe/Publish/Deliver and PubSubSequence with singleton producer/server/consumer lifelines and 3 messages | A L021,L025,L030,L115-L145 present | B L021,L025,L030,L115-L145 present | equivalent; ServerSequenceModelOutside event bindings to message start/completion | A L153-L184 (L169-L174) present | B L153-L184 (L169-L174) present | equivalent; directional PublicationPort/SubscriptionPort and PublicationInterface/SubscriptionInterface mating reversed to standard ports | A L198-L223 present | B L198-L223 present | equivalent; singleton producer_3/server_3/consumer_3 with instantaneous internal flows between ports and performed behaviors | A L238-L241,L554-L613,L625-L640,L655-L657 present | B L244-L247,L567-L626,L638-L653,L668-L670 present | equivalent; producerBehavior outputting Publish and consumerBehavior subscribe then delivery | A L309-L375,L568,L604 present | B L315-L381,L581,L617 present | equivalent; serverBehavior subscribing followed by publishing loop | A L430-L504 (L457,L492) present | B L441-L517 (L470,L505) present | equivalent; publishing loop decision transition triggers delivering whenever topics match | A L450-L452 formally guards topicDecision transitions (if topicsMatch -> delivering, if not topicsMatch -> discarding) alongside TopicsMatchConstraint (L232-L236,L410-L413) and ServerStateMachine (L530-L542) | B L463-L465 drops guards from topicDecision (first topicDecision then delivering; first topicDecision then discarding) leaving topicsMatch (L447,L474) unused in PublishingLoop and relying on comment (L451-L452), ServerStateMachine (L543-L555, publicationTopic unbound at L601-L603; if topicsMatch == false equivalent to A L540), and added non-required TopicsMismatchConstraint/discardOnlyOnMismatch on Discarding (L238-L242,L431-L434) | missing behavioral decision guard in B (A better on behavior; added mismatch constraint in B does not address a missing constraint obligation in A); realization_2 event-to-action mappings and multi-hop message transfers across participants and interfaces | A L666-L777 (L685-L773) present | B L679-L790 (L698-L786) present | equivalent",
+  "uncertainty": ""
+}

@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_020",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_020.txt",
+  "prompt_sha256": "23625e9ad34840106abf104fd4a22bf6a1ff22f0c2d28ae4c316dbfe9dfd3fe5",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "mixed",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "core_domain_items (SelectionInformation, ShoppingCart, Product) | A L008-L010 present (attribute def SelectionInformation, item def ShoppingCart, item def Product) | B L008-L010 identical | equivalent; general_ProductSelection_connection (owned selectionInfo attribute, ShoppingCart[0..1], Product[0..*] nonunique) | A L016-L020 present | B L016-L020 identical | equivalent; named_end_NamedProductSelection_variant (cart and selectedProduct roles) | A L026-L030 present | B L026-L030 identical | equivalent; specialized_SingleProductSelection (restrict selected-product end to 0..1) | A L036-L039 declares both ends in positional order (cart : ShoppingCart[0..1], selectedProduct : Product[0..1] nonunique) properly redefining end 2 multiplicity to 0..1 (adds end names, legal in SysML v2) | B L036-L038 declares only one unnamed end (end : Product[0..1] nonunique) without redefines, which under SysML v2 positional end redefinition targets end 1 (ShoppingCart) rather than end 2 (Product) and leaves end 2 at 0..* | A valid, B broken; specialized_NamedSingleProductSelection (restrict selected-product end to 0..1) | A L041-L044 declares both named ends in positional order restricting selectedProduct (end 2) to 0..1 | B L040-L042 declares only end selectedProduct without :>> (redefines), mis-redefining end 1 (cart) positionally and colliding with inherited end 2 | A valid, B broken; OnlineCustomer_owned_features (1 selectionInfo, 1 cart, 0..* products) | A L049-L052 valid (attribute selectionInfo : SelectionInformation[1] at L050, item cart[1] at L051, item products[0..*] at L052) | B L047-L050 invalid kind/typing at L048 (item selectionInfo typed by attribute def SelectionInformation from L008) | A valid, B invalid item usage; uncounted_customer_connection (cart to products) | A L055-L056 connect cart to products | B L053-L054 identical | equivalent; one_to_one_customer_connection (cart to products with 1..1 ends) | A L059-L062 specifies [1] multiplicities on types ShoppingCart and Product but completely omits linking customer cart and products usages | B L057-L060 links ends to customer cart and products with [1] multiplicities (end :> cart[1], end :> products[1]; uses subsetting :> instead of strict connector reference subsetting ::>, but explicitly targets customer cart and products) | A missing cart-to-products link, B present; customer_selectionInfo_bindings | A L065-L066 cleanly binds both connections' attribute selectionInfo to customer attribute selectionInfo | B L063-L064 same bind statements, though customer selectionInfo at L048 is an ill-typed item | A clean, B compromised by L048; behavior | A none | B none | NA",
+  "uncertainty": "",
+  "review_selection": "asterisk_readback",
+  "review_source": "user_supplied_followup"
+}

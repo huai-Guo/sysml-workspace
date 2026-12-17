@@ -1,0 +1,996 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / CLAUDE_H2B_002 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H2B_002",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H2B_002):
+----------------------------------------------------------------------------------------
+This comprehensive family and adoption model defines people, verbal communication interfaces, lifecycle connections, certification interactions, and legal requirements. Each person has name, age, mass, and adulthood attributes, alongside a bidirectional verbal exchange port combining an emitter and a mating receiver port with minimum and maximum sound-wave ranges. A behavioral state machine transitions between asleep and awake states after 8-hour and 16-hour triggers. In the awake state, persons respond to inquiries by performing a message-processing action sequence, parsing, thinking, and serializing, with data flows linking each step.
+
+Structural connections model a child linking mother and father across pre-adoption and adopted timeslices, plus three adoption certificate variants. An adoption certification process sequences law, agreement, and certificate messages among a judge, two adoptive parents, and social service. Finally, a legal parenthood requirement enforces a minimum age constraint of 18 years that both adoptive parents must satisfy.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package FamilyAdoptionModel {
+L002     doc
+L003     /*
+L004      * Comprehensive family and adoption model: people, verbal communication interfaces,
+L005      * lifecycle connections, adoption certification interactions and legal requirements.
+L006      */
+L007 
+L008     private import ScalarValues::*;
+L009     private import ISQ::*;
+L010     private import SI::*;
+L011     private import Time::*;
+L012     private import NumericalFunctions::*;
+L013 
+L014     // ============================================================
+L015     // Items exchanged by speech and by the certification process
+L016     // ============================================================
+L017 
+L018     item def SoundWave {
+L019         attribute utterance : String;
+L020         attribute propagationRange : ISQ::LengthValue = 5.0 [SI::m];
+L021         attribute level : ISQ::PressureValue = 0.02 [SI::Pa];
+L022     }
+L023 
+L024     item def Message {
+L025         attribute content : String;
+L026         attribute timestamp : Time::Iso8601DateTime;
+L027     }
+L028 
+L029     item def Inquiry :> Message {
+L030         attribute question : String;
+L031     }
+L032 
+L033     item def Response :> Message {
+L034         attribute answer : String;
+L035     }
+L036 
+L037     item def ParsedMeaning :> Message {
+L038         attribute tokenCount : Natural = 0;
+L039     }
+L040 
+L041     item def Thought :> Message {
+L042         attribute deliberationTime : ISQ::DurationValue = 1.0 [SI::s];
+L043     }
+L044 
+L045     item def CaseFile :> Message {
+L046         attribute caseNumber : String;
+L047     }
+L048 
+L049     item def LawMessage :> Message {
+L050         attribute statuteReference : String;
+L051         attribute issuingAuthority : String;
+L052     }
+L053 
+L054     item def AgreementMessage :> Message {
+L055         attribute signedByMother : Boolean = false;
+L056         attribute signedByFather : Boolean = false;
+L057     }
+L058 
+L059     item def CertificateMessage :> Message {
+L060         attribute certificateId : String;
+L061         attribute certificateVariant : CertificateVariantKind;
+L062     }
+L063 
+L064     // ============================================================
+L065     // Verbal communication ports and interfaces
+L066     // ============================================================
+L067 
+L068     port def EmitterPort {
+L069         out item wave : SoundWave;
+L070         attribute minSoundRange : ISQ::LengthValue = 0.1 [SI::m];
+L071         attribute maxSoundRange : ISQ::LengthValue = 20.0 [SI::m];
+L072         ref constraint rangeOrdering { minSoundRange <= maxSoundRange }
+L073     }
+L074 
+L075     port def VerbalExchangePort {
+L076         doc /* Bidirectional verbal exchange: an emitter and its mating (conjugated) receiver. */
+L077         port emitter : EmitterPort;
+L078         port receiver : ~EmitterPort;
+L079         attribute minSoundRange : ISQ::LengthValue = emitter.minSoundRange;
+L080         attribute maxSoundRange : ISQ::LengthValue = emitter.maxSoundRange;
+L081         ref constraint exchangeRangeOrdering { minSoundRange <= maxSoundRange }
+L082     }
+L083 
+L084     interface def VerbalExchangeInterface {
+L085         end speaker : EmitterPort;
+L086         end listener : ~EmitterPort;
+L087         flow from speaker.wave to listener.wave;
+L088     }
+L089 
+L090     // ============================================================
+L091     // Message processing behavior (parse -> think -> serialize)
+L092     // ============================================================
+L093 
+L094     action def ParseAction {
+L095         in item raw : Inquiry;
+L096         out item parsed : ParsedMeaning;
+L097     }
+L098 
+L099     action def ThinkAction {
+L100         in item input : ParsedMeaning;
+L101         out item thought : Thought;
+L102     }
+L103 
+L104     action def SerializeAction {
+L105         in item input : Thought;
+L106         out item result : Response;
+L107     }
+L108 
+L109     action def MessageProcessing {
+L110         doc /* Response to an inquiry: parse, think, serialize, with data flows between steps. */
+L111         in item incoming : Inquiry;
+L112         out item outgoing : Response;
+L113 
+L114         action parse : ParseAction;
+L115         action think : ThinkAction;
+L116         action serialize : SerializeAction;
+L117 
+L118         flow from MessageProcessing.incoming to parse.raw;
+L119         flow from parse.parsed to think.input;
+L120         flow from think.thought to serialize.input;
+L121         flow from serialize.result to MessageProcessing.outgoing;
+L122 
+L123         first start;
+L124         then parse;
+L125         then think;
+L126         then serialize;
+L127         then done;
+L128     }
+L129 
+L130     // ============================================================
+L131     // People
+L132     // ============================================================
+L133 
+L134     part def Person {
+L135         attribute name : String;
+L136         attribute age : Real;          // expressed in years
+L137         attribute mass : ISQ::MassValue = 70.0 [SI::kg];
+L138         attribute isAdult : Boolean = age >= 18.0;
+L139 
+L140         port verbal : VerbalExchangePort;
+L141 
+L142         constraint ageNonNegative { age >= 0.0 }
+L143         constraint adulthoodConsistency { isAdult == (age >= 18.0) }
+L144 
+L145         action respondToInquiry : MessageProcessing;
+L146 
+L147         exhibit state personLifecycle {
+L148             action answer : MessageProcessing;
+L149 
+L150             entry; then asleep;
+L151 
+L152             state asleep;
+L153 
+L154             state awake {
+L155                 do action processing : MessageProcessing;
+L156             }
+L157 
+L158             transition wakeUp
+L159                 first asleep
+L160                 accept after 8 [SI::h]
+L161                 then awake;
+L162 
+L163             transition fallAsleep
+L164                 first awake
+L165                 accept after 16 [SI::h]
+L166                 then asleep;
+L167 
+L168             transition answerInquiry
+L169                 first awake
+L170                 accept inq : Inquiry
+L171                 if isAdult or age >= 0.0
+L172                 do answer
+L173                 then awake;
+L174         }
+L175     }
+L176 
+L177     part def Child :> Person {
+L178         attribute isAdopted : Boolean = false;
+L179         ref part mother : Person[0..1];
+L180         ref part father : Person[0..1];
+L181     }
+L182 
+L183     part def AdoptiveParent :> Person {
+L184         attribute adoptionApproved : Boolean = false;
+L185     }
+L186 
+L187     part def Judge :> Person {
+L188         attribute jurisdiction : String;
+L189     }
+L190 
+L191     part def SocialService {
+L192         attribute agencyName : String;
+L193         part caseworker : Person[1..*];
+L194         port verbal : VerbalExchangePort;
+L195     }
+L196 
+L197     // ============================================================
+L198     // Adoption certificates (three variants)
+L199     // ============================================================
+L200 
+L201     enum def CertificateVariantKind {
+L202         enum original;
+L203         enum certifiedCopy;
+L204         enum digitalRecord;
+L205     }
+L206 
+L207     part def AdoptionCertificate {
+L208         attribute certificateId : String;
+L209         attribute certificateVariant : CertificateVariantKind;
+L210         attribute issueDate : Time::Iso8601DateTime;
+L211         attribute isLegallyBinding : Boolean = true;
+L212         ref part certifiedChild : Child;
+L213         ref part certifiedMother : AdoptiveParent;
+L214         ref part certifiedFather : AdoptiveParent;
+L215         ref part issuingJudge : Judge;
+L216     }
+L217 
+L218     // ============================================================
+L219     // Structural lifecycle connections
+L220     // ============================================================
+L221 
+L222     connection def ParentChildLink {
+L223         end parent : Person;
+L224         end child : Child;
+L225     }
+L226 
+L227     connection def FamilyBond {
+L228         end bondedChild : Child;
+L229         end bondedMother : Person;
+L230         end bondedFather : Person;
+L231     }
+L232 
+L233     connection def TimesliceContinuity {
+L234         end earlier : Person;
+L235         end later : Person;
+L236     }
+L237 
+L238     part def FamilyTimeslice {
+L239         attribute sliceStart : Time::Iso8601DateTime;
+L240         attribute sliceEnd : Time::Iso8601DateTime;
+L241         attribute sliceLabel : String;
+L242 
+L243         part child : Child;
+L244         part mother : Person;
+L245         part father : Person;
+L246 
+L247         connection motherChildLink : ParentChildLink connect mother to child;
+L248         connection fatherChildLink : ParentChildLink connect father to child;
+L249         connection bond : FamilyBond connect (child, mother, father);
+L250 
+L251         interface motherToChild : VerbalExchangeInterface
+L252             connect mother.verbal.emitter to child.verbal.receiver;
+L253         interface childToMother : VerbalExchangeInterface
+L254             connect child.verbal.emitter to mother.verbal.receiver;
+L255         interface fatherToChild : VerbalExchangeInterface
+L256             connect father.verbal.emitter to child.verbal.receiver;
+L257         interface childToFather : VerbalExchangeInterface
+L258             connect child.verbal.emitter to father.verbal.receiver;
+L259     }
+L260 
+L261     part def FamilyHistory {
+L262         part preAdoption : FamilyTimeslice {
+L263             attribute :>> sliceLabel = "pre-adoption";
+L264         }
+L265         part adopted : FamilyTimeslice {
+L266             attribute :>> sliceLabel = "adopted";
+L267         }
+L268 
+L269         connection childContinuity : TimesliceContinuity
+L270             connect preAdoption.child to adopted.child;
+L271         connection motherContinuity : TimesliceContinuity
+L272             connect preAdoption.mother to adopted.mother;
+L273         connection fatherContinuity : TimesliceContinuity
+L274             connect preAdoption.father to adopted.father;
+L275 
+L276         part certificates : AdoptionCertificate[3];
+L277         part certificateOriginal :> certificates {
+L278             attribute :>> certificateVariant = CertificateVariantKind::original;
+L279         }
+L280         part certificateCertifiedCopy :> certificates {
+L281             attribute :>> certificateVariant = CertificateVariantKind::certifiedCopy;
+L282         }
+L283         part certificateDigitalRecord :> certificates {
+L284             attribute :>> certificateVariant = CertificateVariantKind::digitalRecord;
+L285         }
+L286     }
+L287 
+L288     part def AdoptiveFamily {
+L289         part child : Child;
+L290         part adoptiveMother : AdoptiveParent;
+L291         part adoptiveFather : AdoptiveParent;
+L292         part history : FamilyHistory;
+L293 
+L294         connection motherChildLink : ParentChildLink connect adoptiveMother to child;
+L295         connection fatherChildLink : ParentChildLink connect adoptiveFather to child;
+L296         connection bond : FamilyBond connect (child, adoptiveMother, adoptiveFather);
+L297 
+L298         interface motherToChild : VerbalExchangeInterface
+L299             connect adoptiveMother.verbal.emitter to child.verbal.receiver;
+L300         interface childToMother : VerbalExchangeInterface
+L301             connect child.verbal.emitter to adoptiveMother.verbal.receiver;
+L302         interface fatherToChild : VerbalExchangeInterface
+L303             connect adoptiveFather.verbal.emitter to child.verbal.receiver;
+L304         interface childToFather : VerbalExchangeInterface
+L305             connect child.verbal.emitter to adoptiveFather.verbal.receiver;
+L306         interface motherToFather : VerbalExchangeInterface
+L307             connect adoptiveMother.verbal.emitter to adoptiveFather.verbal.receiver;
+L308         interface fatherToMother : VerbalExchangeInterface
+L309             connect adoptiveFather.verbal.emitter to adoptiveMother.verbal.receiver;
+L310     }
+L311 
+L312     // ============================================================
+L313     // Adoption certification process
+L314     // ============================================================
+L315 
+L316     action def IssueLaw {
+L317         in item caseFile : CaseFile;
+L318         out item law : LawMessage;
+L319     }
+L320 
+L321     action def SignAgreement {
+L322         in item law : LawMessage;
+L323         out item agreement : AgreementMessage;
+L324     }
+L325 
+L326     action def IssueCertificate {
+L327         in item agreement : AgreementMessage;
+L328         out item certificate : CertificateMessage;
+L329     }
+L330 
+L331     action def AdoptionCertificationProcess {
+L332         doc /* Law, agreement and certificate messages sequenced among judge, two adoptive parents and social service. */
+L333         in item caseFile : CaseFile;
+L334         out item certificate : CertificateMessage;
+L335 
+L336         ref part judge : Judge;
+L337         ref part adoptiveMother : AdoptiveParent;
+L338         ref part adoptiveFather : AdoptiveParent;
+L339         ref part socialService : SocialService;
+L340 
+L341         action issueLaw : IssueLaw;
+L342         action signAgreement : SignAgreement;
+L343         action issueCertificate : IssueCertificate;
+L344 
+L345         flow from AdoptionCertificationProcess.caseFile to issueLaw.caseFile;
+L346         flow from issueLaw.law to signAgreement.law;
+L347         flow from signAgreement.agreement to issueCertificate.agreement;
+L348         flow from issueCertificate.certificate to AdoptionCertificationProcess.certificate;
+L349 
+L350         flow from judge.verbal.emitter.wave to adoptiveMother.verbal.receiver.wave;
+L351         flow from judge.verbal.emitter.wave to adoptiveFather.verbal.receiver.wave;
+L352         flow from adoptiveMother.verbal.emitter.wave to socialService.verbal.receiver.wave;
+L353         flow from adoptiveFather.verbal.emitter.wave to socialService.verbal.receiver.wave;
+L354         flow from socialService.verbal.emitter.wave to judge.verbal.receiver.wave;
+L355 
+L356         allocate issueLaw to judge;
+L357         allocate signAgreement to adoptiveMother;
+L358         allocate signAgreement to adoptiveFather;
+L359         allocate issueCertificate to socialService;
+L360 
+L361         first start;
+L362         then issueLaw;
+L363         then signAgreement;
+L364         then issueCertificate;
+L365         then done;
+L366     }
+L367 
+L368     // ============================================================
+L369     // Legal requirements
+L370     // ============================================================
+L371 
+L372     constraint def MinimumAgeConstraint {
+L373         in attribute actualAge : Real;
+L374         in attribute minimumAge : Real;
+L375         actualAge >= minimumAge
+L376     }
+L377 
+L378     requirement def LegalParenthoodRequirement {
+L379         doc /* Both adoptive parents shall be at least 18 years of age to obtain legal parenthood. */
+L380         subject family : AdoptiveFamily;
+L381         attribute minAgeYears : Real = 18.0;
+L382 
+L383         require constraint bothParentsOfAge {
+L384             family.adoptiveMother.age >= minAgeYears and
+L385             family.adoptiveFather.age >= minAgeYears
+L386         }
+L387 
+L388         require constraint bothParentsAdult {
+L389             family.adoptiveMother.isAdult and family.adoptiveFather.isAdult
+L390         }
+L391 
+L392         require constraint youngestParentOfAge {
+L393             NumericalFunctions::min(family.adoptiveMother.age, family.adoptiveFather.age) >= minAgeYears
+L394         }
+L395     }
+L396 
+L397     requirement legalRequirements {
+L398         doc /* Legal requirement group governing the adoption. */
+L399         requirement parenthood : LegalParenthoodRequirement;
+L400     }
+L401 
+L402     // ============================================================
+L403     // Context / instantiation
+L404     // ============================================================
+L405 
+L406     part adoptionContext {
+L407         part judge : Judge {
+L408             attribute :>> name = "Judge Alvarez";
+L409             attribute :>> age = 52.0;
+L410             attribute :>> mass = 78.0 [SI::kg];
+L411             attribute :>> jurisdiction = "Family Court";
+L412         }
+L413 
+L414         part socialService : SocialService {
+L415             attribute :>> agencyName = "Regional Adoption Service";
+L416             part :>> caseworker : Person[1] {
+L417                 attribute :>> name = "Caseworker Rios";
+L418                 attribute :>> age = 41.0;
+L419                 attribute :>> mass = 65.0 [SI::kg];
+L420             }
+L421         }
+L422 
+L423         part family : AdoptiveFamily {
+L424             part :>> child {
+L425                 attribute :>> name = "Mia";
+L426                 attribute :>> age = 6.0;
+L427                 attribute :>> mass = 22.0 [SI::kg];
+L428                 attribute :>> isAdopted = true;
+L429             }
+L430             part :>> adoptiveMother {
+L431                 attribute :>> name = "Elena";
+L432                 attribute :>> age = 36.0;
+L433                 attribute :>> mass = 63.0 [SI::kg];
+L434                 attribute :>> adoptionApproved = true;
+L435             }
+L436             part :>> adoptiveFather {
+L437                 attribute :>> name = "Tomas";
+L438                 attribute :>> age = 39.0;
+L439                 attribute :>> mass = 81.0 [SI::kg];
+L440                 attribute :>> adoptionApproved = true;
+L441             }
+L442         }
+L443 
+L444         item adoptionCaseFile : CaseFile {
+L445             attribute :>> caseNumber = "AD-2024-017";
+L446         }
+L447 
+L448         perform action certification : AdoptionCertificationProcess;
+L449 
+L450         allocate certification.issueLaw to judge;
+L451         allocate certification.signAgreement to family.adoptiveMother;
+L452         allocate certification.signAgreement to family.adoptiveFather;
+L453         allocate certification.issueCertificate to socialService;
+L454 
+L455         interface judgeToMother : VerbalExchangeInterface
+L456             connect judge.verbal.emitter to family.adoptiveMother.verbal.receiver;
+L457         interface motherToJudge : VerbalExchangeInterface
+L458             connect family.adoptiveMother.verbal.emitter to judge.verbal.receiver;
+L459         interface judgeToFather : VerbalExchangeInterface
+L460             connect judge.verbal.emitter to family.adoptiveFather.verbal.receiver;
+L461         interface fatherToJudge : VerbalExchangeInterface
+L462             connect family.adoptiveFather.verbal.emitter to judge.verbal.receiver;
+L463         interface serviceToJudge : VerbalExchangeInterface
+L464             connect socialService.verbal.emitter to judge.verbal.receiver;
+L465         interface judgeToService : VerbalExchangeInterface
+L466             connect judge.verbal.emitter to socialService.verbal.receiver;
+L467 
+L468         requirement legalParenthood : LegalParenthoodRequirement {
+L469             attribute :>> minAgeYears = 18.0;
+L470         }
+L471 
+L472         satisfy legalParenthood by family;
+L473         satisfy legalRequirements.parenthood by family;
+L474     }
+L475 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package FamilyAdoptionModel {
+L002     doc
+L003     /*
+L004      * Comprehensive family and adoption model: people, verbal communication interfaces,
+L005      * lifecycle connections, adoption certification interactions and legal requirements.
+L006      */
+L007 
+L008     private import ScalarValues::*;
+L009     private import ISQ::*;
+L010     private import SI::*;
+L011     private import Time::*;
+L012     private import NumericalFunctions::*;
+L013 
+L014     // ============================================================
+L015     // Items exchanged by speech and by the certification process
+L016     // ============================================================
+L017 
+L018     item def SoundWave {
+L019         attribute utterance : String;
+L020         attribute propagationRange : ISQ::LengthValue = 5.0 [SI::m];
+L021         attribute level : ISQ::PressureValue = 0.02 [SI::Pa];
+L022     }
+L023 
+L024     item def Message {
+L025         attribute content : String;
+L026         attribute timestamp : Time::Iso8601DateTime;
+L027     }
+L028 
+L029     item def Inquiry :> Message {
+L030         attribute question : String;
+L031     }
+L032 
+L033     item def Response :> Message {
+L034         attribute answer : String;
+L035     }
+L036 
+L037     item def ParsedMeaning :> Message {
+L038         attribute tokenCount : Natural = 0;
+L039     }
+L040 
+L041     item def Thought :> Message {
+L042         attribute deliberationTime : ISQ::DurationValue = 1.0 [SI::s];
+L043     }
+L044 
+L045     item def CaseFile :> Message {
+L046         attribute caseNumber : String;
+L047     }
+L048 
+L049     item def LawMessage :> Message {
+L050         attribute statuteReference : String;
+L051         attribute issuingAuthority : String;
+L052     }
+L053 
+L054     item def AgreementMessage :> Message {
+L055         attribute signedByMother : Boolean = false;
+L056         attribute signedByFather : Boolean = false;
+L057     }
+L058 
+L059     item def CertificateMessage :> Message {
+L060         attribute certificateId : String;
+L061         attribute variant : CertificateVariantKind;
+L062     }
+L063 
+L064     // ============================================================
+L065     // Verbal communication ports and interfaces
+L066     // ============================================================
+L067 
+L068     port def EmitterPort {
+L069         out item wave : SoundWave;
+L070         attribute minSoundRange : ISQ::LengthValue = 0.1 [SI::m];
+L071         attribute maxSoundRange : ISQ::LengthValue = 20.0 [SI::m];
+L072         constraint rangeOrdering { minSoundRange <= maxSoundRange }
+L073     }
+L074 
+L075     port def VerbalExchangePort {
+L076         doc /* Bidirectional verbal exchange: an emitter and its mating (conjugated) receiver. */
+L077         port emitter : EmitterPort;
+L078         port receiver : ~EmitterPort;
+L079         attribute minSoundRange : ISQ::LengthValue = emitter.minSoundRange;
+L080         attribute maxSoundRange : ISQ::LengthValue = emitter.maxSoundRange;
+L081         constraint exchangeRangeOrdering { minSoundRange <= maxSoundRange }
+L082     }
+L083 
+L084     interface def VerbalExchangeInterface {
+L085         end speaker : EmitterPort;
+L086         end listener : ~EmitterPort;
+L087         flow from speaker.wave to listener.wave;
+L088     }
+L089 
+L090     // ============================================================
+L091     // Message processing behavior (parse -> think -> serialize)
+L092     // ============================================================
+L093 
+L094     action def ParseAction {
+L095         in item raw : Inquiry;
+L096         out item parsed : ParsedMeaning;
+L097     }
+L098 
+L099     action def ThinkAction {
+L100         in item input : ParsedMeaning;
+L101         out item thought : Thought;
+L102     }
+L103 
+L104     action def SerializeAction {
+L105         in item input : Thought;
+L106         out item result : Response;
+L107     }
+L108 
+L109     action def MessageProcessing {
+L110         doc /* Response to an inquiry: parse, think, serialize, with data flows between steps. */
+L111         in item incoming : Inquiry;
+L112         out item outgoing : Response;
+L113 
+L114         action parse : ParseAction;
+L115         action think : ThinkAction;
+L116         action serialize : SerializeAction;
+L117 
+L118         flow from incoming to parse.raw;
+L119         flow from parse.parsed to think.input;
+L120         flow from think.thought to serialize.input;
+L121         flow from serialize.result to outgoing;
+L122 
+L123         first start;
+L124         then parse;
+L125         then think;
+L126         then serialize;
+L127         then done;
+L128     }
+L129 
+L130     // ============================================================
+L131     // People
+L132     // ============================================================
+L133 
+L134     part def Person {
+L135         attribute name : String;
+L136         attribute age : Real;          // expressed in years
+L137         attribute mass : ISQ::MassValue = 70.0 [SI::kg];
+L138         attribute isAdult : Boolean = age >= 18.0;
+L139 
+L140         port verbal : VerbalExchangePort;
+L141 
+L142         constraint ageNonNegative { age >= 0.0 }
+L143         constraint adulthoodConsistency { isAdult == (age >= 18.0) }
+L144 
+L145         action respondToInquiry : MessageProcessing;
+L146 
+L147         exhibit state personLifecycle {
+L148             entry; then asleep;
+L149 
+L150             state asleep;
+L151 
+L152             state awake {
+L153                 do action processing : MessageProcessing;
+L154             }
+L155 
+L156             transition wakeUp
+L157                 first asleep
+L158                 accept after 8 [SI::h]
+L159                 then awake;
+L160 
+L161             transition fallAsleep
+L162                 first awake
+L163                 accept after 16 [SI::h]
+L164                 then asleep;
+L165 
+L166             transition answerInquiry
+L167                 first awake
+L168                 accept inq : Inquiry
+L169                 if isAdult or age >= 0.0
+L170                 do answer : MessageProcessing
+L171                 then awake;
+L172         }
+L173     }
+L174 
+L175     part def Child :> Person {
+L176         attribute isAdopted : Boolean = false;
+L177         ref part mother : Person[0..1];
+L178         ref part father : Person[0..1];
+L179     }
+L180 
+L181     part def AdoptiveParent :> Person {
+L182         attribute adoptionApproved : Boolean = false;
+L183     }
+L184 
+L185     part def Judge :> Person {
+L186         attribute jurisdiction : String;
+L187     }
+L188 
+L189     part def SocialService {
+L190         attribute agencyName : String;
+L191         part caseworker : Person[1..*];
+L192         port verbal : VerbalExchangePort;
+L193     }
+L194 
+L195     // ============================================================
+L196     // Adoption certificates (three variants)
+L197     // ============================================================
+L198 
+L199     enum def CertificateVariantKind {
+L200         enum original;
+L201         enum certifiedCopy;
+L202         enum digitalRecord;
+L203     }
+L204 
+L205     part def AdoptionCertificate {
+L206         attribute certificateId : String;
+L207         attribute variant : CertificateVariantKind;
+L208         attribute issueDate : Time::Iso8601DateTime;
+L209         attribute isLegallyBinding : Boolean = true;
+L210         ref part certifiedChild : Child;
+L211         ref part certifiedMother : AdoptiveParent;
+L212         ref part certifiedFather : AdoptiveParent;
+L213         ref part issuingJudge : Judge;
+L214     }
+L215 
+L216     // ============================================================
+L217     // Structural lifecycle connections
+L218     // ============================================================
+L219 
+L220     connection def ParentChildLink {
+L221         end parent : Person;
+L222         end child : Child;
+L223     }
+L224 
+L225     connection def FamilyBond {
+L226         end bondedChild : Child;
+L227         end bondedMother : Person;
+L228         end bondedFather : Person;
+L229     }
+L230 
+L231     connection def TimesliceContinuity {
+L232         end earlier : Person;
+L233         end later : Person;
+L234     }
+L235 
+L236     part def FamilyTimeslice {
+L237         attribute sliceStart : Time::Iso8601DateTime;
+L238         attribute sliceEnd : Time::Iso8601DateTime;
+L239         attribute sliceLabel : String;
+L240 
+L241         part child : Child;
+L242         part mother : Person;
+L243         part father : Person;
+L244 
+L245         connection motherChildLink : ParentChildLink connect mother to child;
+L246         connection fatherChildLink : ParentChildLink connect father to child;
+L247         connection bond : FamilyBond connect (child, mother, father);
+L248 
+L249         interface motherToChild : VerbalExchangeInterface
+L250             connect mother.verbal.emitter to child.verbal.receiver;
+L251         interface childToMother : VerbalExchangeInterface
+L252             connect child.verbal.emitter to mother.verbal.receiver;
+L253         interface fatherToChild : VerbalExchangeInterface
+L254             connect father.verbal.emitter to child.verbal.receiver;
+L255         interface childToFather : VerbalExchangeInterface
+L256             connect child.verbal.emitter to father.verbal.receiver;
+L257     }
+L258 
+L259     part def FamilyHistory {
+L260         part preAdoption : FamilyTimeslice {
+L261             attribute :>> sliceLabel = "pre-adoption";
+L262         }
+L263         part adopted : FamilyTimeslice {
+L264             attribute :>> sliceLabel = "adopted";
+L265         }
+L266 
+L267         connection childContinuity : TimesliceContinuity
+L268             connect preAdoption.child to adopted.child;
+L269         connection motherContinuity : TimesliceContinuity
+L270             connect preAdoption.mother to adopted.mother;
+L271         connection fatherContinuity : TimesliceContinuity
+L272             connect preAdoption.father to adopted.father;
+L273 
+L274         part certificates : AdoptionCertificate[3];
+L275         part certificateOriginal :> certificates {
+L276             attribute :>> variant = CertificateVariantKind::original;
+L277         }
+L278         part certificateCertifiedCopy :> certificates {
+L279             attribute :>> variant = CertificateVariantKind::certifiedCopy;
+L280         }
+L281         part certificateDigitalRecord :> certificates {
+L282             attribute :>> variant = CertificateVariantKind::digitalRecord;
+L283         }
+L284     }
+L285 
+L286     part def AdoptiveFamily {
+L287         part child : Child;
+L288         part adoptiveMother : AdoptiveParent;
+L289         part adoptiveFather : AdoptiveParent;
+L290         part history : FamilyHistory;
+L291 
+L292         connection motherChildLink : ParentChildLink connect adoptiveMother to child;
+L293         connection fatherChildLink : ParentChildLink connect adoptiveFather to child;
+L294         connection bond : FamilyBond connect (child, adoptiveMother, adoptiveFather);
+L295 
+L296         interface motherToChild : VerbalExchangeInterface
+L297             connect adoptiveMother.verbal.emitter to child.verbal.receiver;
+L298         interface childToMother : VerbalExchangeInterface
+L299             connect child.verbal.emitter to adoptiveMother.verbal.receiver;
+L300         interface fatherToChild : VerbalExchangeInterface
+L301             connect adoptiveFather.verbal.emitter to child.verbal.receiver;
+L302         interface childToFather : VerbalExchangeInterface
+L303             connect child.verbal.emitter to adoptiveFather.verbal.receiver;
+L304         interface motherToFather : VerbalExchangeInterface
+L305             connect adoptiveMother.verbal.emitter to adoptiveFather.verbal.receiver;
+L306         interface fatherToMother : VerbalExchangeInterface
+L307             connect adoptiveFather.verbal.emitter to adoptiveMother.verbal.receiver;
+L308     }
+L309 
+L310     // ============================================================
+L311     // Adoption certification process
+L312     // ============================================================
+L313 
+L314     action def IssueLaw {
+L315         in item caseFile : CaseFile;
+L316         out item law : LawMessage;
+L317     }
+L318 
+L319     action def SignAgreement {
+L320         in item law : LawMessage;
+L321         out item agreement : AgreementMessage;
+L322     }
+L323 
+L324     action def IssueCertificate {
+L325         in item agreement : AgreementMessage;
+L326         out item certificate : CertificateMessage;
+L327     }
+L328 
+L329     action def AdoptionCertificationProcess {
+L330         doc /* Law, agreement and certificate messages sequenced among judge, two adoptive parents and social service. */
+L331         in item caseFile : CaseFile;
+L332         out item certificate : CertificateMessage;
+L333 
+L334         ref part judge : Judge;
+L335         ref part adoptiveMother : AdoptiveParent;
+L336         ref part adoptiveFather : AdoptiveParent;
+L337         ref part socialService : SocialService;
+L338 
+L339         action issueLaw : IssueLaw;
+L340         action signAgreement : SignAgreement;
+L341         action issueCertificate : IssueCertificate;
+L342 
+L343         flow from caseFile to issueLaw.caseFile;
+L344         flow from issueLaw.law to signAgreement.law;
+L345         flow from signAgreement.agreement to issueCertificate.agreement;
+L346         flow from issueCertificate.certificate to certificate;
+L347 
+L348         flow from judge.verbal.emitter.wave to adoptiveMother.verbal.receiver.wave;
+L349         flow from judge.verbal.emitter.wave to adoptiveFather.verbal.receiver.wave;
+L350         flow from adoptiveMother.verbal.emitter.wave to socialService.verbal.receiver.wave;
+L351         flow from adoptiveFather.verbal.emitter.wave to socialService.verbal.receiver.wave;
+L352         flow from socialService.verbal.emitter.wave to judge.verbal.receiver.wave;
+L353 
+L354         allocate issueLaw to judge;
+L355         allocate signAgreement to adoptiveMother;
+L356         allocate signAgreement to adoptiveFather;
+L357         allocate issueCertificate to socialService;
+L358 
+L359         first start;
+L360         then issueLaw;
+L361         then signAgreement;
+L362         then issueCertificate;
+L363         then done;
+L364     }
+L365 
+L366     // ============================================================
+L367     // Legal requirements
+L368     // ============================================================
+L369 
+L370     constraint def MinimumAgeConstraint {
+L371         in attribute actualAge : Real;
+L372         in attribute minimumAge : Real;
+L373         actualAge >= minimumAge
+L374     }
+L375 
+L376     requirement def LegalParenthoodRequirement {
+L377         doc /* Both adoptive parents shall be at least 18 years of age to obtain legal parenthood. */
+L378         subject family : AdoptiveFamily;
+L379         attribute minAgeYears : Real = 18.0;
+L380 
+L381         require constraint bothParentsOfAge {
+L382             family.adoptiveMother.age >= minAgeYears and
+L383             family.adoptiveFather.age >= minAgeYears
+L384         }
+L385 
+L386         require constraint bothParentsAdult {
+L387             family.adoptiveMother.isAdult and family.adoptiveFather.isAdult
+L388         }
+L389 
+L390         require constraint youngestParentOfAge {
+L391             NumericalFunctions::min(family.adoptiveMother.age, family.adoptiveFather.age) >= minAgeYears
+L392         }
+L393     }
+L394 
+L395     requirement legalRequirements {
+L396         doc /* Legal requirement group governing the adoption. */
+L397         requirement parenthood : LegalParenthoodRequirement;
+L398     }
+L399 
+L400     // ============================================================
+L401     // Context / instantiation
+L402     // ============================================================
+L403 
+L404     part adoptionContext {
+L405         part judge : Judge {
+L406             attribute :>> name = "Judge Alvarez";
+L407             attribute :>> age = 52.0;
+L408             attribute :>> mass = 78.0 [SI::kg];
+L409             attribute :>> jurisdiction = "Family Court";
+L410         }
+L411 
+L412         part socialService : SocialService {
+L413             attribute :>> agencyName = "Regional Adoption Service";
+L414             part :>> caseworker : Person[1] {
+L415                 attribute :>> name = "Caseworker Rios";
+L416                 attribute :>> age = 41.0;
+L417                 attribute :>> mass = 65.0 [SI::kg];
+L418             }
+L419         }
+L420 
+L421         part family : AdoptiveFamily {
+L422             part :>> child {
+L423                 attribute :>> name = "Mia";
+L424                 attribute :>> age = 6.0;
+L425                 attribute :>> mass = 22.0 [SI::kg];
+L426                 attribute :>> isAdopted = true;
+L427             }
+L428             part :>> adoptiveMother {
+L429                 attribute :>> name = "Elena";
+L430                 attribute :>> age = 36.0;
+L431                 attribute :>> mass = 63.0 [SI::kg];
+L432                 attribute :>> adoptionApproved = true;
+L433             }
+L434             part :>> adoptiveFather {
+L435                 attribute :>> name = "Tomas";
+L436                 attribute :>> age = 39.0;
+L437                 attribute :>> mass = 81.0 [SI::kg];
+L438                 attribute :>> adoptionApproved = true;
+L439             }
+L440         }
+L441 
+L442         item adoptionCaseFile : CaseFile {
+L443             attribute :>> caseNumber = "AD-2024-017";
+L444         }
+L445 
+L446         perform action certification : AdoptionCertificationProcess;
+L447 
+L448         allocate certification.issueLaw to judge;
+L449         allocate certification.signAgreement to family.adoptiveMother;
+L450         allocate certification.signAgreement to family.adoptiveFather;
+L451         allocate certification.issueCertificate to socialService;
+L452 
+L453         interface judgeToMother : VerbalExchangeInterface
+L454             connect judge.verbal.emitter to family.adoptiveMother.verbal.receiver;
+L455         interface motherToJudge : VerbalExchangeInterface
+L456             connect family.adoptiveMother.verbal.emitter to judge.verbal.receiver;
+L457         interface judgeToFather : VerbalExchangeInterface
+L458             connect judge.verbal.emitter to family.adoptiveFather.verbal.receiver;
+L459         interface fatherToJudge : VerbalExchangeInterface
+L460             connect family.adoptiveFather.verbal.emitter to judge.verbal.receiver;
+L461         interface serviceToJudge : VerbalExchangeInterface
+L462             connect socialService.verbal.emitter to judge.verbal.receiver;
+L463         interface judgeToService : VerbalExchangeInterface
+L464             connect judge.verbal.emitter to socialService.verbal.receiver;
+L465 
+L466         requirement legalParenthood : LegalParenthoodRequirement {
+L467             attribute :>> minAgeYears = 18.0;
+L468         }
+L469 
+L470         satisfy legalParenthood by family;
+L471         satisfy legalRequirements.parenthood by family;
+L472     }
+L473 }
+~~~

@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_035",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_035.txt",
+  "prompt_sha256": "fb9b5efa2ca481abbdc78608e27fc0ec233bb2a11eb832a684d231be557e337e",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L016     private import ScalarValues::*;"
+  },
+  "elements": "equal",
+  "relations": "equal",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "Package MassConstraintExample with standard ISQ mass quantities and SI kg units | A L001, L017-L018, MassValue, [kg] present | B L001, L017-L018, MassValue, [kg] present | equivalent; Component types Engine and Transmission each with mass attribute m | A L025-L028, L030-L033 present | B L025-L028, L030-L033 present | equivalent; Five vehicle architectures Vehicle1..Vehicle5 each aggregating eng and trans with total mass m | A L064-L068, L074-L081, L087-L095, L101-L115, L121-L131 present | B L064-L068, L074-L081, L087-L095, L101-L115, L121-L131 present | equivalent; Vehicle1 direct derivation m = eng.m + trans.m | A L067 present | B L067 present | equivalent; Vehicle2 inline asserted equality constraint m == eng.m + trans.m | A L078-L080 present | B L078-L080 present | equivalent; Vehicle3 asserted MassConstraint3 enforcing totalMass == sum(partMasses) for eng.m and trans.m | A L039-L044, L091-L094 present | B L039-L044, L091-L094 present | equivalent; Vehicle4 reusable constraint instance mc of MassConstraint4 bound to same summation equation (and asserted via mcAssertion) | A L046-L051, L106-L114 present | B L046-L051, L106-L114 present | equivalent; Vehicle5 component sum m and asserted MassLimit enforcing 2500 kg max threshold | A L053-L058 (parameterized in massLimit : MassValue; totalMass <= massLimit), L124 (m = eng.m + trans.m), L125 (maxMass = 2500 [kg]), L127-L130 (assert massLimitCheck : MassLimit binding totalMass = m, massLimit = maxMass) present | B L053-L058 (in massLimit : MassValue = 2500 [kg] non-default binding; totalMass <= massLimit), L124, L125, L127-L130 (rebinds massLimit = maxMass) present; B L180 also adds redundant redefinition attribute :>> maxMass = 2500 [kg] in illustrative instance vehicle5 | equivalent (both formally enforce m <= 2500 [kg] in Vehicle5 via MassLimit; A's parameterization of MassLimit::massLimit at L056 and omission of redundant L180 is a legal refactoring that avoids overriding non-default feature values without losing any requirement obligation); Dynamic behavior | A none | B none | NA (no behavioral requirements in prompt)",
+  "uncertainty": ""
+}

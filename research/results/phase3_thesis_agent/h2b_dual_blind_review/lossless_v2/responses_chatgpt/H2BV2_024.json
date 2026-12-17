@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_024",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H2BV2_024.txt",
+  "prompt_sha256": "61701852939bd274ed02279cc76507ee03a24519383ef5696b95f86a748f947d",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "B",
+  "constraints": "B",
+  "behavior": "NA",
+  "evidence": "Core domain definitions and general/named connection definitions: A L008-L030 equivalent to B L008-L030; both satisfy the requirements. Customer selection-information ownership: A L049-L052 correctly declares attribute selectionInfo : SelectionInformation[1]; B L047-L050 incorrectly declares it as an item usage despite SelectionInformation being an attribute definition. A is better. Specialized single-product relationships: A L036-L043 redeclares both ends, including a named cart end for the unnamed-end base relationship; B L036-L041 more directly restricts the Product/selectedProduct end to [0..1] while retaining the inherited cart multiplicity. B is better. Customer cart and product ownership: A L049-L052 and B L048-L050 otherwise provide the required cart[1] and products[0..*]. Uncounted connection: A L055-L056 equivalent to B L053-L054; both connect cart to products. One-to-one connection: A L059-L062 declares typed ends with [1] multiplicities but does not explicitly associate them with the customer's cart and products. B L057-L060 explicitly redefines the ends to cart[1] and products[1], satisfying the endpoint association and multiplicity requirements. B is better. Selection-information bindings: A L065-L066 and B L063-L064 both declare the two required bindings. No behavioral declarations or behavioral obligations are specified.",
+  "uncertainty": ""
+}

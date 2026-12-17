@@ -1,0 +1,302 @@
+BLIND CLOSED-BOOK SYSML V2 FIDELITY REVIEW (LOSSLESS TXT V2) — H2b / H2BV2_029 (gemini)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Read characters verbatim.
+2. Verify that `*` characters (`::*`, `/* ... */`, `[0..*]`, `[1..*]`) appear intact inside the fenced code blocks,
+   and quote one verbatim `L###` line containing `*` (or `NONE` if neither candidate has `*`) in `canary_readback`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools.
+- A/B order is freshly and independently randomized for this rater. Do NOT guess before/after or judge by length.
+- Decompose every explicit obligation in the Written Requirement, check A and B citing exact `L###` lines.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or behavior.
+- Legal refactoring / semantically equivalent SysML v2 encodings ARE allowed. Never cancel a loss against a gain.
+
+DIMENSIONS & ALLOWED LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements | relations | constraints | behavior
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "H2BV2_029",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "obligation_1 | A L### status | B L### status | equivalent/missing/added; ...",
+  "uncertainty": "non-empty explanation if any dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (H2BV2_029):
+----------------------------------------------------------------------------------------
+The ActionTest model specifies an event-driven behavioral workflow composed of sequential operations, signal exchanges, and state-like waiting transitions. A base operation A accepts input x, which instance a binds directly to parameter y of its nested sub-action b. Signal type S supports timed and conditional messaging across the sequence. Action a1 begins at a merge point, accepts an S event, triggers a delayed signal transition after 10 seconds, and waits for an absolute UTC timestamp of 2022-01-30T01:00:00Z before dispatching a new S signal to target b, awaiting boolean flag b.f, and deciding whether to loop back or complete.
+
+Action a2 accepts input s of type S, produces an output target component via sub-action aa, and establishes a flow to receiver snd alongside a self-routed transmission snd2 whose payload binds to s. Finally, b references A, while c terminates nested step c1 and itself.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ActionTest {
+L002     private import ScalarValues::*;
+L003     private import SI::*;
+L004     private import Time::*;
+L005 
+L006     /* The ActionTest model specifies an event-driven behavioral workflow
+L007        composed of sequential operations, signal exchanges, and
+L008        state-like waiting transitions. */
+L009 
+L010     /* Signal type S supports timed and conditional messaging across the sequence. */
+L011     attribute def S;
+L012 
+L013     /* Base operation A accepts input x. */
+L014     action def A {
+L015         in attribute x : Real;
+L016     }
+L017 
+L018     /* Supporting definition of nested sub-action b with parameter y. */
+L019     action def B {
+L020         in attribute y : Real;
+L021     }
+L022 
+L023     /* Target component produced as output. */
+L024     item def Target;
+L025 
+L026     /* Dispatch of a new S signal. */
+L027     action def SendS {
+L028         out attribute signal : S;
+L029     }
+L030 
+L031     /* Produces an output target component. */
+L032     action def MakeTarget {
+L033         out item produced : Target;
+L034     }
+L035 
+L036     /* Receiver of S signals. */
+L037     action def ReceiveS {
+L038         in attribute received : S;
+L039     }
+L040 
+L041     /* Transmission of S signals. */
+L042     action def TransmitS {
+L043         in attribute payload : S;
+L044         out attribute transmitted : S;
+L045     }
+L046 
+L047     /* Nested step performed by c. */
+L048     action def C1;
+L049 
+L050     /* Instance a binds input x directly to parameter y of its nested sub-action b. */
+L051     action a : A {
+L052         action b : B;
+L053         flow from x to b.y;                          // direct binding of x to b.y
+L054     }
+L055 
+L056     /* b references A and carries the boolean flag b.f awaited by a1. */
+L057     action b : A {
+L058         attribute f : Boolean;                       // boolean flag b.f
+L059         in attribute received : S;                   // target for dispatched S signals
+L060     }
+L061 
+L062     /* Action a1: merge point, event accepts, timed waits, dispatch, and decision. */
+L063     action a1 {
+L064         exhibit state a1Flow {
+L065             entry; then mergePoint;
+L066             state mergePoint;                        // merge point (initial entry and loop-back)
+L067             transition tAcceptS
+L068                 first mergePoint
+L069                 accept sig : S                       // accepts an S event
+L070                 then waitDelay;
+L071             state waitDelay;
+L072             transition tDelayedSignal
+L073                 first waitDelay
+L074                 accept after 10 [SI::s]              // delayed signal transition after 10 seconds
+L075                 then waitAbsolute;
+L076             state waitAbsolute;
+L077             transition tAtTimestamp
+L078                 first waitAbsolute
+L079                 accept at "2022-01-30T01:00:00Z"     // absolute UTC timestamp
+L080                 then dispatching;
+L081             state dispatching {
+L082                 do action send : SendS;              // dispatch a new S signal to target b
+L083             }
+L084             transition tDispatched
+L085                 first dispatching
+L086                 then awaitFlag;
+L087             state awaitFlag;                         // awaiting boolean flag b.f
+L088             transition tLoopBack
+L089                 first awaitFlag
+L090                 if b.f                               // decision: flag set, loop back
+L091                 then mergePoint;
+L092             transition tComplete
+L093                 first awaitFlag
+L094                 if not b.f                           // decision: flag clear, complete
+L095                 then done;
+L096         }
+L097         flow from a1Flow.dispatching.send.signal to b.received;    // new S signal routed to target b
+L098     }
+L099 
+L100     /* Action a2: signal input, target production, and routed transmissions. */
+L101     action a2 {
+L102         in attribute s : S;                          // accepts input s of type S
+L103         out item target : Target;                    // output target component
+L104 
+L105         action aa : MakeTarget;                      // sub-action aa
+L106         action snd : ReceiveS;                       // receiver snd
+L107         action snd2 : TransmitS;                     // self-routed transmission snd2
+L108 
+L109         flow from aa.produced to target;             // output target component produced via aa
+L110         flow from s to snd.received;                 // flow to receiver snd
+L111         flow from s to snd2.payload;                 // snd2 payload binds to s (self-routed)
+L112     }
+L113 
+L114     /* Action c terminates nested step c1 and itself. */
+L115     action c {
+L116         exhibit state cLifecycle {
+L117             entry; then executing;
+L118             state executing {
+L119                 do action c1 : C1;                   // nested step c1
+L120             }
+L121             transition tTerminate
+L122                 first executing
+L123                 then done;                           // terminates c1 and c itself
+L124         }
+L125     }
+L126 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package ActionTest {
+L002     private import ScalarValues::*;
+L003     private import SI::*;
+L004     private import Time::*;
+L005 
+L006     /* The ActionTest model specifies an event-driven behavioral workflow
+L007        composed of sequential operations, signal exchanges, and
+L008        state-like waiting transitions. */
+L009 
+L010     /* Signal type S supports timed and conditional messaging across the sequence. */
+L011     attribute def S;
+L012 
+L013     /* Base operation A accepts input x. */
+L014     action def A {
+L015         in attribute x : Real;
+L016     }
+L017 
+L018     /* Supporting definition of nested sub-action b with parameter y. */
+L019     action def B {
+L020         in attribute y : Real;
+L021     }
+L022 
+L023     /* Target component produced as output. */
+L024     item def Target;
+L025 
+L026     /* Dispatch of a new S signal. */
+L027     action def SendS {
+L028         out attribute signal : S;
+L029     }
+L030 
+L031     /* Produces an output target component. */
+L032     action def MakeTarget {
+L033         out item produced : Target;
+L034     }
+L035 
+L036     /* Receiver of S signals. */
+L037     action def ReceiveS {
+L038         in attribute received : S;
+L039     }
+L040 
+L041     /* Transmission of S signals. */
+L042     action def TransmitS {
+L043         in attribute payload : S;
+L044         out attribute transmitted : S;
+L045     }
+L046 
+L047     /* Nested step performed by c. */
+L048     action def C1;
+L049 
+L050     /* Instance a binds input x directly to parameter y of its nested sub-action b. */
+L051     action a : A {
+L052         action b : B;
+L053         flow from x to b.y;                          // direct binding of x to b.y
+L054     }
+L055 
+L056     /* b references A and carries the boolean flag b.f awaited by a1. */
+L057     action b : A {
+L058         attribute f : Boolean;                       // boolean flag b.f
+L059         in attribute received : S;                   // target for dispatched S signals
+L060     }
+L061 
+L062     /* State flow for a1: merge point, event accepts, timed waits, dispatch, and decision. */
+L063     state def a1Flow {
+L064         entry; then mergePoint;
+L065         state mergePoint;                            // merge point (initial entry and loop-back)
+L066         transition tAcceptS
+L067             first mergePoint
+L068             accept sig : S                           // accepts an S event
+L069             then waitDelay;
+L070         state waitDelay;
+L071         transition tDelayedSignal
+L072             first waitDelay
+L073             accept after 10 [SI::s]                  // delayed signal transition after 10 seconds
+L074             then waitAbsolute;
+L075         state waitAbsolute;
+L076         transition tAtTimestamp
+L077             first waitAbsolute
+L078             accept at "2022-01-30T01:00:00Z"         // absolute UTC timestamp
+L079             then dispatching;
+L080         state dispatching {
+L081             do action send : SendS;                  // dispatch a new S signal to target b
+L082         }
+L083         transition tDispatched
+L084             first dispatching
+L085             then awaitFlag;
+L086         state awaitFlag;                             // awaiting boolean flag b.f
+L087         transition tLoopBack
+L088             first awaitFlag
+L089             if b.f                                   // decision: flag set, loop back
+L090             then mergePoint;
+L091         transition tComplete
+L092             first awaitFlag
+L093             if not b.f                               // decision: flag clear, complete
+L094             then done;
+L095     }
+L096 
+L097     /* Action a1: begins at a merge point and routes dispatched S signals to target b. */
+L098     action a1 {
+L099         flow from a1Flow.dispatching.send.signal to b.received;    // new S signal routed to target b
+L100     }
+L101 
+L102     /* Action a2: signal input, target production, and routed transmissions. */
+L103     action a2 {
+L104         in attribute s : S;                          // accepts input s of type S
+L105         out item target : Target;                    // output target component
+L106 
+L107         action aa : MakeTarget;                      // sub-action aa
+L108         action snd : ReceiveS;                       // receiver snd
+L109         action snd2 : TransmitS;                     // self-routed transmission snd2
+L110 
+L111         flow from aa.produced to target;             // output target component produced via aa
+L112         flow from s to snd.received;                 // flow to receiver snd
+L113         flow from s to snd2.payload;                 // snd2 payload binds to s (self-routed)
+L114     }
+L115 
+L116     /* Action c terminates nested step c1 and itself. */
+L117     action c {
+L118         exhibit state cLifecycle {
+L119             entry; then executing;
+L120             state executing {
+L121                 do action c1 : C1;                   // nested step c1
+L122             }
+L123             transition tTerminate
+L124                 first executing
+L125                 then done;                           // terminates c1 and c itself
+L126         }
+L127     }
+L128 }
+~~~

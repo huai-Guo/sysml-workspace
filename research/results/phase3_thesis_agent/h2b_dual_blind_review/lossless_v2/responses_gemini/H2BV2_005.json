@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_005",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_005.txt",
+  "prompt_sha256": "8fce0ec0345e057460eb74cd640b32c2623b410d637985851c9995499662935a",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "mixed",
+  "constraints": "B",
+  "behavior": "mixed",
+  "evidence": "item S & parts A, B & private port def C | A L006,L009,L012,L054 present | B L006,L009,L012,L051 present | equivalent; public part f : A with b:B, protected port c:C, constant x[0..2], integer z | A L080,L082,L086,L088,L092 present | B L077,L079,L083,L085,L089 present | equivalent; B id xx and f.b id 1 value bindings | A L014,L083 uses initial-value operator := on non-var attributes (invalid in SysML v2 without var) | B L014,L080 uses standard value binding = | B better on constraints; derived constant y extending x in f | A L090 uses subsetting :> x (valid for sibling feature and matches extending) | B L087 uses redefinition :>> x (illegal sibling redefinition in same owner and wrong semantics) | A better on relations; B public abstract a:A[1..2], subcollections b/c :> a[0..1], timeslice B1, sub-domain P | A L017,L020-L021,L030,L033 present | B L017,L020-L021,L030,L033 present | equivalent; B mating port x : ~C with port p, ref port q, timeslice x1 | A L024-L028 uses ref timeslice x1 (compliant with port non-composite rule) | B L024-L028 uses composite timeslice x1 inside port | A better on elements; B sequential flow x.p to a1.aa.receiver | A L036 resolves via L042-L043 action aa { in item receiver : S; } | B L036 broken because L041 accept aa : S; creates unnamed accept action with payload aa so a1.aa.receiver does not exist | A better on relations and flow behavior; B action a1 accepting S via x, action a2, states s1/s2 | A L039-L040,L046,L049-L050 present | B L039-L040,L043,L046-L047 present | equivalent; nested action aa accepting S | A L042-L044 declares named action aa with in item receiver : S but drops formal accept (AcceptActionUsage) semantics (L041 comment does not substitute) | B L041 retains formal accept (AcceptActionUsage) accepting S but fails to declare nested action named aa (aa is payload name) | A better on elements, mixed on behavior; C in ref y : A, B overriding B_b, B_c, B_x | A L057 uses invalid feature chains redefines B.b, B.c, B.x on part def B | B L054 uses valid qualified names redefines B::b, B::c, B::x | B better on relations; C aliases z1/z2 for y, ports c1/c2, p1..p4 | A L060-L061,L064-L065,L068-L071 present | B L057-L058,L061-L062,L065-L068 present | equivalent; C cyclic p1-p2-p3-p4-p1 connections | A L073-L076 uses ref connect (compliant with port def non-composite rule) | B L070-L073 uses composite connect inside port def | A better on relations",
+  "uncertainty": ""
+}

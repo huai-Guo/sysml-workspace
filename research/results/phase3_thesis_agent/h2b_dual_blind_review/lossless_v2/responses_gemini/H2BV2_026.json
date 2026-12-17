@@ -1,0 +1,17 @@
+{
+  "id": "H2BV2_026",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_026.txt",
+  "prompt_sha256": "2607bf7d9d24da4bb81cb10964914235bb72a05b63899540a1f3b1eaac857c17",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L002     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "NA",
+  "behavior": "equal",
+  "evidence": "model_package_RationaleMetadataExample | A L001 present | B L001 present | equivalent; baseline_Engine_and_variants_engine4cyl_engine6cyl_extending_Engine | A L005,L007-L008,L025,L032 present | B L005,L007-L008,L025,L032 present | equivalent; trade_study_analysis_engineTradeOffAnalysis_with_two_Engine_subject_alternatives_and_return_selectedEngine | A L003,L010-L013,L034-L037 present (Engine[2] multiplicity at L011) | B L003,L010-L013,L034-L037 present (Engine[2] multiplicity at L011) | equivalent; Rationale_metadata_annotation_engineSelectionRationale_attached_to_engine4cyl_with_text | A L015-L016,L020-L021,L025-L027 present | B L015-L016,L020-L021,L025-L027 present | equivalent; Rationale_explanation_field_and_traceable_binding_to_engineTradeOffAnalysis | A L017 declares ref explanation : EngineTradeOffAnalysis with bindings at L022,L028 (valid SysML v2 ReferenceUsage linking to an AnalysisDefinition) | B L017 declares attribute explanation : EngineTradeOffAnalysis with bindings at L022,L028 (invalid in SysML v2 because AttributeUsage must be typed by DataType/attribute def, not an analysis def, failing to properly type the element and model the referential provenance link) | A superior on elements and relations; formal_constraints | no formal constraint/assert/require obligations in Written Requirement (multiplicity Engine[2] at L011 is identical in both) | NA",
+  "uncertainty": ""
+}

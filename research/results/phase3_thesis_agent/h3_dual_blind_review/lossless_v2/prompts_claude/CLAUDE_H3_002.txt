@@ -1,0 +1,228 @@
+BLIND CLOSED-BOOK SYSML V2 ATOMIC-OBLIGATION & FIDELITY REVIEW — H3 (21 REAL CANDIDATES) / CLAUDE_H3_002 (claude)
+========================================================================================
+
+IMPORTANT DELIVERY-CHAIN CHECK (DO THIS FIRST):
+1. This file is plain text (.txt) with fenced SysML v2 code blocks. Do NOT alter characters when reading.
+2. Count the exact number of literal `*` (asterisk) characters appearing inside Candidate A + Candidate B code blocks
+   (e.g., `::*`, `/* ... */`, `[0..*]`, `[1..*]`, multiplication `*`), and check whether `::*` appears intact.
+   Report this in `canary_readback` in your JSON output. If any `*` looks stripped/italicized, STOP and warn in `uncertainty`.
+
+STRICT BLINDING & CLOSED-BOOK RULES:
+- Closed-book only: NO web search, NO external browsing, NO external tools. Judge strictly by OMG SysML v2.0 semantics,
+  the Written Requirement, and Candidates A and B below.
+- A/B order is independently randomized for this rater. Do NOT guess before/after or judge by length/verbosity.
+- Comments / `doc` strings NEVER substitute for formal SysML v2 declarations, relations, constraints, or executable behavior.
+- Legal refactoring, renaming, or semantically equivalent SysML v2 encodings ARE allowed.
+- Never cancel a loss against a gain: rate a dimension `mixed` if A wins one obligation and B wins another.
+
+FIXED ATOMIC OBLIGATION CHECKLIST (PRIMARY ENDPOINT — RATE EVERY ID BELOW):
+For EACH fixed obligation_id below, independently rate Candidate A (`a_status`) and Candidate B (`b_status`) as:
+  - "covered": formal SysML v2 witness exists at cited `L###` lines satisfying the obligation.
+  - "missing": obligation is absent, commented-only, or formally violated/ill-typed in SysML v2.
+  - "unknown": insufficient evidence or genuinely ambiguous SysML v2 semantics (explain in `note` and `uncertainty`).
+  - OB_01: Specify a Hybrid SUV requirements hierarchy named HSUVRequirements grounded in standard requirement check types.
+  - OB_02: Define functional requirement UR1.1 Load containing three composite sub-requirements: Passengers, FuelCapacity, and Cargo.
+  - OB_03: Define performance requirement UR1.2 EcoFriendliness containing sub-requirement URI1.2.1 Emissions, specifying that the car shall meet 2010 Kyoto Accord emissions standards as a regulatory limit.
+  - OB_04: Define performance requirement UR1.3 Performance decomposing into Acceleration, Braking, Range, Power, and sub-requirement UR1.3.1 FuelEconomy, which stipulates that the user shall obtain fuel economy exceeding the threshold provided by 95% of cars built in 2004.
+  - OB_05: Also define requirement UR1.4 Ergonomics.
+  - OB_06: Finally, establish a top-level requirement group named HybridSUVSpec that mandates Load, EcoFriendliness, Performance, and Ergonomics by reference so all four top-level stakeholder requirements must be satisfied.
+
+SECONDARY 4-DIMENSION PREFERENCE LABELS (`A` | `B` | `equal` | `mixed` | `unknown` | `NA`):
+- elements: types, instances, roles, multiplicities, ownership/scope.
+- relations: endpoints, direction/conjugation, connection/interface/flow kinds, bindings, references.
+- constraints: formal `assert`/`require`, units, values, guards, metadata attachments.
+- behavior: execution order/successions, branching/loops, events/triggers, state transitions, termination.
+
+REQUIRED OUTPUT FORMAT — RETURN ONLY ONE SINGLE VALID JSON OBJECT:
+{
+  "id": "CLAUDE_H3_002",
+  "canary_readback": {"saw_wildcard_import_intact": true, "sample_asterisk_line": "quote one exact L### line with * or NONE"},
+  "obligations": [{"obligation_id": "OB_01", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, {"obligation_id": "OB_02", "a_status": "covered|missing|unknown", "b_status": "covered|missing|unknown", "a_lines": "L###-L### or none", "b_lines": "L###-L### or none", "note": "concise evidence"}, ... all 6 IDs in exact order],
+  "elements": "A|B|equal|mixed|unknown|NA",
+  "relations": "A|B|equal|mixed|unknown|NA",
+  "constraints": "A|B|equal|mixed|unknown|NA",
+  "behavior": "A|B|equal|mixed|unknown|NA",
+  "evidence": "concise summary of key A vs B differences citing L### lines",
+  "uncertainty": "non-empty explanation if any status/dimension is unknown, else empty string"
+}
+
+----------------------------------------------------------------------------------------
+WRITTEN REQUIREMENT (CLAUDE_H3_002):
+----------------------------------------------------------------------------------------
+Specify a Hybrid SUV requirements hierarchy named HSUVRequirements grounded in standard requirement check types. Define functional requirement UR1.1 Load containing three composite sub-requirements: Passengers, FuelCapacity, and Cargo. Define performance requirement UR1.2 EcoFriendliness containing sub-requirement URI1.2.1 Emissions, specifying that the car shall meet 2010 Kyoto Accord emissions standards as a regulatory limit. Define performance requirement UR1.3 Performance decomposing into Acceleration, Braking, Range, Power, and sub-requirement UR1.3.1 FuelEconomy, which stipulates that the user shall obtain fuel economy exceeding the threshold provided by 95% of cars built in 2004. Also define requirement UR1.4 Ergonomics. Finally, establish a top-level requirement group named HybridSUVSpec that mandates Load, EcoFriendliness, Performance, and Ergonomics by reference so all four top-level stakeholder requirements must be satisfied.
+
+----------------------------------------------------------------------------------------
+CANDIDATE A (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package HSUVRequirements {
+L002     abstract requirement def FunctionalRequirement :> Requirements::RequirementCheck;
+L003     abstract requirement def PerformanceRequirement :> Requirements::RequirementCheck;
+L004     abstract requirement def RegulatoryRequirement :> Requirements::RequirementCheck;
+L005 
+L006     requirement def Passengers :> FunctionalRequirement {
+L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. */
+L008     }
+L009 
+L010     requirement def FuelCapacity :> FunctionalRequirement {
+L011         doc /* Composite sub-requirement FuelCapacity of UR1.1 Load. */
+L012     }
+L013 
+L014     requirement def Cargo :> FunctionalRequirement {
+L015         doc /* Composite sub-requirement Cargo of UR1.1 Load. */
+L016     }
+L017 
+L018     requirement def 'UR1.1 Load' :> FunctionalRequirement {
+L019         doc /* Functional requirement UR1.1 Load. */
+L020         requirement passengers : Passengers;
+L021         requirement fuelCapacity : FuelCapacity;
+L022         requirement cargo : Cargo;
+L023     }
+L024 
+L025     requirement def 'URI1.2.1 Emissions' :> PerformanceRequirement, RegulatoryRequirement {
+L026         doc /* URI1.2.1 Emissions: The car shall meet 2010 Kyoto Accord emissions standards as a regulatory limit. */
+L027         attribute meets2010KyotoAccordEmissionsStandards : ScalarValues::Boolean;
+L028         attribute isRegulatoryLimit : ScalarValues::Boolean = true;
+L029         require constraint { meets2010KyotoAccordEmissionsStandards and isRegulatoryLimit }
+L030     }
+L031 
+L032     requirement def 'UR1.2 EcoFriendliness' :> PerformanceRequirement {
+L033         doc /* Performance requirement UR1.2 EcoFriendliness. */
+L034         requirement emissions : 'URI1.2.1 Emissions';
+L035     }
+L036 
+L037     requirement def Acceleration :> PerformanceRequirement {
+L038         doc /* Sub-requirement Acceleration of UR1.3 Performance. */
+L039     }
+L040 
+L041     requirement def Braking :> PerformanceRequirement {
+L042         doc /* Sub-requirement Braking of UR1.3 Performance. */
+L043     }
+L044 
+L045     requirement def Range :> PerformanceRequirement {
+L046         doc /* Sub-requirement Range of UR1.3 Performance. */
+L047     }
+L048 
+L049     requirement def Power :> PerformanceRequirement {
+L050         doc /* Sub-requirement Power of UR1.3 Performance. */
+L051     }
+L052 
+L053     requirement def 'UR1.3.1 FuelEconomy' :> PerformanceRequirement {
+L054         doc /* UR1.3.1 FuelEconomy: The user shall obtain fuel economy exceeding the threshold provided by 95% of cars built in 2004. */
+L055         attribute userFuelEconomy : ScalarValues::Real;
+L056         attribute thresholdFuelEconomy95Percent2004 : ScalarValues::Real;
+L057         require constraint { userFuelEconomy > thresholdFuelEconomy95Percent2004 }
+L058     }
+L059 
+L060     requirement def 'UR1.3 Performance' :> PerformanceRequirement {
+L061         doc /* Performance requirement UR1.3 Performance. */
+L062         requirement acceleration : Acceleration;
+L063         requirement braking : Braking;
+L064         requirement range : Range;
+L065         requirement power : Power;
+L066         requirement fuelEconomy : 'UR1.3.1 FuelEconomy';
+L067     }
+L068 
+L069     requirement def 'UR1.4 Ergonomics' :> Requirements::RequirementCheck {
+L070         doc /* Requirement UR1.4 Ergonomics. */
+L071     }
+L072 
+L073     requirement def HybridSUVSpec :> Requirements::RequirementCheck {
+L074         doc /* Top-level requirement group mandating Load, EcoFriendliness, Performance, and Ergonomics by reference. */
+L075         ref requirement load : 'UR1.1 Load';
+L076         require load;
+L077         ref requirement ecoFriendliness : 'UR1.2 EcoFriendliness';
+L078         require ecoFriendliness;
+L079         ref requirement performance : 'UR1.3 Performance';
+L080         require performance;
+L081         ref requirement ergonomics : 'UR1.4 Ergonomics';
+L082         require ergonomics;
+L083     }
+L084 }
+~~~
+
+----------------------------------------------------------------------------------------
+CANDIDATE B (VERBATIM SYSML V2 — LINE NUMBERED):
+----------------------------------------------------------------------------------------
+~~~sysml
+L001 package HSUVRequirements {
+L002     abstract requirement def FunctionalRequirement :> Requirements::RequirementCheck;
+L003     abstract requirement def PerformanceRequirement :> Requirements::RequirementCheck;
+L004     abstract requirement def RegulatoryRequirement :> Requirements::RequirementCheck;
+L005 
+L006     requirement def Passengers :> FunctionalRequirement {
+L007         doc /* Composite sub-requirement Passengers of UR1.1 Load. */
+L008     }
+L009 
+L010     requirement def FuelCapacity :> FunctionalRequirement {
+L011         doc /* Composite sub-requirement FuelCapacity of UR1.1 Load. */
+L012     }
+L013 
+L014     requirement def Cargo :> FunctionalRequirement {
+L015         doc /* Composite sub-requirement Cargo of UR1.1 Load. */
+L016     }
+L017 
+L018     requirement def 'UR1.1 Load' :> FunctionalRequirement {
+L019         doc /* Functional requirement UR1.1 Load. */
+L020         requirement passengers : Passengers;
+L021         requirement fuelCapacity : FuelCapacity;
+L022         requirement cargo : Cargo;
+L023     }
+L024 
+L025     requirement def 'URI1.2.1 Emissions' :> PerformanceRequirement, RegulatoryRequirement {
+L026         doc /* URI1.2.1 Emissions: The car shall meet 2010 Kyoto Accord emissions standards as a regulatory limit. */
+L027         attribute meets2010KyotoAccordEmissionsStandards : ScalarValues::Boolean;
+L028         attribute isRegulatoryLimit : ScalarValues::Boolean = true;
+L029         require constraint { meets2010KyotoAccordEmissionsStandards and isRegulatoryLimit }
+L030     }
+L031 
+L032     requirement def 'UR1.2 EcoFriendliness' :> PerformanceRequirement {
+L033         doc /* Performance requirement UR1.2 EcoFriendliness. */
+L034         requirement emissions : 'URI1.2.1 Emissions';
+L035     }
+L036 
+L037     requirement def Acceleration :> PerformanceRequirement {
+L038         doc /* Sub-requirement Acceleration of UR1.3 Performance. */
+L039     }
+L040 
+L041     requirement def Braking :> PerformanceRequirement {
+L042         doc /* Sub-requirement Braking of UR1.3 Performance. */
+L043     }
+L044 
+L045     requirement def Range :> PerformanceRequirement {
+L046         doc /* Sub-requirement Range of UR1.3 Performance. */
+L047     }
+L048 
+L049     requirement def Power :> PerformanceRequirement {
+L050         doc /* Sub-requirement Power of UR1.3 Performance. */
+L051     }
+L052 
+L053     requirement def 'UR1.3.1 FuelEconomy' :> PerformanceRequirement {
+L054         doc /* UR1.3.1 FuelEconomy: The user shall obtain fuel economy exceeding the threshold provided by 95% of cars built in 2004. */
+L055         attribute userFuelEconomy : ScalarValues::Real;
+L056         attribute thresholdFuelEconomy95Percent2004 : ScalarValues::Real;
+L057         require constraint { userFuelEconomy > thresholdFuelEconomy95Percent2004 }
+L058     }
+L059 
+L060     requirement def 'UR1.3 Performance' :> PerformanceRequirement {
+L061         doc /* Performance requirement UR1.3 Performance. */
+L062         requirement acceleration : Acceleration;
+L063         requirement braking : Braking;
+L064         requirement range : Range;
+L065         requirement power : Power;
+L066         requirement fuelEconomy : 'UR1.3.1 FuelEconomy';
+L067     }
+L068 
+L069     requirement def 'UR1.4 Ergonomics' :> Requirements::RequirementCheck {
+L070         doc /* Requirement UR1.4 Ergonomics. */
+L071     }
+L072 
+L073     requirement def HybridSUVSpec :> Requirements::RequirementCheck {
+L074         doc /* Top-level requirement group mandating Load, EcoFriendliness, Performance, and Ergonomics by reference. */
+L075         ref requirement load : 'UR1.1 Load';
+L076         ref requirement ecoFriendliness : 'UR1.2 EcoFriendliness';
+L077         ref requirement performance : 'UR1.3 Performance';
+L078         ref requirement ergonomics : 'UR1.4 Ergonomics';
+L079     }
+L080 }
+~~~

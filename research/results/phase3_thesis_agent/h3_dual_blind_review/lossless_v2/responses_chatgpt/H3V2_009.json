@@ -1,0 +1,62 @@
+{
+  "id": "H3V2_009",
+  "rater": "chatgpt",
+  "prompt_source": "prompts_chatgpt/H3V2_009.txt",
+  "prompt_sha256": "5b76a4d67a4aeddbe4f367290e0ede6423b66e9800e9a5890cf25f13f5e69622",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": false,
+    "asterisk_count_a": 5,
+    "asterisk_count_b": 3,
+    "asterisk_count_total": 8,
+    "sample_asterisk_line": "L008         end product : Product [0..*] nonunique;"
+  },
+  "obligations": [
+    {
+      "obligation_id": "OB_01",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L006-L049",
+      "b_lines": "L006-L049",
+      "note": "Both candidates provide the architectural structure, owned connection ends, specialization declarations, and customer bindings. However, neither formally realizes the required single-product association cross-multiplicity restrictions. A additionally violates the singleton multiplicity of connection end features."
+    },
+    {
+      "obligation_id": "OB_02",
+      "a_status": "covered",
+      "b_status": "covered",
+      "a_lines": "L002-L004",
+      "b_lines": "L002-L004",
+      "note": "Both formally define SelectionInformation as an attribute definition and ShoppingCart and Product as item definitions."
+    },
+    {
+      "obligation_id": "OB_03",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L006-L020",
+      "b_lines": "L006-L020",
+      "note": "Both define the general and named-end connections with owned selection-information attributes. A incorrectly places the requested association multiplicities after the end typing, thereby specifying end-feature multiplicities rather than cross multiplicities. B preserves singleton end-feature multiplicities but omits the required cross multiplicities. The auxiliary item usages in both candidates do not constrain the corresponding association ends."
+    },
+    {
+      "obligation_id": "OB_04",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L022-L032",
+      "b_lines": "L022-L032",
+      "note": "Both declare two specialized connection definitions. However, their selected-product end redefinitions specify singleton feature multiplicities rather than zero-or-one cross multiplicities. Restricting selectedProductsEndMultiplicity, an independent auxiliary item usage, does not restrict the association end."
+    },
+    {
+      "obligation_id": "OB_05",
+      "a_status": "missing",
+      "b_status": "missing",
+      "a_lines": "L034-L050",
+      "b_lines": "L034-L050",
+      "note": "Both define the customer-owned features, two connection usages, endpoint references, and selection-information bindings. However, the explicit [1] multiplicities at L046-L047 specify end-feature multiplicities rather than one-to-one association cross multiplicities. Therefore, the complete obligation is not satisfied."
+    }
+  ],
+  "elements": "B",
+  "relations": "B",
+  "constraints": "NA",
+  "behavior": "NA",
+  "evidence": "The substantive differences are at L007-L008 and L015-L016. B replaces A's nonsingleton end-feature multiplicities with singleton multiplicities, preserving the required structural semantics of connection end features. Neither candidate supplies the required cross-multiplicity declarations. Both introduce independent auxiliary item usages at L010-L011 and L018-L019, whose multiplicities do not constrain the association ends. Their specialized definitions and customer usages are otherwise identical. B improves structural well-formedness without introducing an additional atomic-obligation coverage gain. No independent constraint or behavioral obligations are applicable. The delivery-chain check found exactly eight literal asterisks across both candidates; neither contains a wildcard import, and no asterisk stripping was detected. Assessment is closed-book without external specification lookup or compiler validation.",
+  "uncertainty": ""
+}

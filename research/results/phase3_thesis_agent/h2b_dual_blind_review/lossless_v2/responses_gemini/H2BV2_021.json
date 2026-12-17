@@ -1,0 +1,19 @@
+{
+  "id": "H2BV2_021",
+  "rater": "gemini",
+  "prompt_source": "prompts_gemini/H2BV2_021.txt",
+  "prompt_sha256": "dc9416dfdd6f53c6813b0ffa1bca7b71541832d330b0b832bfd3c778cf55501c",
+  "canary_verified": true,
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L003     private import ScalarValues::*;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "A",
+  "behavior": "NA",
+  "evidence": "core_domain_items (SelectionInformation, ShoppingCart, Product) | A L008-L010 present as item def | B L008-L010 present as item def | equal; general_connection_owned_selection_info | A L016-L017 valid item selectionInfo : SelectionInformation typed by item def SelectionInformation (L008) | B L016-L017 invalid attribute selectionInfo : SelectionInformation (SysML v2 AttributeUsage must be typed by DataType/attribute def, not item def) | A better; general_connection_ends (ShoppingCart[0..1] to Product[0..*] nonunique) | A L018-L019 present | B L018-L019 present | equal; named_end_variant (NamedProductSelection with owned selectionInfo and named ends) | A L026-L030 valid item selectionInfo and named ends | B L026-L030 same named ends but invalid attribute selectionInfo : SelectionInformation typed by item def | A better; specialized_single_product_unnamed (SingleProductSelection restricting selected-product end to [0..1]) | A L036-L038 valid feature typing end : Product[0..1] nonunique (though missing explicit/positional redefinition of the 2nd inherited end) | B L036-L038 invalid end :>> Product[0..1] nonunique (attempts to redefine item def Product, which is a Definition not a Feature, and loses feature typing) | A better; specialized_single_product_named (NamedSingleProductSelection restricting selectedProduct end to [0..1]) | A L040-L042 valid feature typing end selectedProduct : Product[0..1] nonunique (though lacking explicit :>> selectedProduct redefinition) | B L040-L042 invalid end selectedProduct :>> Product[0..1] nonunique (attempts to redefine item def Product instead of redefining inherited feature selectedProduct or typing by Product) | A better; online_customer_owned_items (selectionInfo[1], cart[1], products[0..*]) | A L047-L050 present | B L047-L050 present | equal; customer_connections (uncounted and one-to-one end multiplicities) | A L053-L058 uncounted present, selectionOneToOne omits formal [1] end multiplicities (comment-only at L056) | B L053-L058 identical (same omission on selectionOneToOne) | equal (both missing formal 1-to-1 multiplicities); customer_selection_info_bindings | A L061-L062 valid bind equating item selectionInfo (L017) with item selectionInfo (L048) | B L061-L062 bind equates invalid attribute selectionInfo (L017, DataValue) with item selectionInfo (L048, Object), a kind mismatch | A better; behavior | A none | B none | NA (no behavioral obligations in requirement)",
+  "uncertainty": "",
+  "review_source": "user_supplied_followup",
+  "review_selection": "opposite_overall_verdict"
+}
