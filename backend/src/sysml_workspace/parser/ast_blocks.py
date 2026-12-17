@@ -417,13 +417,23 @@ def locate_enclosing_block(
     offset: int | None = None,
     partial_model: dict[str, Any] | None = None,
     prefer_container: bool = True,
+    _candidates_ast: list[SysMLBlockSpan] | None = None,
+    _candidates_lex: list[SysMLBlockSpan] | None = None,
 ) -> SysMLBlockSpan | None:
     """
     Find the narrowest enclosing SysML block for a diagnostic location.
     Uses `partial_model` (real Xtext AST offsets) first, falling back to lexical brace scanning.
     """
-    candidates_ast = _spans_from_partial_model(source, partial_model)
-    candidates_lex = scan_sysml_blocks(source)
+    candidates_ast = (
+        _candidates_ast
+        if _candidates_ast is not None
+        else _spans_from_partial_model(source, partial_model)
+    )
+    candidates_lex = (
+        _candidates_lex
+        if _candidates_lex is not None
+        else scan_sysml_blocks(source)
+    )
 
     def _pick(spans: list[SysMLBlockSpan]) -> SysMLBlockSpan | None:
         matched: list[SysMLBlockSpan] = []
@@ -454,6 +464,11 @@ def locate_diagnostic_scopes(
     partial_model: dict[str, Any] | None = None,
 ) -> list[tuple[SysMLDiagnostic, SysMLBlockSpan | None]]:
     """Map every error/warning diagnostic to its minimum enclosing SysML block span."""
+    diag_list = list(diagnostics)
+    if not diag_list:
+        return []
+    candidates_ast = _spans_from_partial_model(source, partial_model)
+    candidates_lex = scan_sysml_blocks(source)
     return [
         (
             diag,
@@ -462,7 +477,9 @@ def locate_diagnostic_scopes(
                 line=diag.line,
                 offset=diag.offset,
                 partial_model=partial_model,
+                _candidates_ast=candidates_ast,
+                _candidates_lex=candidates_lex,
             ),
         )
-        for diag in diagnostics
+        for diag in diag_list
     ]

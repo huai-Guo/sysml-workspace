@@ -247,18 +247,28 @@ def _classify_syntax_error(
 
 
 def _locate_enclosing_declaration(
-    source: str, diag: SysMLDiagnostic
+    source: str,
+    diag: SysMLDiagnostic,
+    *,
+    all_spans: list[Any] | None = None,
+    unique_non_pkg: set[str] | None = None,
+    unique_pkgs: set[str] | None = None,
+    pkg_stmts: list[dict[str, Any]] | None = None,
+    pkg_imports: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any] | None, list[str]]:
     """Map a diagnostic offset to its enclosing block or package statement."""
-    all_spans = scan_sysml_blocks(source)
-    non_pkg_counts = Counter(
-        s.qualified_name for s in all_spans if s.kind != "Package" and s.is_block
-    )
-    unique_non_pkg = {q for q, c in non_pkg_counts.items() if c == 1}
-    pkg_counts = Counter(
-        s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block
-    )
-    unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
+    if all_spans is None:
+        all_spans = scan_sysml_blocks(source)
+    if unique_non_pkg is None:
+        non_pkg_counts = Counter(
+            s.qualified_name for s in all_spans if s.kind != "Package" and s.is_block
+        )
+        unique_non_pkg = {q for q, c in non_pkg_counts.items() if c == 1}
+    if unique_pkgs is None:
+        pkg_counts = Counter(
+            s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block
+        )
+        unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
 
     bq, pq, in_dup = map_diagnostic_scopes(
         source, diag, all_spans, unique_non_pkg, unique_pkgs
@@ -279,7 +289,12 @@ def _locate_enclosing_declaration(
         source, diag.offset if isinstance(diag.offset, int) else None
     )
     if char_off is not None:
-        for st in scan_package_top_level_statements(source):
+        stmts = (
+            pkg_stmts
+            if pkg_stmts is not None
+            else scan_package_top_level_statements(source)
+        )
+        for st in stmts:
             if st["start_offset"] <= char_off < st["end_offset"]:
                 return {
                     "qualified_name": st["qualified_name"],
@@ -290,7 +305,12 @@ def _locate_enclosing_declaration(
                     "end_offset": st["end_offset"],
                     "granularity": "package_statement",
                 }, []
-        for imp in scan_package_import_statements(source):
+        imps = (
+            pkg_imports
+            if pkg_imports is not None
+            else scan_package_import_statements(source)
+        )
+        for imp in imps:
             if imp["start_offset"] <= char_off < imp["end_offset"]:
                 return {
                     "qualified_name": imp["qualified_name"],
@@ -348,13 +368,32 @@ def analyze_syntax_blockers(
         if isinstance(d.offset, int) and first_off >= 0 and d.offset >= first_off
     ]
 
+    all_spans = scan_sysml_blocks(source)
+    non_pkg_counts = Counter(
+        s.qualified_name for s in all_spans if s.kind != "Package" and s.is_block
+    )
+    unique_non_pkg = {q for q, c in non_pkg_counts.items() if c == 1}
+    pkg_counts = Counter(
+        s.qualified_name for s in all_spans if s.kind == "Package" and s.is_block
+    )
+    unique_pkgs = {q for q, c in pkg_counts.items() if c == 1}
+    pkg_stmts = scan_package_top_level_statements(source)
+    pkg_imports = scan_package_import_statements(source)
+    loc_kw = {
+        "all_spans": all_spans,
+        "unique_non_pkg": unique_non_pkg,
+        "unique_pkgs": unique_pkgs,
+        "pkg_stmts": pkg_stmts,
+        "pkg_imports": pkg_imports,
+    }
+
     groups_map: dict[tuple[str, str], dict[str, Any]] = {}
     all_unknowns: list[str] = []
     affected_decls: dict[str, dict[str, Any]] = {}
 
     for d in syntax_errs:
         hyp, conf, hyp_unknowns = _classify_syntax_error(source, d)
-        decl, loc_unknowns = _locate_enclosing_declaration(source, d)
+        decl, loc_unknowns = _locate_enclosing_declaration(source, d, **loc_kw)
         decl_key = decl["qualified_name"] if decl else "<unlocated>"
         if decl:
             affected_decls[decl_key] = decl
@@ -383,12 +422,10 @@ def analyze_syntax_blockers(
         all_unknowns.extend(hyp_unknowns + loc_unknowns)
 
     first_hyp, first_conf, first_unk = _classify_syntax_error(source, first)
-    first_decl, first_loc_unk = _locate_enclosing_declaration(source, first)
+    first_decl, first_loc_unk = _locate_enclosing_declaration(source, first, **loc_kw)
     healthy_siblings = _healthy_balanced_siblings(source, val_result)
     spans_by_q = {
-        s.qualified_name: s
-        for s in scan_sysml_blocks(source)
-        if s.kind != "Package" and s.is_block
+        s.qualified_name: s for s in all_spans if s.kind != "Package" and s.is_block
     }
     protected_hashes = {
         q: _sha256(spans_by_q[q].slice_text(source))
@@ -513,6 +550,15 @@ def analyze_semantic_dependencies(
     pkg_slots = find_package_import_slots(source)
     unique_pkgs = set(pkg_slots)
     pkg_spans, imports_by_pkg = _extract_declared_packages_and_imports(source)
+    pkg_stmts = scan_package_top_level_statements(source)
+    pkg_imports = scan_package_import_statements(source)
+    loc_kw = {
+        "all_spans": all_spans,
+        "unique_non_pkg": unique_non_pkg,
+        "unique_pkgs": unique_pkgs,
+        "pkg_stmts": pkg_stmts,
+        "pkg_imports": pkg_imports,
+    }
 
     # Group semantic diagnostics by root cause
     ref_groups: dict[tuple[str | None, str, str], dict[str, Any]] = {}
@@ -526,7 +572,7 @@ def analyze_semantic_dependencies(
         bq, pq, in_dup = map_diagnostic_scopes(
             source, d, all_spans, unique_non_pkg, unique_pkgs
         )
-        loc_decl, loc_unk = _locate_enclosing_declaration(source, d)
+        loc_decl, loc_unk = _locate_enclosing_declaration(source, d, **loc_kw)
         decl_q = bq or (loc_decl["qualified_name"] if loc_decl else None)
         if decl_q:
             errored_decls.add(decl_q)
