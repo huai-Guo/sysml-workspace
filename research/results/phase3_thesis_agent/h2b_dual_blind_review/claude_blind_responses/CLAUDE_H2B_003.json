@@ -1,0 +1,13 @@
+{
+  "id": "CLAUDE_H2B_003",
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L010     private import ScalarValues::*;"
+  },
+  "elements": "B",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "equal",
+  "evidence": "scalar calcs ideal gas, density/temperature ratios, total p/T/h | A L022-L101 | B L022-L101 | equivalent; ideal gas parcel attributes | A L171-L209 | B L171-L209 | equivalent; moving parcel adding stagnation p/T/h and mapping static p/T/h | A L228-L241 (+redundant redefinitions L232-L233) | B L228-L238 | equivalent; thermodynamic process | A L267-L283 | B L264-L280 | equivalent; adiabatic process sequencing initial/final stages | A L295 succession + L297-L299 inlet/interstage/exit flows tying stages to process parameters | B L292 succession + L294 interstage flow only | A has more complete flow relations; reversible adiabatic process | A L306-L335 (entropyChange redefined 0.0 L317, ratio L316) | B L301-L329 (bind ratio L311, entropy via asserted IsentropicConstraint L326) | equivalent constraint content; analysis inlet parcel binding density, R, T to IdealGasLaw calc | A L389-L401 via redefinitions | B L380-L393 via bind | equivalent; static pressure equation constraint | A L403-L408 | B L395-L400 | equivalent; inlet-to-stage flow | A L426, L365-L366 | B absent | A extra relation; analysis results | A L438-L446 declares nine return parameters (a calculation/analysis may own only one result) | B L429-L436 attributes + single return L438 | A well-formedness loss",
+  "uncertainty": ""
+}

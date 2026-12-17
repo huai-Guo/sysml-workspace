@@ -1,0 +1,13 @@
+{
+  "id": "CLAUDE_H2B_001",
+  "canary_readback": {
+    "saw_wildcard_import_intact": true,
+    "sample_asterisk_line": "L019         end : Product[0..*] nonunique;"
+  },
+  "elements": "A",
+  "relations": "A",
+  "constraints": "equal",
+  "behavior": "NA",
+  "evidence": "three item defs | A L008-L010 present | B L008-L010 present | equivalent; owned selectionInfo typed by item def SelectionInformation | A L017/L027 item usage (well-typed) | B L017/L027 attribute usage typed by an item def (ill-typed, attribute must be typed by a data type) | B loss; general connection 0..1 cart to 0..* nonunique products | A L018-L019 | B L018-L019 | equivalent; named-end variant | A L028-L029 | B L028-L029 | equivalent; single-product specializations restricting selected-product end to 0..1 | A L037 anonymous new end (positionally aligns with cart end, not product end) and L041 re-declares selectedProduct without redefinition | B L037 ':>> Product' and L041 'selectedProduct :>> Product' redefine a definition name rather than the inherited end (unresolvable) | both fail the restriction, different defects; OnlineCustomer owning selectionInfo[1], cart[1], products[0..*] | A L048-L050 | B L048-L050 | equivalent; two connections cart->products | A L053-L058 | B L053-L058 | equivalent; one-to-one end multiplicities on second connection | A L057-L058 missing | B L057-L058 missing | both missing; bindings to customer selectionInfo | A L061-L062 item-to-item binding consistent | B L061-L062 binds attribute selectionInfo to item selectionInfo (kind/type mismatch) | B loss",
+  "uncertainty": ""
+}
