@@ -51,9 +51,16 @@ def resolve_model_temperature(model: str, temperature_override: float | None = N
     return MODEL_DEFAULT_TEMPERATURES.get(model, 0.0)
 
 
-def is_reusable_zero_shot_record(zero_shot_rec: dict[str, Any] | None) -> bool:
-    """Only reuse a cached Round-1 zero_shot record if it succeeded and records explicit integer http_attempts >= 1."""
+def is_reusable_zero_shot_record(
+    zero_shot_rec: dict[str, Any] | None,
+    *,
+    expected_model: str | None = None,
+) -> bool:
+    """Only reuse a cached Round-1 zero_shot record if it succeeded, matches the target model
+    (when specified), and records explicit integer http_attempts >= 1."""
     if not zero_shot_rec or zero_shot_rec.get("api_error") is not None:
+        return False
+    if expected_model is not None and zero_shot_rec.get("model") != expected_model:
         return False
     rounds = zero_shot_rec.get("rounds") or []
     if not rounds or not isinstance(rounds[0], dict):
@@ -61,6 +68,31 @@ def is_reusable_zero_shot_record(zero_shot_rec: dict[str, Any] | None) -> bool:
     r1_llm = rounds[0].get("llm") or {}
     att = r1_llm.get("http_attempts")
     return isinstance(att, int) and not isinstance(att, bool) and att >= 1
+
+
+def is_reusable_checkpoint_record(
+    rec: dict[str, Any] | None,
+    *,
+    expected_model: str | None = None,
+    expected_baseline: str | None = None,
+) -> bool:
+    """Strictly validate full-resume checkpoint records: must have succeeded, match model/baseline
+    when provided, and carry explicit integer http_attempts >= 1 on every recorded round."""
+    if not rec or rec.get("api_error") is not None or not rec.get("sample_id"):
+        return False
+    if expected_model is not None and rec.get("model") != expected_model:
+        return False
+    if expected_baseline is not None and rec.get("baseline") != expected_baseline:
+        return False
+    rounds = rec.get("rounds") or []
+    if not rounds or not all(isinstance(rd, dict) for rd in rounds):
+        return False
+    for rd in rounds:
+        llm = rd.get("llm") or {}
+        att = llm.get("http_attempts")
+        if not (isinstance(att, int) and not isinstance(att, bool) and att >= 1):
+            return False
+    return True
 
 
 def model_slug(model: str) -> str:
@@ -170,7 +202,12 @@ async def _validate_locked(
     }
 
 
-def _load_checkpoint(path: Path) -> dict[str, dict[str, Any]]:
+def _load_checkpoint(
+    path: Path,
+    *,
+    expected_model: str | None = None,
+    expected_baseline: str | None = None,
+) -> dict[str, dict[str, Any]]:
     records: dict[str, dict[str, Any]] = {}
     if not path.is_file():
         return records
@@ -178,7 +215,11 @@ def _load_checkpoint(path: Path) -> dict[str, dict[str, Any]]:
         if not line.strip():
             continue
         obj = json.loads(line)
-        if obj.get("api_error") is None:
+        if is_reusable_checkpoint_record(
+            obj,
+            expected_model=expected_model,
+            expected_baseline=expected_baseline,
+        ):
             records[obj["sample_id"]] = obj
     return records
 
@@ -653,8 +694,18 @@ async def run_evaluation(args: argparse.Namespace) -> dict[str, Any]:
                 slug = model_slug(model)
                 for baseline in baselines:
                     ckpt_path = out_dir / slug / f"{baseline}.jsonl"
-                    records = _load_checkpoint(ckpt_path)
-                    zs_ckpt = _load_checkpoint(out_dir / slug / "zero_shot.jsonl") if baseline == "vanilla_gcr" else {}
+                    records = _load_checkpoint(
+                        ckpt_path, expected_model=model, expected_baseline=baseline
+                    )
+                    zs_ckpt = (
+                        _load_checkpoint(
+                            out_dir / slug / "zero_shot.jsonl",
+                            expected_model=model,
+                            expected_baseline="zero_shot",
+                        )
+                        if baseline == "vanilla_gcr"
+                        else {}
+                    )
 
                     pending = [s for s in samples if s["sample_id"] not in records]
                     print(

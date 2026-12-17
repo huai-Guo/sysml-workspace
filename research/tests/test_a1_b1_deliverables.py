@@ -48,6 +48,16 @@ def test_a1_defect_evolution_artifacts_consistent() -> None:
             r["after_sha256"],
         )
 
+    # Regression for audit-54f8f57: before-state error counts must bind to retained best_sha256 (not prior rejected round)
+    by_row = {r["row_id"]: r for r in a1_rows}
+    assert int(by_row["A1R_071"]["before_total_errors"]) == 27
+    assert int(by_row["A1R_071"]["after_total_errors"]) == 23
+    assert int(by_row["A1R_071"]["before_syntax_errors"]) == 8
+    assert int(by_row["A1R_071"]["after_syntax_errors"]) == 0
+    assert int(by_row["A1R_067"]["before_total_errors"]) == 9
+    assert int(by_row["A1R_067"]["after_total_errors"]) == 0
+    assert all(r["related_requirement_excerpt"].strip() for r in a1_rows)
+
     # Full denominator check: 117 R1 valid + 183 failed starts = 300 per arm
     for arm in ("raw_flat", "staged_clustered", "staged_unclustered"):
         info = summary["arms_full_denominator"][arm]

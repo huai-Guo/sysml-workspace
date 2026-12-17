@@ -1,29 +1,33 @@
 # H2b 38-Pair Lossless V2 Dual-Blind Review Report (ChatGPT vs Gemini)
 
-## 1. Delivery-Chain & Blinding Integrity
+## 1. Delivery-Chain & Blinding Integrity (Independently Recomputed Against Prompts)
 
 - **Completed pairs**: `38 / 38` for both independent closed-book raters (`ChatGPT` & `Gemini`), each using independently randomized pair order and A/B orientation.
-- **Canary verification**: ChatGPT `38 / 38` strict PASS; Gemini `37 / 38` strict PASS (`H2BV2_034` repeated twice with identical labels `B / mixed / A / NA` and `saw_wildcard_import_intact=true` + literal `0..*` present; a single pair of `*` was italicized by chat-input Markdown rendering).
+- **ChatGPT verbatim quote verification**: `35 / 38` exact match (`36 / 38` ignoring whitespace), `0` missing `*`, `3` formatting-only diffs (`H2BV2_011, H2BV2_022, H2BV2_030` — all preserve `*`), wildcard boolean match `38 / 38`.
+- **Gemini verbatim quote verification**: `31 / 38` exact match (`31 / 38` ignoring whitespace), **`7` readbacks missing `*`** (`H2BV2_006, H2BV2_007, H2BV2_009, H2BV2_010, H2BV2_020, H2BV2_021, H2BV2_034`), wildcard boolean match `38 / 38`. Note: saved readback text alone cannot distinguish input stripping from response rendering; these 7 items are flagged transparently for 3rd-rater Claude blind adjudication.
 
 ## 2. Inter-Rater Reliability (Canonicalized to `before` vs `candidate`)
 
-| Scope | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 |
-|---|---:|---:|---:|---:|---:|
-| **All 4 dimensions (152 cells)** | 152 | 107 | 0.7039 | 0.5669 | 0.6436 |
-| Non-NA cells (either rater ≠ NA) | 131 | 86 | 0.6565 | 0.4342 | 0.5960 |
-| Both-applicable cells (both ≠ NA) | 125 | 86 | 0.6880 | 0.4734 | 0.6124 |
-| **Pair-level overall verdict (38 pairs)** | 38 | 22 | 0.5789 | 0.4381 | 0.4425 |
+> Note: Agreement reflects stratified model-judge consistency, NOT ground-truth accuracy. Gwet's AC1 is reported under BOTH fixed full label space (`q=6` or `q=5` non-NA) and subset-observed categories (`q_obs`).
 
-- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `11 / 152` cells (`5 / 38` pairs).
+| Scope | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (fixed `q`) | Gwet's AC1 (`q_obs`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **All 4 dimensions (152 cells)** | 152 | 107 | 0.7039 | 0.5669 | 0.6576 (q=6) | 0.6436 (q=5) |
+| Non-NA cells (either rater ≠ NA) | 131 | 86 | 0.6565 | 0.4342 | 0.6098 (q=6) | 0.5960 (q=5) |
+| Both-applicable cells (both ≠ NA) | 125 | 86 | 0.6880 | 0.4734 | 0.6345 (q=5) | 0.6124 (q=4) |
+| **Pair-level overall verdict (38 pairs)** | 38 | 22 | 0.5789 | 0.4381 | 0.4843 (q=5) | 0.4425 (q=4) |
+
+- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `11 / 152` cells (`5 / 38` pairs; 8 pairs have >=1 opposite-direction dimension).
+- **Pilot 0.63.1 factual cross-check on opposite-direction pairs**: `PAIR_030` (`H2BV2_006`, `dev_src04_067`) and `PAIR_011` (`H2BV2_021`, `dev_src04_007`) contain confirmed Pilot 0.63.1 static-typing errors in the candidate despite Gemini rating typing valid; `PAIR_029` (`H2BV2_001`, `dev_src04_041`) compiles after switching `allocation2` to positional mapping, which still requires requirement-level fidelity review.
 
 ### Per-Dimension Reliability
 
-| Dimension | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 |
-|---|---:|---:|---:|---:|---:|
-| `elements` | 38 | 24 | 0.6316 | 0.2791 | 0.5600 |
-| `relations` | 38 | 25 | 0.6579 | 0.5070 | 0.5568 |
-| `constraints` | 38 | 28 | 0.7368 | 0.5833 | 0.6672 |
-| `behavior` | 38 | 30 | 0.7895 | 0.7074 | 0.7436 |
+| Dimension | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (q=6) | Gwet's AC1 (`q_obs`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `elements` | 38 | 24 | 0.6316 | 0.2791 | 0.5917 | 0.5600 (q=4) |
+| `relations` | 38 | 25 | 0.6579 | 0.5070 | 0.6036 | 0.5568 (q=4) |
+| `constraints` | 38 | 28 | 0.7368 | 0.5833 | 0.6990 | 0.6672 (q=4) |
+| `behavior` | 38 | 30 | 0.7895 | 0.7074 | 0.7543 | 0.7436 (q=5) |
 
 ## 3. Per-Stratum Pair-Level Directional Verdicts
 

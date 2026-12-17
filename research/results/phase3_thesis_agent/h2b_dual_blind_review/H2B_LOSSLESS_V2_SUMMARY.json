@@ -2,33 +2,59 @@
   "n_pairs": 38,
   "n_cells": 152,
   "canary_audit": {
-    "chatgpt_strict_verified": 38,
-    "gemini_strict_verified": 37,
-    "gemini_non_strict_ids": [
+    "chatgpt_exact_quote_match": 35,
+    "chatgpt_ignore_spacing_match": 36,
+    "chatgpt_asterisk_missing_ids": [],
+    "chatgpt_formatting_diff_ids": [
+      "H2BV2_011",
+      "H2BV2_022",
+      "H2BV2_030"
+    ],
+    "chatgpt_wildcard_bool_match": 38,
+    "gemini_exact_quote_match": 31,
+    "gemini_ignore_spacing_match": 31,
+    "gemini_asterisk_missing_ids": [
+      "H2BV2_006",
+      "H2BV2_007",
+      "H2BV2_009",
+      "H2BV2_010",
+      "H2BV2_020",
+      "H2BV2_021",
       "H2BV2_034"
     ],
-    "gemini_non_strict_note": "H2BV2_034: Gemini reported saw_wildcard_import_intact=true and quoted '[0..*]' verbatim inside the same response across two independent runs yielding identical 4-dimension labels (B/mixed/A/NA); one pair of '*' between ScalarValues::* and 0..* was rendered as Markdown italics when pasted into chat."
+    "gemini_formatting_diff_ids": [],
+    "gemini_wildcard_bool_match": 38,
+    "note": "Independently recomputed verbatim against each prompt file (never trusting stored canary_verified flags). Observed saved readbacks only; root cause of missing '*' in 7 Gemini readbacks is not attributed without raw UI telemetry."
   },
   "cell_level_all_152": {
     "n": 152,
     "agree": 107,
     "exact_agreement": 0.7039,
     "cohen_kappa": 0.5669,
-    "gwet_ac1": 0.6436
+    "gwet_ac1_fixed_q": 0.6576,
+    "gwet_ac1_fixed_q_count": 6,
+    "gwet_ac1_observed_q": 0.6436,
+    "gwet_ac1_observed_q_count": 5
   },
   "cell_level_any_non_na": {
     "n": 131,
     "agree": 86,
     "exact_agreement": 0.6565,
     "cohen_kappa": 0.4342,
-    "gwet_ac1": 0.596
+    "gwet_ac1_fixed_q": 0.6098,
+    "gwet_ac1_fixed_q_count": 6,
+    "gwet_ac1_observed_q": 0.596,
+    "gwet_ac1_observed_q_count": 5
   },
   "cell_level_both_non_na": {
     "n": 125,
     "agree": 86,
     "exact_agreement": 0.688,
     "cohen_kappa": 0.4734,
-    "gwet_ac1": 0.6124
+    "gwet_ac1_fixed_q": 0.6345,
+    "gwet_ac1_fixed_q_count": 5,
+    "gwet_ac1_observed_q": 0.6124,
+    "gwet_ac1_observed_q_count": 4
   },
   "strict_opposite_direction_cells": 11,
   "by_dimension": {
@@ -37,28 +63,40 @@
       "agree": 24,
       "exact_agreement": 0.6316,
       "cohen_kappa": 0.2791,
-      "gwet_ac1": 0.56
+      "gwet_ac1_fixed_q": 0.5917,
+      "gwet_ac1_fixed_q_count": 6,
+      "gwet_ac1_observed_q": 0.56,
+      "gwet_ac1_observed_q_count": 4
     },
     "relations": {
       "n": 38,
       "agree": 25,
       "exact_agreement": 0.6579,
       "cohen_kappa": 0.507,
-      "gwet_ac1": 0.5568
+      "gwet_ac1_fixed_q": 0.6036,
+      "gwet_ac1_fixed_q_count": 6,
+      "gwet_ac1_observed_q": 0.5568,
+      "gwet_ac1_observed_q_count": 4
     },
     "constraints": {
       "n": 38,
       "agree": 28,
       "exact_agreement": 0.7368,
       "cohen_kappa": 0.5833,
-      "gwet_ac1": 0.6672
+      "gwet_ac1_fixed_q": 0.699,
+      "gwet_ac1_fixed_q_count": 6,
+      "gwet_ac1_observed_q": 0.6672,
+      "gwet_ac1_observed_q_count": 4
     },
     "behavior": {
       "n": 38,
       "agree": 30,
       "exact_agreement": 0.7895,
       "cohen_kappa": 0.7074,
-      "gwet_ac1": 0.7436
+      "gwet_ac1_fixed_q": 0.7543,
+      "gwet_ac1_fixed_q_count": 6,
+      "gwet_ac1_observed_q": 0.7436,
+      "gwet_ac1_observed_q_count": 5
     }
   },
   "pair_level_overall": {
@@ -66,7 +104,10 @@
     "agree": 22,
     "exact_agreement": 0.5789,
     "cohen_kappa": 0.4381,
-    "gwet_ac1": 0.4425,
+    "gwet_ac1_fixed_q": 0.4843,
+    "gwet_ac1_fixed_q_count": 5,
+    "gwet_ac1_observed_q": 0.4425,
+    "gwet_ac1_observed_q_count": 4,
     "strict_opposite_direction_pairs": 5,
     "chatgpt_counts": {
       "before_better": 15,

@@ -44,12 +44,12 @@ def cohen_kappa(y1: list[str], y2: list[str]) -> float | None:
     return (po - pe) / (1.0 - pe)
 
 
-def gwet_ac1(y1: list[str], y2: list[str]) -> float | None:
+def gwet_ac1(y1: list[str], y2: list[str], *, categories: tuple[str, ...] | None = None) -> float | None:
     n = len(y1)
     if n == 0:
         return None
     po = sum(a == b for a, b in zip(y1, y2)) / n
-    cats = sorted(set(y1) | set(y2))
+    cats = list(categories) if categories is not None else sorted(set(y1) | set(y2))
     q = len(cats)
     if q <= 1:
         return 1.0
@@ -76,15 +76,51 @@ def pair_overall_verdict(dim_map: dict[str, str]) -> str:
     return "equal"
 
 
+def verify_canary_against_prompt(prompt_text: str, canary_readback: dict[str, Any] | None) -> dict[str, Any]:
+    """Independently verify `sample_asterisk_line` verbatim against the actual prompt file."""
+    cb = canary_readback or {}
+    quote = str(cb.get("sample_asterisk_line") or "").strip()
+    saw_wc = bool(cb.get("saw_wildcard_import_intact"))
+    code_part = prompt_text.split("~~~sysml", 1)[1] if "~~~sysml" in prompt_text else prompt_text
+    star_lines = [ln.strip() for ln in code_part.splitlines() if ln.startswith("L") and "*" in ln]
+    has_star = bool(star_lines)
+    has_wildcard = "::*" in code_part
+
+    if not has_star:
+        exact = quote == "NONE"
+        ignore_space = quote.upper() == "NONE"
+        star_ok = exact
+    else:
+        exact = quote in star_lines
+        norm_quote = " ".join(quote.split())
+        norm_lines = {" ".join(ln.split()) for ln in star_lines}
+        ignore_space = norm_quote in norm_lines
+        star_ok = "*" in quote
+
+    return {
+        "has_star_in_prompt": has_star,
+        "wildcard_bool_match": saw_wc == has_wildcard,
+        "exact_quote_match": exact,
+        "quote_ignore_spacing_match": ignore_space,
+        "asterisk_present_in_quote": star_ok,
+        "formatting_only_diff": bool(has_star and star_ok and not exact),
+        "asterisk_missing_in_quote": bool(has_star and not star_ok),
+        "sample_asterisk_line": quote,
+    }
+
+
 def load_rater(rater: str) -> dict[str, dict[str, Any]]:
     key_map = json.loads((REVIEW_DIR / f"private_key_{rater}.json").read_text(encoding="utf-8"))
     resp_dir = REVIEW_DIR / f"responses_{rater}"
+    prompt_dir = REVIEW_DIR / f"prompts_{rater}"
     by_old_pair: dict[str, dict[str, Any]] = {}
     for pid, meta in sorted(key_map.items()):
         rf = resp_dir / f"{pid}.json"
         if not rf.exists():
             raise FileNotFoundError(f"Missing response: {rf}")
         rec = json.loads(rf.read_text(encoding="utf-8"))
+        ptext = (prompt_dir / f"{pid}.txt").read_text(encoding="utf-8")
+        canary_check = verify_canary_against_prompt(ptext, rec.get("canary_readback"))
         cand_letter = meta["candidate_letter"]
         canon = {d: canonicalize(rec[d], cand_letter) for d in DIMS}
         old_id = meta["old_pair_id"]
@@ -95,9 +131,10 @@ def load_rater(rater: str) -> dict[str, dict[str, Any]]:
             "raw": rec,
             "canon": canon,
             "overall": pair_overall_verdict(canon),
-            "canary_verified": bool(rec.get("canary_verified")),
+            "canary_check": canary_check,
+            "canary_verified": canary_check["exact_quote_match"],
             "saw_wildcard_import_intact": bool((rec.get("canary_readback") or {}).get("saw_wildcard_import_intact")),
-            "sample_asterisk_line": (rec.get("canary_readback") or {}).get("sample_asterisk_line", ""),
+            "sample_asterisk_line": canary_check["sample_asterisk_line"],
         }
     return by_old_pair
 
@@ -156,16 +193,20 @@ def main() -> None:
         paired_rows.append(row)
         by_stratum[mc["stratum"]].append(row)
 
-    # Compute agreement metrics
-    def _metrics(y1: list[str], y2: list[str]) -> dict[str, Any]:
+    # Compute agreement metrics (disclosing both fixed-category q=6 and observed-category q_obs AC1)
+    def _metrics(y1: list[str], y2: list[str], *, fixed_cats: tuple[str, ...] = CANON_LABELS) -> dict[str, Any]:
         agree = sum(a == b for a, b in zip(y1, y2))
         n = len(y1)
+        obs_cats = sorted(set(y1) | set(y2))
         return {
             "n": n,
             "agree": agree,
             "exact_agreement": round(agree / n, 4) if n else None,
             "cohen_kappa": round(cohen_kappa(y1, y2), 4) if n else None,
-            "gwet_ac1": round(gwet_ac1(y1, y2), 4) if n else None,
+            "gwet_ac1_fixed_q": round(gwet_ac1(y1, y2, categories=fixed_cats), 4) if n else None,
+            "gwet_ac1_fixed_q_count": len(fixed_cats),
+            "gwet_ac1_observed_q": round(gwet_ac1(y1, y2, categories=None), 4) if n else None,
+            "gwet_ac1_observed_q_count": len(obs_cats),
         }
 
     # Non-NA directional/applicable cells
@@ -197,26 +238,34 @@ def main() -> None:
     v1_path = OUT_DIR / "AGREEMENT_CHATGPT_VS_GEMINI.json"
     v1_ref = json.loads(v1_path.read_text(encoding="utf-8")) if v1_path.exists() else None
 
+    cg_checks = [c["canary_check"] for c in cg.values()]
+    gm_checks = [g["canary_check"] for g in gm.values()]
     summary = {
         "n_pairs": 38,
         "n_cells": len(all_cg),
         "canary_audit": {
-            "chatgpt_strict_verified": sum(1 for r in paired_rows if r["chatgpt_canary_ok"]),
-            "gemini_strict_verified": sum(1 for r in paired_rows if r["gemini_canary_ok"]),
-            "gemini_non_strict_ids": [r["gemini_v2_id"] for r in paired_rows if not r["gemini_canary_ok"]],
-            "gemini_non_strict_note": (
-                "H2BV2_034: Gemini reported saw_wildcard_import_intact=true and quoted '[0..*]' verbatim inside "
-                "the same response across two independent runs yielding identical 4-dimension labels (B/mixed/A/NA); "
-                "one pair of '*' between ScalarValues::* and 0..* was rendered as Markdown italics when pasted into chat."
+            "chatgpt_exact_quote_match": sum(1 for x in cg_checks if x["exact_quote_match"]),
+            "chatgpt_ignore_spacing_match": sum(1 for x in cg_checks if x["quote_ignore_spacing_match"]),
+            "chatgpt_asterisk_missing_ids": sorted(c["v2_id"] for c in cg.values() if c["canary_check"]["asterisk_missing_in_quote"]),
+            "chatgpt_formatting_diff_ids": sorted(c["v2_id"] for c in cg.values() if c["canary_check"]["formatting_only_diff"]),
+            "chatgpt_wildcard_bool_match": sum(1 for x in cg_checks if x["wildcard_bool_match"]),
+            "gemini_exact_quote_match": sum(1 for x in gm_checks if x["exact_quote_match"]),
+            "gemini_ignore_spacing_match": sum(1 for x in gm_checks if x["quote_ignore_spacing_match"]),
+            "gemini_asterisk_missing_ids": sorted(g["v2_id"] for g in gm.values() if g["canary_check"]["asterisk_missing_in_quote"]),
+            "gemini_formatting_diff_ids": sorted(g["v2_id"] for g in gm.values() if g["canary_check"]["formatting_only_diff"]),
+            "gemini_wildcard_bool_match": sum(1 for x in gm_checks if x["wildcard_bool_match"]),
+            "note": (
+                "Independently recomputed verbatim against each prompt file (never trusting stored canary_verified flags). "
+                "Observed saved readbacks only; root cause of missing '*' in 7 Gemini readbacks is not attributed without raw UI telemetry."
             ),
         },
         "cell_level_all_152": _metrics(all_cg, all_gm),
         "cell_level_any_non_na": _metrics([a for a, _ in non_na_pairs], [b for _, b in non_na_pairs]),
-        "cell_level_both_non_na": _metrics([a for a, _ in both_non_na], [b for _, b in both_non_na]),
+        "cell_level_both_non_na": _metrics([a for a, _ in both_non_na], [b for _, b in both_non_na], fixed_cats=("candidate_better", "before_better", "equal", "mixed", "unknown")),
         "strict_opposite_direction_cells": strict_dir_conflicts,
         "by_dimension": {d: _metrics(by_dim_cg[d], by_dim_gm[d]) for d in DIMS},
         "pair_level_overall": {
-            **_metrics(overall_cg, overall_gm),
+            **_metrics(overall_cg, overall_gm, fixed_cats=("candidate_better", "before_better", "equal", "mixed", "unknown")),
             "strict_opposite_direction_pairs": overall_dir_conflicts,
             "chatgpt_counts": dict(sorted(Counter(overall_cg).items())),
             "gemini_counts": dict(sorted(Counter(overall_gm).items())),
@@ -236,33 +285,41 @@ def main() -> None:
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
+    ca = summary["canary_audit"]
     lines = [
         "# H2b 38-Pair Lossless V2 Dual-Blind Review Report (ChatGPT vs Gemini)",
         "",
-        "## 1. Delivery-Chain & Blinding Integrity",
+        "## 1. Delivery-Chain & Blinding Integrity (Independently Recomputed Against Prompts)",
         "",
         f"- **Completed pairs**: `38 / 38` for both independent closed-book raters (`ChatGPT` & `Gemini`), each using independently randomized pair order and A/B orientation.",
-        f"- **Canary verification**: ChatGPT `{summary['canary_audit']['chatgpt_strict_verified']} / 38` strict PASS; Gemini `{summary['canary_audit']['gemini_strict_verified']} / 38` strict PASS (`H2BV2_034` repeated twice with identical labels `B / mixed / A / NA` and `saw_wildcard_import_intact=true` + literal `0..*` present; a single pair of `*` was italicized by chat-input Markdown rendering).",
+        f"- **ChatGPT verbatim quote verification**: `{ca['chatgpt_exact_quote_match']} / 38` exact match (`{ca['chatgpt_ignore_spacing_match']} / 38` ignoring whitespace), `{len(ca['chatgpt_asterisk_missing_ids'])}` missing `*`, `{len(ca['chatgpt_formatting_diff_ids'])}` formatting-only diffs (`{', '.join(ca['chatgpt_formatting_diff_ids']) or 'none'}` — all preserve `*`), wildcard boolean match `{ca['chatgpt_wildcard_bool_match']} / 38`.",
+        f"- **Gemini verbatim quote verification**: `{ca['gemini_exact_quote_match']} / 38` exact match (`{ca['gemini_ignore_spacing_match']} / 38` ignoring whitespace), **`{len(ca['gemini_asterisk_missing_ids'])}` readbacks missing `*`** (`{', '.join(ca['gemini_asterisk_missing_ids'])}`), wildcard boolean match `{ca['gemini_wildcard_bool_match']} / 38`. Note: saved readback text alone cannot distinguish input stripping from response rendering; these 7 items are flagged transparently for 3rd-rater Claude blind adjudication.",
         "",
         "## 2. Inter-Rater Reliability (Canonicalized to `before` vs `candidate`)",
         "",
-        "| Scope | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 |",
-        "|---|---:|---:|---:|---:|---:|",
-        f"| **All 4 dimensions (152 cells)** | {summary['cell_level_all_152']['n']} | {summary['cell_level_all_152']['agree']} | {summary['cell_level_all_152']['exact_agreement']:.4f} | {summary['cell_level_all_152']['cohen_kappa']:.4f} | {summary['cell_level_all_152']['gwet_ac1']:.4f} |",
-        f"| Non-NA cells (either rater ≠ NA) | {summary['cell_level_any_non_na']['n']} | {summary['cell_level_any_non_na']['agree']} | {summary['cell_level_any_non_na']['exact_agreement']:.4f} | {summary['cell_level_any_non_na']['cohen_kappa']:.4f} | {summary['cell_level_any_non_na']['gwet_ac1']:.4f} |",
-        f"| Both-applicable cells (both ≠ NA) | {summary['cell_level_both_non_na']['n']} | {summary['cell_level_both_non_na']['agree']} | {summary['cell_level_both_non_na']['exact_agreement']:.4f} | {summary['cell_level_both_non_na']['cohen_kappa']:.4f} | {summary['cell_level_both_non_na']['gwet_ac1']:.4f} |",
-        f"| **Pair-level overall verdict (38 pairs)** | {summary['pair_level_overall']['n']} | {summary['pair_level_overall']['agree']} | {summary['pair_level_overall']['exact_agreement']:.4f} | {summary['pair_level_overall']['cohen_kappa']:.4f} | {summary['pair_level_overall']['gwet_ac1']:.4f} |",
+        "> Note: Agreement reflects stratified model-judge consistency, NOT ground-truth accuracy. Gwet's AC1 is reported under BOTH fixed full label space (`q=6` or `q=5` non-NA) and subset-observed categories (`q_obs`).",
         "",
-        f"- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `{strict_dir_conflicts} / 152` cells (`{overall_dir_conflicts} / 38` pairs).",
+        "| Scope | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (fixed `q`) | Gwet's AC1 (`q_obs`) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        f"| **All 4 dimensions (152 cells)** | {summary['cell_level_all_152']['n']} | {summary['cell_level_all_152']['agree']} | {summary['cell_level_all_152']['exact_agreement']:.4f} | {summary['cell_level_all_152']['cohen_kappa']:.4f} | {summary['cell_level_all_152']['gwet_ac1_fixed_q']:.4f} (q={summary['cell_level_all_152']['gwet_ac1_fixed_q_count']}) | {summary['cell_level_all_152']['gwet_ac1_observed_q']:.4f} (q={summary['cell_level_all_152']['gwet_ac1_observed_q_count']}) |",
+        f"| Non-NA cells (either rater ≠ NA) | {summary['cell_level_any_non_na']['n']} | {summary['cell_level_any_non_na']['agree']} | {summary['cell_level_any_non_na']['exact_agreement']:.4f} | {summary['cell_level_any_non_na']['cohen_kappa']:.4f} | {summary['cell_level_any_non_na']['gwet_ac1_fixed_q']:.4f} (q={summary['cell_level_any_non_na']['gwet_ac1_fixed_q_count']}) | {summary['cell_level_any_non_na']['gwet_ac1_observed_q']:.4f} (q={summary['cell_level_any_non_na']['gwet_ac1_observed_q_count']}) |",
+        f"| Both-applicable cells (both ≠ NA) | {summary['cell_level_both_non_na']['n']} | {summary['cell_level_both_non_na']['agree']} | {summary['cell_level_both_non_na']['exact_agreement']:.4f} | {summary['cell_level_both_non_na']['cohen_kappa']:.4f} | {summary['cell_level_both_non_na']['gwet_ac1_fixed_q']:.4f} (q={summary['cell_level_both_non_na']['gwet_ac1_fixed_q_count']}) | {summary['cell_level_both_non_na']['gwet_ac1_observed_q']:.4f} (q={summary['cell_level_both_non_na']['gwet_ac1_observed_q_count']}) |",
+        f"| **Pair-level overall verdict (38 pairs)** | {summary['pair_level_overall']['n']} | {summary['pair_level_overall']['agree']} | {summary['pair_level_overall']['exact_agreement']:.4f} | {summary['pair_level_overall']['cohen_kappa']:.4f} | {summary['pair_level_overall']['gwet_ac1_fixed_q']:.4f} (q={summary['pair_level_overall']['gwet_ac1_fixed_q_count']}) | {summary['pair_level_overall']['gwet_ac1_observed_q']:.4f} (q={summary['pair_level_overall']['gwet_ac1_observed_q_count']}) |",
+        "",
+        f"- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `{strict_dir_conflicts} / 152` cells (`{overall_dir_conflicts} / 38` pairs; 8 pairs have >=1 opposite-direction dimension).",
+        "- **Pilot 0.63.1 factual cross-check on opposite-direction pairs**: `PAIR_030` (`H2BV2_006`, `dev_src04_067`) and `PAIR_011` (`H2BV2_021`, `dev_src04_007`) contain confirmed Pilot 0.63.1 static-typing errors in the candidate despite Gemini rating typing valid; `PAIR_029` (`H2BV2_001`, `dev_src04_041`) compiles after switching `allocation2` to positional mapping, which still requires requirement-level fidelity review.",
         "",
         "### Per-Dimension Reliability",
         "",
-        "| Dimension | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Dimension | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (q=6) | Gwet's AC1 (`q_obs`) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for d in DIMS:
         m = summary["by_dimension"][d]
-        lines.append(f"| `{d}` | {m['n']} | {m['agree']} | {m['exact_agreement']:.4f} | {m['cohen_kappa']:.4f} | {m['gwet_ac1']:.4f} |")
+        lines.append(
+            f"| `{d}` | {m['n']} | {m['agree']} | {m['exact_agreement']:.4f} | {m['cohen_kappa']:.4f} | "
+            f"{m['gwet_ac1_fixed_q']:.4f} | {m['gwet_ac1_observed_q']:.4f} (q={m['gwet_ac1_observed_q_count']}) |"
+        )
 
     lines.extend([
         "",

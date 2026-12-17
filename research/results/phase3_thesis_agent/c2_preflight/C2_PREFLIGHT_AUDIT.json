@@ -281,7 +281,8 @@
       "match": true
     },
     "base_sysml_unified_via_task_prompt": true,
-    "legacy_cache_without_http_attempts_blocked": true
+    "legacy_cache_without_http_attempts_blocked": true,
+    "full_resume_cache_guard_enabled": true
   },
   "mock_client_scenarios": {
     "s1_first_draft_valid_d4_off": {
@@ -331,6 +332,8 @@
     "s6_legacy_zero_shot_cache_guard": {
       "passed": true,
       "rejects_missing_http_attempts": true,
+      "rejects_full_resume_missing_http_attempts": true,
+      "rejects_full_resume_model_mismatch": true,
       "accepts_explicit_http_attempts": true
     }
   },

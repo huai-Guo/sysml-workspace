@@ -14,12 +14,12 @@
 | `unknown` | 11 | 0 | 0 | 0 | 0 |
 
 - **False `member_loss_in_edits` eliminated**: `22 -> 12` (every eliminated case is in `alternative`: `ref timeslice` modifier stacking + `attribute :>> -> bind` substitution).
-- **Pure false rejections flipped to accepted**: `['M5D_025', 'M5D_030', 'M5D_031']` (all 3 are `alternative` cases `M5D_025`, `M5D_030`, `M5D_031` where `ref timeslice x1;` was previously misparsed as `kind=ref, name=timeslice`).
-- **Zero false acceptances on `risk` or `mixed`**: `0 / 19` `risk` and `0 / 4` `mixed` accepted; genuine deletions (`M5D_042..045`, `M5D_047`, `M5D_048`) remain 100% caught.
+- **Rule-change acceptances (pending independent human verification)**: `['M5D_025', 'M5D_030', 'M5D_031']` (3 `alternative`-tagged `dev_src04_061` pairs where `ref timeslice x1;` was previously misparsed as `kind=ref, name=timeslice`).
+- **Zero acceptances on `risk` or `mixed`**: `0 / 19` `risk` and `0 / 4` `mixed` accepted; genuine deletions (`M5D_042..045`, `M5D_047`, `M5D_048`) remain 100% caught.
 
-### 1.2 A1 `compiled_valid` Block-to-Semicolon Collapses (`a1_binding_review.csv`, n=11)
+### 1.2 A1 `compiled_valid` Block-to-Semicolon Collapses (`a1_binding_review.csv`, n=11 groups across 7 unique before/after pairs)
 
-- **Detection coverage**: `BEFORE 0 / 11` -> **`AFTER 11 / 11`** surfaced via `collapsed_binding_advisory` without falsely blocking valid compilation.
+- **Exact target-scope detection coverage**: `BEFORE (pre-fix replay) 0 / 11` -> **`AFTER 11 / 11`** (across `7` unique `(before, after)` pairs) surfaced via `collapsed_binding_advisory` without falsely blocking valid compilation.
 - **Witness stratification**: `3` tagged `external_witness_present` (`satisfy ... by ...` retained on `A1G_004`, `A1G_005`, `A1G_008`), `8` tagged `no_external_witness` (`A1G_012..014`, `A1G_019`, `A1G_021..024`).
 
 ### 1.3 H2a `block_patch` Prompt-Echo Header Fix (`Qualified::` prefix)

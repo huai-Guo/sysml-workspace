@@ -1485,14 +1485,20 @@ def replay_archived_evidence() -> dict[str, Any]:
             "note": row["note"],
         })
 
-    # 2. Replay all 11 A1 compiled_valid block->semicolon collapses
+    # 2. Replay all 11 A1 compiled_valid block->semicolon collapses (7 unique before/after pairs)
     with open(JOINT_DIR / "a1_binding_review.csv", encoding="utf-8") as f:
         a1_rows = list(csv.DictReader(f))
+    # Map each A1G group ID to its exact target qualified scope from defect_transitions_dedup_183.csv
+    a1_scope_by_group: dict[str, str] = {}
+    with open(ROOT / "research/results/phase3_thesis_agent/a1_defect_evolution/defect_transitions_dedup_183.csv", encoding="utf-8") as f:
+        for drow in csv.DictReader(f):
+            a1_scope_by_group[drow["group_id"]] = drow["scope"]
 
     a1_replay: list[dict[str, Any]] = []
     for row in a1_rows:
         b_src = docs[row["before"]]
         c_src = docs[row["after"]]
+        target_scope = a1_scope_by_group.get(row["group"], "")
         b_scopes = {
             **{s.qualified_name: "b" for s in scan_sysml_blocks(b_src) if s.kind != "Package" and s.is_block},
             **_package_sha256_map(b_src),
@@ -1501,18 +1507,21 @@ def replay_archived_evidence() -> dict[str, Any]:
             **{s.qualified_name: "c" for s in scan_sysml_blocks(c_src) if s.kind != "Package" and s.is_block},
             **_package_sha256_map(c_src),
         }
-        _ml, _ka, _bs, collapsed = _compute_member_edits_audit(b_src, b_scopes, c_src, c_scopes)
-        statuses = sorted({v["witness_status"] for v in collapsed.values()})
-        witness_kinds = sorted({wk for v in collapsed.values() for wk in v["witness_kinds"]})
+        # True pre-fix replay: pre-fix _compute_member_loss_in_edits only compared blocks present in BOTH b_scopes and c_scopes
+        ml_pref, _ka, _bs, collapsed = _compute_member_edits_audit(b_src, b_scopes, c_src, c_scopes)
+        before_detected_target = bool(target_scope and target_scope in ml_pref)
+        after_detected_target = bool(target_scope and target_scope in collapsed)
+        target_info = collapsed.get(target_scope) or {}
         a1_replay.append({
             "group": row["group"],
             "requirement": row["requirement"],
+            "target_scope": target_scope,
+            "pair_key": f"{row['before'][:12]}->{row['after'][:12]}",
             "source_status": row["source_status"],
-            "before_detected": False,
-            "after_detected": bool(collapsed),
-            "collapsed_blocks": "|".join(sorted(collapsed)),
-            "witness_statuses": "|".join(statuses) if statuses else "none",
-            "witness_kinds": "|".join(witness_kinds) if witness_kinds else "none",
+            "before_detected": before_detected_target,
+            "after_detected": after_detected_target,
+            "witness_statuses": target_info.get("witness_status", "none"),
+            "witness_kinds": "|".join(target_info.get("witness_kinds") or []) or "none",
             "reason": row["reason"],
         })
 
@@ -1591,6 +1600,7 @@ def write_outputs(synth: list[dict[str, Any]], archive: dict[str, Any]) -> dict[
         },
         "archive_a1_collapsed_replay": {
             "total_cases": len(a1),
+            "unique_before_after_pairs": len({r["pair_key"] for r in a1}),
             "before_detected": sum(1 for r in a1 if r["before_detected"]),
             "after_detected": sum(1 for r in a1 if r["after_detected"]),
             "external_witness_present": sum(1 for r in a1 if "external_witness_present" in r["witness_statuses"]),
@@ -1624,12 +1634,12 @@ def write_outputs(synth: list[dict[str, Any]], archive: dict[str, Any]) -> dict[
     lines.extend([
         "",
         f"- **False `member_loss_in_edits` eliminated**: `{summary['archive_m5_replay']['before_member_loss_total']} -> {summary['archive_m5_replay']['after_member_loss_total']}` (every eliminated case is in `alternative`: `ref timeslice` modifier stacking + `attribute :>> -> bind` substitution).",
-        f"- **Pure false rejections flipped to accepted**: `{summary['archive_m5_replay']['newly_accepted_pairs']}` (all 3 are `alternative` cases `M5D_025`, `M5D_030`, `M5D_031` where `ref timeslice x1;` was previously misparsed as `kind=ref, name=timeslice`).",
-        f"- **Zero false acceptances on `risk` or `mixed`**: `{m5_by_status['risk']['after_accepted']} / {m5_by_status['risk']['total']}` `risk` and `{m5_by_status['mixed']['after_accepted']} / {m5_by_status['mixed']['total']}` `mixed` accepted; genuine deletions (`M5D_042..045`, `M5D_047`, `M5D_048`) remain 100% caught.",
+        f"- **Rule-change acceptances (pending independent human verification)**: `{summary['archive_m5_replay']['newly_accepted_pairs']}` (3 `alternative`-tagged `dev_src04_061` pairs where `ref timeslice x1;` was previously misparsed as `kind=ref, name=timeslice`).",
+        f"- **Zero acceptances on `risk` or `mixed`**: `{m5_by_status['risk']['after_accepted']} / {m5_by_status['risk']['total']}` `risk` and `{m5_by_status['mixed']['after_accepted']} / {m5_by_status['mixed']['total']}` `mixed` accepted; genuine deletions (`M5D_042..045`, `M5D_047`, `M5D_048`) remain 100% caught.",
         "",
-        "### 1.2 A1 `compiled_valid` Block-to-Semicolon Collapses (`a1_binding_review.csv`, n=11)",
+        "### 1.2 A1 `compiled_valid` Block-to-Semicolon Collapses (`a1_binding_review.csv`, n=11 groups across 7 unique before/after pairs)",
         "",
-        f"- **Detection coverage**: `BEFORE 0 / 11` -> **`AFTER {summary['archive_a1_collapsed_replay']['after_detected']} / {summary['archive_a1_collapsed_replay']['total_cases']}`** surfaced via `collapsed_binding_advisory` without falsely blocking valid compilation.",
+        f"- **Exact target-scope detection coverage**: `BEFORE (pre-fix replay) {summary['archive_a1_collapsed_replay']['before_detected']} / {summary['archive_a1_collapsed_replay']['total_cases']}` -> **`AFTER {summary['archive_a1_collapsed_replay']['after_detected']} / {summary['archive_a1_collapsed_replay']['total_cases']}`** (across `{summary['archive_a1_collapsed_replay']['unique_before_after_pairs']}` unique `(before, after)` pairs) surfaced via `collapsed_binding_advisory` without falsely blocking valid compilation.",
         f"- **Witness stratification**: `{summary['archive_a1_collapsed_replay']['external_witness_present']}` tagged `external_witness_present` (`satisfy ... by ...` retained on `A1G_004`, `A1G_005`, `A1G_008`), `{summary['archive_a1_collapsed_replay']['no_external_witness']}` tagged `no_external_witness` (`A1G_012..014`, `A1G_019`, `A1G_021..024`).",
         "",
         "### 1.3 H2a `block_patch` Prompt-Echo Header Fix (`Qualified::` prefix)",

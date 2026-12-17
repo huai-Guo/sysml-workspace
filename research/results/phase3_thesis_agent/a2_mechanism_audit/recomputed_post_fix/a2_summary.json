@@ -1,0 +1,73 @@
+{
+  "evidence_baseline": "70a3f0b",
+  "stage_c_archive_sha256": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+  "h1_123_pairs": {
+    "total": 123,
+    "diagnostics_changed": 94,
+    "mode_only": 29,
+    "changed_flat_only_r2_pass": 18,
+    "changed_staged_only_r2_pass": 2,
+    "by_discordance_category": {
+      "mode_only::mode_only_concordant": 18,
+      "mode_only::mode_only_stochastic_divergence": 11,
+      "changed::changed_concordant": 48,
+      "changed::changed_other_r2_shift": 11,
+      "changed::changed_same_r2_diverged_later_flat_won": 9,
+      "changed::changed_same_r2_diverged_later_staged_won": 6,
+      "changed::flat_only_r2_pass_staged_deferred_to_static_lost": 4,
+      "changed::flat_only_r2_pass_staged_deferred_to_static_recovered": 9,
+      "changed::flat_only_r2_pass_staged_still_blocked": 5,
+      "changed::staged_only_r2_pass_massive_cascade_denoised": 1,
+      "changed::staged_only_r2_pass_syntax_focus_helped": 1
+    }
+  },
+  "m5_static_progress_counterfactual": {
+    "fixed_gates_note": "Extraction, authorization/scope guard, count guard, and compiled_valid branch held fixed; compares S0 (total static errors reduced) vs S1 (hardened target_progress: resolved>0, new_in_edits=0, member_loss_in_edits=0).",
+    "two_by_two_all_rows": {
+      "S0=0_S1=0": 224,
+      "S0=1_S1=0": 58,
+      "S0=1_S1=1": 26
+    },
+    "two_by_two_dedup_unique_pairs": {
+      "S0=0_S1=0": 154,
+      "S0=1_S1=0": 47,
+      "S0=1_S1=1": 21
+    },
+    "two_by_two_by_study": {
+      "h1_staged_diagnostics": {
+        "S0=0_S1=0": 125,
+        "S0=1_S1=0": 49,
+        "S0=1_S1=1": 19
+      },
+      "h2a_patch_protocol": {
+        "S0=0_S1=0": 99,
+        "S0=1_S1=0": 9,
+        "S0=1_S1=1": 7
+      }
+    },
+    "archived_70a3f0b_vs_hardened_s1_rows": {
+      "arch=0_hard=0": 281,
+      "arch=0_hard=1": 21,
+      "arch=1_hard=0": 1,
+      "arch=1_hard=1": 5
+    },
+    "disagreement_triggers_dedup": {
+      "member_loss_in_edits": 2,
+      "member_loss_in_edits+zero_resolved": 4,
+      "new_in_edits": 35,
+      "new_in_edits+member_loss_in_edits": 3,
+      "new_in_edits+member_loss_in_edits+zero_resolved": 3
+    },
+    "disagreement_triage_dedup": {
+      "member_signal_needs_source_review": 12,
+      "tradeoff_progress_with_local_new_error": 35
+    }
+  },
+  "compiled_valid_static_advisories": {
+    "total_static_to_valid_rows": 263,
+    "total_static_to_valid_dedup_pairs": 175,
+    "flagged_advisory_dedup_pairs": 36,
+    "flagged_with_member_loss_dedup": 29,
+    "flagged_with_kind_change_only_dedup": 7
+  }
+}

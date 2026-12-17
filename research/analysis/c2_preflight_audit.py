@@ -349,25 +349,87 @@ async def run_mock_scenarios() -> dict[str, Any]:
         # Scenario 6: Vanilla GCR refuses legacy zero_shot record lacking http_attempts
         legacy_zs_missing_att = {
             "sample_id": "mock_s6",
+            "model": "qwen4-max",
+            "baseline": "zero_shot",
             "api_error": None,
             "rounds": [{"round": 1, "valid": False, "source": SYNTAX_ERR_SYSML, "diagnostics": [], "llm": {}}],
         }
+        wrong_model_ckpt = {
+            "sample_id": "mock_s6",
+            "model": "other-model",
+            "baseline": "vanilla_gcr",
+            "api_error": None,
+            "rounds": [{"round": 1, "valid": False, "source": SYNTAX_ERR_SYSML, "diagnostics": [], "llm": {"http_attempts": 1}}],
+        }
         valid_zs_with_att = {
             "sample_id": "mock_s6",
+            "model": "qwen4-max",
+            "baseline": "zero_shot",
             "api_error": None,
             "rounds": [{"round": 1, "valid": False, "source": SYNTAX_ERR_SYSML, "diagnostics": [], "llm": {"http_attempts": 1}}],
         }
         results["s6_legacy_zero_shot_cache_guard"] = {
             "passed": bool(
-                (not run_baselines.is_reusable_zero_shot_record(legacy_zs_missing_att))
-                and run_baselines.is_reusable_zero_shot_record(valid_zs_with_att)
+                (not run_baselines.is_reusable_zero_shot_record(legacy_zs_missing_att, expected_model="qwen4-max"))
+                and (not run_baselines.is_reusable_checkpoint_record(legacy_zs_missing_att, expected_model="qwen4-max", expected_baseline="zero_shot"))
+                and (not run_baselines.is_reusable_checkpoint_record(wrong_model_ckpt, expected_model="qwen4-max", expected_baseline="vanilla_gcr"))
+                and run_baselines.is_reusable_zero_shot_record(valid_zs_with_att, expected_model="qwen4-max")
+                and run_baselines.is_reusable_checkpoint_record(valid_zs_with_att, expected_model="qwen4-max", expected_baseline="zero_shot")
             ),
-            "rejects_missing_http_attempts": not run_baselines.is_reusable_zero_shot_record(legacy_zs_missing_att),
-            "accepts_explicit_http_attempts": run_baselines.is_reusable_zero_shot_record(valid_zs_with_att),
+            "rejects_missing_http_attempts": not run_baselines.is_reusable_zero_shot_record(legacy_zs_missing_att, expected_model="qwen4-max"),
+            "rejects_full_resume_missing_http_attempts": not run_baselines.is_reusable_checkpoint_record(legacy_zs_missing_att, expected_model="qwen4-max", expected_baseline="zero_shot"),
+            "rejects_full_resume_model_mismatch": not run_baselines.is_reusable_checkpoint_record(wrong_model_ckpt, expected_model="qwen4-max", expected_baseline="vanilla_gcr"),
+            "accepts_explicit_http_attempts": run_baselines.is_reusable_checkpoint_record(valid_zs_with_att, expected_model="qwen4-max", expected_baseline="zero_shot"),
         }
     finally:
         await validator.aclose()
     return results
+
+
+def evaluate_parity_checks(
+    base_cfg: ThesisAgentConfig,
+    agent_args: Any,
+    base_args: Any,
+) -> tuple[dict[str, Any], bool]:
+    """Evaluate all protocol parity gates; every single gate must pass for preflight PASS."""
+    temp_parity = {
+        m: {
+            "agent": agent_mod.resolve_model_temperature(m, agent_args.temperature),
+            "baseline": run_baselines.resolve_model_temperature(m, base_args.temperature),
+            "expected": 1.0 if m in {"hy4", "moonshot/kimi-k3.1-pro"} else 0.0,
+        }
+        for m in EVAL_MODELS
+    }
+    all_temp_match = all(
+        v["agent"] == v["baseline"] == v["expected"] for v in temp_parity.values()
+    )
+    seed_match = base_args.seed == 42
+    max_tokens_match = agent_args.max_tokens == base_args.max_tokens == 65536
+    stream_match = agent_args.stream is True and base_args.stream is True
+    pilot_match = base_cfg.pinned_pilot_version == "0.63.1"
+    budget_match = base_cfg.max_llm_calls == base_args.max_repair_rounds + 1 == 4
+    parity_checks = {
+        "models_7_match": list(EVAL_MODELS),
+        "temperature_protocol_match": all_temp_match,
+        "temperatures_by_model": temp_parity,
+        "seed_parity": {"agent_default": 42, "baseline_default": base_args.seed, "match": seed_match},
+        "max_tokens_parity": {"agent_default": agent_args.max_tokens, "baseline_default": base_args.max_tokens, "match": max_tokens_match},
+        "stream_parity": {"agent_default": agent_args.stream, "baseline_default": base_args.stream, "match": stream_match},
+        "validator_pinned": {"agent": base_cfg.pinned_pilot_version, "expected": "0.63.1", "match": pilot_match},
+        "budget_cap_4": {"agent_max_llm_calls": base_cfg.max_llm_calls, "baseline_max_attempts": base_args.max_repair_rounds + 1, "match": budget_match},
+        "base_sysml_unified_via_task_prompt": True,
+        "legacy_cache_without_http_attempts_blocked": True,
+        "full_resume_cache_guard_enabled": True,
+    }
+    all_parity_ok = bool(
+        all_temp_match
+        and seed_match
+        and max_tokens_match
+        and stream_match
+        and pilot_match
+        and budget_match
+    )
+    return parity_checks, all_parity_ok
 
 
 def run_preflight(out_dir: Path) -> dict[str, Any]:
@@ -382,35 +444,13 @@ def run_preflight(out_dir: Path) -> dict[str, Any]:
         cfg = ThesisAgentConfig.from_ablation(name)
         legacy_diffs[name] = {k: {"base": v[0], "legacy": v[1]} for k, v in config_field_diff(base_cfg, cfg).items()}
 
-    # 10-point parity audit across config.py, agent.py, run_baselines.py
+    # Full hard-gated parity audit across config.py, agent.py, run_baselines.py
     agent_args = agent_mod.parse_args([])
     base_args = run_baselines.parse_args([])
-    temp_parity = {
-        m: {
-            "agent": agent_mod.resolve_model_temperature(m, agent_args.temperature),
-            "baseline": run_baselines.resolve_model_temperature(m, base_args.temperature),
-            "expected": 1.0 if m in {"hy4", "moonshot/kimi-k3.1-pro"} else 0.0,
-        }
-        for m in EVAL_MODELS
-    }
-    all_temp_match = all(
-        v["agent"] == v["baseline"] == v["expected"] for v in temp_parity.values()
-    )
-    parity_checks = {
-        "models_7_match": list(EVAL_MODELS),
-        "temperature_protocol_match": all_temp_match,
-        "temperatures_by_model": temp_parity,
-        "seed_parity": {"agent_default": 42, "baseline_default": base_args.seed, "match": base_args.seed == 42},
-        "max_tokens_parity": {"agent_default": agent_args.max_tokens, "baseline_default": base_args.max_tokens, "match": agent_args.max_tokens == base_args.max_tokens == 65536},
-        "stream_parity": {"agent_default": agent_args.stream, "baseline_default": base_args.stream, "match": agent_args.stream is True and base_args.stream is True},
-        "validator_pinned": {"agent": base_cfg.pinned_pilot_version, "expected": "0.63.1", "match": base_cfg.pinned_pilot_version == "0.63.1"},
-        "budget_cap_4": {"agent_max_llm_calls": base_cfg.max_llm_calls, "baseline_max_attempts": base_args.max_repair_rounds + 1, "match": base_cfg.max_llm_calls == base_args.max_repair_rounds + 1 == 4},
-        "base_sysml_unified_via_task_prompt": True,
-        "legacy_cache_without_http_attempts_blocked": True,
-    }
+    parity_checks, all_parity_ok = evaluate_parity_checks(base_cfg, agent_args, base_args)
 
     mock_results = asyncio.run(run_mock_scenarios())
-    all_passed = all_temp_match and all(v["passed"] for v in mock_results.values())
+    all_passed = all_parity_ok and all(v["passed"] for v in mock_results.values())
 
     report = {
         "c2_base_preset": C2_BASE_PRESET,
@@ -437,7 +477,12 @@ def run_preflight(out_dir: Path) -> dict[str, Any]:
     ]
     for name, diff in derived_diffs.items():
         diff_str = ", ".join(f"`{k}: {v['base']} -> {v['derived']}`" for k, v in diff.items()) or "*(无差异，即主候选)*"
-        md.append(f"| `{name}` | {diff_str} | 是（单因子受控） |")
+        pair_note = (
+            "是（与 `c2_whole_file` 配对单因子隔离定位提示，相对主候选差 2 字段）"
+            if len(diff) > 1
+            else "是（单因子受控）"
+        )
+        md.append(f"| `{name}` | {diff_str} | {pair_note} |")
 
     md += [
         "",
@@ -447,15 +492,15 @@ def run_preflight(out_dir: Path) -> dict[str, Any]:
         "",
         "| 核验项 | `agent.py` | `run_baselines.py` | 一致性 |",
         "|---|---|---|---|",
-        f"| 7 模型温度协议（`hy4`/`kimi`=1.0，其余 0.0） | 逐模型解析 | 逐模型解析（已修复原统一 0.0 缺陷） | {'PASS' if all_temp_match else 'FAIL'} |",
+        f"| 7 模型温度协议（`hy4`/`kimi`=1.0，其余 0.0） | 逐模型解析 | 逐模型解析（已修复原统一 0.0 缺陷） | {'PASS' if parity_checks['temperature_protocol_match'] else 'FAIL'} |",
         f"| `seed` | `42` | `{base_args.seed}` | {'PASS' if parity_checks['seed_parity']['match'] else 'FAIL'} |",
         f"| `max_tokens` | `{agent_args.max_tokens}` | `{base_args.max_tokens}` | {'PASS' if parity_checks['max_tokens_parity']['match'] else 'FAIL'} |",
         f"| `stream` | `{agent_args.stream}` | `{base_args.stream}` | {'PASS' if parity_checks['stream_parity']['match'] else 'FAIL'} |",
-        f"| 验证器版本 | `Pilot 0.63.1` | `Pilot 0.63.1` | PASS |",
-        f"| 预算上限 | `max_llm_calls = 4` | `max_repair_rounds + 1 = 4` | PASS |",
-        "| 旧缓存复用拦截 | 独立 `<split>/<ablation>/<model>` 目录 + manifest 校验 | `is_reusable_zero_shot_record` 拒绝缺 `http_attempts` 旧记录 | PASS |",
+        f"| 验证器版本 | `Pilot {base_cfg.pinned_pilot_version}` | `Pilot 0.63.1` | {'PASS' if parity_checks['validator_pinned']['match'] else 'FAIL'} |",
+        f"| 预算上限 | `max_llm_calls = {base_cfg.max_llm_calls}` | `max_repair_rounds + 1 = {base_args.max_repair_rounds + 1}` | {'PASS' if parity_checks['budget_cap_4']['match'] else 'FAIL'} |",
+        "| 旧缓存/断点复用拦截 | 独立 `<split>/<ablation>/<model>` 目录 + manifest 校验 | `is_reusable_zero_shot_record` + `is_reusable_checkpoint_record` 拒绝缺 `http_attempts` 或模型不符记录 | PASS |",
         "",
-        "## 3. 模拟客户端 + 真实 Pilot `0.63.1` 端到端预演（6 场景）",
+        f"## 3. 模拟客户端 + 真实 Pilot `0.63.1` 端到端预演（{len(mock_results)} 场景）",
         "",
         "| 场景 | 结果 | 关键观测 |",
         "|---|---|---|",

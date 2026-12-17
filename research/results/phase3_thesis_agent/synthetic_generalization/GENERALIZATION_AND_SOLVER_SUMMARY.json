@@ -79,6 +79,7 @@
   },
   "archive_a1_collapsed_replay": {
     "total_cases": 11,
+    "unique_before_after_pairs": 7,
     "before_detected": 0,
     "after_detected": 11,
     "external_witness_present": 3,

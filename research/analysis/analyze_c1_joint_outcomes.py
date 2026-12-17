@@ -60,6 +60,23 @@ OOS_REASONS = {
     "out_of_scope_modification",
     "patch_target_out_of_scope",
 }
+UNVALIDATED_ERROR_SENTINEL = 999999
+
+
+def is_header_parse_rejection(dec: str, ra: dict[str, Any], route: dict[str, Any]) -> bool:
+    """Distinguish prompt-echo `Qualified::` header-parse rejections (target exists in authorization plan
+    after stripping literal `Qualified::`) from confirmed out-of-scope edits."""
+    if dec != "patch_target_out_of_scope":
+        return False
+    details = ra.get("decision_details") or (ra.get("patch_meta") or {}).get("details") or {}
+    violated = details.get("violated_blocks") or []
+    targets = set(((route.get("authorization_plan") or {}).get("target_spans") or {}).keys())
+    if not violated or not targets:
+        return False
+    return all(
+        isinstance(v, str) and v.startswith("Qualified::") and v[len("Qualified::") :] in targets
+        for v in violated
+    )
 
 
 def sha256_file(path: Path) -> str:
@@ -167,12 +184,15 @@ def run_c1(out_dir: Path) -> None:
             "joint_valid_unverified_needs_human_review": 0,
             "joint_invalid_failed": 0,
             "trajs_with_protocol_failure": 0,
+            "trajs_with_header_parse_rejection": 0,
             "trajs_with_actual_out_of_scope": 0,
             "trajs_with_ambiguous_scope": 0,
             "trajs_with_hardened_s1_overturn_false_rej": 0,
             "post_fork_round_count": 0,
             "protocol_failure_rounds": 0,
+            "header_parse_rejection_rounds": 0,
             "actual_oos_rounds": 0,
+            "unvalidated_sentinel_rounds": 0,
             "hardened_s1_overturn_rounds": 0,
             "mean_total_visible_output_tokens": 0.0,
             "mean_post_fork_visible_output_tokens": 0.0,
@@ -217,6 +237,7 @@ def run_c1(out_dir: Path) -> None:
                 st["n_starts_in_b1_12req_bank"] += 1
 
             traj_proto_fail = False
+            traj_header_parse = False
             traj_oos = False
             traj_ambig = False
             traj_overturn = False
@@ -231,7 +252,10 @@ def run_c1(out_dir: Path) -> None:
                 cand_src = ra.get("candidate_source") or ""
                 cand_diags = ra.get("candidate_diagnostics") or []
                 cand_valid = bool(ra.get("candidate_valid"))
-                cand_err = int(ra.get("candidate_error_count") or 0)
+                raw_cand_err = ra.get("candidate_error_count")
+                is_sentinel_err = isinstance(raw_cand_err, int) and raw_cand_err >= UNVALIDATED_ERROR_SENTINEL
+                cand_err_val: int | None = None if (raw_cand_err is None or is_sentinel_err) else int(raw_cand_err)
+                cand_err = int(raw_cand_err or 0)
                 cand_syn = int(ra.get("candidate_syntax_errors") or 0)
                 cand_sha = str(ra.get("candidate_sha256") or "")
 
@@ -244,12 +268,18 @@ def run_c1(out_dir: Path) -> None:
                     st["r2_decision_counts"][dec] += 1
 
                 is_proto = dec in PROTOCOL_FAIL_REASONS
-                is_oos = dec in OOS_REASONS
+                is_hdr_parse = is_header_parse_rejection(dec, ra, route)
+                is_oos = (dec in OOS_REASONS) and (not is_hdr_parse)
                 is_ambig = dec == "ambiguous_authorization_scope"
                 st["post_fork_round_count"] += 1
+                if is_sentinel_err:
+                    st["unvalidated_sentinel_rounds"] += 1
                 if is_proto:
                     traj_proto_fail = True
                     st["protocol_failure_rounds"] += 1
+                if is_hdr_parse:
+                    traj_header_parse = True
+                    st["header_parse_rejection_rounds"] += 1
                 if is_oos:
                     traj_oos = True
                     st["actual_oos_rounds"] += 1
@@ -303,12 +333,13 @@ def run_c1(out_dir: Path) -> None:
                         "route": route.get("route", ""),
                         "plannable": plannable,
                         "before_errors": best_err,
-                        "candidate_errors": cand_err,
-                        "candidate_syntax_errors": cand_syn,
+                        "candidate_errors": "" if cand_err_val is None else cand_err_val,
+                        "candidate_syntax_errors": "" if is_sentinel_err else cand_syn,
                         "candidate_valid": cand_valid,
                         "accepted": accepted,
                         "decision_reason": dec,
                         "is_protocol_failure": is_proto,
+                        "is_header_parse_rejection": is_hdr_parse,
                         "is_actual_out_of_scope": is_oos,
                         "hardened_s1_overturn_false_rej": hardened_overturn,
                         "has_member_loss_in_edits": bool(mloss),
@@ -363,6 +394,8 @@ def run_c1(out_dir: Path) -> None:
 
             if traj_proto_fail:
                 st["trajs_with_protocol_failure"] += 1
+            if traj_header_parse:
+                st["trajs_with_header_parse_rejection"] += 1
             if traj_oos:
                 st["trajs_with_actual_out_of_scope"] += 1
             if traj_ambig:
@@ -393,6 +426,7 @@ def run_c1(out_dir: Path) -> None:
                     "final_valid": final_valid,
                     "stop_reason": rec["agent_audit"]["stop_reason"],
                     "had_protocol_failure": traj_proto_fail,
+                    "had_header_parse_rejection": traj_header_parse,
                     "had_actual_out_of_scope": traj_oos,
                     "had_ambiguous_scope": traj_ambig,
                     "had_hardened_s1_overturn_false_rej": traj_overturn,
@@ -484,8 +518,8 @@ def run_c1(out_dir: Path) -> None:
         "共享起点在选样时已要求可规划。逐起点核对三臂第 2 轮授权计划一致。下表仅反映入组后的条件结果。",
         "共享首稿取自缓存，归档未计其可见输出，首轮计数 0 仅为复用占位。两列输出均为分叉后每条轨迹的平均可见 token。",
         "",
-        "| 实验臂 | 终态通过 (/46) | 通过且人工核验保留 | 通过但检出结构成员缺失 (疑似有损) | 通过且无结构缺失 (待人工核验) | 编译未通过 | 协议失败轨迹 | 实际越界轨迹 | 范围歧义轨迹 | 加固版 S1 翻案(疑似旧误拒) | 本次记录可见输出 (tokens) | 分叉后可见输出 (tokens) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| 实验臂 | 终态通过 (/46) | 通过且人工核验保留 | 通过但检出结构成员缺失 (疑似有损) | 通过且无结构缺失 (待人工核验) | 编译未通过 | 协议失败轨迹 | 目标头解析拒绝 (`Qualified::`) | 已确认越界轨迹 | 范围歧义轨迹 | 加固版 S1 翻案(规则变化) | 本次记录可见输出 (tokens) | 分叉后可见输出 (tokens) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for arm in ARMS_ORDER:
         v = arm_summary[arm]
@@ -493,6 +527,7 @@ def run_c1(out_dir: Path) -> None:
             f"| `{v['arm_label']}` | **{v['final_valid']}/46** | {v['joint_valid_and_retained_human_verified']} | "
             f"{v['joint_valid_with_suspected_structural_loss']} | {v['joint_valid_unverified_needs_human_review']} | "
             f"{v['joint_invalid_failed']} | {v['trajs_with_protocol_failure']} ({v['protocol_failure_rounds']}轮) | "
+            f"{v['trajs_with_header_parse_rejection']} ({v['header_parse_rejection_rounds']}轮) | "
             f"{v['trajs_with_actual_out_of_scope']} ({v['actual_oos_rounds']}轮) | {v['trajs_with_ambiguous_scope']} | "
             f"{v['trajs_with_hardened_s1_overturn_false_rej']} ({v['hardened_s1_overturn_rounds']}轮) | "
             f"{v['mean_total_visible_output_tokens']} | **{v['mean_post_fork_visible_output_tokens']}** |"
@@ -509,7 +544,7 @@ def run_c1(out_dir: Path) -> None:
         "",
         "### 2.2 C 对 B（`block_patch` vs `whole_file`）：检验返回协议",
         f"- **终态通过率**：B=`{c_vs_b['final_valid_x']}/46` vs C=`{c_vs_b['final_valid_y']}/46`（配对转移 `{c_vs_b['final_valid_paired_counts']}`，局部补丁多通过 3 个起点，但仍略低于基础全文 A 的 32/46）。",
-        f"- **协议失败与越界代价**：`block_patch` 触发协议失败（`wrong_output_protocol` / `unbalanced_braces`）的轨迹增至 **{arm_summary['block_patch']['trajs_with_protocol_failure']} 条**（{arm_summary['block_patch']['protocol_failure_rounds']} 轮），实际越界轨迹 **{arm_summary['block_patch']['trajs_with_actual_out_of_scope']} 条**（B 为 {arm_summary['whole_file']['trajs_with_actual_out_of_scope']} 条，A 为 {arm_summary['whole_file_basic']['trajs_with_actual_out_of_scope']} 条）。",
+        f"- **协议失败、目标头解析拒绝与已确认越界分列**：`block_patch` 触发协议失败（`wrong_output_protocol` / `unbalanced_braces`）共 **{arm_summary['block_patch']['trajs_with_protocol_failure']} 条轨迹**（{arm_summary['block_patch']['protocol_failure_rounds']} 轮），另有 **{arm_summary['block_patch']['trajs_with_header_parse_rejection']} 条轨迹**（{arm_summary['block_patch']['header_parse_rejection_rounds']} 轮，均为 `dev_src04_041` 的 `Qualified::AllocationTest::allocation2` 前缀解析拒绝——去前缀后命中授权表，因仅有拒绝日志既不计作已确认越界亦不推断补丁合规），已确认越界轨迹为 **{arm_summary['block_patch']['trajs_with_actual_out_of_scope']} 条**（B 为 {arm_summary['whole_file']['trajs_with_actual_out_of_scope']} 条，A 为 {arm_summary['whole_file_basic']['trajs_with_actual_out_of_scope']} 条）。注：`joint_outcomes.csv` 已将 `{sum(arm_summary[a]['unvalidated_sentinel_rounds'] for a in ARMS_ORDER)}` 条未验证占位值（原 `1000000`）置空以免污染错数统计。",
         f"- **分叉后可见输出量**：C=`{c_vs_b['mean_post_fork_tokens_y']}` tokens 均值低于 B=`{c_vs_b['mean_post_fork_tokens_x']}` tokens（约压缩 `{100*(1 - c_vs_b['mean_post_fork_tokens_y']/max(1, c_vs_b['mean_post_fork_tokens_x'])):.1f}%`），但这仅反映**可见输出 token 节省**，**不可据此推断工程语义保真更高**。",
         "",
         "## 3. 审慎边界声明",

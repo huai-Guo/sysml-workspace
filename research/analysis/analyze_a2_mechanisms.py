@@ -387,6 +387,7 @@ def run_a2(out_dir: Path) -> None:
                 "candidate_static_errors": r0["candidate_errors"],
                 "error_delta": r0["candidate_errors"] - r0["before_errors"],
                 "s0_total_errors_reduced": True,
+                "pair_hash_key": f"{r0['before_sha256'][:12]}->{r0['candidate_sha256'][:12]}",
                 "s1_hardened_target_guard": False,
                 "archived_70a3f0b_decision": r0["archived_decision"],
                 "targets": ev.get("targets", 0),
@@ -479,11 +480,18 @@ def run_a2(out_dir: Path) -> None:
     }
     (out_dir / "a2_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
-    # Build A2_MECHANISM_ANALYSIS_REPORT.md
+    # Build A2_MECHANISM_ANALYSIS_REPORT.md (100% dynamic counts — zero hardcoded constants)
     flat_only_rows = [r for r in fb_rows if r["diagnostics_changed"] and r["flat_r2_state"] == "pass" and r["staged_r2_state"] != "pass"]
     flat_only_to_static = sum(1 for r in flat_only_rows if r["staged_r2_state"] == "static")
     flat_only_to_static_lost = sum(1 for r in flat_only_rows if r["staged_r2_state"] == "static" and not r["staged_final_valid"])
     flat_only_to_blocked = sum(1 for r in flat_only_rows if r["staged_r2_state"] == "blocked")
+    total_m5_rows = sum(two_by_two_all.values())
+    total_m5_dedup = sum(two_by_two_dedup.values())
+    n_disagree_dedup = len(disagree_rows)
+    n_disagree_rows = sum(r["row_count"] for r in disagree_rows)
+    rej_to_acc = archived_vs_hardened.get("archived_rej->hardened_acc", archived_vs_hardened.get("arch0_hard1", 0))
+    acc_to_rej = archived_vs_hardened.get("archived_acc->hardened_rej", archived_vs_hardened.get("arch1_hard0", 0))
+    net_delta = rej_to_acc - acc_to_rej
 
     md = [
         "# A2 机制离线核验报告：H1 反馈呈现与 M5 静态进展判据对照",
@@ -508,20 +516,20 @@ def run_a2(out_dir: Path) -> None:
         "",
         "## 2. M5 静态进展判据受控对照（四格表，固定其余门禁）",
         "",
-        "在归档的全部 Path C（前态 `syntax_errors == 0`）候选中，固定提取、授权范围、计数保护与 `compiled_valid` 分支，对抵达静态进展判据的 **308 行（去重 222 对唯一 `(before, candidate)`）** 对比：",
+        f"在归档的全部 Path C（前态 `syntax_errors == 0`）候选中，固定提取、授权范围、计数保护与 `compiled_valid` 分支，对抵达静态进展判据的 **{total_m5_rows} 行（去重 {total_m5_dedup} 对唯一 `(before, candidate)`）** 对比：",
         "- **`S0`（静态总错数减少）**：`candidate_syntax_errors == 0 and candidate_error_count < before_error_count`",
         "- **`S1`（加固版目标进展+无局部新增+成员检查）**：`S0` 且 `resolved > 0 and new_in_edits == 0 and member_loss_in_edits == 0`",
         "",
-        "| 判据组合 | 全量行数 (`N=308`) | 去重唯一对 (`N=222`) | 占比（去重） | 说明 |",
+        f"| 判据组合 | 全量行数 (`N={total_m5_rows}`) | 去重唯一对 (`N={total_m5_dedup}`) | 占比（去重） | 说明 |",
         "|---|---:|---:|---:|---|",
-        f"| **双方接受** (`S0=1, S1=1`) | {two_by_two_all['S0=1_S1=1']} | {two_by_two_dedup['S0=1_S1=1']} | {100*two_by_two_dedup['S0=1_S1=1']/222:.1f}% | 其中 17 行由加固版 `target_progress` 从旧 `70a3f0b` 拒绝（`targets=0`）中恢复 |",
-        f"| **双方拒绝** (`S0=0, S1=0`) | {two_by_two_all['S0=0_S1=0']} | {two_by_two_dedup['S0=0_S1=0']} | {100*two_by_two_dedup['S0=0_S1=0']/222:.1f}% | 静态总错数未下降或引入语法错 |",
-        f"| **仅 S0 接受 / S1 拒绝** (`S0=1, S1=0`) | {two_by_two_all['S0=1_S1=0']} | {two_by_two_dedup['S0=1_S1=0']} | {100*two_by_two_dedup['S0=1_S1=0']/222:.1f}% | 唯一分歧集，见下方逐项分诊 |",
+        f"| **双方接受** (`S0=1, S1=1`) | {two_by_two_all['S0=1_S1=1']} | {two_by_two_dedup['S0=1_S1=1']} | {100*two_by_two_dedup['S0=1_S1=1']/max(1, total_m5_dedup):.1f}% | 相对旧 `70a3f0b` 归档：`{rej_to_acc}` 行拒转受、`{acc_to_rej}` 行受转拒（净变化 `{net_delta:+d}`） |",
+        f"| **双方拒绝** (`S0=0, S1=0`) | {two_by_two_all['S0=0_S1=0']} | {two_by_two_dedup['S0=0_S1=0']} | {100*two_by_two_dedup['S0=0_S1=0']/max(1, total_m5_dedup):.1f}% | 静态总错数未下降或引入语法错 |",
+        f"| **仅 S0 接受 / S1 拒绝** (`S0=1, S1=0`) | {two_by_two_all['S0=1_S1=0']} | {two_by_two_dedup['S0=1_S1=0']} | {100*two_by_two_dedup['S0=1_S1=0']/max(1, total_m5_dedup):.1f}% | 唯一分歧集，见下方逐项分诊（跨版本对照必须按 `pair_hash_key` 匹配，勿按顺序编号 `M5D_###` 对齐） |",
         f"| **仅 S1 接受 / S0 拒绝** (`S0=0, S1=1`) | 0 | 0 | 0.0% | `S1` 严格强于 `S0` |",
         "",
-        "### 2.1 50 对唯一分歧 (`S0=1, S1=0`) 规则触发情况",
+        f"### 2.1 {n_disagree_dedup} 对唯一分歧 (`S0=1, S1=0`) 规则触发情况",
         "",
-        "| 分诊类别 | 唯一对数 (/50) | 占比 | 判定解释 |",
+        f"| 分诊类别 | 唯一对数 (/{n_disagree_dedup}) | 占比 | 判定解释 |",
         "|---|---:|---:|---|",
     ]
     for k, v in triage_counts.most_common():
@@ -540,13 +548,13 @@ def run_a2(out_dir: Path) -> None:
         "## 4. 交付产物",
         "",
         "- `feedback_transitions.csv`：H1 全部 123 对语法阻塞起点逐轮追踪与分歧归因。",
-        "- `acceptance_disagreements.csv`：M5 静态进展判据 50 对唯一分歧（覆盖 61 行）与逐条分诊。",
-        "- `compiled_valid_member_advisories.csv`：41 对直接编译通过但触发成员/类型告警的候选清单。",
+        f"- `acceptance_disagreements.csv`：M5 静态进展判据 {n_disagree_dedup} 对唯一分歧（覆盖 {n_disagree_rows} 行）与逐条分诊（含稳定哈希键 `pair_hash_key`）。",
+        f"- `compiled_valid_member_advisories.csv`：{len(cv_adv_rows)} 对直接编译通过但触发成员/类型告警的候选清单。",
         "- `a2_summary.json`：机器可读统计汇总。",
     ]
     (out_dir / "A2_MECHANISM_ANALYSIS_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print(
-        f"A2 complete: {len(fb_rows)} H1 pairs, {len(disagree_rows)} M5 disagreements (61 rows), "
+        f"A2 complete: {len(fb_rows)} H1 pairs, {n_disagree_dedup} M5 disagreements ({n_disagree_rows} rows), "
         f"{len(cv_adv_rows)} compiled_valid advisories -> {out_dir}"
     )
 

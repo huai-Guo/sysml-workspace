@@ -77,7 +77,11 @@ def load_requirements() -> dict[str, str]:
             row = json.loads(line)
             sid = row.get("sample_id") or row.get("id")
             inp = row.get("input")
-            req_text = inp.get("requirement", "") if isinstance(inp, dict) else row.get("requirement", "")
+            req_text = (
+                (inp.get("requirement_prompt") or inp.get("requirement") or "")
+                if isinstance(inp, dict)
+                else (row.get("requirement_prompt") or row.get("requirement") or "")
+            )
             reqs[sid] = req_text
     return reqs
 
@@ -886,10 +890,24 @@ def run_analysis(out_dir: Path) -> None:
         rnd = int(r0["round"])
         rd_b = next(x for x in rec["rounds"] if x["round"] == rnd - 1)
         rd_a = next(x for x in rec["rounds"] if x["round"] == rnd)
-        ra_b = rec["agent_audit"]["round_audits"][rnd - 2]
-        ra_a = rec["agent_audit"]["round_audits"][rnd - 1]
+        audits = rec["agent_audit"]["round_audits"]
+        ra_a = audits[rnd - 1]
+        # Bind before-state counts to the exact retained `best_sha256` turn (rejections never overwrite retained state)
+        before_prefix = str(r0["before"])
+        ra_b = next(
+            (a for a in reversed(audits[: rnd - 1]) if str(a.get("candidate_sha256") or "").startswith(before_prefix)),
+            audits[rnd - 2],
+        )
         bef_src, bef_diags = rd_b.get("source", ""), rd_b.get("diagnostics", [])
         aft_src, aft_diags = rd_a.get("source", ""), rd_a.get("diagnostics", [])
+        if hashlib.sha256(bef_src.encode("utf-8")).hexdigest().startswith(before_prefix):
+            bef_err_count = int(ra_b.get("candidate_error_count") or 0)
+            bef_syn_count = int(ra_b.get("candidate_syntax_errors") or 0)
+        else:
+            bef_src = str(ra_b.get("candidate_source") or bef_src)
+            bef_diags = list(ra_b.get("candidate_diagnostics") or bef_diags)
+            bef_err_count = int(ra_b.get("candidate_error_count") or 0)
+            bef_syn_count = int(ra_b.get("candidate_syntax_errors") or 0)
         bef_blocks = {b.qualified_name: b for b in scan_sysml_blocks(bef_src)}
         aft_blocks = {b.qualified_name: b for b in scan_sysml_blocks(aft_src)}
         scope = r0["scope"]
@@ -928,7 +946,7 @@ def run_analysis(out_dir: Path) -> None:
                 aft_blocks,
                 bef_diags,
                 aft_diags,
-                int(ra_b.get("candidate_syntax_errors") or 0),
+                bef_syn_count,
                 int(ra_a.get("candidate_syntax_errors") or 0),
             )
             aft_kind = a_blk.kind if a_blk else "UNKNOWN"
@@ -951,8 +969,8 @@ def run_analysis(out_dir: Path) -> None:
             "before_lines": f"L{b_blk.start_line}-L{b_blk.end_line}" if b_blk else "UNKNOWN",
             "after_kind": aft_kind,
             "after_lines": aft_lines,
-            "before_total_errors": int(ra_b.get("candidate_error_count") or 0),
-            "before_syntax_errors": int(ra_b.get("candidate_syntax_errors") or 0),
+            "before_total_errors": bef_err_count,
+            "before_syntax_errors": bef_syn_count,
             "after_total_errors": int(ra_a.get("candidate_error_count") or 0),
             "after_syntax_errors": int(ra_a.get("candidate_syntax_errors") or 0),
             "before_scope_diags": summarize_diags(b_in, 2),
