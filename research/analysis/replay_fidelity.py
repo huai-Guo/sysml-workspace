@@ -40,6 +40,7 @@ def summarize(report, name, *, witnesses=False):
         ),
         "marker_drops": sorted(d["recovery_marker_drops"]),
         "projection_changes": {k: len(v) for k, v in d["projections"].items()},
+        "limit_changes": d["limit_changes"],
         **(
             {
                 "anchored_edits": [e for e in edits or [] if e["anchored"]],
@@ -123,6 +124,18 @@ def retained_replay(cohort):
                         counts["unchanged"] += 1
                         continue
                     counts["changed"] += 1
+                    if adj["limit_changes"] is not None:
+                        for category in (
+                            "same_witness",
+                            "newly_observed",
+                            "no_longer_observed",
+                        ):
+                            counts["limit_" + category] += bool(
+                                adj["limit_changes"][category]
+                            )
+                    counts["limit_unresolved"] += any(
+                        "unknown" in row for row in report["limits"] or []
+                    )
                     complete = adj["stages"][-1] == "valid"
                     counts["to_valid"] += complete
                     counts["unobservable"] += not adj["observable"]
@@ -154,6 +167,7 @@ def retained_replay(cohort):
                             "model": r["model"],
                             "sample": key,
                             "round": row["round"],
+                            "candidate_limits": report["limits"],
                             "adjacent": adj,
                             "initial": cumulative,
                         }
@@ -209,6 +223,8 @@ async def challenge():
                     partial_model=val.partial_model,
                 )
                 report = ledger.record(state, retained=True)
+                if "audit_error" in report:
+                    raise ValueError((key, report["audit_error"]))
             cases[key] = summarize(report, "latest", witnesses=True)
     finally:
         await pilot.aclose()

@@ -7,6 +7,11 @@ from dataclasses import dataclass
 from hashlib import sha256
 from types import SimpleNamespace
 
+from research.thesis_agent.dependencies import (
+    compare_limits,
+    match_demands,
+    trace_limits,
+)
 from research.thesis_agent.fidelity_graph import (
     COVERAGE,
     Facts,
@@ -24,6 +29,7 @@ class Frame:
     clauses: dict
     facts: Facts | None
     tokens: dict
+    limits: list | None
 
     def summary(self):
         return {
@@ -97,14 +103,17 @@ def observe(requirement, state):
     )
     clauses = inspect_clauses(requirement, view, include_text=True)
     facts = project(graph, state.source) if available else None
+    limits = trace_limits(graph, state.source) if available else None
     if stage == "valid":
         _check_predicates(clauses, facts)
+        match_demands(clauses, limits, facts)
     return Frame(
         sha256(state.source.encode()).hexdigest(),
         stage,
         clauses,
         facts,
         markers(state.source),
+        limits,
     )
 
 
@@ -124,6 +133,8 @@ def diff(old, new):
     evidence.pop("after")
 
     def names(row):
+        if "limit_witness" in row:
+            return {row["limit_witness"]["subject"]}
         return {
             w["name"]
             for c in row["checks"]
@@ -143,6 +154,11 @@ def diff(old, new):
         "to": new.source_hash,
         "stages": [old.stage, new.stage],
         "projections": evidence,
+        "limit_changes": compare_limits(
+            old.limits, new.limits, complete=old.stage == new.stage == "valid"
+        )
+        if comparable
+        else None,
         "graph_changes": list(changes(old.facts, new.facts)) if comparable else None,
         "recovery_marker_drops": _marker_drop(old.tokens, new.tokens)
         if old.stage != "valid" or new.stage != "valid"
@@ -172,7 +188,7 @@ class FidelityLedger:
             if retained:
                 self.latest = None
             return {
-                "mode": "shadow_v1",
+                "mode": "shadow_v2",
                 "audit_error": type(error).__name__,
                 "retained": retained,
                 "retained_sha256": self.latest.source_hash if self.latest else None,
@@ -180,7 +196,8 @@ class FidelityLedger:
 
     def _record(self, frame, retained):
         report = {
-            "mode": "shadow_v1",
+            "mode": "shadow_v2",
+            "limits": frame.limits if frame else None,
             "candidate": frame.summary() if frame else None,
             "clauses": frame.clauses if frame else None,
             "comparisons": {},
