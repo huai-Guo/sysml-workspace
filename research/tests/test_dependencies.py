@@ -1,7 +1,26 @@
 """Local Pilot tests for scoped predicate witnesses and false matches."""
 
+from collections import Counter
+
+from research.analysis.replay_fidelity import count_limit_coverage
 from research.tests.test_fidelity import check_with_pilot
 from research.thesis_agent.fidelity import diff, observe
+
+
+def test_coverage_distinguishes_absent_partial_and_complete():
+    counts = Counter()
+    known, unknown = {"limit": "5"}, {"unknown": "ambiguous_subject"}
+    for limits in (None, [], [known, unknown], [unknown], [known, known]):
+        count_limit_coverage(counts, limits)
+    assert counts == {
+        "limit_graph_unavailable": 1,
+        "limit_candidates": 3,
+        "limit_candidates_resolved_any": 2,
+        "limit_candidates_resolved_all": 1,
+        "limit_checks": 5,
+        "limit_checks_resolved": 3,
+        "limit_unresolved": 2,
+    }
 
 
 def test_scoped_dependencies():

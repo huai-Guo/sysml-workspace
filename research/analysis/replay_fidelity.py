@@ -52,6 +52,20 @@ def summarize(report, name, *, witnesses=False):
     }
 
 
+def count_limit_coverage(counts, limits):
+    """Separate candidate coverage from pairwise continuity and missing graphs."""
+    if limits is None:
+        counts["limit_graph_unavailable"] += 1
+        return
+    resolved = sum("limit" in entry for entry in limits)
+    counts["limit_candidates"] += bool(limits)
+    counts["limit_candidates_resolved_any"] += resolved > 0
+    counts["limit_candidates_resolved_all"] += bool(limits) and resolved == len(limits)
+    counts["limit_checks"] += len(limits)
+    counts["limit_checks_resolved"] += resolved
+    counts["limit_unresolved"] += any("unknown" in entry for entry in limits)
+
+
 def retained_replay(cohort):
     path, expected = ARCHIVE, EXPECTED
     polish = cohort == "h3"
@@ -133,9 +147,7 @@ def retained_replay(cohort):
                             counts["limit_" + category] += bool(
                                 adj["limit_changes"][category]
                             )
-                    counts["limit_unresolved"] += any(
-                        "unknown" in row for row in report["limits"] or []
-                    )
+                    count_limit_coverage(counts, report["limits"])
                     complete = adj["stages"][-1] == "valid"
                     counts["to_valid"] += complete
                     counts["unobservable"] += not adj["observable"]
