@@ -1,0 +1,289 @@
+{
+  "n_pairs": 38,
+  "n_cells": 152,
+  "canary_audit": {
+    "chatgpt_strict_verified": 38,
+    "gemini_strict_verified": 37,
+    "gemini_non_strict_ids": [
+      "H2BV2_034"
+    ],
+    "gemini_non_strict_note": "H2BV2_034: Gemini reported saw_wildcard_import_intact=true and quoted '[0..*]' verbatim inside the same response across two independent runs yielding identical 4-dimension labels (B/mixed/A/NA); one pair of '*' between ScalarValues::* and 0..* was rendered as Markdown italics when pasted into chat."
+  },
+  "cell_level_all_152": {
+    "n": 152,
+    "agree": 107,
+    "exact_agreement": 0.7039,
+    "cohen_kappa": 0.5669,
+    "gwet_ac1": 0.6436
+  },
+  "cell_level_any_non_na": {
+    "n": 131,
+    "agree": 86,
+    "exact_agreement": 0.6565,
+    "cohen_kappa": 0.4342,
+    "gwet_ac1": 0.596
+  },
+  "cell_level_both_non_na": {
+    "n": 125,
+    "agree": 86,
+    "exact_agreement": 0.688,
+    "cohen_kappa": 0.4734,
+    "gwet_ac1": 0.6124
+  },
+  "strict_opposite_direction_cells": 11,
+  "by_dimension": {
+    "elements": {
+      "n": 38,
+      "agree": 24,
+      "exact_agreement": 0.6316,
+      "cohen_kappa": 0.2791,
+      "gwet_ac1": 0.56
+    },
+    "relations": {
+      "n": 38,
+      "agree": 25,
+      "exact_agreement": 0.6579,
+      "cohen_kappa": 0.507,
+      "gwet_ac1": 0.5568
+    },
+    "constraints": {
+      "n": 38,
+      "agree": 28,
+      "exact_agreement": 0.7368,
+      "cohen_kappa": 0.5833,
+      "gwet_ac1": 0.6672
+    },
+    "behavior": {
+      "n": 38,
+      "agree": 30,
+      "exact_agreement": 0.7895,
+      "cohen_kappa": 0.7074,
+      "gwet_ac1": 0.7436
+    }
+  },
+  "pair_level_overall": {
+    "n": 38,
+    "agree": 22,
+    "exact_agreement": 0.5789,
+    "cohen_kappa": 0.4381,
+    "gwet_ac1": 0.4425,
+    "strict_opposite_direction_pairs": 5,
+    "chatgpt_counts": {
+      "before_better": 15,
+      "candidate_better": 7,
+      "equal": 11,
+      "mixed": 5
+    },
+    "gemini_counts": {
+      "before_better": 8,
+      "candidate_better": 13,
+      "equal": 11,
+      "mixed": 6
+    },
+    "unanimous_counts": {
+      "before_better": 7,
+      "candidate_better": 5,
+      "equal": 8,
+      "mixed": 2
+    }
+  },
+  "by_stratum": {
+    "decrease": {
+      "n_pairs": 12,
+      "overall_exact_agree": 7,
+      "chatgpt_overall_counts": {
+        "before_better": 2,
+        "candidate_better": 3,
+        "equal": 6,
+        "mixed": 1
+      },
+      "gemini_overall_counts": {
+        "candidate_better": 4,
+        "equal": 8
+      },
+      "unanimous_overall_counts": {
+        "candidate_better": 2,
+        "equal": 5
+      }
+    },
+    "masked": {
+      "n_pairs": 12,
+      "overall_exact_agree": 7,
+      "chatgpt_overall_counts": {
+        "before_better": 6,
+        "candidate_better": 2,
+        "equal": 2,
+        "mixed": 2
+      },
+      "gemini_overall_counts": {
+        "before_better": 3,
+        "candidate_better": 4,
+        "equal": 2,
+        "mixed": 3
+      },
+      "unanimous_overall_counts": {
+        "before_better": 3,
+        "candidate_better": 1,
+        "equal": 2,
+        "mixed": 1
+      }
+    },
+    "no_count_warning": {
+      "n_pairs": 12,
+      "overall_exact_agree": 6,
+      "chatgpt_overall_counts": {
+        "before_better": 5,
+        "candidate_better": 2,
+        "equal": 3,
+        "mixed": 2
+      },
+      "gemini_overall_counts": {
+        "before_better": 3,
+        "candidate_better": 5,
+        "equal": 1,
+        "mixed": 3
+      },
+      "unanimous_overall_counts": {
+        "before_better": 2,
+        "candidate_better": 2,
+        "equal": 1,
+        "mixed": 1
+      }
+    },
+    "trigger": {
+      "n_pairs": 2,
+      "overall_exact_agree": 2,
+      "chatgpt_overall_counts": {
+        "before_better": 2
+      },
+      "gemini_overall_counts": {
+        "before_better": 2
+      },
+      "unanimous_overall_counts": {
+        "before_better": 2
+      }
+    }
+  },
+  "v1_reference_agreement": {
+    "elements": {
+      "n": 38,
+      "agreement": 0.7368421052631579,
+      "kappa": 0.6161616161616161,
+      "left": {
+        "mixed": 3,
+        "equal": 21,
+        "B": 8,
+        "A": 6
+      },
+      "right": {
+        "mixed": 2,
+        "B": 11,
+        "equal": 14,
+        "A": 11
+      },
+      "disagreements": [
+        "PAIR_002",
+        "PAIR_008",
+        "PAIR_011",
+        "PAIR_017",
+        "PAIR_020",
+        "PAIR_028",
+        "PAIR_029",
+        "PAIR_030",
+        "PAIR_035",
+        "PAIR_037"
+      ]
+    },
+    "relations": {
+      "n": 38,
+      "agreement": 0.7368421052631579,
+      "kappa": 0.6438612933458294,
+      "left": {
+        "mixed": 5,
+        "equal": 15,
+        "A": 8,
+        "B": 9,
+        "unknown": 1
+      },
+      "right": {
+        "mixed": 5,
+        "equal": 12,
+        "A": 8,
+        "B": 12,
+        "NA": 1
+      },
+      "disagreements": [
+        "PAIR_011",
+        "PAIR_013",
+        "PAIR_016",
+        "PAIR_017",
+        "PAIR_019",
+        "PAIR_021",
+        "PAIR_032",
+        "PAIR_033",
+        "PAIR_035",
+        "PAIR_036"
+      ]
+    },
+    "constraints": {
+      "n": 38,
+      "agreement": 0.7631578947368421,
+      "kappa": 0.6730401529636711,
+      "left": {
+        "A": 4,
+        "B": 5,
+        "NA": 7,
+        "equal": 21,
+        "unknown": 1
+      },
+      "right": {
+        "A": 9,
+        "B": 8,
+        "NA": 7,
+        "equal": 13,
+        "mixed": 1
+      },
+      "disagreements": [
+        "PAIR_016",
+        "PAIR_020",
+        "PAIR_023",
+        "PAIR_026",
+        "PAIR_027",
+        "PAIR_032",
+        "PAIR_034",
+        "PAIR_035",
+        "PAIR_036"
+      ]
+    },
+    "behavior": {
+      "n": 38,
+      "agreement": 0.7368421052631579,
+      "kappa": 0.5995785036880926,
+      "left": {
+        "A": 5,
+        "B": 3,
+        "equal": 14,
+        "NA": 16
+      },
+      "right": {
+        "mixed": 1,
+        "B": 4,
+        "A": 3,
+        "NA": 24,
+        "equal": 6
+      },
+      "disagreements": [
+        "PAIR_001",
+        "PAIR_004",
+        "PAIR_009",
+        "PAIR_010",
+        "PAIR_019",
+        "PAIR_020",
+        "PAIR_026",
+        "PAIR_030",
+        "PAIR_031",
+        "PAIR_033"
+      ]
+    }
+  }
+}
