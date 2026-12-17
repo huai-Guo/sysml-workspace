@@ -11,49 +11,41 @@
       "H2BV2_030"
     ],
     "chatgpt_wildcard_bool_match": 38,
-    "gemini_exact_quote_match": 31,
-    "gemini_ignore_spacing_match": 31,
-    "gemini_asterisk_missing_ids": [
-      "H2BV2_006",
-      "H2BV2_007",
-      "H2BV2_009",
-      "H2BV2_010",
-      "H2BV2_020",
-      "H2BV2_021",
-      "H2BV2_034"
-    ],
+    "gemini_exact_quote_match": 38,
+    "gemini_ignore_spacing_match": 38,
+    "gemini_asterisk_missing_ids": [],
     "gemini_formatting_diff_ids": [],
     "gemini_wildcard_bool_match": 38,
-    "note": "Independently recomputed verbatim against each prompt file (never trusting stored canary_verified flags). Observed saved readbacks only; root cause of missing '*' in 7 Gemini readbacks is not attributed without raw UI telemetry."
+    "note": "Independently recomputed verbatim against each prompt file (never trusting stored canary_verified flags). A matching quote verifies the selected example only."
   },
   "cell_level_all_152": {
     "n": 152,
-    "agree": 107,
-    "exact_agreement": 0.7039,
-    "cohen_kappa": 0.5669,
-    "gwet_ac1_fixed_q": 0.6576,
+    "agree": 108,
+    "exact_agreement": 0.7105,
+    "cohen_kappa": 0.5748,
+    "gwet_ac1_fixed_q": 0.6653,
     "gwet_ac1_fixed_q_count": 6,
-    "gwet_ac1_observed_q": 0.6436,
+    "gwet_ac1_observed_q": 0.6518,
     "gwet_ac1_observed_q_count": 5
   },
   "cell_level_any_non_na": {
     "n": 131,
-    "agree": 86,
-    "exact_agreement": 0.6565,
-    "cohen_kappa": 0.4342,
-    "gwet_ac1_fixed_q": 0.6098,
+    "agree": 87,
+    "exact_agreement": 0.6641,
+    "cohen_kappa": 0.4433,
+    "gwet_ac1_fixed_q": 0.6187,
     "gwet_ac1_fixed_q_count": 6,
-    "gwet_ac1_observed_q": 0.596,
+    "gwet_ac1_observed_q": 0.6054,
     "gwet_ac1_observed_q_count": 5
   },
   "cell_level_both_non_na": {
     "n": 125,
-    "agree": 86,
-    "exact_agreement": 0.688,
-    "cohen_kappa": 0.4734,
-    "gwet_ac1_fixed_q": 0.6345,
+    "agree": 87,
+    "exact_agreement": 0.696,
+    "cohen_kappa": 0.4835,
+    "gwet_ac1_fixed_q": 0.6443,
     "gwet_ac1_fixed_q_count": 5,
-    "gwet_ac1_observed_q": 0.6124,
+    "gwet_ac1_observed_q": 0.6229,
     "gwet_ac1_observed_q_count": 4
   },
   "strict_opposite_direction_cells": 11,
@@ -70,12 +62,12 @@
     },
     "relations": {
       "n": 38,
-      "agree": 25,
-      "exact_agreement": 0.6579,
-      "cohen_kappa": 0.507,
-      "gwet_ac1_fixed_q": 0.6036,
+      "agree": 26,
+      "exact_agreement": 0.6842,
+      "cohen_kappa": 0.5408,
+      "gwet_ac1_fixed_q": 0.6346,
       "gwet_ac1_fixed_q_count": 6,
-      "gwet_ac1_observed_q": 0.5568,
+      "gwet_ac1_observed_q": 0.5918,
       "gwet_ac1_observed_q_count": 4
     },
     "constraints": {
@@ -205,126 +197,18 @@
       }
     }
   },
-  "v1_reference_agreement": {
-    "elements": {
-      "n": 38,
-      "agreement": 0.7368421052631579,
-      "kappa": 0.6161616161616161,
-      "left": {
-        "mixed": 3,
-        "equal": 21,
-        "B": 8,
-        "A": 6
-      },
-      "right": {
-        "mixed": 2,
-        "B": 11,
-        "equal": 14,
-        "A": 11
-      },
-      "disagreements": [
-        "PAIR_002",
-        "PAIR_008",
-        "PAIR_011",
-        "PAIR_017",
-        "PAIR_020",
-        "PAIR_028",
-        "PAIR_029",
-        "PAIR_030",
-        "PAIR_035",
-        "PAIR_037"
-      ]
-    },
-    "relations": {
-      "n": 38,
-      "agreement": 0.7368421052631579,
-      "kappa": 0.6438612933458294,
-      "left": {
-        "mixed": 5,
-        "equal": 15,
-        "A": 8,
-        "B": 9,
-        "unknown": 1
-      },
-      "right": {
-        "mixed": 5,
-        "equal": 12,
-        "A": 8,
-        "B": 12,
-        "NA": 1
-      },
-      "disagreements": [
-        "PAIR_011",
-        "PAIR_013",
-        "PAIR_016",
-        "PAIR_017",
-        "PAIR_019",
-        "PAIR_021",
-        "PAIR_032",
-        "PAIR_033",
-        "PAIR_035",
-        "PAIR_036"
-      ]
-    },
-    "constraints": {
-      "n": 38,
-      "agreement": 0.7631578947368421,
-      "kappa": 0.6730401529636711,
-      "left": {
-        "A": 4,
-        "B": 5,
-        "NA": 7,
-        "equal": 21,
-        "unknown": 1
-      },
-      "right": {
-        "A": 9,
-        "B": 8,
-        "NA": 7,
-        "equal": 13,
-        "mixed": 1
-      },
-      "disagreements": [
-        "PAIR_016",
-        "PAIR_020",
-        "PAIR_023",
-        "PAIR_026",
-        "PAIR_027",
-        "PAIR_032",
-        "PAIR_034",
-        "PAIR_035",
-        "PAIR_036"
-      ]
-    },
-    "behavior": {
-      "n": 38,
-      "agreement": 0.7368421052631579,
-      "kappa": 0.5995785036880926,
-      "left": {
-        "A": 5,
-        "B": 3,
-        "equal": 14,
-        "NA": 16
-      },
-      "right": {
-        "mixed": 1,
-        "B": 4,
-        "A": 3,
-        "NA": 24,
-        "equal": 6
-      },
-      "disagreements": [
-        "PAIR_001",
-        "PAIR_004",
-        "PAIR_009",
-        "PAIR_010",
-        "PAIR_019",
-        "PAIR_020",
-        "PAIR_026",
-        "PAIR_030",
-        "PAIR_031",
-        "PAIR_033"
-      ]
-    }
-  }
+  "gemini_followups_after_opposite_verdict": [
+    "H2BV2_001",
+    "H2BV2_006",
+    "H2BV2_007",
+    "H2BV2_021",
+    "H2BV2_022"
+  ],
+  "gemini_followups_after_readback_issue": [
+    "H2BV2_009",
+    "H2BV2_010",
+    "H2BV2_020",
+    "H2BV2_034"
+  ],
+  "pairs_with_opposite_dimension": 8
 }

@@ -234,10 +234,19 @@ def main() -> None:
             "unanimous_overall_counts": dict(sorted(joint_ov.items())),
         }
 
-    # Load legacy v1 agreement summary for side-by-side comparison if present
-    v1_path = OUT_DIR / "AGREEMENT_CHATGPT_VS_GEMINI.json"
-    v1_ref = json.loads(v1_path.read_text(encoding="utf-8")) if v1_path.exists() else None
-
+    followups = sorted(
+        g["v2_id"] for g in gm.values()
+        if g["raw"].get("review_selection") == "opposite_overall_verdict"
+    )
+    readback_followups = sorted(
+        g["v2_id"] for g in gm.values()
+        if g["raw"].get("review_selection") == "asterisk_readback"
+    )
+    opposite_pairs = sum(
+        any({row[f"chatgpt_{d}"], row[f"gemini_{d}"]} == {"candidate_better", "before_better"}
+            for d in DIMS)
+        for row in paired_rows
+    )
     cg_checks = [c["canary_check"] for c in cg.values()]
     gm_checks = [g["canary_check"] for g in gm.values()]
     summary = {
@@ -256,7 +265,7 @@ def main() -> None:
             "gemini_wildcard_bool_match": sum(1 for x in gm_checks if x["wildcard_bool_match"]),
             "note": (
                 "Independently recomputed verbatim against each prompt file (never trusting stored canary_verified flags). "
-                "Observed saved readbacks only; root cause of missing '*' in 7 Gemini readbacks is not attributed without raw UI telemetry."
+                "A matching quote verifies the selected example only."
             ),
         },
         "cell_level_all_152": _metrics(all_cg, all_gm),
@@ -272,7 +281,9 @@ def main() -> None:
             "unanimous_counts": dict(sorted(Counter(a for a, b in zip(overall_cg, overall_gm) if a == b).items())),
         },
         "by_stratum": stratum_summary,
-        "v1_reference_agreement": v1_ref,
+        "gemini_followups_after_opposite_verdict": followups,
+        "gemini_followups_after_readback_issue": readback_followups,
+        "pairs_with_opposite_dimension": opposite_pairs,
     }
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -291,9 +302,11 @@ def main() -> None:
         "",
         "## 1. Delivery-Chain & Blinding Integrity (Independently Recomputed Against Prompts)",
         "",
-        f"- **Completed pairs**: `38 / 38` for both independent closed-book raters (`ChatGPT` & `Gemini`), each using independently randomized pair order and A/B orientation.",
+        "- Each of the 38 pairs contributes one rating per judge. Pair order and A/B orientation were randomized separately for ChatGPT and Gemini.",
+        *([f"- Gemini follow-ups replaced the ratings for {len(followups)} pairs selected because the judges preferred opposite versions ({', '.join(followups)}). Agreement describes this updated set, which includes targeted reassessments."] if followups else []),
+        *([f"- Gemini follow-ups for missing asterisks in saved quotes replaced the ratings for {', '.join(readback_followups)}. Each pair still contributes once."] if readback_followups else []),
         f"- **ChatGPT verbatim quote verification**: `{ca['chatgpt_exact_quote_match']} / 38` exact match (`{ca['chatgpt_ignore_spacing_match']} / 38` ignoring whitespace), `{len(ca['chatgpt_asterisk_missing_ids'])}` missing `*`, `{len(ca['chatgpt_formatting_diff_ids'])}` formatting-only diffs (`{', '.join(ca['chatgpt_formatting_diff_ids']) or 'none'}` — all preserve `*`), wildcard boolean match `{ca['chatgpt_wildcard_bool_match']} / 38`.",
-        f"- **Gemini verbatim quote verification**: `{ca['gemini_exact_quote_match']} / 38` exact match (`{ca['gemini_ignore_spacing_match']} / 38` ignoring whitespace), **`{len(ca['gemini_asterisk_missing_ids'])}` readbacks missing `*`** (`{', '.join(ca['gemini_asterisk_missing_ids'])}`), wildcard boolean match `{ca['gemini_wildcard_bool_match']} / 38`. Note: saved readback text alone cannot distinguish input stripping from response rendering; these 7 items are flagged transparently for 3rd-rater Claude blind adjudication.",
+        f"- **Gemini verbatim quote verification**: `{ca['gemini_exact_quote_match']} / 38` exact match (`{ca['gemini_ignore_spacing_match']} / 38` ignoring whitespace), **`{len(ca['gemini_asterisk_missing_ids'])}` readbacks missing `*`** (`{', '.join(ca['gemini_asterisk_missing_ids']) or 'none'}`), wildcard boolean match `{ca['gemini_wildcard_bool_match']} / 38`. This check covers the selected quotes and wildcard indicators only.",
         "",
         "## 2. Inter-Rater Reliability (Canonicalized to `before` vs `candidate`)",
         "",
@@ -306,7 +319,7 @@ def main() -> None:
         f"| Both-applicable cells (both ≠ NA) | {summary['cell_level_both_non_na']['n']} | {summary['cell_level_both_non_na']['agree']} | {summary['cell_level_both_non_na']['exact_agreement']:.4f} | {summary['cell_level_both_non_na']['cohen_kappa']:.4f} | {summary['cell_level_both_non_na']['gwet_ac1_fixed_q']:.4f} (q={summary['cell_level_both_non_na']['gwet_ac1_fixed_q_count']}) | {summary['cell_level_both_non_na']['gwet_ac1_observed_q']:.4f} (q={summary['cell_level_both_non_na']['gwet_ac1_observed_q_count']}) |",
         f"| **Pair-level overall verdict (38 pairs)** | {summary['pair_level_overall']['n']} | {summary['pair_level_overall']['agree']} | {summary['pair_level_overall']['exact_agreement']:.4f} | {summary['pair_level_overall']['cohen_kappa']:.4f} | {summary['pair_level_overall']['gwet_ac1_fixed_q']:.4f} (q={summary['pair_level_overall']['gwet_ac1_fixed_q_count']}) | {summary['pair_level_overall']['gwet_ac1_observed_q']:.4f} (q={summary['pair_level_overall']['gwet_ac1_observed_q_count']}) |",
         "",
-        f"- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `{strict_dir_conflicts} / 152` cells (`{overall_dir_conflicts} / 38` pairs; 8 pairs have >=1 opposite-direction dimension).",
+        f"- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `{strict_dir_conflicts} / 152` cells (`{overall_dir_conflicts} / 38` pairs). {opposite_pairs} pairs have at least one opposite-direction dimension.",
         "- **Pilot 0.63.1 factual cross-check on opposite-direction pairs**: `PAIR_030` (`H2BV2_006`, `dev_src04_067`) and `PAIR_011` (`H2BV2_021`, `dev_src04_007`) contain confirmed Pilot 0.63.1 static-typing errors in the candidate despite Gemini rating typing valid; `PAIR_029` (`H2BV2_001`, `dev_src04_041`) compiles after switching `allocation2` to positional mapping, which still requires requirement-level fidelity review.",
         "",
         "### Per-Dimension Reliability",

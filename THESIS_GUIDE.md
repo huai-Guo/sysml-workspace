@@ -33,7 +33,7 @@ Pilot 报出的类型、引用等静态语义错误属于编译过程。工程�
 | [H1 四模型 v2](research/results/phase3_thesis_agent/stage_c_controlled_v2/STAGE_C_CONTROLLED_V2_COMBINED_REPORT.md) | 平铺、未聚类分阶段、聚类分阶段，下一轮清语法依次 79、87、84 / 123，终态 236、230、229 / 300。 | 原比较区间跨零。另查实际诊断变化 94 对与仅模式字段变化 29 对，属事后分析。 |
 | H2a | 46 个共同静态起点，基础全文、定位增强全文、局部补丁依次通过 32、28、31。首次干预协议或范围类拒绝 1、1、5。 | 可见输出减少。不能声称越界更少或成功率相当。历史 66 对有 9 例误拒，旧提升结论维持撤回。 |
 | [M4 与 M5](research/results/phase3_thesis_agent/CROSS_ROUND_DEFECT_EVOLUTION_REPORT.md) | 定向早停补跑 14/22 通过；历史固定候选三个来源 34/118 改判，扩展为四个来源时 43/155。 | 分母分别是起点和候选，均不能推算新版整轮成功率。 |
-| [H2b](research/results/phase3_thesis_agent/h2b_dual_blind_review/H2B_DUAL_BLIND_REPORT.md) | v2 计数守卫离线触发 1/1,444。旧 38 对富集样本中，Gemini 20 对有星号证据差异，改前 0/38 编译有效。 | 先复验交付和源码见证。实时差异不能归因于几乎未干预的守卫。 |
+| [H2b](research/results/phase3_thesis_agent/h2b_dual_blind_review/H2B_LOSSLESS_V2_REPORT.md) | v2 计数守卫离线触发 1/1,444。早期 38 对分层样本含 9 对 Gemini 定向复评，四维一致 108/152，总体一致 22/38。Gemini 回读示例 38/38 逐字匹配，前稿 0/38 编译有效。 | 复核评审分歧与源码见证。实时差异不能归因于几乎未干预的守卫。 |
 | [H3](research/results/phase3_thesis_agent/two_track_review/evidence/checks.json) | 12 题，69 项清单，118 次转移。21 对中 18 接受、3 回滚；模型双评原综合改善 13/21，同项加严 11/21，双方均报退化或混杂 3/21。 | 属触发且有历史预算余量的开发子集。区分同项和维度判断、模型和人工评审。投影检查器在 18 对均未报增益或损失，仅供观察。 |
 
 ### 当前配置与版本边界

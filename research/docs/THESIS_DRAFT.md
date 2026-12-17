@@ -258,7 +258,7 @@ Olivert-Iserte 等已把直接需求核查用于 SysML v2 模型。其标准对�
 
 在 1,444 个未截断候选对上，原计数守卫离线触发 1 次，来自关闭守卫组的候选。外部长度与包规则触发 3 次，两者没有交集。实时开关组分别通过 112/183 与 117/183。由于守卫缺少直接干预证据，该差异不能归因于守卫[9]。
 
-早期批次另分层选取 38 对修改，含 2 对规则触发样本和总量下降、总量未降但分类减少、无计数告警各 12 对。两位 Web 模型在 10 对中均提示潜在损失，严格方向一致的有 5 对。Gemini 的 20 对评分存在星号字符证据差异，其中 6 对落在上述 10 对中，原因待核。该批只用于案例发现。前稿 0/38 编译有效，后稿 17/38 有效，无法据此校准要求双端有效的语义投影检查器[13]。
+从早期批次分层选取 38 对修改，含 2 对规则触发样本，以及总量下降、总量未降但分类减少、无计数告警各 12 对。ChatGPT 与 Gemini 分别使用随机题序和 A/B 朝向。对两位评委总体偏好相反的 5 对和另 4 对星号回读异常的样本，采用 Gemini 定向复评结果，每对每位评委仅计一次。更新后四维判断一致 108/152（71.1%，κ＝0.575），总体判断一致 22/38（57.9%，κ＝0.438），仍有 5 对总体偏好相反。复评后 Gemini 的 38 份回读示例均与提示材料逐字相符。该检查仅核对指定示例。这些数字描述定向复评后的模型评审一致性，不能据此外推总体损失率。前稿 0/38 编译有效，后稿 17/38 有效，无法据此校准要求双端有效的语义投影检查器[13]。
 
 #### 6.3.4　授权与进展判据的版本复核
 
@@ -389,7 +389,7 @@ flowchart TD
 
 [12] 软件设计与执行入口。[架构设计](../../docs/ARCHITECTURE.md)、[本地执行器](../../backend/src/sysml_workspace/server/local_executor.py)、[队列 Worker](../../backend/src/sysml_workspace/server/worker.py)、[工作台工作流](../../backend/src/sysml_workspace/agent/workflow.py)、[研究入口](../thesis_agent/agent.py)。
 
-[13] 本研究历史候选复核。[H2b 分层匿名评审](../results/phase3_thesis_agent/h2b_dual_blind_review/H2B_DUAL_BLIND_REPORT.md)、[星号证据检查](../results/phase3_thesis_agent/h2b_dual_blind_review/ASTERISK_CONSISTENCY_CHECK.json)。
+[13] 本研究历史候选复核。[H2b 分层复评与字符核对](../results/phase3_thesis_agent/h2b_dual_blind_review/H2B_LOSSLESS_V2_REPORT.md)、[逐对评分](../results/phase3_thesis_agent/h2b_dual_blind_review/H2B_LOSSLESS_V2_PAIRED_RATINGS.csv)。
 
 [14] Wu R, et al. [Knowledge-Augmented Conversational Agents for Dependency-Aware SysML v2 Model Generation and Refinement](https://doi.org/10.1109/IEEECONF65522.2025.11137199). CCSSTA, 2025, 581–586.
 

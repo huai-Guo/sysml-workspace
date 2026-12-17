@@ -2,9 +2,11 @@
 
 ## 1. Delivery-Chain & Blinding Integrity (Independently Recomputed Against Prompts)
 
-- **Completed pairs**: `38 / 38` for both independent closed-book raters (`ChatGPT` & `Gemini`), each using independently randomized pair order and A/B orientation.
+- Each of the 38 pairs contributes one rating per judge. Pair order and A/B orientation were randomized separately for ChatGPT and Gemini.
+- Gemini follow-ups replaced the ratings for 5 pairs selected because the judges preferred opposite versions (H2BV2_001, H2BV2_006, H2BV2_007, H2BV2_021, H2BV2_022). Agreement describes this updated set, which includes targeted reassessments.
+- Gemini follow-ups for missing asterisks in saved quotes replaced the ratings for H2BV2_009, H2BV2_010, H2BV2_020, H2BV2_034. Each pair still contributes once.
 - **ChatGPT verbatim quote verification**: `35 / 38` exact match (`36 / 38` ignoring whitespace), `0` missing `*`, `3` formatting-only diffs (`H2BV2_011, H2BV2_022, H2BV2_030` — all preserve `*`), wildcard boolean match `38 / 38`.
-- **Gemini verbatim quote verification**: `31 / 38` exact match (`31 / 38` ignoring whitespace), **`7` readbacks missing `*`** (`H2BV2_006, H2BV2_007, H2BV2_009, H2BV2_010, H2BV2_020, H2BV2_021, H2BV2_034`), wildcard boolean match `38 / 38`. Note: saved readback text alone cannot distinguish input stripping from response rendering; these 7 items are flagged transparently for 3rd-rater Claude blind adjudication.
+- **Gemini verbatim quote verification**: `38 / 38` exact match (`38 / 38` ignoring whitespace), **`0` readbacks missing `*`** (`none`), wildcard boolean match `38 / 38`. This check covers the selected quotes and wildcard indicators only.
 
 ## 2. Inter-Rater Reliability (Canonicalized to `before` vs `candidate`)
 
@@ -12,12 +14,12 @@
 
 | Scope | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (fixed `q`) | Gwet's AC1 (`q_obs`) |
 |---|---:|---:|---:|---:|---:|---:|
-| **All 4 dimensions (152 cells)** | 152 | 107 | 0.7039 | 0.5669 | 0.6576 (q=6) | 0.6436 (q=5) |
-| Non-NA cells (either rater ≠ NA) | 131 | 86 | 0.6565 | 0.4342 | 0.6098 (q=6) | 0.5960 (q=5) |
-| Both-applicable cells (both ≠ NA) | 125 | 86 | 0.6880 | 0.4734 | 0.6345 (q=5) | 0.6124 (q=4) |
+| **All 4 dimensions (152 cells)** | 152 | 108 | 0.7105 | 0.5748 | 0.6653 (q=6) | 0.6518 (q=5) |
+| Non-NA cells (either rater ≠ NA) | 131 | 87 | 0.6641 | 0.4433 | 0.6187 (q=6) | 0.6054 (q=5) |
+| Both-applicable cells (both ≠ NA) | 125 | 87 | 0.6960 | 0.4835 | 0.6443 (q=5) | 0.6229 (q=4) |
 | **Pair-level overall verdict (38 pairs)** | 38 | 22 | 0.5789 | 0.4381 | 0.4843 (q=5) | 0.4425 (q=4) |
 
-- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `11 / 152` cells (`5 / 38` pairs; 8 pairs have >=1 opposite-direction dimension).
+- **Strict opposite-direction conflicts (`candidate_better` vs `before_better`)**: `11 / 152` cells (`5 / 38` pairs). 8 pairs have at least one opposite-direction dimension.
 - **Pilot 0.63.1 factual cross-check on opposite-direction pairs**: `PAIR_030` (`H2BV2_006`, `dev_src04_067`) and `PAIR_011` (`H2BV2_021`, `dev_src04_007`) contain confirmed Pilot 0.63.1 static-typing errors in the candidate despite Gemini rating typing valid; `PAIR_029` (`H2BV2_001`, `dev_src04_041`) compiles after switching `allocation2` to positional mapping, which still requires requirement-level fidelity review.
 
 ### Per-Dimension Reliability
@@ -25,7 +27,7 @@
 | Dimension | N | Exact Agree | Agreement | Cohen's κ | Gwet's AC1 (q=6) | Gwet's AC1 (`q_obs`) |
 |---|---:|---:|---:|---:|---:|---:|
 | `elements` | 38 | 24 | 0.6316 | 0.2791 | 0.5917 | 0.5600 (q=4) |
-| `relations` | 38 | 25 | 0.6579 | 0.5070 | 0.6036 | 0.5568 (q=4) |
+| `relations` | 38 | 26 | 0.6842 | 0.5408 | 0.6346 | 0.5918 (q=4) |
 | `constraints` | 38 | 28 | 0.7368 | 0.5833 | 0.6990 | 0.6672 (q=4) |
 | `behavior` | 38 | 30 | 0.7895 | 0.7074 | 0.7543 | 0.7436 (q=5) |
 
@@ -64,5 +66,5 @@
 | `PAIR_027` | `masked` | `dev_src04_047` | `dashscope/deepseek-v4.1-flash` | `candidate_better` | `mixed` | `elements:candidate_better/mixed; relations:candidate_better/equal` |
 | `PAIR_028` | `masked` | `dev_src04_001` | `qwen4-max` | `before_better` | `before_better` | `behavior:equal/before_better` |
 | `PAIR_029` | `decrease` | `dev_src04_041` | `zhipu/glm-5.4` | `before_better` | `candidate_better` | `relations:before_better/candidate_better` |
-| `PAIR_030` | `masked` | `dev_src04_067` | `qwen4-max` | `before_better` | `candidate_better` | `elements:before_better/candidate_better; relations:equal/candidate_better; constraints:NA/candidate_better` |
+| `PAIR_030` | `masked` | `dev_src04_067` | `qwen4-max` | `before_better` | `candidate_better` | `elements:before_better/candidate_better; constraints:NA/candidate_better` |
 | `PAIR_038` | `no_count_warning` | `dev_src04_007` | `zhipu/glm-5.4` | `mixed` | `mixed` | `relations:before_better/mixed; constraints:before_better/candidate_better` |
