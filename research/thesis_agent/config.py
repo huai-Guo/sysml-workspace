@@ -49,8 +49,8 @@ C2_DERIVED_OVERRIDES: dict[str, dict[str, Any]] = {
 
 def config_field_diff(base: ThesisAgentConfig, other: ThesisAgentConfig) -> dict[str, tuple[Any, Any]]:
     """Return {field: (base_value, other_value)} for every differing field."""
-    d_base = base.to_dict()
-    d_other = other.to_dict()
+    d_base = asdict(base)
+    d_other = asdict(other)
     return {k: (d_base[k], d_other[k]) for k in d_base if d_base[k] != d_other[k]}
 
 
@@ -82,14 +82,21 @@ class ThesisAgentConfig:
     controlled_v2: bool = False
     # Hide only the repeated target snippets in the basic whole-file control.
     show_target_snippets: bool = True
+    enable_binding_repair: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        # Existing protocol manifests compare serialized settings exactly.
+        data = asdict(self)
+        if not self.enable_binding_repair:
+            del data["enable_binding_repair"]
+        return data
 
     @classmethod
     def from_ablation(cls, preset: str) -> ThesisAgentConfig:
         """Return a named configuration for controlled Phase 3/4 ablation and mechanism studies."""
         key = preset.strip().lower()
+        if key == "binding_repair_v1":
+            return replace(cls.from_ablation(C2_BASE_PRESET), enable_binding_repair=True)
         if key == "controlled_v2":
             return cls(controlled_v2=True)
         if key == "controlled_v2_unclustered":

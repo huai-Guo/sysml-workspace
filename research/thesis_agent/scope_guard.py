@@ -16,6 +16,7 @@ from sysml_workspace.parser.ast_blocks import scan_sysml_blocks
 from sysml_workspace.parser.contracts import SysMLDiagnostic, SysMLValidationResult
 from sysml_workspace.parser.validator import SysMLValidatorError
 
+from research.thesis_agent import binding_repair
 from research.thesis_agent.config import ThesisAgentConfig
 from research.thesis_agent.diagnostics import (
     cluster_diagnostics,
@@ -686,7 +687,7 @@ async def run_deterministic_pre_repair(
     original_protected_source: str | None = None,
 ) -> tuple[CandidateSnapshot, int]:
     """
-    M2: Two-stage zero-LLM deterministic pre-repair with per-package/per-library probing
+    M2: Zero-LLM deterministic pre-repair with per-package/per-library probing
     and zero-new-error multiset gating.
 
     Stage 1: Fix bare `import` pointed to by Pilot syntax errors; accept only when syntax
@@ -696,6 +697,7 @@ async def run_deterministic_pre_repair(
              candidate at a time inside the exact owning package. Prefer exact `SI::<sym>;`
              for SI symbols to prevent single-letter feature collisions. Accept only when
              `new_errors_multiset_diff == []` and (valid or strict semantic error drop).
+    Optional binding repair uses at most one remaining probe on unscoped candidates.
     """
     if not config.enable_deterministic_pre_repair or snap.valid or not snap.source.strip():
         return snap, 0
@@ -891,7 +893,57 @@ async def run_deterministic_pre_repair(
             )
             cur.pre_repair_ops = list(ops)
 
+    # Scope-constrained patches have separate byte-level authorizations.
+    # An outer binding cannot be inserted under an import-only permit.
+    if (config.enable_binding_repair and probes_used < max_probes
+            and authorization_plan is None and original_protected_source is None):
+        cur, used = await run_binding_probe(cur, validator, val_lock, config)
+        probes_used += used
+
     return cur, probes_used
+
+
+async def run_binding_probe(
+    cur: CandidateSnapshot, validator: Any, val_lock: asyncio.Lock, config: ThesisAgentConfig,
+) -> tuple[CandidateSnapshot, int]:
+    """One atomic rewrite or none. A failed probe never becomes the repair context."""
+    if not (config.enable_binding_repair and config.enable_deterministic_pre_repair
+            and config.max_pre_repair_pilot_probes > 0):
+        return cur, 0
+    proposal = binding_repair.propose(cur)
+    if not proposal:
+        return cur, 0
+    source, plans = proposal
+    result = await _validate_locked(validator, val_lock, source, config.pinned_pilot_version)
+    trial = build_candidate_snapshot(
+        round_idx=cur.round_idx, source=source, extracted_ok=True, truncated=False, val_result=result,
+    )
+
+    def target_errors(state: CandidateSnapshot) -> Counter:
+        return Counter(
+            d["code"] for d in state.diagnostics
+            if d.get("severity") == "error" and d.get("code") in (binding_repair.CODE, binding_repair.CONNECTOR)
+        )
+
+    expected = Counter(
+        binding_repair.CONNECTOR if "ends" in plan else binding_repair.CODE for plan in plans
+    )
+    if trial.syntax_errors or cur.error_count - trial.error_count != len(plans):
+        reason = "unexpected_error_delta"
+    elif target_errors(cur) != target_errors(trial) + expected:
+        reason = "target_error_delta"
+    elif new_errors_multiset_diff(cur.source, cur.diagnostics, source, result.diagnostics):
+        reason = "new_diagnostic"
+    else:
+        reason = binding_repair.verify(cur, trial, plans)
+    retained = trial if reason is None else cur
+    retained.pre_repair_ops = [*cur.pre_repair_ops, {
+        "operation": binding_repair.OPERATION, "edits": plans,
+        "before_sha256": cur.source_sha256, "trial_sha256": trial.source_sha256,
+        "errors_before": cur.error_count, "errors_after": trial.error_count,
+        "accepted": reason is None, "rejected_reason": reason,
+    }]
+    return retained, 1
 
 
 def compute_global_block_audit(

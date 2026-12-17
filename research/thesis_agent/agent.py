@@ -62,6 +62,7 @@ from research.thesis_agent.scope_guard import (
     compute_repair_route_and_scope,
     evaluate_candidate_acceptance,
     content_evidence,
+    run_binding_probe,
     run_deterministic_pre_repair,
 )
 from research.thesis_agent.retention import compare_evidence, anchor_change
@@ -92,6 +93,7 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "no_content_guard",
     "controlled_v2",
     "controlled_v2_unclustered",
+    "binding_repair_v1",
     "c2_candidate",
     "c2_raw_flat",
     "c2_clustered",
@@ -268,6 +270,9 @@ async def run_thesis_agent_sample(
                 truncated=init_trunc,
                 val_result=init_val,
             )
+            if cfg.enable_binding_repair and not best_state.valid:
+                best_state, probes = await run_binding_probe(best_state, validator, val_lock, cfg)
+                pilot_calls_used += probes
             if best_state.valid:
                 audit_rep = audit_model_obligations(
                     requirement_prompt=req_prompt,
@@ -286,7 +291,7 @@ async def run_thesis_agent_sample(
                 truncated=init_trunc,
                 val_result=None,
             )
-        initial_state_sha256 = best_state.source_sha256
+        initial_state_sha256 = hashlib.sha256(init_src.encode()).hexdigest()
         rounds.append(
             {
                 "round": 1,
@@ -319,6 +324,8 @@ async def run_thesis_agent_sample(
                 "http_attempts": init_reqs,
             }
         )
+        if cfg.enable_binding_repair:
+            round_audits[-1].update(raw_extracted_source=init_src, pre_repair_ops=best_state.pre_repair_ops)
         if fidelity:
             round_audits[-1]["fidelity"] = fidelity.record(best_state, retained=True)
         start_round = 2
@@ -516,7 +523,7 @@ async def run_thesis_agent_sample(
                 val_result=val_res,
             )
 
-            # M2: Two-stage zero-LLM deterministic pre-repair (zero-new-error gated)
+            # M2: zero-LLM deterministic pre-repair (zero-new-error gated)
             if cfg.enable_deterministic_pre_repair and not cand_snap.valid:
                 is_path_c = last_route_info.get("route") == "path_c_scoped_semantic" and best_state is not None
                 cand_snap, pre_probes = await run_deterministic_pre_repair(

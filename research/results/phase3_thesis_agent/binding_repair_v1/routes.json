@@ -1,0 +1,4457 @@
+{
+  "routes": [
+    {
+      "arm": "raw_flat",
+      "historical_final_valid": true,
+      "historical_valid_round": 2,
+      "input": "7dec7bd3f46769fbe98cbe7aa4d640d20553f04faeea90719cb0b2a894af3f62",
+      "links": [
+        {
+          "ends": [
+            [
+              "MassConstraintExample::Vehicle5::massLimit",
+              "MassConstraintExample::Vehicle5::massLimit::maxMass"
+            ],
+            [
+              "MassConstraintExample::Vehicle5::maxMass"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 125,
+          "name": "",
+          "owner": "MassConstraintExample::Vehicle5"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "831b879783966aa6a97da097018808aac0c575adc4f8bf9a2e6e473be33a823c",
+      "replayed_valid_round": 1,
+      "sample": "dev_src04_027"
+    },
+    {
+      "arm": "staged_clustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 2,
+      "input": "7dec7bd3f46769fbe98cbe7aa4d640d20553f04faeea90719cb0b2a894af3f62",
+      "links": [
+        {
+          "ends": [
+            [
+              "MassConstraintExample::Vehicle5::massLimit",
+              "MassConstraintExample::Vehicle5::massLimit::maxMass"
+            ],
+            [
+              "MassConstraintExample::Vehicle5::maxMass"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 125,
+          "name": "",
+          "owner": "MassConstraintExample::Vehicle5"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "831b879783966aa6a97da097018808aac0c575adc4f8bf9a2e6e473be33a823c",
+      "replayed_valid_round": 1,
+      "sample": "dev_src04_027"
+    },
+    {
+      "arm": "staged_clustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 3,
+      "input": "177fd5c4c5a32f793a245e040bfd05d2b3d77c00d49858874dea98622a556105",
+      "links": [
+        {
+          "ends": [
+            [
+              "RequirementDerivationExample::satisfactionContext::sys"
+            ],
+            [
+              "RequirementDerivationExample::system"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 149,
+          "name": "",
+          "owner": "RequirementDerivationExample::satisfactionContext"
+        },
+        {
+          "ends": [
+            [
+              "RequirementDerivationExample::satisfactionContext::req1"
+            ],
+            [
+              "RequirementDerivationExample::satisfactionContext::req1_1"
+            ],
+            [
+              "RequirementDerivationExample::satisfactionContext::req1_2"
+            ]
+          ],
+          "kind": "ConnectionUsage",
+          "line": 159,
+          "name": "RequirementDerivationExample::satisfactionContext::req1Derivation",
+          "owner": "RequirementDerivationExample::satisfactionContext"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "1df3b77f16f7b729f44ca3386efc1eb30108139e29892e55d1bd8676da522711",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_036"
+    },
+    {
+      "arm": "staged_clustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 3,
+      "input": "aa37299ab0333bf4572457a75e4ed4a69b55c8161238c5a05db8236410d01845",
+      "links": [
+        {
+          "ends": [
+            [
+              "VehicleRequirementDerivation::vehicleMassRequirement"
+            ],
+            [
+              "VehicleRequirementDerivation::chassisMassRequirement"
+            ],
+            [
+              "VehicleRequirementDerivation::engineMassRequirement"
+            ]
+          ],
+          "kind": "ConnectionUsage",
+          "line": 64,
+          "name": "VehicleRequirementDerivation::massDerivation",
+          "owner": "VehicleRequirementDerivation"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "b132c39fb27c9c1a14db6a5c77a84d7e443c5652103d9044ea7654dff2ea609a",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_037"
+    },
+    {
+      "arm": "staged_clustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 3,
+      "input": "41109093154edbe10e9eba541e9f4fdc9e74d8aef2f93023b091b3e8c92852f2",
+      "links": [],
+      "model": "qwen4-max",
+      "output": "9f4d68565d7534dc35ffbcfc29fd2ef40a0e6488cd3e1adb564cd318d454ce30",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_043"
+    },
+    {
+      "arm": "staged_clustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 4,
+      "input": "e00fa83d10e95eecbce2fcb66abfb5f4b11603720d410b8a0a99a53be388890f",
+      "links": [
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::powerToForceFactor"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::hpToForce"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 196,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::gravityFactor"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::gravity"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 197,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::kAcc"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::accelerationConversionFactor"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 209,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::kTime"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::timeConversionFactor"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 210,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "704c89054f7a6c80e57794daa345f1c56058033bcd55365caaa6ab4d43bf7d0e",
+      "replayed_valid_round": 3,
+      "sample": "dev_src04_078"
+    },
+    {
+      "arm": "staged_unclustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 2,
+      "input": "7dec7bd3f46769fbe98cbe7aa4d640d20553f04faeea90719cb0b2a894af3f62",
+      "links": [
+        {
+          "ends": [
+            [
+              "MassConstraintExample::Vehicle5::massLimit",
+              "MassConstraintExample::Vehicle5::massLimit::maxMass"
+            ],
+            [
+              "MassConstraintExample::Vehicle5::maxMass"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 125,
+          "name": "",
+          "owner": "MassConstraintExample::Vehicle5"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "831b879783966aa6a97da097018808aac0c575adc4f8bf9a2e6e473be33a823c",
+      "replayed_valid_round": 1,
+      "sample": "dev_src04_027"
+    },
+    {
+      "arm": "staged_unclustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 3,
+      "input": "44442493fe34c3a5e25391a35e255a1b29c9ce0cc01364b703e361af827e55ff",
+      "links": [
+        {
+          "ends": [
+            [
+              "RequirementDerivationExample::satisfactionContext::req1"
+            ],
+            [
+              "RequirementDerivationExample::satisfactionContext::req1_1"
+            ],
+            [
+              "RequirementDerivationExample::satisfactionContext::req1_2"
+            ]
+          ],
+          "kind": "ConnectionUsage",
+          "line": 158,
+          "name": "RequirementDerivationExample::satisfactionContext::req1Derivation",
+          "owner": "RequirementDerivationExample::satisfactionContext"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "2a391c411ea3fe7ef2d6e5550ea35e81334acb5d29ebe6a19a31f12629431134",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_036"
+    },
+    {
+      "arm": "staged_unclustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 3,
+      "input": "bc462af9a0059e56a580c510fccd361a6b84642e556445364ea33fbb3d9e170b",
+      "links": [],
+      "model": "qwen4-max",
+      "output": "c2b0bcc0a0e7f7c6f6c99a97a64e15acdba21c9b7565cfaaffdb76666ed0d706",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_043"
+    },
+    {
+      "arm": "staged_unclustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 4,
+      "input": "6e50a3191cd41e95536371f3d2e2d7daa81155ace6b60e2bfbb864e36be35052",
+      "links": [
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::powerToForceFactor"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::hpToForce"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 198,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::gravityFactor"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::gravity"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 199,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::kAcc"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::accelerationConversionFactor"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 211,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        },
+        {
+          "ends": [
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::kTime"
+            ],
+            [
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+              "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::timeConversionFactor"
+            ]
+          ],
+          "kind": "BindingConnectorAsUsage",
+          "line": 212,
+          "name": "",
+          "owner": "StraightLineDynamicsPkg::StraightLineDynamics"
+        }
+      ],
+      "model": "qwen4-max",
+      "output": "2bd61c68c102fcafd3ed118d03948f78fe4b60853f29b9ee2a1f7dc568fe84a2",
+      "replayed_valid_round": 3,
+      "sample": "dev_src04_078"
+    },
+    {
+      "arm": "staged_unclustered",
+      "historical_final_valid": true,
+      "historical_valid_round": 4,
+      "input": "e592c6aab55ebebe320f4b57e0fc47eef4374855b4a45a674cfdab5594c64aca",
+      "links": [
+        {
+          "ends": [
+            [
+              "AllocationTest::l",
+              "AllocationTest::Logical::component"
+            ],
+            [
+              "AllocationTest::p",
+              "AllocationTest::Physical::assembly",
+              "AllocationTest::Physical::assembly::element"
+            ]
+          ],
+          "kind": "AllocationUsage",
+          "line": 32,
+          "name": "",
+          "owner": "AllocationTest"
+        },
+        {
+          "ends": [
+            [
+              "AllocationTest::l"
+            ],
+            [
+              "AllocationTest::p"
+            ]
+          ],
+          "kind": "AllocationUsage",
+          "line": 25,
+          "name": "AllocationTest::allocation1",
+          "owner": "AllocationTest"
+        },
+        {
+          "ends": [
+            [
+              "AllocationTest::l"
+            ],
+            [
+              "AllocationTest::p"
+            ]
+          ],
+          "kind": "AllocationUsage",
+          "line": 27,
+          "name": "AllocationTest::allocation2",
+          "owner": "AllocationTest"
+        },
+        {
+          "ends": [
+            [
+              "AllocationTest::l",
+              "AllocationTest::Logical::component"
+            ],
+            [
+              "AllocationTest::Physical::assembly",
+              "AllocationTest::Physical::assembly::element"
+            ]
+          ],
+          "kind": "AllocationUsage",
+          "line": 17,
+          "name": "",
+          "owner": "AllocationTest::p"
+        }
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "output": "6680fb75e34968e0cb4cd7073355719cdc01daba1e91c7d8decfde6da0dacce3",
+      "replayed_valid_round": 2,
+      "sample": "dev_src04_041"
+    }
+  ],
+  "terminal": {
+    "archive": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+    "eligible": [
+      {
+        "base": {
+          "connectors": 2,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "5d81b230dda80dcdfb1ea057315b31f774c03949e67fa6c4626328398a2bbf31",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "MedicalDeviceFailureCausality::MedicalDeviceAssembly::deviceFailure"
+                ],
+                [
+                  "MedicalDeviceFailureCausality::MedicalDeviceAssembly::patient",
+                  "MedicalDeviceFailureCausality::PatientEntity::therapyDelayed"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 36,
+              "name": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::directCausation",
+              "owner": "MedicalDeviceFailureCausality::MedicalDeviceAssembly"
+            },
+            {
+              "ends": [
+                [
+                  "MedicalDeviceFailureCausality::MedicalDeviceAssembly::battery",
+                  "MedicalDeviceFailureCausality::BatteryComponent::batteryDepletion"
+                ],
+                [
+                  "MedicalDeviceFailureCausality::MedicalDeviceAssembly::battery",
+                  "MedicalDeviceFailureCausality::BatteryComponent::cannotBeCharged"
+                ],
+                [
+                  "MedicalDeviceFailureCausality::MedicalDeviceAssembly::deviceFailure"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 30,
+              "name": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::multiCausation",
+              "owner": "MedicalDeviceFailureCausality::MedicalDeviceAssembly"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "5de0bbd3fdc8a529cf81c09a48ca4f272f1f082baf1e0bfac594a74cf309eeac",
+          "valid": true
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "raw_flat",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_011",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "5d81b230dda80dcdfb1ea057315b31f774c03949e67fa6c4626328398a2bbf31",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 828,
+                    "path": [
+                      "MedicalDeviceFailureCausality::MedicalDeviceAssembly::battery",
+                      "MedicalDeviceFailureCausality::BatteryComponent::batteryDepletion"
+                    ],
+                    "role": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::multiCausation::cause1",
+                    "target": "battery.batteryDepletion"
+                  },
+                  {
+                    "offset": 879,
+                    "path": [
+                      "MedicalDeviceFailureCausality::MedicalDeviceAssembly::battery",
+                      "MedicalDeviceFailureCausality::BatteryComponent::cannotBeCharged"
+                    ],
+                    "role": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::multiCausation::cause2",
+                    "target": "battery.cannotBeCharged"
+                  },
+                  {
+                    "offset": 929,
+                    "path": [
+                      "MedicalDeviceFailureCausality::MedicalDeviceAssembly::deviceFailure"
+                    ],
+                    "role": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::multiCausation::effect",
+                    "target": "deviceFailure"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 30,
+                "name": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::multiCausation",
+                "scope": "MedicalDeviceFailureCausality::MedicalDeviceAssembly"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 1028,
+                    "path": [
+                      "MedicalDeviceFailureCausality::MedicalDeviceAssembly::deviceFailure"
+                    ],
+                    "role": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::directCausation::cause",
+                    "target": "deviceFailure"
+                  },
+                  {
+                    "offset": 1068,
+                    "path": [
+                      "MedicalDeviceFailureCausality::MedicalDeviceAssembly::patient",
+                      "MedicalDeviceFailureCausality::PatientEntity::therapyDelayed"
+                    ],
+                    "role": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::directCausation::effect",
+                    "target": "patient.therapyDelayed"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 36,
+                "name": "MedicalDeviceFailureCausality::MedicalDeviceAssembly::directCausation",
+                "scope": "MedicalDeviceFailureCausality::MedicalDeviceAssembly"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 2,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "5de0bbd3fdc8a529cf81c09a48ca4f272f1f082baf1e0bfac594a74cf309eeac"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 8,
+          "errors": 24,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "80208fb12fec48f3b5523a6b9a5ee2ff53efc69ae74eec59b9e5a7b760c0b6b0",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 8,
+          "errors": 24,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "80208fb12fec48f3b5523a6b9a5ee2ff53efc69ae74eec59b9e5a7b760c0b6b0",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "raw_flat",
+            4
+          ]
+        ],
+        "sample": "dev_src04_026",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 3,
+          "pilot_calls": 1,
+          "sha256": "57a87b33fe750e7c1f8c25ba6c26860b69708bbed978455893aafd398ef99a45",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 3,
+          "pilot_calls": 1,
+          "sha256": "57a87b33fe750e7c1f8c25ba6c26860b69708bbed978455893aafd398ef99a45",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "raw_flat",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_030",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "d927572ae00b21b814d0277eba501c095d9a84c428bd2f5ebe7bc829923ad67a",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "d927572ae00b21b814d0277eba501c095d9a84c428bd2f5ebe7bc829923ad67a",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "raw_flat",
+            2
+          ]
+        ],
+        "sample": "dev_src04_036",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "80d60781fcf3ed09986b5a12a68a4868ab6c7038d5fbede202f7b1bb95108b5e",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "80d60781fcf3ed09986b5a12a68a4868ab6c7038d5fbede202f7b1bb95108b5e",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            2
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "block_patch",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_010",
+        "trials": [
+          {
+            "accepted": false,
+            "before_sha256": "80d60781fcf3ed09986b5a12a68a4868ab6c7038d5fbede202f7b1bb95108b5e",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 759,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeA"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::cause1",
+                    "target": "causeA"
+                  },
+                  {
+                    "offset": 796,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeB"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::cause2",
+                    "target": "causeB"
+                  },
+                  {
+                    "offset": 834,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectC"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::effect1",
+                    "target": "effectC"
+                  },
+                  {
+                    "offset": 873,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectD"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::effect2",
+                    "target": "effectD"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 25,
+                "name": "CauseAndEffectModel::CausalSystem::typedMulti",
+                "scope": "CauseAndEffectModel::CausalSystem"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 966,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeA"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::cause1",
+                    "target": "causeA"
+                  },
+                  {
+                    "offset": 1014,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeB"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::cause2",
+                    "target": "causeB"
+                  },
+                  {
+                    "offset": 1065,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectC"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::effect1",
+                    "target": "effectC"
+                  },
+                  {
+                    "offset": 1117,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectD"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::effect2",
+                    "target": "effectD"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 31,
+                "name": "CauseAndEffectModel::CausalSystem::untypedMulti",
+                "scope": "CauseAndEffectModel::CausalSystem"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 2427,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeOccurrence"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::causeOccurrenceRole",
+                    "target": "causeOccurrence"
+                  },
+                  {
+                    "offset": 2480,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeItem"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::causeItemRole",
+                    "target": "causeItem"
+                  },
+                  {
+                    "offset": 2528,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectPart"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::effectPartRole",
+                    "target": "effectPart"
+                  },
+                  {
+                    "offset": 2579,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectAction"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::effectActionRole",
+                    "target": "effectAction"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 77,
+                "name": "CauseAndEffectModel::CauseEffectContext::inlineMulti",
+                "scope": "CauseAndEffectModel::CauseEffectContext"
+              }
+            ],
+            "errors_after": 3,
+            "errors_before": 5,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": "unexpected_error_delta",
+            "trial_sha256": "2b9a3c8cf1afad9b5a7983727c07a7d938ea3597ad4604228ab8a8647b9f5b43"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 7,
+          "errors": 22,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "f91e408e0d32dc02a04618438c4b56dbc9ddb99e630154bbe3b559a30dae4781",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 7,
+          "errors": 22,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "f91e408e0d32dc02a04618438c4b56dbc9ddb99e630154bbe3b559a30dae4781",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            4
+          ]
+        ],
+        "sample": "dev_src04_026",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "1f78d2b1287e66211c10a79b20ce51f7302b1b02dae9f35e0baf84b97a34b129",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "1f78d2b1287e66211c10a79b20ce51f7302b1b02dae9f35e0baf84b97a34b129",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            2
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "block_patch",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_036",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ccde59903d1c617e9a52433e1115b8bcb124660c330f7cfc81cd61e6d7d44506",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 27,
+              "name": "AllocationTest::allocation1",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 28,
+              "name": "AllocationTest::allocation2",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ],
+                [
+                  "AllocationTest::p",
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Assembly::element"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 32,
+              "name": "AllocationTest::directAllocation",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Assembly::element"
+                ],
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ]
+              ],
+              "kind": "BindingConnectorAsUsage",
+              "line": 24,
+              "name": "",
+              "owner": "AllocationTest::p"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "d0eabb1eff900bdaf2ca4df501da8e38f19c46cd02208fdf97fe6450583c6662",
+          "valid": true
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            2
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_unclustered",
+            2
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "block_patch",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file",
+            1
+          ],
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "ccde59903d1c617e9a52433e1115b8bcb124660c330f7cfc81cd61e6d7d44506",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 697,
+                    "path": [
+                      "AllocationTest::l"
+                    ],
+                    "role": "AllocationTest::allocation2::logicalEnd",
+                    "target": "l"
+                  },
+                  {
+                    "offset": 737,
+                    "path": [
+                      "AllocationTest::p"
+                    ],
+                    "role": "AllocationTest::allocation2::physicalEnd",
+                    "target": "p"
+                  }
+                ],
+                "family": "AllocationUsage",
+                "line": 28,
+                "name": "AllocationTest::allocation2",
+                "scope": "AllocationTest"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 1,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "d0eabb1eff900bdaf2ca4df501da8e38f19c46cd02208fdf97fe6450583c6662"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 9,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "ef7520b1b7ddb193c839ea85be1ee0451225b35b481099864f22dc3b59441fb7",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 9,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "ef7520b1b7ddb193c839ea85be1ee0451225b35b481099864f22dc3b59441fb7",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_061",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "9ae52e7c77ecee1a14d4f3368716765b0bb12d765b89f2a44a4a433972b47af4",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "9ae52e7c77ecee1a14d4f3368716765b0bb12d765b89f2a44a4a433972b47af4",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "staged_unclustered",
+            4
+          ]
+        ],
+        "sample": "dev_src04_010",
+        "trials": [
+          {
+            "accepted": false,
+            "before_sha256": "9ae52e7c77ecee1a14d4f3368716765b0bb12d765b89f2a44a4a433972b47af4",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 755,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeA"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::cause1",
+                    "target": "causeA"
+                  },
+                  {
+                    "offset": 788,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeB"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::cause2",
+                    "target": "causeB"
+                  },
+                  {
+                    "offset": 822,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectC"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::effect1",
+                    "target": "effectC"
+                  },
+                  {
+                    "offset": 857,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectD"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::typedMulti::effect2",
+                    "target": "effectD"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 25,
+                "name": "CauseAndEffectModel::CausalSystem::typedMulti",
+                "scope": "CauseAndEffectModel::CausalSystem"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 952,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeA"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::cause1",
+                    "target": "causeA"
+                  },
+                  {
+                    "offset": 1001,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::causeB"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::cause2",
+                    "target": "causeB"
+                  },
+                  {
+                    "offset": 1053,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectC"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::effect1",
+                    "target": "effectC"
+                  },
+                  {
+                    "offset": 1106,
+                    "path": [
+                      "CauseAndEffectModel::CausalSystem::effectD"
+                    ],
+                    "role": "CauseAndEffectModel::CausalSystem::untypedMulti::effect2",
+                    "target": "effectD"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 32,
+                "name": "CauseAndEffectModel::CausalSystem::untypedMulti",
+                "scope": "CauseAndEffectModel::CausalSystem"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 2408,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeOccurrence"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::causeOccurrenceRole",
+                    "target": "causeOccurrence"
+                  },
+                  {
+                    "offset": 2457,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeItem"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::causeItemRole",
+                    "target": "causeItem"
+                  },
+                  {
+                    "offset": 2501,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectPart"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::effectPartRole",
+                    "target": "effectPart"
+                  },
+                  {
+                    "offset": 2548,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectAction"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::inlineMulti::effectActionRole",
+                    "target": "effectAction"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 78,
+                "name": "CauseAndEffectModel::CauseEffectContext::inlineMulti",
+                "scope": "CauseAndEffectModel::CauseEffectContext"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 2670,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeOccurrenceRef"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::namedMulti::causeOccurrenceRole",
+                    "target": "causeOccurrenceRef"
+                  },
+                  {
+                    "offset": 2722,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::causeItemRef"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::namedMulti::causeItemRole",
+                    "target": "causeItemRef"
+                  },
+                  {
+                    "offset": 2769,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectPartRef"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::namedMulti::effectPartRole",
+                    "target": "effectPartRef"
+                  },
+                  {
+                    "offset": 2819,
+                    "path": [
+                      "CauseAndEffectModel::CauseEffectContext::effectActionRef"
+                    ],
+                    "role": "CauseAndEffectModel::CauseEffectContext::namedMulti::effectActionRole",
+                    "target": "effectActionRef"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 85,
+                "name": "CauseAndEffectModel::CauseEffectContext::namedMulti",
+                "scope": "CauseAndEffectModel::CauseEffectContext"
+              }
+            ],
+            "errors_after": 2,
+            "errors_before": 5,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": "unexpected_error_delta",
+            "trial_sha256": "6bcae8e289e2f164950ebc1b9cebc34e9fe48a3eb9d0438beca8a8db298803ba"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "27df801a1ac252aa8c6a27918f14b65531fdd6e1e2b6ffcca66234d3b5c11e73",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "27df801a1ac252aa8c6a27918f14b65531fdd6e1e2b6ffcca66234d3b5c11e73",
+          "valid": false
+        },
+        "origins": [
+          [
+            "dashscope/deepseek-v4.1-flash",
+            "no_content_guard",
+            3
+          ]
+        ],
+        "sample": "dev_src04_047",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 16,
+          "links": [],
+          "overrides": 10,
+          "pilot_calls": 1,
+          "sha256": "e95307a39d60f5156625fc3b13ef015b4396ddee8cc1371f828fd2d4599bacf6",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 16,
+          "links": [],
+          "overrides": 10,
+          "pilot_calls": 1,
+          "sha256": "e95307a39d60f5156625fc3b13ef015b4396ddee8cc1371f828fd2d4599bacf6",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            2
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_001",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "34e24734256a7620e8450875ea68bc89086c05741c2d6b59abd674d66d73cec8",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "34e24734256a7620e8450875ea68bc89086c05741c2d6b59abd674d66d73cec8",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            2
+          ]
+        ],
+        "sample": "dev_src04_007",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 27,
+          "links": [],
+          "overrides": 21,
+          "pilot_calls": 1,
+          "sha256": "7282a6085864e20f1a60aa1760a9784279351e8513cc86d40a796ae967dbb04a",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 25,
+          "links": [],
+          "overrides": 19,
+          "pilot_calls": 2,
+          "sha256": "051dd33e10635e7f73b2771cb455d42aca7f8ffbf70af936de67360d7496e134",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_015",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "7282a6085864e20f1a60aa1760a9784279351e8513cc86d40a796ae967dbb04a",
+            "edits": [
+              {
+                "base": "SpatialCarCSGAssembly::CoordinateFrame::unitSymbol",
+                "end": 856,
+                "line": 24,
+                "name": "SpatialCarCSGAssembly::MillimeterDatumFrame::unitSymbol",
+                "start": 850,
+                "value": [
+                  "\"mm\""
+                ]
+              },
+              {
+                "base": "SpatialCarCSGAssembly::CoordinateFrame::unitSymbol",
+                "end": 1006,
+                "line": 29,
+                "name": "SpatialCarCSGAssembly::EngineLocalFrame::unitSymbol",
+                "start": 1000,
+                "value": [
+                  "\"mm\""
+                ]
+              }
+            ],
+            "errors_after": 25,
+            "errors_before": 27,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "051dd33e10635e7f73b2771cb455d42aca7f8ffbf70af936de67360d7496e134"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 79,
+          "links": [],
+          "overrides": 79,
+          "pilot_calls": 1,
+          "sha256": "151a010fc3ab399e16e0b72b036362539ae6058bc2843ba717bc4a8d2af2342e",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 78,
+          "links": [],
+          "overrides": 78,
+          "pilot_calls": 2,
+          "sha256": "a06f7f20445f2d20e37a5cea5915875f7ea01ca5aef4b91d2183918a4d897b7b",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_017",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "151a010fc3ab399e16e0b72b036362539ae6058bc2843ba717bc4a8d2af2342e",
+            "edits": [
+              {
+                "anchor": 18023,
+                "base": "QuadcopterSpatialAssemblyCSG::GeometryConstraints::CameraPitchDown::requiredPitchDownDeg",
+                "end": 18017,
+                "instance": "QuadcopterSpatialAssemblyCSG::QuadcopterAssembly::Quadcopter::cameraPitch",
+                "line": 566,
+                "name": "QuadcopterSpatialAssemblyCSG::QuadcopterAssembly::Quadcopter::cameraPitch::requiredPitchDownDeg",
+                "scope": "QuadcopterSpatialAssemblyCSG::QuadcopterAssembly::Quadcopter",
+                "start": 17997,
+                "statement": "bind cameraPitch.requiredPitchDownDeg = cameraPitchDownDeg;",
+                "supplier": "QuadcopterSpatialAssemblyCSG::QuadcopterAssembly::Quadcopter::cameraPitchDownDeg",
+                "value": [
+                  "50",
+                  ".",
+                  "0"
+                ]
+              }
+            ],
+            "errors_after": 78,
+            "errors_before": 79,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "a06f7f20445f2d20e37a5cea5915875f7ea01ca5aef4b91d2183918a4d897b7b"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 16,
+          "errors": 71,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ca3638e7304b2d16def55a420a1630f6dbd44dce6cd0592f393a151a891e3a7a",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 16,
+          "errors": 71,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ca3638e7304b2d16def55a420a1630f6dbd44dce6cd0592f393a151a891e3a7a",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_026",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 2,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "f6ee554cd575136e5c80f5fa291e950b68c162dd06c35400c1b1b41ab714ad0e",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "VehicleRequirementDerivation::vehicleMassRequirement"
+                ],
+                [
+                  "VehicleRequirementDerivation::chassisMassRequirement"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 82,
+              "name": "VehicleRequirementDerivation::chassisMassDerivation",
+              "owner": "VehicleRequirementDerivation"
+            },
+            {
+              "ends": [
+                [
+                  "VehicleRequirementDerivation::vehicleMassRequirement"
+                ],
+                [
+                  "VehicleRequirementDerivation::engineMassRequirement"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 88,
+              "name": "VehicleRequirementDerivation::engineMassDerivation",
+              "owner": "VehicleRequirementDerivation"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "b8045a5bef25d6a56b738f3194eacd2911ddb259a228b2f105f6b6477402816c",
+          "valid": true
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            2
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_037",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "f6ee554cd575136e5c80f5fa291e950b68c162dd06c35400c1b1b41ab714ad0e",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 3098,
+                    "path": [
+                      "VehicleRequirementDerivation::vehicleMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::chassisMassDerivation::originalRequirement",
+                    "target": "vehicleMassRequirement"
+                  },
+                  {
+                    "offset": 3159,
+                    "path": [
+                      "VehicleRequirementDerivation::chassisMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::chassisMassDerivation::derivedRequirement",
+                    "target": "chassisMassRequirement"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 82,
+                "name": "VehicleRequirementDerivation::chassisMassDerivation",
+                "scope": "VehicleRequirementDerivation"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 3379,
+                    "path": [
+                      "VehicleRequirementDerivation::vehicleMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::engineMassDerivation::originalRequirement",
+                    "target": "vehicleMassRequirement"
+                  },
+                  {
+                    "offset": 3440,
+                    "path": [
+                      "VehicleRequirementDerivation::engineMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::engineMassDerivation::derivedRequirement",
+                    "target": "engineMassRequirement"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 88,
+                "name": "VehicleRequirementDerivation::engineMassDerivation",
+                "scope": "VehicleRequirementDerivation"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 2,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "b8045a5bef25d6a56b738f3194eacd2911ddb259a228b2f105f6b6477402816c"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 7,
+          "links": [],
+          "overrides": 7,
+          "pilot_calls": 1,
+          "sha256": "2482008f54608b45a116adfc001fa1143f4738eadd3e0a7daee1980df56bf11b",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 3,
+          "pilot_calls": 2,
+          "sha256": "31b65971a7e8cdc7ca7c6df780572d6cf3a67a5c84c9c2fe0e01875df547967d",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "block_patch",
+            1
+          ],
+          [
+            "qwen4-max",
+            "whole_file",
+            1
+          ],
+          [
+            "qwen4-max",
+            "whole_file_basic",
+            1
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_078",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "2482008f54608b45a116adfc001fa1143f4738eadd3e0a7daee1980df56bf11b",
+            "edits": [
+              {
+                "anchor": 5777,
+                "base": "StraightLineDynamicsPkg::AccelerationEquation::horsepowerFactor",
+                "end": 5689,
+                "instance": "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+                "line": 133,
+                "name": "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::horsepowerFactor",
+                "scope": "StraightLineDynamicsPkg::StraightLineDynamics",
+                "start": 5679,
+                "statement": "bind accelerationEq.horsepowerFactor = hpFactor;",
+                "supplier": "StraightLineDynamicsPkg::StraightLineDynamics::hpFactor",
+                "value": [
+                  "550",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "anchor": 5777,
+                "base": "StraightLineDynamicsPkg::AccelerationEquation::gravityFactor",
+                "end": 5729,
+                "instance": "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq",
+                "line": 134,
+                "name": "StraightLineDynamicsPkg::StraightLineDynamics::accelerationEq::gravityFactor",
+                "scope": "StraightLineDynamicsPkg::StraightLineDynamics",
+                "start": 5720,
+                "statement": "bind accelerationEq.gravityFactor = gFactor;",
+                "supplier": "StraightLineDynamicsPkg::StraightLineDynamics::gFactor",
+                "value": [
+                  "32",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "anchor": 6078,
+                "base": "StraightLineDynamicsPkg::VelocityEquation::gravityFactor",
+                "end": 5935,
+                "instance": "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+                "line": 141,
+                "name": "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::gravityFactor",
+                "scope": "StraightLineDynamicsPkg::StraightLineDynamics",
+                "start": 5926,
+                "statement": "bind velocityEq.gravityFactor = gFactor;",
+                "supplier": "StraightLineDynamicsPkg::StraightLineDynamics::gFactor",
+                "value": [
+                  "32",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "anchor": 6078,
+                "base": "StraightLineDynamicsPkg::VelocityEquation::horsepowerFactor",
+                "end": 5979,
+                "instance": "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq",
+                "line": 142,
+                "name": "StraightLineDynamicsPkg::StraightLineDynamics::velocityEq::horsepowerFactor",
+                "scope": "StraightLineDynamicsPkg::StraightLineDynamics",
+                "start": 5969,
+                "statement": "bind velocityEq.horsepowerFactor = hpFactor;",
+                "supplier": "StraightLineDynamicsPkg::StraightLineDynamics::hpFactor",
+                "value": [
+                  "550",
+                  ".",
+                  "0"
+                ]
+              }
+            ],
+            "errors_after": 3,
+            "errors_before": 7,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "31b65971a7e8cdc7ca7c6df780572d6cf3a67a5c84c9c2fe0e01875df547967d"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 7,
+          "errors": 26,
+          "links": [],
+          "overrides": 10,
+          "pilot_calls": 1,
+          "sha256": "533edeb1591e260e4f9106b54a964ec8b9c09396d78516fd0e437bcea1040902",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 7,
+          "errors": 25,
+          "links": [],
+          "overrides": 9,
+          "pilot_calls": 2,
+          "sha256": "5c3daa69070e28f1f741c3ae8ce9e6a05f486a02c8a869d7bc9d36de0274303c",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "raw_flat",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_clustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src05_089",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "533edeb1591e260e4f9106b54a964ec8b9c09396d78516fd0e437bcea1040902",
+            "edits": [
+              {
+                "base": "FamilyAndAdoptionModel::Child::isAdopted",
+                "end": 13052,
+                "line": 379,
+                "name": "FamilyAndAdoptionModel::AdoptionCase::preAdoption::child::isAdopted",
+                "start": 13045,
+                "value": [
+                  "false"
+                ]
+              }
+            ],
+            "errors_after": 25,
+            "errors_before": 26,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "5c3daa69070e28f1f741c3ae8ce9e6a05f486a02c8a869d7bc9d36de0274303c"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 16,
+          "links": [],
+          "overrides": 10,
+          "pilot_calls": 1,
+          "sha256": "114f7e3a95c8e01bd445d1981cdf7619379c620f1d363867f51ef92e28eb9d98",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 16,
+          "links": [],
+          "overrides": 10,
+          "pilot_calls": 1,
+          "sha256": "114f7e3a95c8e01bd445d1981cdf7619379c620f1d363867f51ef92e28eb9d98",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_001",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 6,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "af3e90b38da8d0051092b060e56f30c066f118fda8e27061c77571e55e56cc98",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 6,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "af3e90b38da8d0051092b060e56f30c066f118fda8e27061c77571e55e56cc98",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_007",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 87,
+          "links": [],
+          "overrides": 78,
+          "pilot_calls": 1,
+          "sha256": "f38c4d9edd13219832f1f792d9b7d8f3ca7586a4fc1d9e78052858833d224bf4",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 67,
+          "links": [],
+          "overrides": 58,
+          "pilot_calls": 2,
+          "sha256": "563eba64228773400d487e6e6287217734bdcd7dcd7c46f007cefe824c89c457",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_018",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "f38c4d9edd13219832f1f792d9b7d8f3ca7586a4fc1d9e78052858833d224bf4",
+            "edits": [
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::lengthUnitName",
+                "end": 25572,
+                "line": 685,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::lengthUnitName",
+                "start": 25566,
+                "value": [
+                  "\"mm\""
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originX_mm",
+                "end": 25616,
+                "line": 686,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originX_mm",
+                "start": 25611,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originY_mm",
+                "end": 25660,
+                "line": 687,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originY_mm",
+                "start": 25655,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ_mm",
+                "end": 25704,
+                "line": 688,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originZ_mm",
+                "start": 25699,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originX",
+                "end": 25754,
+                "line": 689,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originX",
+                "start": 25740,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originY",
+                "end": 25804,
+                "line": 690,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originY",
+                "start": 25790,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ",
+                "end": 25854,
+                "line": 691,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originZ",
+                "start": 25840,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotX_rad",
+                "end": 25896,
+                "line": 692,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotX_rad",
+                "start": 25891,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotY_rad",
+                "end": 25938,
+                "line": 693,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotY_rad",
+                "start": 25933,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotZ_rad",
+                "end": 25980,
+                "line": 694,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotZ_rad",
+                "start": 25975,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ_mm",
+                "end": 26341,
+                "line": 702,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::chassisFrame::originZ_mm",
+                "start": 26336,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ",
+                "end": 26504,
+                "line": 705,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::chassisFrame::originZ",
+                "start": 26490,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 26946,
+                "line": 716,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::frontLeft::z_mm",
+                "start": 26940,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 27391,
+                "line": 727,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::frontRight::z_mm",
+                "start": 27385,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 27833,
+                "line": 738,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::rearLeft::z_mm",
+                "start": 27827,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 28278,
+                "line": 749,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::rearRight::z_mm",
+                "start": 28272,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 39580,
+                "line": 991,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::frontLeftPlacement::expectedZ_mm",
+                "start": 39574,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 39861,
+                "line": 998,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::frontRightPlacement::expectedZ_mm",
+                "start": 39855,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 40142,
+                "line": 1005,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::rearLeftPlacement::expectedZ_mm",
+                "start": 40136,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 40421,
+                "line": 1012,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::rearRightPlacement::expectedZ_mm",
+                "start": 40415,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              }
+            ],
+            "errors_after": 67,
+            "errors_before": 87,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "563eba64228773400d487e6e6287217734bdcd7dcd7c46f007cefe824c89c457"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 3,
+          "pilot_calls": 1,
+          "sha256": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 3,
+          "pilot_calls": 1,
+          "sha256": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ],
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ],
+          [
+            "qwen4-max",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_024",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "d5bd1e202df7d02fffeed2472e59d11ea0ed90f28c8f19ec64678c4bd3747497",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ],
+                [
+                  "AllocationTest::p",
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 51,
+              "name": "",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 42,
+              "name": "AllocationTest::allocation1",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 45,
+              "name": "AllocationTest::allocation2",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ],
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ]
+              ],
+              "kind": "BindingConnectorAsUsage",
+              "line": 28,
+              "name": "",
+              "owner": "AllocationTest::p"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "5dc010dc03e0878203bacbca794163869aebde040b979233adb8bb5e74029ecd",
+          "valid": true
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "d5bd1e202df7d02fffeed2472e59d11ea0ed90f28c8f19ec64678c4bd3747497",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 1565,
+                    "path": [
+                      "AllocationTest::l"
+                    ],
+                    "role": "AllocationTest::allocation2::logicalEnd",
+                    "target": "l"
+                  },
+                  {
+                    "offset": 1598,
+                    "path": [
+                      "AllocationTest::p"
+                    ],
+                    "role": "AllocationTest::allocation2::physicalEnd",
+                    "target": "p"
+                  }
+                ],
+                "family": "AllocationUsage",
+                "line": 45,
+                "name": "AllocationTest::allocation2",
+                "scope": "AllocationTest"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 1,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "5dc010dc03e0878203bacbca794163869aebde040b979233adb8bb5e74029ecd"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 2,
+          "pilot_calls": 1,
+          "sha256": "04e68ab6b7cd1fab442bb73d2896a34b159aff042bfa55e7ed85b489f5cf7192",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 2,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 2,
+          "sha256": "dcde04673d769e0a1b76a744b9e9a59e15588b3d555ea5e3ff8165f20a3d7849",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_042",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "04e68ab6b7cd1fab442bb73d2896a34b159aff042bfa55e7ed85b489f5cf7192",
+            "edits": [
+              {
+                "base": "AnalysisTest::V::m",
+                "end": 703,
+                "line": 20,
+                "name": "AnalysisTest::vv::m",
+                "start": 692,
+                "value": [
+                  "12",
+                  ".",
+                  "0",
+                  "[",
+                  "kg",
+                  "]"
+                ]
+              }
+            ],
+            "errors_after": 2,
+            "errors_before": 3,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "dcde04673d769e0a1b76a744b9e9a59e15588b3d555ea5e3ff8165f20a3d7849"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ca627574c2d8937a44c8dc46f15af3dcb50deb774ac9cb7051ef8e68aea431d7",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ca627574c2d8937a44c8dc46f15af3dcb50deb774ac9cb7051ef8e68aea431d7",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_clustered",
+            4
+          ]
+        ],
+        "sample": "dev_src04_086",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 7,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "3f24a1b78245fcf3e64ab544747baf3809d1e2ec6642bf340c247eb687edf776",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 7,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "3f24a1b78245fcf3e64ab544747baf3809d1e2ec6642bf340c247eb687edf776",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_007",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 87,
+          "links": [],
+          "overrides": 78,
+          "pilot_calls": 1,
+          "sha256": "0e5f0bdd8b1d57a1782d695e29c68f79e8bbc1c56383f8c3f4553183b27d5b73",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 67,
+          "links": [],
+          "overrides": 58,
+          "pilot_calls": 2,
+          "sha256": "e1de6a1f74718f84ae3d3dd5f9660add72ef5d105094258928bfce85bda23e1c",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_018",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "0e5f0bdd8b1d57a1782d695e29c68f79e8bbc1c56383f8c3f4553183b27d5b73",
+            "edits": [
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::lengthUnitName",
+                "end": 25613,
+                "line": 685,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::lengthUnitName",
+                "start": 25607,
+                "value": [
+                  "\"mm\""
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originX_mm",
+                "end": 25657,
+                "line": 686,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originX_mm",
+                "start": 25652,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originY_mm",
+                "end": 25701,
+                "line": 687,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originY_mm",
+                "start": 25696,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ_mm",
+                "end": 25745,
+                "line": 688,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originZ_mm",
+                "start": 25740,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originX",
+                "end": 25795,
+                "line": 689,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originX",
+                "start": 25781,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originY",
+                "end": 25845,
+                "line": 690,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originY",
+                "start": 25831,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ",
+                "end": 25895,
+                "line": 691,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::originZ",
+                "start": 25881,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotX_rad",
+                "end": 25937,
+                "line": 692,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotX_rad",
+                "start": 25932,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotY_rad",
+                "end": 25979,
+                "line": 693,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotY_rad",
+                "start": 25974,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::rotZ_rad",
+                "end": 26021,
+                "line": 694,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::datumFrame::rotZ_rad",
+                "start": 26016,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ_mm",
+                "end": 26382,
+                "line": 702,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::chassisFrame::originZ_mm",
+                "start": 26377,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::CoordinateFrame3D::originZ",
+                "end": 26545,
+                "line": 705,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::chassisFrame::originZ",
+                "start": 26531,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "SI",
+                  "::",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 26987,
+                "line": 716,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::frontLeft::z_mm",
+                "start": 26981,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 27432,
+                "line": 727,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::frontRight::z_mm",
+                "start": 27426,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 27874,
+                "line": 738,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::rearLeft::z_mm",
+                "start": 27868,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStation::z_mm",
+                "end": 28319,
+                "line": 749,
+                "name": "VehicleGeometricAssemblyModel::Vehicle::rearRight::z_mm",
+                "start": 28313,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 39621,
+                "line": 991,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::frontLeftPlacement::expectedZ_mm",
+                "start": 39615,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 39902,
+                "line": 998,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::frontRightPlacement::expectedZ_mm",
+                "start": 39896,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 40183,
+                "line": 1005,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::rearLeftPlacement::expectedZ_mm",
+                "start": 40177,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssemblyModel::WheelStationRequirement::expectedZ_mm",
+                "end": 40462,
+                "line": 1012,
+                "name": "VehicleGeometricAssemblyModel::vehicleAssemblyContext::rearRightPlacement::expectedZ_mm",
+                "start": 40456,
+                "value": [
+                  "80",
+                  ".",
+                  "0"
+                ]
+              }
+            ],
+            "errors_after": 67,
+            "errors_before": 87,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "e1de6a1f74718f84ae3d3dd5f9660add72ef5d105094258928bfce85bda23e1c"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 2,
+          "errors": 2,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "7a44cfad97cdc0f4930e6d0f6304c8251103f2ce2edf48bd0cb60f68bc5d64d1",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "VehicleRequirementDerivation::vehicleMassRequirement"
+                ],
+                [
+                  "VehicleRequirementDerivation::chassisMassRequirement"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 82,
+              "name": "VehicleRequirementDerivation::chassisMassDerivation",
+              "owner": "VehicleRequirementDerivation"
+            },
+            {
+              "ends": [
+                [
+                  "VehicleRequirementDerivation::vehicleMassRequirement"
+                ],
+                [
+                  "VehicleRequirementDerivation::engineMassRequirement"
+                ]
+              ],
+              "kind": "ConnectionUsage",
+              "line": 88,
+              "name": "VehicleRequirementDerivation::engineMassDerivation",
+              "owner": "VehicleRequirementDerivation"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "0539dee6c66abed4751a108ac2bc32f7627b4e8ace37b2ea4e75a35b894af790",
+          "valid": true
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_037",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "7a44cfad97cdc0f4930e6d0f6304c8251103f2ce2edf48bd0cb60f68bc5d64d1",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 3106,
+                    "path": [
+                      "VehicleRequirementDerivation::vehicleMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::chassisMassDerivation::parentRequirement",
+                    "target": "vehicleMassRequirement"
+                  },
+                  {
+                    "offset": 3167,
+                    "path": [
+                      "VehicleRequirementDerivation::chassisMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::chassisMassDerivation::derivedRequirement",
+                    "target": "chassisMassRequirement"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 82,
+                "name": "VehicleRequirementDerivation::chassisMassDerivation",
+                "scope": "VehicleRequirementDerivation"
+              },
+              {
+                "ends": [
+                  {
+                    "offset": 3385,
+                    "path": [
+                      "VehicleRequirementDerivation::vehicleMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::engineMassDerivation::parentRequirement",
+                    "target": "vehicleMassRequirement"
+                  },
+                  {
+                    "offset": 3446,
+                    "path": [
+                      "VehicleRequirementDerivation::engineMassRequirement"
+                    ],
+                    "role": "VehicleRequirementDerivation::engineMassDerivation::derivedRequirement",
+                    "target": "engineMassRequirement"
+                  }
+                ],
+                "family": "ConnectionUsage",
+                "line": 88,
+                "name": "VehicleRequirementDerivation::engineMassDerivation",
+                "scope": "VehicleRequirementDerivation"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 2,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "0539dee6c66abed4751a108ac2bc32f7627b4e8ace37b2ea4e75a35b894af790"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "e67c2f0aea6d43a21a90179832c5246be0bacdc0524321d1cf280d6522933d62",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "e67c2f0aea6d43a21a90179832c5246be0bacdc0524321d1cf280d6522933d62",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 3,
+          "links": [],
+          "overrides": 2,
+          "pilot_calls": 1,
+          "sha256": "0a66d8bf20efaefb07fea0de74b2e761c2c1e2e9661865275efebe9fa55ea728",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 2,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 2,
+          "sha256": "8cd50d4ae8e00f02cfd938ca71c2ca7cadcb9aa4c19e382202a669c96bc61b7b",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_042",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "0a66d8bf20efaefb07fea0de74b2e761c2c1e2e9661865275efebe9fa55ea728",
+            "edits": [
+              {
+                "base": "AnalysisTest::V::m",
+                "end": 703,
+                "line": 20,
+                "name": "AnalysisTest::vv::m",
+                "start": 692,
+                "value": [
+                  "12",
+                  ".",
+                  "0",
+                  "[",
+                  "kg",
+                  "]"
+                ]
+              }
+            ],
+            "errors_after": 2,
+            "errors_before": 3,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "8cd50d4ae8e00f02cfd938ca71c2ca7cadcb9aa4c19e382202a669c96bc61b7b"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 526,
+          "links": [],
+          "overrides": 524,
+          "pilot_calls": 1,
+          "sha256": "d3730ff58d042d52e3cfa2c866c6f08e54c799d91e55a941a6c33baee2de1dc1",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 526,
+          "links": [],
+          "overrides": 524,
+          "pilot_calls": 1,
+          "sha256": "d3730ff58d042d52e3cfa2c866c6f08e54c799d91e55a941a6c33baee2de1dc1",
+          "valid": false
+        },
+        "origins": [
+          [
+            "qwen4-max",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_086",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 2,
+          "errors": 7,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ecaef769b953ddd80fb6d77692b8d695fbc4757d5d418d3af25ba07b2dc3d27c",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 2,
+          "errors": 7,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "ecaef769b953ddd80fb6d77692b8d695fbc4757d5d418d3af25ba07b2dc3d27c",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "raw_flat",
+            1
+          ],
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            1
+          ]
+        ],
+        "sample": "dev_src04_039",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "fb2d8cb45f04c95265e52787b7a2ae323a0de8ac0ca104fea861fc8ad0f98162",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "fb2d8cb45f04c95265e52787b7a2ae323a0de8ac0ca104fea861fc8ad0f98162",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "raw_flat",
+            2
+          ]
+        ],
+        "sample": "dev_src04_047",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "a2df5b7d45bee1fef24e60f24e6b7dee023efe3ea4f09699b6ced9e68ec3d1f4",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "a2df5b7d45bee1fef24e60f24e6b7dee023efe3ea4f09699b6ced9e68ec3d1f4",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            3
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file",
+            1
+          ]
+        ],
+        "sample": "dev_src04_001",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "02da95a06faa233471453d909baa9ed25223e8abf35421bfc1eccacc939c642c",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "02da95a06faa233471453d909baa9ed25223e8abf35421bfc1eccacc939c642c",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            2
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file",
+            1
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_010",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 11,
+          "errors": 34,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "5568bfed926da2ad50aec59558f87fbe36b28a1562d8387b8f3e9eacb80b7127",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 11,
+          "errors": 34,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "5568bfed926da2ad50aec59558f87fbe36b28a1562d8387b8f3e9eacb80b7127",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            4
+          ]
+        ],
+        "sample": "dev_src04_026",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 3,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "e50c3aa5983fd1014ad041416ef1af9cff1ac65b23a66eb271fa747dc6f795c8",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 3,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "e50c3aa5983fd1014ad041416ef1af9cff1ac65b23a66eb271fa747dc6f795c8",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            2
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file",
+            1
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_047",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 2,
+          "errors": 14,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "cc86b9ad6c1d2904a10e3e6fea0d5b6210252aab20365e1aedc2f9e930997653",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 2,
+          "errors": 14,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "cc86b9ad6c1d2904a10e3e6fea0d5b6210252aab20365e1aedc2f9e930997653",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_clustered",
+            2
+          ]
+        ],
+        "sample": "dev_src05_089",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 4,
+          "errors": 21,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "58f7f4b65669a5097db7bd7ffe72c0d062e8faebf0354c51357e4c47da380e69",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 4,
+          "errors": 21,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "58f7f4b65669a5097db7bd7ffe72c0d062e8faebf0354c51357e4c47da380e69",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_unclustered",
+            4
+          ]
+        ],
+        "sample": "dev_src04_010",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "8efad1d7ba5614375e9cae5b10bd8e525fb8a61d1daca1c02b7277e654adfba4",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "8efad1d7ba5614375e9cae5b10bd8e525fb8a61d1daca1c02b7277e654adfba4",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_unclustered",
+            2
+          ],
+          [
+            "zhipu/glm-5.4",
+            "block_patch",
+            1
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file",
+            1
+          ],
+          [
+            "zhipu/glm-5.4",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_036",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 2,
+          "links": [],
+          "overrides": 2,
+          "pilot_calls": 1,
+          "sha256": "8c536479dc7b5c9bb486167a0b8475333bc7c939192eebcacec1aaa10bb5c45d",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 2,
+          "links": [],
+          "overrides": 2,
+          "pilot_calls": 1,
+          "sha256": "8c536479dc7b5c9bb486167a0b8475333bc7c939192eebcacec1aaa10bb5c45d",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_037",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 3,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "c30cd193ed7018430f1bc7230ad54c27481400adbc97e198661f3803ef129fec",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 3,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "c30cd193ed7018430f1bc7230ad54c27481400adbc97e198661f3803ef129fec",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_047",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "8a2596f4af1f2ac3d42afd206b8d4198a4d202eadce1ee4eaf2545bd6df066a9",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 35,
+              "name": "AllocationTest::allocation1",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 38,
+              "name": "AllocationTest::allocation2",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ],
+                [
+                  "AllocationTest::p",
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 44,
+              "name": "AllocationTest::componentAllocation",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ],
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ]
+              ],
+              "kind": "BindingConnectorAsUsage",
+              "line": 21,
+              "name": "",
+              "owner": "AllocationTest::p"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "ffc6460aff661e4a070863d1c42b84dbb32b582e2d1ba6afbc409c3a3af8ba15",
+          "valid": true
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "block_patch",
+            1
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "8a2596f4af1f2ac3d42afd206b8d4198a4d202eadce1ee4eaf2545bd6df066a9",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 1175,
+                    "path": [
+                      "AllocationTest::l"
+                    ],
+                    "role": "AllocationTest::allocation2::logicalEnd",
+                    "target": "l"
+                  },
+                  {
+                    "offset": 1215,
+                    "path": [
+                      "AllocationTest::p"
+                    ],
+                    "role": "AllocationTest::allocation2::physicalEnd",
+                    "target": "p"
+                  }
+                ],
+                "family": "AllocationUsage",
+                "line": 38,
+                "name": "AllocationTest::allocation2",
+                "scope": "AllocationTest"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 1,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "ffc6460aff661e4a070863d1c42b84dbb32b582e2d1ba6afbc409c3a3af8ba15"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "12b5fa698e26da3b618385095ab3fa22c81860983bba75abc2600b89699cf44d",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 4,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "12b5fa698e26da3b618385095ab3fa22c81860983bba75abc2600b89699cf44d",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_010",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "aa3363859f02763bc7a0247468be7aec7e570348dd17adb9259027e03bff3d9b",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "aa3363859f02763bc7a0247468be7aec7e570348dd17adb9259027e03bff3d9b",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_036",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "4ea682a259a575739ad58fdc46b6d854512d31da12bb97181d6f843b44a00e29",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 5,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "4ea682a259a575739ad58fdc46b6d854512d31da12bb97181d6f843b44a00e29",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_047",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 1,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "942ed1a19d683238b5cc1c9f90b3d4d39eb1689fd209a31d5666cb723a9840cc",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 1,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "942ed1a19d683238b5cc1c9f90b3d4d39eb1689fd209a31d5666cb723a9840cc",
+          "valid": false
+        },
+        "origins": [
+          [
+            "zhipu/glm-5.4",
+            "no_content_guard",
+            2
+          ]
+        ],
+        "sample": "dev_src04_068",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "48aee37d3dd71c639cf78c7bf8f997b7f07db41eccd05aca72c31f84e0a06c39",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 1,
+          "errors": 3,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "48aee37d3dd71c639cf78c7bf8f997b7f07db41eccd05aca72c31f84e0a06c39",
+          "valid": false
+        },
+        "origins": [
+          [
+            "moonshot/kimi-k3.1-pro",
+            "raw_flat",
+            2
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "eca970d303d9e2179a7a666846cb5152c891e83049652b54f6c8156b916518dd",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 25,
+              "name": "AllocationTest::allocation1",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 27,
+              "name": "AllocationTest::allocation2",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ],
+                [
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 22,
+              "name": "",
+              "owner": "AllocationTest::p"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "96d6fecca197deef47fe155ecf2fe53f1cb1a8fd9f4bcf1179886edd8754f89e",
+          "valid": true
+        },
+        "origins": [
+          [
+            "moonshot/kimi-k3.1-pro",
+            "staged_clustered",
+            2
+          ],
+          [
+            "moonshot/kimi-k3.1-pro",
+            "block_patch",
+            1
+          ],
+          [
+            "moonshot/kimi-k3.1-pro",
+            "whole_file",
+            1
+          ],
+          [
+            "moonshot/kimi-k3.1-pro",
+            "whole_file_basic",
+            1
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "eca970d303d9e2179a7a666846cb5152c891e83049652b54f6c8156b916518dd",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 576,
+                    "path": [
+                      "AllocationTest::l"
+                    ],
+                    "role": "AllocationTest::allocation2::logical",
+                    "target": "l"
+                  },
+                  {
+                    "offset": 606,
+                    "path": [
+                      "AllocationTest::p"
+                    ],
+                    "role": "AllocationTest::allocation2::physical",
+                    "target": "p"
+                  }
+                ],
+                "family": "AllocationUsage",
+                "line": 27,
+                "name": "AllocationTest::allocation2",
+                "scope": "AllocationTest"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 1,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "96d6fecca197deef47fe155ecf2fe53f1cb1a8fd9f4bcf1179886edd8754f89e"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 84,
+          "links": [],
+          "overrides": 84,
+          "pilot_calls": 1,
+          "sha256": "27fcb628ccd7fc3854bf3f47c1fc698dacb7b6b2a13ba15e84b1c949decbb2b2",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 58,
+          "links": [],
+          "overrides": 58,
+          "pilot_calls": 2,
+          "sha256": "dfdf82a477d6d772d08fd1389bb957835cfff2aa55958c9c182865af60969311",
+          "valid": false
+        },
+        "origins": [
+          [
+            "moonshot/kimi-k3.1-pro",
+            "staged_unclustered",
+            1
+          ],
+          [
+            "moonshot/kimi-k3.1-pro",
+            "block_patch",
+            1
+          ],
+          [
+            "moonshot/kimi-k3.1-pro",
+            "no_content_guard",
+            1
+          ]
+        ],
+        "sample": "dev_src04_018",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "27fcb628ccd7fc3854bf3f47c1fc698dacb7b6b2a13ba15e84b1c949decbb2b2",
+            "edits": [
+              {
+                "base": "VehicleGeometricAssembly::BasisVector::y",
+                "end": 1743,
+                "line": 50,
+                "name": "VehicleGeometricAssembly::VehicleDatum::xForward::y",
+                "start": 1738,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::BasisVector::z",
+                "end": 1778,
+                "line": 51,
+                "name": "VehicleGeometricAssembly::VehicleDatum::xForward::z",
+                "start": 1773,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::BasisVector::x",
+                "end": 1861,
+                "line": 55,
+                "name": "VehicleGeometricAssembly::VehicleDatum::zUpward::x",
+                "start": 1856,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::BasisVector::y",
+                "end": 1896,
+                "line": 56,
+                "name": "VehicleGeometricAssembly::VehicleDatum::zUpward::y",
+                "start": 1891,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::tx",
+                "end": 5701,
+                "line": 170,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::tx",
+                "start": 5691,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ty",
+                "end": 5742,
+                "line": 171,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::ty",
+                "start": 5732,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::tz",
+                "end": 5783,
+                "line": 172,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::tz",
+                "start": 5773,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rx",
+                "end": 5819,
+                "line": 173,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::rx",
+                "start": 5814,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 5855,
+                "line": 174,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::ry",
+                "start": 5850,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ty",
+                "end": 6063,
+                "line": 179,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::radialAndAxialOffsetFrame::ty",
+                "start": 6053,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rx",
+                "end": 6151,
+                "line": 181,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::radialAndAxialOffsetFrame::rx",
+                "start": 6146,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 6191,
+                "line": 182,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::radialAndAxialOffsetFrame::ry",
+                "start": 6186,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 6231,
+                "line": 183,
+                "name": "VehicleGeometricAssembly::BoltPosition::azimuthFrame::radialAndAxialOffsetFrame::rz",
+                "start": 6226,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::BoltPosition::boltIndex",
+                "end": 7075,
+                "line": 206,
+                "name": "VehicleGeometricAssembly::BoltPattern::position1::boltIndex",
+                "start": 7072,
+                "value": [
+                  "1"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::tz",
+                "end": 11554,
+                "line": 311,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::chassisCenteringFrame::tz",
+                "start": 11544,
+                "value": [
+                  "0",
+                  ".",
+                  "0",
+                  "[",
+                  "mm",
+                  "]"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rx",
+                "end": 11590,
+                "line": 312,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::chassisCenteringFrame::rx",
+                "start": 11585,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 11626,
+                "line": 313,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::chassisCenteringFrame::ry",
+                "start": 11621,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 11662,
+                "line": 314,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::chassisCenteringFrame::rz",
+                "start": 11657,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 11998,
+                "line": 324,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::frontPositiveYWheelFrame::ry",
+                "start": 11993,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 12034,
+                "line": 325,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::frontPositiveYWheelFrame::rz",
+                "start": 12029,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 12367,
+                "line": 335,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::frontNegativeYWheelFrame::ry",
+                "start": 12362,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 12403,
+                "line": 336,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::frontNegativeYWheelFrame::rz",
+                "start": 12398,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 12735,
+                "line": 346,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::rearPositiveYWheelFrame::ry",
+                "start": 12730,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 12771,
+                "line": 347,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::rearPositiveYWheelFrame::rz",
+                "start": 12766,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::ry",
+                "end": 13104,
+                "line": 357,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::rearNegativeYWheelFrame::ry",
+                "start": 13099,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              },
+              {
+                "base": "VehicleGeometricAssembly::CoordinateFrame::rz",
+                "end": 13140,
+                "line": 358,
+                "name": "VehicleGeometricAssembly::VehicleAssembly::rearNegativeYWheelFrame::rz",
+                "start": 13135,
+                "value": [
+                  "0",
+                  ".",
+                  "0"
+                ]
+              }
+            ],
+            "errors_after": 58,
+            "errors_before": 84,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "dfdf82a477d6d772d08fd1389bb957835cfff2aa55958c9c182865af60969311"
+          }
+        ]
+      },
+      {
+        "base": {
+          "connectors": 0,
+          "errors": 10,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "bf660d8ac811fc4c501a8bf34ee951c45e60e9e8c30a6f8b9d910b937166bbf4",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 10,
+          "links": [],
+          "overrides": 1,
+          "pilot_calls": 1,
+          "sha256": "bf660d8ac811fc4c501a8bf34ee951c45e60e9e8c30a6f8b9d910b937166bbf4",
+          "valid": false
+        },
+        "origins": [
+          [
+            "moonshot/kimi-k3.1-pro",
+            "staged_unclustered",
+            3
+          ]
+        ],
+        "sample": "dev_src04_029",
+        "trials": []
+      },
+      {
+        "base": {
+          "connectors": 1,
+          "errors": 1,
+          "links": [],
+          "overrides": 0,
+          "pilot_calls": 1,
+          "sha256": "9ba51fd7270fe6b97c19da4d15ba42f2c0f5a906db89811f890b55f8a07f0897",
+          "trials": [],
+          "valid": false
+        },
+        "new": {
+          "connectors": 0,
+          "errors": 0,
+          "links": [
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 25,
+              "name": "AllocationTest::allocation1",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l"
+                ],
+                [
+                  "AllocationTest::p"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 27,
+              "name": "AllocationTest::allocation2",
+              "owner": "AllocationTest"
+            },
+            {
+              "ends": [
+                [
+                  "AllocationTest::l",
+                  "AllocationTest::Logical::component"
+                ],
+                [
+                  "AllocationTest::Physical::assembly",
+                  "AllocationTest::Physical::assembly::element"
+                ]
+              ],
+              "kind": "AllocationUsage",
+              "line": 22,
+              "name": "",
+              "owner": "AllocationTest::p"
+            }
+          ],
+          "overrides": 0,
+          "pilot_calls": 2,
+          "sha256": "771925fac4d2b8f5f68710b337ff913f907f0a72025286d14b5355dfe6d9f2fb",
+          "valid": true
+        },
+        "origins": [
+          [
+            "moonshot/kimi-k3.1-pro",
+            "staged_unclustered",
+            2
+          ]
+        ],
+        "sample": "dev_src04_041",
+        "trials": [
+          {
+            "accepted": true,
+            "before_sha256": "9ba51fd7270fe6b97c19da4d15ba42f2c0f5a906db89811f890b55f8a07f0897",
+            "edits": [
+              {
+                "ends": [
+                  {
+                    "offset": 572,
+                    "path": [
+                      "AllocationTest::l"
+                    ],
+                    "role": "AllocationTest::allocation2::logical",
+                    "target": "l"
+                  },
+                  {
+                    "offset": 598,
+                    "path": [
+                      "AllocationTest::p"
+                    ],
+                    "role": "AllocationTest::allocation2::physical",
+                    "target": "p"
+                  }
+                ],
+                "family": "AllocationUsage",
+                "line": 27,
+                "name": "AllocationTest::allocation2",
+                "scope": "AllocationTest"
+              }
+            ],
+            "errors_after": 0,
+            "errors_before": 1,
+            "operation": "normalize_explicit_bindings",
+            "rejected_reason": null,
+            "trial_sha256": "771925fac4d2b8f5f68710b337ff913f907f0a72025286d14b5355dfe6d9f2fb"
+          }
+        ]
+      }
+    ],
+    "excluded": {
+      "incomplete": 0,
+      "syntax_or_no_target": 121
+    },
+    "summary": {
+      "base": {
+        "connectors": 106,
+        "errors": 1262,
+        "overrides": 916,
+        "pilot_calls": 53,
+        "valid": 0
+      },
+      "changed": 17,
+      "fewer_errors": 17,
+      "invalid_to_valid": 8,
+      "more_errors": 0,
+      "new": {
+        "connectors": 95,
+        "errors": 1175,
+        "overrides": 840,
+        "pilot_calls": 72,
+        "valid": 8
+      },
+      "requirements": 22,
+      "sources": 53,
+      "trials": 19,
+      "valid_to_invalid": 0
+    },
+    "unique_failed": 174
+  }
+}
