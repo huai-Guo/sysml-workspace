@@ -90,11 +90,76 @@ def test_cluster_paired_pass_rate_ci_and_per_model():
     assert res["both_passed"] == 1
     assert res["both_failed"] == 1
     assert res["ci95_low_pp"] <= res["delta_pp"] <= res["ci95_high_pp"]
-    assert res["semantic_alerts"] == 1
-    assert res["semantic_losses"] == 1
+    assert res["retained_semantic_alerts"] == 1
+    assert res["retained_semantic_losses"] == 1
+    assert res["semantic_rollbacks_intercepted"] == 0
     assert set(res["by_model"]) == {"m1", "m2"}
     assert res["by_model"]["m1"]["newly_passed"] == 1
     assert res["by_model"]["m2"]["passed_to_failed"] == 1
+
+
+def test_intercepted_semantic_rollback_not_counted_as_retained_loss(tmp_path):
+    """A rolled-back candidate (`accepted=False`) is an interception, not a final-draft loss."""
+    import json
+
+    from research.analysis.stage4_ablation import compare_run_directories
+
+    base_dir = tmp_path / "base"
+    new_dir = tmp_path / "new"
+    base_dir.mkdir()
+    new_dir.mkdir()
+    base_rec = {
+        "sample_id": "dev_src04_001",
+        "model": "m1",
+        "valid": True,
+        "rounds": [{"round": 1, "source": "package P { part a; }"}],
+        "agent_audit": {
+            "initial_state_sha256": "abc",
+            "llm_http_attempts_total": 1,
+            "pilot_calls_used": 1,
+            "round_audits": [{"round": 1, "accepted": True}],
+        },
+    }
+    new_rec = {
+        "sample_id": "dev_src04_001",
+        "model": "m1",
+        "valid": True,
+        "rounds": [{"round": 1, "source": "package P { part a; }"}],
+        "agent_audit": {
+            "initial_state_sha256": "abc",
+            "llm_http_attempts_total": 2,
+            "pilot_calls_used": 2,
+            "round_audits": [
+                {"round": 1, "accepted": True},
+                {
+                    "round": 2,
+                    "accepted": False,
+                    "cross_decl_decision": {
+                        "decision_category": "semantic_evidence_loss",
+                        "rolled_back_for_semantics": True,
+                        "semantic_advisory": {
+                            "newly_conflicted_specs": ["internal_bind"]
+                        },
+                    },
+                    "fidelity": {
+                        "anchors": {"latest": "k1"},
+                        "comparisons": {"k1": {"projections": {"loss": ["c1"]}}},
+                    },
+                },
+            ],
+        },
+    }
+    (base_dir / "thesis_agent.jsonl").write_text(
+        json.dumps(base_rec) + "\n", encoding="utf-8"
+    )
+    (new_dir / "thesis_agent.jsonl").write_text(
+        json.dumps(new_rec) + "\n", encoding="utf-8"
+    )
+    cmp = compare_run_directories(base_dir, new_dir)
+    stats = cmp["paired_stats"]
+    assert stats["semantic_rollbacks_intercepted"] == 1
+    assert stats["retained_semantic_losses"] == 0
+    assert stats["retained_semantic_alerts"] == 0
 
 
 def test_stratified_blind_packet_hides_metadata_and_preserves_key():

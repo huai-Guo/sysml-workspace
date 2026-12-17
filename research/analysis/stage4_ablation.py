@@ -148,8 +148,17 @@ def cluster_paired_pass_rate_ci(
             "mean_new_pilot": round(
                 sum(float(r.get("new_pilot", 0)) for r in rows) / n, 3
             ),
-            "semantic_alerts": sum(bool(r.get("semantic_alert")) for r in rows),
-            "semantic_losses": sum(bool(r.get("semantic_loss")) for r in rows),
+            "retained_semantic_alerts": sum(
+                bool(r.get("retained_semantic_alert", r.get("semantic_alert")))
+                for r in rows
+            ),
+            "retained_semantic_losses": sum(
+                bool(r.get("retained_semantic_loss", r.get("semantic_loss")))
+                for r in rows
+            ),
+            "semantic_rollbacks_intercepted": sum(
+                int(r.get("semantic_rollbacks_intercepted", 0)) for r in rows
+            ),
         }
 
     overall = _summarize_slice(pairs, seed)
@@ -164,14 +173,20 @@ def cluster_paired_pass_rate_ci(
 
 
 def classify_blind_stratum(pair: dict[str, Any]) -> str:
-    """Assign each paired trajectory to one of the four Section 3.3 review strata."""
+    """Assign each paired trajectory to one of the four Section 3.3 review strata.
+
+    Only retained-draft semantic alerts/losses (never already-intercepted rollbacks)
+    route a trajectory into `semantic_alert`.
+    """
     base_v = bool(pair["base_valid"])
     new_v = bool(pair["new_valid"])
     if (not base_v) and new_v:
         return "newly_passed"
     if base_v and (not new_v):
         return "passed_to_failed"
-    if pair.get("semantic_alert") or pair.get("semantic_loss"):
+    if pair.get("retained_semantic_alert", pair.get("semantic_alert")) or pair.get(
+        "retained_semantic_loss", pair.get("semantic_loss")
+    ):
         return "semantic_alert"
     return "no_alert"
 
@@ -230,8 +245,15 @@ def build_stratified_blind_packet(
                     "B_is": "base" if swap else "new",
                     "base_valid": bool(item["base_valid"]),
                     "new_valid": bool(item["new_valid"]),
-                    "semantic_alert": bool(item.get("semantic_alert")),
-                    "semantic_loss": bool(item.get("semantic_loss")),
+                    "retained_semantic_alert": bool(
+                        item.get("retained_semantic_alert", item.get("semantic_alert"))
+                    ),
+                    "retained_semantic_loss": bool(
+                        item.get("retained_semantic_loss", item.get("semantic_loss"))
+                    ),
+                    "semantic_rollbacks_intercepted": int(
+                        item.get("semantic_rollbacks_intercepted", 0)
+                    ),
                     "base_sha256": _sha256(item["base_source"]),
                     "new_sha256": _sha256(item["new_source"]),
                 }
@@ -240,13 +262,18 @@ def build_stratified_blind_packet(
     return packet, sealed_key
 
 
-class _DivergenceGuardClient:
-    """Stop immediately before reusing any historical reply once prompt diverges."""
+def _messages_sha256(messages: list[dict[str, str]]) -> str:
+    canonical = json.dumps(messages, ensure_ascii=False, sort_keys=True)
+    return _sha256(canonical)
 
-    def __init__(self, expected_first_source_sha: str):
-        self.expected_first_source_sha = expected_first_source_sha
-        self.diverged_prompt = False
-        self.prompt_has_cross_decl_guidance = False
+
+class _PromptCaptureClient:
+    """Capture complete verbatim system+user messages and stop before reusing any reply."""
+
+    def __init__(self) -> None:
+        self.called = False
+        self.messages: list[dict[str, str]] = []
+        self.messages_sha256: str | None = None
         self.calls: list[dict[str, Any]] = []
 
     async def chat(
@@ -262,11 +289,10 @@ class _DivergenceGuardClient:
     ) -> Any:
         from research.eval.llm_client import LLMCallResult
 
-        self.calls.append({"model": model, "messages": messages})
-        self.diverged_prompt = True
-        user_msg = messages[-1]["content"] if messages else ""
-        if "Cross-declaration diagnostic summary:" in user_msg:
-            self.prompt_has_cross_decl_guidance = True
+        self.called = True
+        self.messages = list(messages)
+        self.messages_sha256 = _messages_sha256(self.messages)
+        self.calls.append({"model": model, "messages": self.messages})
         return LLMCallResult(
             requested_model=model,
             response_model=model,
@@ -281,7 +307,7 @@ class _DivergenceGuardClient:
             output_tokens=0,
             total_tokens=0,
             latency_ms=0.0,
-            error="replay_stopped_at_prompt_divergence",
+            error="replay_stopped_at_prompt_capture",
             http_attempts=0,
             request_params={
                 "temperature": temperature,
@@ -332,6 +358,7 @@ async def audit_prefix_divergence(
         records_list = records_list[:max_trajectories]
 
     per_preset: dict[str, list[dict[str, Any]]] = {p: [] for p in presets}
+    baseline_preset = "controlled_v2_unclustered"
 
     try:
         for idx, rec in enumerate(records_list, 1):
@@ -342,12 +369,43 @@ async def audit_prefix_divergence(
             init_reqs = int(a1.get("http_attempts") or 1)
             init_sha = _sha256(init_src)
 
+            # First capture the exact verbatim baseline R2 prompt & route on the same shared start
+            base_cfg = replace(
+                ThesisAgentConfig.from_ablation(baseline_preset),
+                enable_semantic_polish=False,
+            )
+            base_cap = _PromptCaptureClient()
+            base_out = await run_thesis_agent_sample(
+                sample={
+                    "sample_id": sid,
+                    "input": {"requirement_prompt": prompts[sid]},
+                },
+                ref_model=None,
+                model=rec["model"],
+                client=base_cap,
+                validator=pilot,
+                val_lock=lock,
+                initial_state={
+                    "source": init_src,
+                    "requests_used": init_reqs,
+                },
+                config=base_cfg,
+            )
+            base_r1_sha = _sha256(base_out["rounds"][0]["source"])
+            base_r2_audits = base_out["agent_audit"]["round_audits"]
+            base_r2_route = (
+                (base_r2_audits[1].get("route") or {}).get("route")
+                if len(base_r2_audits) > 1
+                else None
+            )
+            base_prompt_sha = base_cap.messages_sha256
+
             for preset in presets:
                 cfg = replace(
                     ThesisAgentConfig.from_ablation(preset),
                     enable_semantic_polish=False,
                 )
-                guard_client = _DivergenceGuardClient(init_sha)
+                cap_client = _PromptCaptureClient()
                 out = await run_thesis_agent_sample(
                     sample={
                         "sample_id": sid,
@@ -355,7 +413,7 @@ async def audit_prefix_divergence(
                     },
                     ref_model=None,
                     model=rec["model"],
-                    client=guard_client,
+                    client=cap_client,
                     validator=pilot,
                     val_lock=lock,
                     initial_state={
@@ -365,9 +423,22 @@ async def audit_prefix_divergence(
                     config=cfg,
                 )
                 o1 = out["rounds"][0]
-                oa1 = out["agent_audit"]["round_audits"][0]
+                oa = out["agent_audit"]["round_audits"]
+                oa1 = oa[0]
                 early_valid = bool(o1["valid"])
-                state_changed_r1 = _sha256(o1["source"]) != init_sha
+                cand_r1_sha = _sha256(o1["source"])
+                state_changed_r1 = cand_r1_sha != base_r1_sha
+                cand_r2_route = (
+                    (oa[1].get("route") or {}).get("route") if len(oa) > 1 else None
+                )
+                cand_prompt_sha = cap_client.messages_sha256
+                verbatim_prompt_match = (
+                    not state_changed_r1
+                    and cand_r2_route == base_r2_route
+                    and cand_prompt_sha is not None
+                    and cand_prompt_sha == base_prompt_sha
+                )
+
                 if early_valid:
                     outcome = "early_valid_at_r1"
                 elif (
@@ -377,10 +448,12 @@ async def audit_prefix_divergence(
                     outcome = "stopped_scope_insufficient"
                 elif state_changed_r1:
                     outcome = "diverged_r1_state_needs_live"
-                elif guard_client.prompt_has_cross_decl_guidance:
-                    outcome = "diverged_r2_prompt_needs_live"
-                elif guard_client.diverged_prompt:
-                    outcome = "identical_r2_prompt_reusable"
+                elif cand_r2_route != base_r2_route:
+                    outcome = "diverged_r2_route_needs_live"
+                elif cap_client.called and not verbatim_prompt_match:
+                    outcome = "diverged_r2_prompt_verbatim_needs_live"
+                elif cap_client.called and verbatim_prompt_match:
+                    outcome = "identical_r2_prompt_verbatim_reusable"
                 else:
                     outcome = "budget_exhausted_or_stopped"
 
@@ -394,8 +467,17 @@ async def audit_prefix_divergence(
                             "llm_http_attempts_total"
                         ],
                         "init_sha256": init_sha[:12],
-                        "r1_output_sha256": _sha256(o1["source"])[:12],
+                        "r1_output_sha256": cand_r1_sha[:12],
                         "r1_state_changed": state_changed_r1,
+                        "base_r2_route": base_r2_route,
+                        "cand_r2_route": cand_r2_route,
+                        "base_prompt_sha256": (
+                            base_prompt_sha[:12] if base_prompt_sha else None
+                        ),
+                        "cand_prompt_sha256": (
+                            cand_prompt_sha[:12] if cand_prompt_sha else None
+                        ),
+                        "verbatim_prompt_match": verbatim_prompt_match,
                         "early_valid_at_r1": early_valid,
                         "outcome": outcome,
                         "remaining_budget": max(0, cfg.max_llm_calls - init_reqs),
@@ -480,24 +562,45 @@ def compare_run_directories(
         if b_aud.get("initial_state_sha256") != n_aud.get("initial_state_sha256"):
             raise ValueError(f"Shared start mismatch on {model}/{sid}")
         n_round_audits = n_aud.get("round_audits") or []
-        sem_loss = any(
-            (a.get("cross_decl_decision") or {}).get("rolled_back_for_semantics")
-            or bool(
+        # Strictly separate intercepted semantic rollbacks (accepted=False) from
+        # semantic losses/alerts that persisted into accepted/retained drafts.
+        rollbacks_intercepted = sum(
+            bool(
+                (not a.get("accepted"))
+                and (a.get("cross_decl_decision") or {}).get(
+                    "rolled_back_for_semantics"
+                )
+            )
+            for a in n_round_audits
+        )
+        accepted_audits = [a for a in n_round_audits if a.get("accepted")]
+        retained_sem_loss = any(
+            bool(
                 (a.get("fidelity") or {})
                 .get("comparisons", {})
                 .get((a.get("fidelity") or {}).get("anchors", {}).get("latest", ""), {})
                 .get("projections", {})
                 .get("loss")
             )
-            for a in n_round_audits
-        )
-        sem_alert = sem_loss or any(
-            bool(
+            or bool(
+                (
+                    (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
+                ).get("limit_witness_lost_both_valid")
+            )
+            or bool(
                 (
                     (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
                 ).get("newly_conflicted_specs")
             )
-            for a in n_round_audits
+            for a in accepted_audits
+        )
+        retained_sem_alert = retained_sem_loss or any(
+            bool(
+                (
+                    (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
+                ).get("preexisting_conflict_specs")
+            )
+            for a in accepted_audits[-1:]
         )
         pairs.append(
             {
@@ -514,8 +617,9 @@ def compare_run_directories(
                 "new_pilot": int(n_aud.get("pilot_calls_used") or 0),
                 "base_source": b["rounds"][-1]["source"] if b.get("rounds") else "",
                 "new_source": n["rounds"][-1]["source"] if n.get("rounds") else "",
-                "semantic_alert": sem_alert,
-                "semantic_loss": sem_loss,
+                "retained_semantic_alert": retained_sem_alert,
+                "retained_semantic_loss": retained_sem_loss,
+                "semantic_rollbacks_intercepted": rollbacks_intercepted,
             }
         )
 
