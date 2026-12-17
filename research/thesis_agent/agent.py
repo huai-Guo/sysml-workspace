@@ -41,6 +41,7 @@ from research.eval.topo_metrics import (
     compute_topology_metrics,
 )
 from research.thesis_agent.config import ThesisAgentConfig
+from research.thesis_agent.fidelity import FidelityLedger
 from research.thesis_agent.patch_engine import apply_block_patch_plan
 from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
 from research.thesis_agent.pool0_retriever import (
@@ -230,6 +231,8 @@ async def run_thesis_agent_sample(
     cfg = config or ThesisAgentConfig()
     req_prompt = str(sample["input"]["requirement_prompt"])
     effective_prompt = task_prompt(sample)
+    revision_base = sample["input"].get("base_sysml") or sample["input"].get("base_model_source")
+    fidelity = FidelityLedger(req_prompt, revision_base) if cfg.controlled_v2 else None
 
     budget = RequestBudget(max_attempts=cfg.max_llm_calls)
     llm_calls: list[LLMCallResult] = []
@@ -316,6 +319,8 @@ async def run_thesis_agent_sample(
                 "http_attempts": init_reqs,
             }
         )
+        if fidelity:
+            round_audits[-1]["fidelity"] = fidelity.record(best_state, retained=True)
         start_round = 2
 
         # Check early stopping on valid shared start state
@@ -619,6 +624,9 @@ async def run_thesis_agent_sample(
                 "http_attempts": llm_res.http_attempts,
             }
         )
+
+        if fidelity:
+            round_audits[-1]["fidelity"] = fidelity.record(cand_snap, retained=best_state is cand_snap)
 
         # Stopping rule
         if best_state.valid:

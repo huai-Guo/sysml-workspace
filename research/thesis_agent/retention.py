@@ -23,7 +23,7 @@ _PROJECTIONS = (
 )
 
 
-def inspect_clauses(requirement, state):
+def inspect_clauses(requirement, state, *, include_text=False):
     """Track only the supported projection of each clause, preserving unknowns."""
     out = {}
     for i, row in enumerate(check_requirement(requirement, state.source, state)):
@@ -55,12 +55,19 @@ def inspect_clauses(requirement, state):
             ):
                 status = "missing"
         out[key] = {"projection": projection, "status": status, "checks": row["checks"]}
+        if include_text:
+            out[key]["clause"] = row["clause"]
+            out[key]["target"] = ob_tag
     return out
 
 
 def compare_evidence(requirement, before, after):
     old = inspect_clauses(requirement, before)
     new = inspect_clauses(requirement, after)
+    return compare_projections(old, new)
+
+
+def compare_projections(old, new):
     if old.keys() != new.keys():
         raise ValueError("Unstable clause decomposition")
     changes = {"loss": [], "gain": [], "at_risk": [], "unknown_after": [], "preserved": []}
