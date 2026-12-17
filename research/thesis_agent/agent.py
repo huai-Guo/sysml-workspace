@@ -499,7 +499,18 @@ async def run_thesis_agent_sample(
                         last_route_info["context_sha256"] = hashlib.sha256(
                             messages[-1]["content"].encode("utf-8")
                         ).hexdigest()
-                        last_route_info["llm_import_slots"] = []
+                        last_route_info["llm_import_slots"] = (
+                            sorted(
+                                (
+                                    (route_mode.get("authorization_plan") or {}).get(
+                                        "cross_decl_authorized_import_slots"
+                                    )
+                                    or {}
+                                ).keys()
+                            )
+                            if cfg.enable_cross_decl_repair
+                            else []
+                        )
 
         # 2. Outbound LLM call strictly gated by shared RequestBudget
         decision_rounds_used += 1

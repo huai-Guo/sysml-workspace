@@ -747,39 +747,63 @@ def build_authorization_plan(
         for q, sp in span_by_qname.items()
     }
 
-    # 1-hop bidirectional declarative dependency expansion (excluding trivial self-containment)
+    # Graph-driven cross-declaration expansion when `enable_cross_decl_repair` is active;
+    # otherwise retain exact legacy 1-hop lexical expansion for C2 reproducibility.
     expanded: set[str] = set()
     expansion_reasons: dict[str, list[str]] = defaultdict(list)
-    for eq in errored_blocks:
-        e_sp = span_by_qname[eq]
-        e_text = clean_slices[eq]
-        e_name = e_sp.name
-        e_pat = re.compile(rf"\b{re.escape(e_name)}\b")
-        for other_q, other_sp in span_by_qname.items():
-            if other_q in errored_blocks:
-                continue
-            o_pat = re.compile(rf"\b{re.escape(other_sp.name)}\b")
-            # Mask out nested child's own declaration span so containment alone is never misread as a reference.
-            if e_sp.start_offset <= other_sp.start_offset and other_sp.end_offset <= e_sp.end_offset:
-                rel_s = other_sp.start_offset - e_sp.start_offset
-                rel_e = other_sp.end_offset - e_sp.start_offset
-                e_search_text = e_text[:rel_s] + " " + e_text[rel_e:]
-            else:
-                e_search_text = e_text
+    cross_decl_import_slots: dict[str, int] = {}
+    used_graph_expansion = False
 
-            if other_sp.start_offset <= e_sp.start_offset and e_sp.end_offset <= other_sp.end_offset:
-                rel_s = e_sp.start_offset - other_sp.start_offset
-                rel_e = e_sp.end_offset - other_sp.start_offset
-                o_search_text = clean_slices[other_q][:rel_s] + " " + clean_slices[other_q][rel_e:]
-            else:
-                o_search_text = clean_slices[other_q]
+    if config.enable_cross_decl_repair:
+        from research.thesis_agent.stage1_diagnostics import (
+            analyze_semantic_dependencies,
+        )
 
-            if o_pat.search(e_search_text):
-                expanded.add(other_q)
-                expansion_reasons[other_q].append(f"referenced_by:{eq}")
-            elif e_pat.search(o_search_text):
-                expanded.add(other_q)
-                expansion_reasons[other_q].append(f"references:{eq}")
+        dep_analysis = analyze_semantic_dependencies(
+            source, val_result, include_m4_baseline=False
+        )
+        min_plan = dep_analysis.get("minimal_authorization_plan") or {}
+        for rel_q in min_plan.get("dependency_related_blocks") or []:
+            if rel_q in span_by_qname and rel_q not in errored_blocks:
+                expanded.add(rel_q)
+                expansion_reasons[rel_q].append("graph_dependency")
+                used_graph_expansion = True
+        for pq in min_plan.get("authorized_import_packages") or []:
+            if pq in pkg_slots_all:
+                cross_decl_import_slots[pq] = pkg_slots_all[pq]
+
+    if not used_graph_expansion:
+        # 1-hop bidirectional declarative dependency expansion (excluding trivial self-containment)
+        for eq in errored_blocks:
+            e_sp = span_by_qname[eq]
+            e_text = clean_slices[eq]
+            e_name = e_sp.name
+            e_pat = re.compile(rf"\b{re.escape(e_name)}\b")
+            for other_q, other_sp in span_by_qname.items():
+                if other_q in errored_blocks:
+                    continue
+                o_pat = re.compile(rf"\b{re.escape(other_sp.name)}\b")
+                # Mask out nested child's own declaration span so containment alone is never misread as a reference.
+                if e_sp.start_offset <= other_sp.start_offset and other_sp.end_offset <= e_sp.end_offset:
+                    rel_s = other_sp.start_offset - e_sp.start_offset
+                    rel_e = other_sp.end_offset - e_sp.start_offset
+                    e_search_text = e_text[:rel_s] + " " + e_text[rel_e:]
+                else:
+                    e_search_text = e_text
+
+                if other_sp.start_offset <= e_sp.start_offset and e_sp.end_offset <= other_sp.end_offset:
+                    rel_s = e_sp.start_offset - other_sp.start_offset
+                    rel_e = e_sp.end_offset - other_sp.start_offset
+                    o_search_text = clean_slices[other_q][:rel_s] + " " + clean_slices[other_q][rel_e:]
+                else:
+                    o_search_text = clean_slices[other_q]
+
+                if o_pat.search(e_search_text):
+                    expanded.add(other_q)
+                    expansion_reasons[other_q].append(f"referenced_by:{eq}")
+                elif e_pat.search(o_search_text):
+                    expanded.add(other_q)
+                    expansion_reasons[other_q].append(f"references:{eq}")
 
     total_blocks = max(1, len(unique_spans))
     allowed_set = set(errored_blocks) | expanded
@@ -923,6 +947,14 @@ def build_authorization_plan(
         "unscoped_errors": unscoped_errors,
         "unscoped_breakdown": dict(unscoped_breakdown),
         "duplicate_block_errors": dup_block_errors,
+        **(
+            {
+                "authorization_mode": "graph_cross_decl",
+                "cross_decl_authorized_import_slots": cross_decl_import_slots,
+            }
+            if config.enable_cross_decl_repair
+            else {}
+        ),
     }
 
 
@@ -1365,8 +1397,14 @@ def apply_block_patch_plan(
 
     strict = controlled_v2 and scope_enforced and block_patch_compatible
     if strict:
-        # Identical LLM permissions. The deterministic probe keeps the original plan.
-        plan = {**plan, "authorized_import_slots": {}}
+        # In C2, LLM import slots remain closed. In `graph_cross_decl` mode, open
+        # ONLY the exact package slots with verified dependency import hypotheses.
+        allowed_llm_imports = (
+            dict(plan.get("cross_decl_authorized_import_slots") or {})
+            if plan.get("authorization_mode") == "graph_cross_decl"
+            else {}
+        )
+        plan = {**plan, "authorized_import_slots": allowed_llm_imports}
         marked = parse_block_patches(raw_content)["status"] != "no_markers"
         if marked != (patch_protocol == "block_patch"):
             return "", {"ok": False, "reason": "wrong_output_protocol",
@@ -1517,7 +1555,7 @@ def apply_block_patch_plan(
                 }
 
         spliced, imp_recs = _apply_splices(original_source, blocks_in, imports_in, plan)
-        if strict:
+        if strict and not imp_recs:
             verified, reason, details = verify_candidate_boundaries(original_source, spliced, plan)
             if not verified:
                 return spliced, {"ok": False, "reason": reason, "details": details,

@@ -341,3 +341,143 @@ def test_shared_start_and_normal_generation_parity():
             )
 
     check_with_pilot(verify)
+
+
+def test_p1_cross_decl_closed_loop_patch_authorization():
+    """Verify Dependency Graph -> M4 Authorization -> Block+Import Patch -> Pilot Acceptance."""
+
+    async def verify(compile_source, pilot):
+        # 1. Cross-declaration multi-block `block_patch` authorized by dependency graph
+        src = """package AppPkg {
+          action def DoWork {
+            action step;
+          }
+          part def Worker {
+            perform DoWork;
+          }
+          part def Unrelated1 { part p1; }
+          part def Unrelated2 { part p2; }
+          part def Unrelated3 { part p3; }
+          part def Unrelated4 { part p4; }
+        }"""
+        out_of_scope_reply = (
+            "<<<BLOCK AppPkg::Unrelated1>>>\n"
+            "part def Unrelated1 { part hacked; }\n"
+            "<<<END>>>"
+        )
+        cross_decl_reply = (
+            "<<<BLOCK AppPkg::DoWork>>>\n"
+            "action def DoWork {\n            action step;\n            action finish;\n          }\n"
+            "<<<END>>>\n"
+            "<<<BLOCK AppPkg::Worker>>>\n"
+            "part def Worker {\n            action work : DoWork;\n            perform work;\n          }\n"
+            "<<<END>>>"
+        )
+        cfg = replace(
+            ThesisAgentConfig.from_ablation("cross_decl_v1"),
+            patch_protocol="block_patch",
+            enable_semantic_polish=False,
+        )
+        client = ScriptedMockLLMClient(
+            [
+                {"content": out_of_scope_reply},
+                {"content": cross_decl_reply},
+            ]
+        )
+        rec = await run_thesis_agent_sample(
+            sample={
+                "sample_id": "p1_multiblock",
+                "input": {"requirement_prompt": "Worker performs DoWork."},
+            },
+            ref_model=None,
+            model="offline",
+            client=client,
+            validator=pilot,
+            val_lock=asyncio.Lock(),
+            initial_state={"source": src, "requests_used": 1},
+            config=cfg,
+        )
+        assert rec["valid"]
+        audits = rec["agent_audit"]["round_audits"]
+        plan = audits[1]["route"]["authorization_plan"]
+        assert plan["authorization_mode"] == "graph_cross_decl"
+        assert "AppPkg::Worker" in plan["target_spans"]
+        assert "AppPkg::DoWork" in plan["target_spans"]
+        assert "graph_dependency" in plan["expansion_reasons"]["AppPkg::DoWork"]
+        assert "AppPkg::Unrelated1" in plan["locked_blocks"]
+        # Round 2 touched locked Unrelated1 -> scope_insufficient
+        assert not audits[1]["accepted"]
+        assert (
+            audits[1]["cross_decl_decision"]["decision_category"]
+            == "scope_insufficient"
+        )
+        # Round 3 edited BOTH graph-authorized blocks -> patched & accepted!
+        assert audits[2]["accepted"]
+        assert audits[2]["patch_meta"]["patched_blocks"] == [
+            "AppPkg::DoWork",
+            "AppPkg::Worker",
+        ]
+        assert audits[2]["patch_meta"]["protected_bytes_verified"]
+
+        # 2. Graph-authorized `<<<IMPORTS Pkg>>>` in strict controlled `block_patch` mode
+        # Two sibling packages declare `Sensor` so deterministic probe abstains;
+        # the LLM must resolve the ambiguity using authorized `<<<IMPORTS AppPkg>>>`.
+        imp_src = """package LibPkgA {
+          part def Sensor;
+        }
+        package LibPkgB {
+          part def Sensor;
+        }
+        package OtherPkg {
+          part def Guard { part g; }
+        }
+        package AppPkg {
+          private import UnknownLib::*;
+          part def Controller {
+            part s : Sensor;
+          }
+          part def Keep1 { part a; }
+          part def Keep2 { part b; }
+          part def Keep3 { part c; }
+        }"""
+        bad_imp_pkg = (
+            "<<<IMPORTS OtherPkg>>>\nprivate import LibPkgA::Sensor;\n<<<END>>>"
+        )
+        good_imp_patch = (
+            "<<<BLOCK AppPkg::__import_L11>>>\n"
+            "\n"
+            "<<<END>>>\n"
+            "<<<IMPORTS AppPkg>>>\n"
+            "private import LibPkgA::Sensor;\n"
+            "<<<END>>>"
+        )
+        client2 = ScriptedMockLLMClient(
+            [
+                {"content": bad_imp_pkg},
+                {"content": good_imp_patch},
+            ]
+        )
+        rec2 = await run_thesis_agent_sample(
+            sample={
+                "sample_id": "p1_imports",
+                "input": {"requirement_prompt": "Controller has Sensor."},
+            },
+            ref_model=None,
+            model="offline",
+            client=client2,
+            validator=pilot,
+            val_lock=asyncio.Lock(),
+            initial_state={"source": imp_src, "requests_used": 1},
+            config=cfg,
+        )
+        assert rec2["valid"]
+        a2 = rec2["agent_audit"]["round_audits"]
+        assert a2[1]["route"]["llm_import_slots"] == ["AppPkg"]
+        assert not a2[1]["accepted"]
+        assert a2[1]["patch_meta"]["reason"] == "unauthorized_import_patch"
+        assert a2[1]["cross_decl_decision"]["decision_category"] == "scope_insufficient"
+        assert a2[2]["accepted"]
+        assert a2[2]["patch_meta"]["patched_imports"] == ["AppPkg"]
+        assert a2[2]["patch_meta"]["protected_bytes_verified"]
+
+    check_with_pilot(verify)

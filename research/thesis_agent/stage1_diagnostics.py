@@ -502,7 +502,10 @@ def _owning_package_of_entity(
 
 
 def analyze_semantic_dependencies(
-    source: str, val_result: SysMLValidationResult
+    source: str,
+    val_result: SysMLValidationResult,
+    *,
+    include_m4_baseline: bool = True,
 ) -> dict[str, Any]:
     """Reconstruct declaration/dependency graph and group semantic root causes."""
     errors = _diag_list(val_result)
@@ -703,17 +706,34 @@ def analyze_semantic_dependencies(
                 }
             )
 
-    # Compare our minimal graph-driven authorization against existing M4 lexical plan
-    from research.thesis_agent.config import ThesisAgentConfig
+    m4_plan = None
+    if include_m4_baseline:
+        from research.thesis_agent.config import ThesisAgentConfig
 
-    m4_plan = build_authorization_plan(
-        source=source,
-        val_result=val_result,
-        config=ThesisAgentConfig.from_ablation("controlled_v2_unclustered"),
-    )
-    # Map related_declarations up to unique top/nested block qnames
+        m4_plan = build_authorization_plan(
+            source=source,
+            val_result=val_result,
+            config=ThesisAgentConfig.from_ablation("controlled_v2_unclustered"),
+        )
+
+    def _enclosing_unique_block(qname: str) -> str | None:
+        cur = qname
+        while cur:
+            if cur in unique_non_pkg:
+                return cur
+            if "::" not in cur:
+                return None
+            cur = cur.rsplit("::", 1)[0]
+        return None
+
+    # Map related_declarations up to nearest enclosing unique block qname
     related_blocks = sorted(
-        {q for q in related_decls if q in unique_non_pkg and q not in errored_decls}
+        {
+            blk
+            for q in related_decls
+            if (blk := _enclosing_unique_block(q)) is not None
+            and blk not in errored_decls
+        }
     )
     errored_blocks = sorted(q for q in errored_decls if q in unique_non_pkg)
     authorized_blocks = sorted(set(errored_blocks) | set(related_blocks))
@@ -752,9 +772,13 @@ def analyze_semantic_dependencies(
                 if unique_non_pkg
                 else 0.0
             ),
-            "m4_baseline_status": m4_plan["plan_status"],
-            "m4_baseline_allowed_count": len(m4_plan["allowed_blocks"]),
-            "m4_baseline_protected_count": len(m4_plan["locked_blocks"]),
+            "m4_baseline_status": m4_plan["plan_status"] if m4_plan else None,
+            "m4_baseline_allowed_count": (
+                len(m4_plan["allowed_blocks"]) if m4_plan else None
+            ),
+            "m4_baseline_protected_count": (
+                len(m4_plan["locked_blocks"]) if m4_plan else None
+            ),
         },
         "unknowns": sorted(set(all_unknowns)),
     }

@@ -230,21 +230,36 @@ def build_path_c_scoped_messages(
                 f"\n```sysml\n{sp['text']}\n```"
                 for q in names for sp in [targets[q]]
             ) + "\n\n"
+        cd_import_pkgs = (
+            sorted((plan.get("cross_decl_authorized_import_slots") or {}).keys())
+            if plan.get("authorization_mode") == "graph_cross_decl"
+            else []
+        )
+        import_rule = (
+            f"You may optionally emit `<<<IMPORTS PackageName>>>` ONLY for: {', '.join(cd_import_pkgs)}."
+            if cd_import_pkgs and block_patch_ready
+            else "Do not add package-level imports."
+        )
         common = (
             f"{fb}Specification:\n{requirement_prompt.strip()}\n\n"
             f"Current SysML v2 source:\n```sysml\n{current_source}\n```\n\n"
             f"Semantic/contract diagnostics:\n{diags_text}\n\n"
             f"Authorized targets: {', '.join(names)}\n"
             f"Locked blocks: {', '.join(sorted(route_info.get('locked_blocks') or []))}\n"
-            "Only replace authorized declarations. Preserve all other text exactly. "
-            "Do not add package-level imports. Preserve the written requirements.\n\n"
+            f"Only replace authorized declarations. Preserve all other text exactly. "
+            f"{import_rule} Preserve the written requirements.\n\n"
             f"{cd_section}{locations}{lib_guide}{cards_section}"
         )
         output = (
             "Return only changed targets using one section per change (copy the exact name from Authorized targets verbatim without adding prefixes):\n"
             "<<<BLOCK ExactAuthorizedTargetName>>>\n<complete declaration or replacement import>\n<<<END>>>"
-            if block_patch_ready else
-            "Return only the complete corrected file in a single ```sysml ... ``` block."
+            + (
+                "\nFor authorized packages only, you may add imports using:\n<<<IMPORTS ExactPackageName>>>\nprivate import LibraryOrPackage::Symbol;\n<<<END>>>"
+                if cd_import_pkgs
+                else ""
+            )
+            if block_patch_ready
+            else "Return only the complete corrected file in a single ```sysml ... ``` block."
         )
         return [{"role": "system", "content": output}, {"role": "user", "content": common}]
 
