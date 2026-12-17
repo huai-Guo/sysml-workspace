@@ -895,7 +895,25 @@ async def run_deterministic_pre_repair(
 
     # Scope-constrained patches have separate byte-level authorizations.
     # An outer binding cannot be inserted under an import-only permit.
-    if (config.enable_binding_repair and probes_used < max_probes
+    if (
+        config.enable_cross_decl_repair
+        and probes_used < max_probes
+        and authorization_plan is None
+        and original_protected_source is None
+    ):
+        from research.thesis_agent.cross_decl_repair import (
+            run_cross_decl_deterministic_probe,
+        )
+
+        cur, used = await run_cross_decl_deterministic_probe(
+            cur,
+            validator,
+            val_lock,
+            config,
+            max_probes=max_probes - probes_used,
+        )
+        probes_used += used
+    elif (config.enable_binding_repair and probes_used < max_probes
             and authorization_plan is None and original_protected_source is None):
         cur, used = await run_binding_probe(cur, validator, val_lock, config)
         probes_used += used

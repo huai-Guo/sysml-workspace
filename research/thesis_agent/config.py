@@ -83,12 +83,19 @@ class ThesisAgentConfig:
     # Hide only the repeated target snippets in the basic whole-file control.
     show_target_snippets: bool = True
     enable_binding_repair: bool = False
+    enable_cross_decl_repair: bool = False
+    enable_semantic_conflict_rollback: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         # Existing protocol manifests compare serialized settings exactly.
         data = asdict(self)
-        if not self.enable_binding_repair:
-            del data["enable_binding_repair"]
+        for opt_flag in (
+            "enable_binding_repair",
+            "enable_cross_decl_repair",
+            "enable_semantic_conflict_rollback",
+        ):
+            if not data[opt_flag]:
+                del data[opt_flag]
         return data
 
     @classmethod
@@ -97,6 +104,19 @@ class ThesisAgentConfig:
         key = preset.strip().lower()
         if key == "binding_repair_v1":
             return replace(cls.from_ablation(C2_BASE_PRESET), enable_binding_repair=True)
+        if key == "cross_decl_v1":
+            return replace(
+                cls.from_ablation(C2_BASE_PRESET),
+                enable_binding_repair=True,
+                enable_cross_decl_repair=True,
+            )
+        if key == "cross_decl_v1_semantic":
+            return replace(
+                cls.from_ablation(C2_BASE_PRESET),
+                enable_binding_repair=True,
+                enable_cross_decl_repair=True,
+                enable_semantic_conflict_rollback=True,
+            )
         if key == "controlled_v2":
             return cls(controlled_v2=True)
         if key == "controlled_v2_unclustered":

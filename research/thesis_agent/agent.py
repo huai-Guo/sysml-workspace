@@ -41,6 +41,11 @@ from research.eval.topo_metrics import (
     compute_topology_metrics,
 )
 from research.thesis_agent.config import ThesisAgentConfig
+from research.thesis_agent.cross_decl_repair import (
+    adjudicate_cross_decl_candidate,
+    build_cross_decl_guidance,
+    run_cross_decl_deterministic_probe,
+)
 from research.thesis_agent.fidelity import FidelityLedger
 from research.thesis_agent.patch_engine import apply_block_patch_plan
 from research.thesis_agent.pilot_runtime import TOOLING, compile_pinned
@@ -94,6 +99,8 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "controlled_v2",
     "controlled_v2_unclustered",
     "binding_repair_v1",
+    "cross_decl_v1",
+    "cross_decl_v1_semantic",
     "c2_candidate",
     "c2_raw_flat",
     "c2_clustered",
@@ -205,6 +212,15 @@ def _serialize_route_for_audit(route_info: dict[str, Any]) -> dict[str, Any]:
                 for q, sp in slim_plan["target_spans"].items()
             }
         out["authorization_plan"] = slim_plan
+    cd_guide = out.get("cross_decl_guidance")
+    if isinstance(cd_guide, dict):
+        slim_cd = dict(cd_guide)
+        if isinstance(slim_cd.get("related_snippets"), list):
+            slim_cd["related_snippets"] = [
+                {k: v for k, v in sp.items() if k != "text"}
+                for sp in slim_cd["related_snippets"]
+            ]
+        out["cross_decl_guidance"] = slim_cd
     return out
 
 
@@ -270,7 +286,12 @@ async def run_thesis_agent_sample(
                 truncated=init_trunc,
                 val_result=init_val,
             )
-            if cfg.enable_binding_repair and not best_state.valid:
+            if cfg.enable_cross_decl_repair and not best_state.valid:
+                best_state, probes = await run_cross_decl_deterministic_probe(
+                    best_state, validator, val_lock, cfg
+                )
+                pilot_calls_used += probes
+            elif cfg.enable_binding_repair and not best_state.valid:
                 best_state, probes = await run_binding_probe(best_state, validator, val_lock, cfg)
                 pilot_calls_used += probes
             if best_state.valid:
@@ -324,7 +345,7 @@ async def run_thesis_agent_sample(
                 "http_attempts": init_reqs,
             }
         )
-        if cfg.enable_binding_repair:
+        if cfg.enable_binding_repair or cfg.enable_cross_decl_repair:
             round_audits[-1].update(raw_extracted_source=init_src, pre_repair_ops=best_state.pre_repair_ops)
         if fidelity:
             round_audits[-1]["fidelity"] = fidelity.record(best_state, retained=True)
@@ -392,6 +413,12 @@ async def run_thesis_agent_sample(
                         rejection_feedback=last_rejection,
                     )
                 elif route_mode["route"] == "path_b_syntax_unblock":
+                    if cfg.enable_cross_decl_repair:
+                        route_mode["cross_decl_guidance"] = build_cross_decl_guidance(
+                            best_state.source,
+                            _snapshot_to_validation_result(best_state),
+                            route_mode,
+                        )
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
                         diagnostics=route_mode.get("retrieval_diagnostics", route_mode.get("prompt_diagnostics")),
@@ -412,6 +439,16 @@ async def run_thesis_agent_sample(
                     # If authorization cannot be determined under enabled scope guard, retain previous
                     # state without burning an LLM call on an unauthorizable Path C state (M4).
                     if cfg.enable_scoped_repair_and_rollback and route_mode.get("plan_status") == "fallback_ambiguous_scope":
+                        cd_stop_rec = (
+                            {
+                                "decision_category": "scope_insufficient",
+                                "base_reason": "ambiguous_authorization_scope",
+                                "final_accepted": False,
+                                "rolled_back_for_semantics": False,
+                            }
+                            if cfg.enable_cross_decl_repair
+                            else None
+                        )
                         round_audits.append(
                             {
                                 "round": round_idx,
@@ -421,12 +458,19 @@ async def run_thesis_agent_sample(
                                 "decision_details": {
                                     "fallback_reason": (route_mode.get("authorization_plan") or {}).get("fallback_reason")
                                 },
+                                **({"cross_decl_decision": cd_stop_rec} if cd_stop_rec else {}),
                                 "best_sha256": best_state.source_sha256,
                                 "http_attempts": 0,
                             }
                         )
                         stop_reason = "ambiguous_authorization_scope_retained"
                         break
+                    if cfg.enable_cross_decl_repair:
+                        route_mode["cross_decl_guidance"] = build_cross_decl_guidance(
+                            best_state.source,
+                            _snapshot_to_validation_result(best_state),
+                            route_mode,
+                        )
                     # Path C now receives M1 BM25 cards driven by specification + semantic/contract diagnostics (P2)
                     cards, card_provenance = select_pool0_cards_with_provenance(
                         requirement_prompt=effective_prompt,
@@ -562,6 +606,17 @@ async def run_thesis_agent_sample(
             config=cfg,
             patch_meta=patch_meta,
         )
+        cross_decl_decision: dict[str, Any] | None = None
+        if cfg.enable_cross_decl_repair:
+            decision, cross_decl_decision = adjudicate_cross_decl_candidate(
+                requirement_prompt=req_prompt,
+                best=best_state,
+                cand=cand_snap,
+                base_decision=decision,
+                route_info=last_route_info,
+                config=cfg,
+                semantic_specs=sample.get("input", {}).get("semantic_specs"),
+            )
         evidence = content_evidence(best_state, cand_snap) if best_state and cand_snap.extracted_ok else None
         # Shadow audit only. Keep both runs on the same acceptance policy.
         if cfg.controlled_v2 and evidence is not None:
@@ -627,6 +682,11 @@ async def run_thesis_agent_sample(
                 "accepted": accepted,
                 "decision_reason": decision["reason"],
                 "decision_details": decision["details"],
+                **(
+                    {"cross_decl_decision": cross_decl_decision}
+                    if cross_decl_decision is not None
+                    else {}
+                ),
                 "best_sha256": best_state.source_sha256,
                 "http_attempts": llm_res.http_attempts,
             }

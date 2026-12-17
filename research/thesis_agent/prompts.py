@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from research.eval.prompts import BASE_SYSTEM_PROMPT, REPAIR_SYSTEM_PROMPT
+from research.thesis_agent.cross_decl_repair import format_cross_decl_prompt_section
 from research.thesis_agent.pool0_retriever import pinned_library_guidance_text
 
 _COMPACT_RECOVERY_SYSTEM_PROMPT = (
@@ -170,6 +171,7 @@ def build_path_b_syntax_messages(
     cards_text = _format_card_examples(selected_cards)
     lib_guide = pinned_library_guidance_text()
     fb = _format_rejection_feedback(rejection_feedback)
+    cd_section = format_cross_decl_prompt_section(route_info.get("cross_decl_guidance"))
 
     return [
         {"role": "system", "content": REPAIR_SYSTEM_PROMPT},
@@ -182,6 +184,7 @@ def build_path_b_syntax_messages(
                 f"Diagnostics:\n{diags_text}\n{sup_note}\n"
                 f"Context windows:\n{win_text or '(see source above)'}\n\n"
                 f"{sibling_note}"
+                f"{cd_section}"
                 f"{lib_guide}\n\n"
                 f"{cards_text}\n\n"
                 "Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code."
@@ -210,6 +213,7 @@ def build_path_c_scoped_messages(
     cards_section = f"\n\nReference syntax patterns:\n\n{cards_text}" if cards_text else ""
     lib_guide = pinned_library_guidance_text()
     fb = _format_rejection_feedback(rejection_feedback)
+    cd_section = format_cross_decl_prompt_section(route_info.get("cross_decl_guidance"))
 
     if controlled_v2 and scope_enforced and plan.get("block_patch_compatible"):
         # Only the output contract changes between the two located arms.
@@ -234,7 +238,7 @@ def build_path_c_scoped_messages(
             f"Locked blocks: {', '.join(sorted(route_info.get('locked_blocks') or []))}\n"
             "Only replace authorized declarations. Preserve all other text exactly. "
             "Do not add package-level imports. Preserve the written requirements.\n\n"
-            f"{locations}{lib_guide}{cards_section}"
+            f"{cd_section}{locations}{lib_guide}{cards_section}"
         )
         output = (
             "Return only changed targets using one section per change (copy the exact name from Authorized targets verbatim without adding prefixes):\n"
@@ -293,6 +297,7 @@ def build_path_c_scoped_messages(
                 f"Current SysML v2 source:\n```sysml\n{current_source.strip()}\n```\n\n"
                 f"{scope_note}\n\n"
                 f"Semantic/contract diagnostics:\n{diags_text}\n\n"
+                f"{cd_section}"
                 f"{lib_guide}{cards_section}\n\n"
                 "Return the complete corrected SysML v2 source code in a single ```sysml ... ``` block."
             ),
