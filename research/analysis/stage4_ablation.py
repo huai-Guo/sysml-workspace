@@ -25,6 +25,7 @@ from typing import Any
 
 from sysml_workspace.parser import PilotSubprocessValidator
 
+from research.analysis.c2_preflight_audit import ScriptedMockLLMClient
 from research.analysis.replay_fidelity import verify
 from research.analysis.review_joint_bank import requirements
 from research.analysis.review_joint_candidates import (
@@ -428,6 +429,31 @@ async def audit_prefix_divergence(
                 early_valid = bool(o1["valid"])
                 cand_r1_sha = _sha256(o1["source"])
                 state_changed_r1 = cand_r1_sha != base_r1_sha
+                # Dual-entrypoint parity check on any R1-changed / early-valid trajectory
+                normal_gen_early_valid: bool | None = None
+                normal_gen_r1_parity: bool | None = None
+                if early_valid or state_changed_r1:
+                    norm_cfg = replace(cfg, max_llm_calls=1)
+                    norm_out = await run_thesis_agent_sample(
+                        sample={
+                            "sample_id": sid,
+                            "input": {"requirement_prompt": prompts[sid]},
+                        },
+                        ref_model=None,
+                        model=rec["model"],
+                        client=ScriptedMockLLMClient(
+                            [{"content": f"```sysml\n{init_src}\n```"}]
+                        ),
+                        validator=pilot,
+                        val_lock=lock,
+                        config=norm_cfg,
+                    )
+                    no1 = norm_out["rounds"][0]
+                    normal_gen_early_valid = bool(no1["valid"])
+                    normal_gen_r1_parity = (
+                        normal_gen_early_valid == early_valid
+                        and no1["source"].strip() == o1["source"].strip()
+                    )
                 cand_r2_route = (
                     (oa[1].get("route") or {}).get("route") if len(oa) > 1 else None
                 )
@@ -479,6 +505,8 @@ async def audit_prefix_divergence(
                         ),
                         "verbatim_prompt_match": verbatim_prompt_match,
                         "early_valid_at_r1": early_valid,
+                        "normal_gen_early_valid": normal_gen_early_valid,
+                        "normal_gen_r1_parity": normal_gen_r1_parity,
                         "outcome": outcome,
                         "remaining_budget": max(0, cfg.max_llm_calls - init_reqs),
                         "pre_repair_ops_count": len(oa1.get("pre_repair_ops") or []),
@@ -504,6 +532,15 @@ async def audit_prefix_divergence(
             "requirements": len({r["sample"] for r in rows}),
             "outcomes": dict(outcomes),
             "early_valid_at_r1_total": sum(r["early_valid_at_r1"] for r in rows),
+            "normal_gen_early_valid_total": sum(
+                bool(r.get("normal_gen_early_valid")) for r in rows
+            ),
+            "normal_gen_r1_parity_checked": sum(
+                r.get("normal_gen_r1_parity") is not None for r in rows
+            ),
+            "normal_gen_r1_parity_mismatches": sum(
+                r.get("normal_gen_r1_parity") is False for r in rows
+            ),
             "early_valid_turning_hist_fail_to_pass": early_from_hist_fail,
             "early_valid_accelerating_hist_pass": early_from_hist_pass,
             "r1_state_changed": sum(r["r1_state_changed"] for r in rows),
