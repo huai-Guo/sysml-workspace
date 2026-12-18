@@ -2,7 +2,9 @@
 
 **开发集 · 本轮基准 `682ee48` · Gate 4 未冻结**
 
-**当前决策**　[跨声明修复与语义归因复核](research/docs/SEMANTIC_GATE_REVIEW.md)优先于早期扩量计划。保留确定性修复，先核查 20 对匿名源码。四组消融暂缓。[两名子 Agent 的配对试验](research/docs/PAIRED_PROXY_R2.md)的 8 对逐题打平，未达到扩量条件。暂停重复试跑。下一步核查需求 079 的断言作用域和 062 的必要授权，不将代理结果混入真实模型统计。
+**并行探索，独立报告**　[十次修复与定义来源核查](research/docs/DEPTH_PROXY_STUDY.md)在 16 条开发需求上完成两批模拟。保留正式四次请求设置。探索中的包外别名仅是来源检查的对照，不进入主实验。下一步用独立执行模型完成同题交叉试验。
+
+**原四次预算决策**　[跨声明修复与语义归因复核](research/docs/SEMANTIC_GATE_REVIEW.md)优先于早期扩量计划。保留确定性修复，先核查 20 对匿名源码。四组消融暂缓。[两名子 Agent 的配对试验](research/docs/PAIRED_PROXY_R2.md)的 8 对逐题打平，未达到扩量条件。暂停重复试跑。下一步核查需求 079 的断言作用域和 062 的必要授权，不将代理结果混入真实模型统计。
 
 **本轮先核验需求证据，再运行完整对照。** [A1 源码复核](research/results/phase3_thesis_agent/a1_defect_evolution/A1_DEFECT_EVOLUTION_REPORT.md)已有 11 组绑定剥离线索，[B1 清单](research/results/phase3_thesis_agent/b1_obligations_v2/OBLIGATIONS_V2_REVIEW_GUIDE.md)的 152 项仍待独立核定。先按需求 ID 检查覆盖，再对照原句和前后源码核查损失。[A2](research/results/phase3_thesis_agent/a2_mechanism_audit/A2_MECHANISM_ANALYSIS_REPORT.md) 和 [C1](research/results/phase3_thesis_agent/c1_joint_outcomes/C1_JOINT_OUTCOMES_REPORT.md) 已有离线对照，须区分规则分歧、真实损失和完整轨迹效果。[C2](research/results/phase3_thesis_agent/c2_preflight/C2_PREFLIGHT_AUDIT.md) 仅完成零调用预检。
 

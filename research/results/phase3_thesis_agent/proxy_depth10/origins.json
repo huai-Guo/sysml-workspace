@@ -1,0 +1,351 @@
+[
+  {
+    "errors": 10,
+    "examples": [
+      "A constraint must be typed by one constraint definition.",
+      "A requirement must be typed by one requirement definition.",
+      "Couldn't resolve reference to Type 'C'.",
+      "Couldn't resolve reference to Type 'C3'."
+    ],
+    "origins": [],
+    "probe": "original",
+    "reason": null,
+    "sha256": "a04c3408ce46ac66f394ff6ca587ded983db84f2ceb4bddd5c95baa18c545630",
+    "unresolved": 5,
+    "valid": false,
+    "within_boundary": true
+  },
+  {
+    "errors": 10,
+    "examples": [
+      "A constraint must be typed by one constraint definition.",
+      "A requirement must be typed by one requirement definition.",
+      "Couldn't resolve reference to Type 'q::C'.",
+      "Couldn't resolve reference to Type 'q::C3'."
+    ],
+    "origins": [],
+    "probe": "qualify",
+    "reason": null,
+    "sha256": "f0683c122cad0b5f9968686b6dd2f4413a7619fe36af423ce3c132c6d9ecec3f",
+    "unresolved": 5,
+    "valid": false,
+    "within_boundary": true
+  },
+  {
+    "errors": 7,
+    "examples": [
+      "mismatched input 'require' expecting '}'",
+      "missing EOF at '}'",
+      "no viable alternative at input '::'",
+      "no viable alternative at input 'assume'"
+    ],
+    "origins": [],
+    "probe": "root_qualify",
+    "reason": null,
+    "sha256": "b8c567027d3effb109aa2cb16e63aa3dcdc8a4ee54f5b34088544a529d191ade",
+    "unresolved": 0,
+    "valid": false,
+    "within_boundary": true
+  },
+  {
+    "errors": 12,
+    "examples": [
+      "A constraint must be typed by one constraint definition.",
+      "A requirement must be typed by one requirement definition.",
+      "Couldn't resolve reference to Membership 'q::C'.",
+      "Couldn't resolve reference to Membership 'q::C3'.",
+      "Couldn't resolve reference to Type 'C'."
+    ],
+    "origins": [],
+    "probe": "explicit_import",
+    "reason": "out_of_scope_modification",
+    "sha256": "b5131dabce1c2ff3d91543683025f57f2c7a6c2c3587b140cfba29349621ad99",
+    "unresolved": 7,
+    "valid": false,
+    "within_boundary": false
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "q::C3",
+        "expected": "q::C3",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "rename_component",
+    "reason": "out_of_scope_modification",
+    "sha256": "ab47f61d9d71d276425f36a6108b78baa64767dea59f6b8598158bd80525b12b",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": false
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "Types::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "Types::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "Types::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "Types::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "Types::C3",
+        "expected": "q::C3",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "rename_namespace",
+    "reason": "out_of_scope_modification",
+    "sha256": "240f0e7355fe2ba5464d84d4db90bb18b6d8464c8a7873508d60a7206b36484b",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": false
+  },
+  {
+    "errors": 10,
+    "examples": [
+      "A constraint must be typed by one constraint definition.",
+      "A requirement must be typed by one requirement definition.",
+      "Couldn't resolve reference to Type 'C'.",
+      "Couldn't resolve reference to Type 'C3'."
+    ],
+    "origins": [],
+    "probe": "restore_collision",
+    "reason": "out_of_scope_modification",
+    "sha256": "63c0bf54180d58600b1e26b3b807b549d144812d1d5ee0bad3bb1e9199690802",
+    "unresolved": 5,
+    "valid": false,
+    "within_boundary": false
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "q::C3",
+        "expected": "q::C3",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "bridge",
+    "reason": "out_of_scope_modification",
+    "sha256": "51be7aa06eee8385c3897b0a115f9e345a1f74a13f476c8abc457eadb3e9c195",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": false
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "q::C",
+        "expected": "q::C",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "q::C3",
+        "expected": "q::C3",
+        "status": "match",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "alias_before_package",
+    "reason": "out_of_scope_modification",
+    "sha256": "a6696b8805c2f43982f65a58b9fb863cc44ee4486172c4bc3c1429821f136bdb",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": false
+  },
+  {
+    "errors": 10,
+    "examples": [
+      "A constraint must be typed by one constraint definition.",
+      "A requirement must be typed by one requirement definition.",
+      "Couldn't resolve reference to Type 'C'.",
+      "Couldn't resolve reference to Type 'C3'."
+    ],
+    "origins": [],
+    "probe": "alias_in_package",
+    "reason": "out_of_scope_modification",
+    "sha256": "5eda5dad8cd2acde7d0d5712eb91c8a889caf4065743ee26b2c9e655699a5866",
+    "unresolved": 5,
+    "valid": false,
+    "within_boundary": false
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "RequirementSpecification::R2::C3",
+        "expected": "q::C3",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "north",
+    "reason": null,
+    "sha256": "8ae938853568a56ead3d6a68ee5838f8a65688aa9f2ed80d341ab0a9d1b75ae5",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": true
+  },
+  {
+    "errors": 0,
+    "examples": [],
+    "origins": [
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::c"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R::c1"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c1"
+      },
+      {
+        "actual": "RequirementSpecification::R::C",
+        "expected": "q::C",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c2"
+      },
+      {
+        "actual": "RequirementSpecification::R2::C3",
+        "expected": "q::C3",
+        "status": "different",
+        "use": "RequirementSpecification::R2::c3"
+      }
+    ],
+    "probe": "south",
+    "reason": null,
+    "sha256": "8ae938853568a56ead3d6a68ee5838f8a65688aa9f2ed80d341ab0a9d1b75ae5",
+    "unresolved": 0,
+    "valid": true,
+    "within_boundary": true
+  }
+]

@@ -1,0 +1,584 @@
+[
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "f5fb84bb9b5dc7701204f687ea9bf4664d17e312a9c51d608d6bd8273899e3c1",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "f5fb84bb9b5dc7701204f687ea9bf4664d17e312a9c51d608d6bd8273899e3c1",
+        "key": "09-01",
+        "patch": "extracted_full_source",
+        "prompt": "7845fd717f1e63d9dcf79a767ab3840fdc1e8b6c20eacc65b4c77d6cfe99e093",
+        "repair": 1,
+        "reply": "17e3f511eeefb1fac311c57c37775716cbccd68327fc3fd87a2e281b7b2ce8e0",
+        "route": "path_b_syntax_unblock",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "dashscope/deepseek-v4.1-flash",
+    "reader": "north",
+    "sample": "dev_src04_037",
+    "start": "d87ab723ed6056b49c667cf49be54609293129042227a5c238ca0403113800ad",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "d975aa19e8d239309d995ded95ff1638ea674e62712cb5ccfaede475eb835b31",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "d975aa19e8d239309d995ded95ff1638ea674e62712cb5ccfaede475eb835b31",
+        "key": "10-01",
+        "patch": "whole_file_verified",
+        "prompt": "d757d460e6d1e8c96f0d5d16bee76a1516278f0026e48a83cab4db2180920d05",
+        "repair": 1,
+        "reply": "eb045657b020ef5e5559b2696590862e223bfeb6f756949f36491be33f9b2690",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "dashscope/deepseek-v4.1-flash",
+    "reader": "north",
+    "sample": "dev_src04_042",
+    "start": "d5228e6dbeabcdb92d3242c15801b8bdd2312db0aaada2e7daea93399940a6ba",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "e1af6ba855d88bc87b1ca1da6fce086e4f45cf5d4bff74aeb70c60a0eb47ba31",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "e1af6ba855d88bc87b1ca1da6fce086e4f45cf5d4bff74aeb70c60a0eb47ba31",
+        "key": "11-01",
+        "patch": "extracted_full_source",
+        "prompt": "ad6964ecd0016e65afa1cd468bb0de1239b767b2a4c9c0e8d4a22cfbd64494ff",
+        "repair": 1,
+        "reply": "52098aad681b843fe88c4a4f021686c26d7226977d9594a56c58af05273a06be",
+        "route": "path_b_syntax_unblock",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "zhipu/glm-5.4",
+    "reader": "north",
+    "sample": "dev_src04_026",
+    "start": "8df9b3f16a38f3dd903cc4c24f70773522969793fc5ccb764e9e397853a8eade",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "e0366561612282f61caa9ed88671d9b84177568592706998e310ae37267af646",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "e0366561612282f61caa9ed88671d9b84177568592706998e310ae37267af646",
+        "key": "12-01",
+        "patch": "whole_file_verified",
+        "prompt": "a0b68f1bb48f7d138f1a42ac528f28747f19affc8fcba233e066f6523ab8a192",
+        "repair": 1,
+        "reply": "0fc4b07867f643340668c60c792fe045c21797494228a79982ec2e516205c0b8",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "zhipu/glm-5.4",
+    "reader": "north",
+    "sample": "dev_src04_061",
+    "start": "1d02f35f6d2d8a0f0f9193d2ef2cc62915290abfa491a456e73d38900b59be34",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+        "candidate_errors": 3,
+        "decision": "syntax_unblocked_progress",
+        "errors": [
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value"
+        ],
+        "kept": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+        "key": "13-01",
+        "patch": "extracted_full_source",
+        "prompt": "c8ab1e3a85570b3e06a9c31ad90d46c221897699b62b1da8b54e0229c4bd88ee",
+        "repair": 1,
+        "reply": "5660879447922fdb95bf92599230bf508a1117715c887c4705f4977c535233fd",
+        "route": "path_b_syntax_unblock",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "1888974022ca3a7a4870c6cf28642e5d652fb0239f1b1cb064163c3845d2ee43",
+        "candidate_errors": 2,
+        "decision": "semantic_errors_reduced",
+        "errors": [
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value"
+        ],
+        "kept": "1888974022ca3a7a4870c6cf28642e5d652fb0239f1b1cb064163c3845d2ee43",
+        "key": "13-02",
+        "patch": "whole_file_verified",
+        "prompt": "47db4359c11935aa348f26786de4e8a457742673de88ebf39afba56f017e2732",
+        "repair": 2,
+        "reply": "4dd61b9a4367d542349c5cf3cc336ba942789685a1c277e245dbde854a2a00d2",
+        "route": "path_c_scoped_semantic",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "7c7752e6fef677d38ad538eb484a8f4f62c88640e4892b0a4f6a2ba5ad50fa4f",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "7c7752e6fef677d38ad538eb484a8f4f62c88640e4892b0a4f6a2ba5ad50fa4f",
+        "key": "13-03",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "79f9b7e0a372a6f0c964690bfa6a30948ff94cd94f8a15808549ea938f4ebba7",
+        "repair": 3,
+        "reply": "66e556ae7a02a24ceba3412c5d0757b127d183414e66ea7cf0d04998fe45dea1",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 3,
+    "origin": "qwen4-max",
+    "reader": "north",
+    "sample": "dev_src04_024",
+    "start": "3b48b3ba7db90038a65ff747f918f30d50b894f9cc5886a565b897241af260ac",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "a4e61be66350330d7cc83f3574fb6290cda4f2bade3c27c550dbea39c224904c",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "a4e61be66350330d7cc83f3574fb6290cda4f2bade3c27c550dbea39c224904c",
+        "key": "14-01",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "c275b0f4fd9dbc9127e1cc5ee9f36481c78ae2bc821ef30909039f2df2449f54",
+        "repair": 1,
+        "reply": "48a9a90d2c543e52148762cbfd72754684f14a9c327eb271a0408a3df61d3328",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "qwen4-max",
+    "reader": "north",
+    "sample": "dev_src04_060",
+    "start": "09c87f0b36bae0999344c6398ddbfce8fd9e6084566c97d2cd3ea38c3fb811fc",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "303a13079a76518c3e9d09502742696fca45a014911b6609e9c29c003508cea2",
+        "candidate_errors": 8,
+        "decision": "syntax_errors_reduced",
+        "errors": [
+          "extraneous input ';' expecting '}'",
+          "no viable alternative at input 'action'",
+          "no viable alternative at input 'counting'",
+          "no viable alternative at input '.'",
+          "no viable alternative at input '.'",
+          "missing EOF at 'then'",
+          "Couldn't resolve reference to Feature 'counter'.",
+          "Couldn't resolve reference to Feature 'count'."
+        ],
+        "kept": "303a13079a76518c3e9d09502742696fca45a014911b6609e9c29c003508cea2",
+        "key": "15-01",
+        "patch": "extracted_full_source",
+        "prompt": "e94b594726aad0faae00d57d5aa3c4fd31e39cfa45864a468aeebaed4962e554",
+        "repair": 1,
+        "reply": "08fe152a3c68ea025d5b9d565d0d44dce97eb82c1d01bd65799c62b6fc36b035",
+        "route": "path_b_syntax_unblock",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "bdc6576fb1d7b0f25f2757259fb3c9b0c8d06f6b02f47633406a889e48582834",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "bdc6576fb1d7b0f25f2757259fb3c9b0c8d06f6b02f47633406a889e48582834",
+        "key": "15-02",
+        "patch": "extracted_full_source",
+        "prompt": "6ac8f974df36a6c3a58b6351d598b920d9d88fa7436dc97172b920d7bc7623ae",
+        "repair": 2,
+        "reply": "0751eeebc4395b454488cfda82b181acb3da28135905c862a9ede62b6e8bdd7a",
+        "route": "path_b_syntax_unblock",
+        "valid": true
+      }
+    ],
+    "first_pass": 2,
+    "origin": "moonshot/kimi-k3.1-pro",
+    "reader": "north",
+    "sample": "dev_src04_043",
+    "start": "f2955cd3cc0be6d9b4df1b541757ed39500faf8f75140c22ef6903969cde37f2",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "5e45ff62cbfe6e464fb7d2a3f0a8affae00071c604553fc0289e1e46979fb24a",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "5e45ff62cbfe6e464fb7d2a3f0a8affae00071c604553fc0289e1e46979fb24a",
+        "key": "16-01",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "d181a3633ad1852ec9cc62d2eac42658083373c27ed05b8b5cdd6422013bb2d3",
+        "repair": 1,
+        "reply": "62532f6c1e1a653392ccbb1f5c4f4b753ce7291b40aec508e787f13c6a61ae40",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "moonshot/kimi-k3.1-pro",
+    "reader": "north",
+    "sample": "dev_src04_059",
+    "start": "385f29fc48f8b97790a81b691c789297e73dfa9b18bab9ae894cab7c2ffdf14c",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "59f344d410735a11d1771cbeae37f0fe27dbc066daf053ab2b4f88482a110133",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "59f344d410735a11d1771cbeae37f0fe27dbc066daf053ab2b4f88482a110133",
+        "key": "09-01",
+        "patch": "extracted_full_source",
+        "prompt": "be2214fdd1cbb508a5c0b86022e47434af15b729757447834b6e6a35feba48af",
+        "repair": 1,
+        "reply": "79c7cd5fea61818ddaa7bbdcd3e4ed8b6c13b2981bdf920bdb96e9e2934879aa",
+        "route": "path_b_syntax_unblock",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "dashscope/deepseek-v4.1-flash",
+    "reader": "south",
+    "sample": "dev_src04_037",
+    "start": "d87ab723ed6056b49c667cf49be54609293129042227a5c238ca0403113800ad",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "8377c0471fd6332faf0a7f285327e7104f204256af8706898c0c133ccdad0b81",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "8377c0471fd6332faf0a7f285327e7104f204256af8706898c0c133ccdad0b81",
+        "key": "10-01",
+        "patch": "whole_file_verified",
+        "prompt": "c114adbc59e9e7a597fd2ff12decc82999e10311832136167cd6b462b0b819af",
+        "repair": 1,
+        "reply": "a6d2714dabb7edbb0a72434149295c98554cc734aaf79c2a40afae27f8d9ac23",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "dashscope/deepseek-v4.1-flash",
+    "reader": "south",
+    "sample": "dev_src04_042",
+    "start": "d5228e6dbeabcdb92d3242c15801b8bdd2312db0aaada2e7daea93399940a6ba",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "f3fe7026e49015f99655f92a2544a23b9ae853735317c2b69554fba6c20ae9c2",
+        "candidate_errors": 9,
+        "decision": "syntax_unblocked_progress",
+        "errors": [
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions.",
+          "A flow usage must be typed by flow definitions."
+        ],
+        "kept": "f3fe7026e49015f99655f92a2544a23b9ae853735317c2b69554fba6c20ae9c2",
+        "key": "11-01",
+        "patch": "extracted_full_source",
+        "prompt": "aef349364a616f352dd4f63b34ec7efabb91b217f21dce7787beeb7d551af1f8",
+        "repair": 1,
+        "reply": "d2d912b3b73f9f71c777c6ed628c860162cd4faf00b04c2565dc4aca10226019",
+        "route": "path_b_syntax_unblock",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "98282691874f2346ee7695e0a2844c1c7a5fed9acd5eea2b55dc8869d6bac1d2",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "98282691874f2346ee7695e0a2844c1c7a5fed9acd5eea2b55dc8869d6bac1d2",
+        "key": "11-02",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "11c5ad8e7ae87d20d572c67549abedca639e7480e66de6c884508bef42ac69f2",
+        "repair": 2,
+        "reply": "8a3dc038f12d6b8fe044eb1e57c9dba0343fb520efad334385341072d9a8b352",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 2,
+    "origin": "zhipu/glm-5.4",
+    "reader": "south",
+    "sample": "dev_src04_026",
+    "start": "8df9b3f16a38f3dd903cc4c24f70773522969793fc5ccb764e9e397853a8eade",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": false,
+        "candidate": "bedd1ece283e42e8c5e45bff969a191139359ad7a9af866eda3f9817e6510be2",
+        "candidate_errors": 3,
+        "decision": "static_progress_unverified",
+        "errors": [
+          "Couldn't resolve reference to Feature 'B_b'.",
+          "Couldn't resolve reference to Feature 'B_c'.",
+          "Couldn't resolve reference to Feature 'B_x'."
+        ],
+        "kept": "1d02f35f6d2d8a0f0f9193d2ef2cc62915290abfa491a456e73d38900b59be34",
+        "key": "12-01",
+        "patch": "whole_file_verified",
+        "prompt": "038a041f7fd0a756a2b6efcbc145522b532be06e07f091de8d333483feae0a9c",
+        "repair": 1,
+        "reply": "377f7f43f1125e4eca06224db9cccffc51c1d200127637b61fd419152ff57cf7",
+        "route": "path_c_scoped_semantic",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "c4779552fcba3baf8abf79b7a2b0991eed8b839a2afccf5408f2d14cf26fc39f",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "c4779552fcba3baf8abf79b7a2b0991eed8b839a2afccf5408f2d14cf26fc39f",
+        "key": "12-02",
+        "patch": "whole_file_verified",
+        "prompt": "4f5c3f38ef1579afd57881d5cdd8d039c2f17c30d32c7fcb8d1b5e3a5db6934f",
+        "repair": 2,
+        "reply": "bc4cf3a7cd04913870c8d5f30c13c587335665ba06430a56de907dd68245c163",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 2,
+    "origin": "zhipu/glm-5.4",
+    "reader": "south",
+    "sample": "dev_src04_061",
+    "start": "1d02f35f6d2d8a0f0f9193d2ef2cc62915290abfa491a456e73d38900b59be34",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+        "candidate_errors": 3,
+        "decision": "syntax_unblocked_progress",
+        "errors": [
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value"
+        ],
+        "kept": "da4d3c98e4af704b665e6be8a63122fc17cd72740a6e638bd34f4d6fd6612aa9",
+        "key": "13-01",
+        "patch": "extracted_full_source",
+        "prompt": "784ea4faeff346a12d1ed24bad8cd439d1b9ca2f0d81a9c18f3d6005e3273b22",
+        "repair": 1,
+        "reply": "5660879447922fdb95bf92599230bf508a1117715c887c4705f4977c535233fd",
+        "route": "path_b_syntax_unblock",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "1888974022ca3a7a4870c6cf28642e5d652fb0239f1b1cb064163c3845d2ee43",
+        "candidate_errors": 2,
+        "decision": "semantic_errors_reduced",
+        "errors": [
+          "Cannot override a binding feature value",
+          "Cannot override a binding feature value"
+        ],
+        "kept": "1888974022ca3a7a4870c6cf28642e5d652fb0239f1b1cb064163c3845d2ee43",
+        "key": "13-02",
+        "patch": "whole_file_verified",
+        "prompt": "5b5f905e5c92c28c1665fb9dcb9461ef47213a899237ca93d0e0685bdf247dc3",
+        "repair": 2,
+        "reply": "4dd61b9a4367d542349c5cf3cc336ba942789685a1c277e245dbde854a2a00d2",
+        "route": "path_c_scoped_semantic",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "7c7752e6fef677d38ad538eb484a8f4f62c88640e4892b0a4f6a2ba5ad50fa4f",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "7c7752e6fef677d38ad538eb484a8f4f62c88640e4892b0a4f6a2ba5ad50fa4f",
+        "key": "13-03",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "819977d7ca4a6404ba6cbfaee9b06b40d452df9a67cf46b2693a626f6df2ff57",
+        "repair": 3,
+        "reply": "66e556ae7a02a24ceba3412c5d0757b127d183414e66ea7cf0d04998fe45dea1",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 3,
+    "origin": "qwen4-max",
+    "reader": "south",
+    "sample": "dev_src04_024",
+    "start": "3b48b3ba7db90038a65ff747f918f30d50b894f9cc5886a565b897241af260ac",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "a4e61be66350330d7cc83f3574fb6290cda4f2bade3c27c550dbea39c224904c",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "a4e61be66350330d7cc83f3574fb6290cda4f2bade3c27c550dbea39c224904c",
+        "key": "14-01",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "f38c1db6213dadc4a8a73186ec2510e5d01d15db582aca09b38cc560d1ea9523",
+        "repair": 1,
+        "reply": "48a9a90d2c543e52148762cbfd72754684f14a9c327eb271a0408a3df61d3328",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "qwen4-max",
+    "reader": "south",
+    "sample": "dev_src04_060",
+    "start": "09c87f0b36bae0999344c6398ddbfce8fd9e6084566c97d2cd3ea38c3fb811fc",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "cross_decl_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "303a13079a76518c3e9d09502742696fca45a014911b6609e9c29c003508cea2",
+        "candidate_errors": 8,
+        "decision": "syntax_errors_reduced",
+        "errors": [
+          "extraneous input ';' expecting '}'",
+          "no viable alternative at input 'action'",
+          "no viable alternative at input 'counting'",
+          "no viable alternative at input '.'",
+          "no viable alternative at input '.'",
+          "missing EOF at 'then'",
+          "Couldn't resolve reference to Feature 'counter'.",
+          "Couldn't resolve reference to Feature 'count'."
+        ],
+        "kept": "303a13079a76518c3e9d09502742696fca45a014911b6609e9c29c003508cea2",
+        "key": "15-01",
+        "patch": "extracted_full_source",
+        "prompt": "7ccd3eb93b3bc8431a1023c4c4daafc514792b21c268d522f472cb55b3a4b2b9",
+        "repair": 1,
+        "reply": "08fe152a3c68ea025d5b9d565d0d44dce97eb82c1d01bd65799c62b6fc36b035",
+        "route": "path_b_syntax_unblock",
+        "valid": false
+      },
+      {
+        "accepted": true,
+        "candidate": "d79853361c77855c1b99bc78174e3db72ae8fae3a20bc8f409b20ab30b578af0",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "d79853361c77855c1b99bc78174e3db72ae8fae3a20bc8f409b20ab30b578af0",
+        "key": "15-02",
+        "patch": "extracted_full_source",
+        "prompt": "92590d9c043161c4be75a52aee10c8baa3ff6c9a6ebab270315ffac1cc180ee9",
+        "repair": 2,
+        "reply": "16b7c5039c8bf29cdb9f24099cc2e0a11ab6bfd988dd87876fa437ff95a456d7",
+        "route": "path_b_syntax_unblock",
+        "valid": true
+      }
+    ],
+    "first_pass": 2,
+    "origin": "moonshot/kimi-k3.1-pro",
+    "reader": "south",
+    "sample": "dev_src04_043",
+    "start": "f2955cd3cc0be6d9b4df1b541757ed39500faf8f75140c22ef6903969cde37f2",
+    "stop": "compiled_valid"
+  },
+  {
+    "arm": "binding_repair_v1",
+    "events": [
+      {
+        "accepted": true,
+        "candidate": "5e45ff62cbfe6e464fb7d2a3f0a8affae00071c604553fc0289e1e46979fb24a",
+        "candidate_errors": 0,
+        "decision": "compiled_valid",
+        "errors": [],
+        "kept": "5e45ff62cbfe6e464fb7d2a3f0a8affae00071c604553fc0289e1e46979fb24a",
+        "key": "16-01",
+        "patch": "explicit_block_patch_applied",
+        "prompt": "1f9e5f87a453d32df67822a57ba92145047d0c0e634a9689087a88ad0032199d",
+        "repair": 1,
+        "reply": "62532f6c1e1a653392ccbb1f5c4f4b753ce7291b40aec508e787f13c6a61ae40",
+        "route": "path_c_scoped_semantic",
+        "valid": true
+      }
+    ],
+    "first_pass": 1,
+    "origin": "moonshot/kimi-k3.1-pro",
+    "reader": "south",
+    "sample": "dev_src04_059",
+    "start": "385f29fc48f8b97790a81b691c789297e73dfa9b18bab9ae894cab7c2ffdf14c",
+    "stop": "compiled_valid"
+  }
+]

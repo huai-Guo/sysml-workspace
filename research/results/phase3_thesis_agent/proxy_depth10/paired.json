@@ -1,0 +1,225 @@
+{
+  "alias_screen": [
+    [
+      "qwen4-max",
+      "dev_src04_062"
+    ]
+  ],
+  "attempts": {
+    "binding_repair_v1": 28,
+    "cross_decl_v1": 30
+  },
+  "cumulative_pass": {
+    "binding_repair_v1": [
+      9,
+      14,
+      15,
+      15,
+      15,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "cross_decl_v1": [
+      9,
+      14,
+      15,
+      15,
+      15,
+      15,
+      15,
+      16,
+      16,
+      16
+    ]
+  },
+  "first_pass_pairs": {
+    "(1, 1)": 8,
+    "(1, 2)": 1,
+    "(2, 1)": 1,
+    "(2, 2)": 4,
+    "(3, 3)": 1,
+    "(6, 8)": 1
+  },
+  "historical_starts": 183,
+  "rows": [
+    {
+      "batch": 1,
+      "binding_repair_v1": 2,
+      "cross_decl_v1": 2,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "01",
+      "sample": "dev_src04_074",
+      "source_model": "dashscope/deepseek-v4.1-flash",
+      "source_sha256": "5b0126c2c15de34ce052e7c6e1ff4aa23ce94fb408cebe2cdd2b44bc273cd6b5"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 2,
+      "cross_decl_v1": 2,
+      "historical_first_pass": null,
+      "historical_repairs": 3,
+      "item": "02",
+      "sample": "dev_src04_007",
+      "source_model": "dashscope/deepseek-v4.1-flash",
+      "source_sha256": "e88c02382fde4764ab481e9c0afa7166a177730d7aaa4f36fbdca159ac230c0f"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "03",
+      "sample": "dev_src04_079",
+      "source_model": "zhipu/glm-5.4",
+      "source_sha256": "6b8c66a86d55d6946aa8cc8c72bd54769c9d547963f607bbd3f424039b447ea8"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 1,
+      "historical_repairs": 1,
+      "item": "04",
+      "sample": "dev_src04_029",
+      "source_model": "zhipu/glm-5.4",
+      "source_sha256": "36bba44137cbf9e743e1f5e8acf4c8d6b3e5acdc489b5463eaed1df4b576d998"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 2,
+      "cross_decl_v1": 2,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "05",
+      "sample": "dev_src04_039",
+      "source_model": "qwen4-max",
+      "source_sha256": "81363dedf2358b4833416e961679ae353ff7688a7649a27c757a4a67bc30cd34"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 6,
+      "cross_decl_v1": 8,
+      "historical_first_pass": null,
+      "historical_repairs": 0,
+      "item": "06",
+      "sample": "dev_src04_062",
+      "source_model": "qwen4-max",
+      "source_sha256": "a04c3408ce46ac66f394ff6ca587ded983db84f2ceb4bddd5c95baa18c545630"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "07",
+      "sample": "dev_src04_053",
+      "source_model": "moonshot/kimi-k3.1-pro",
+      "source_sha256": "044795c0b29278fb0bd6e3d10f294aacdb3df66f85c5ffb3603e992eff1f2da0"
+    },
+    {
+      "batch": 1,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 1,
+      "historical_repairs": 1,
+      "item": "08",
+      "sample": "dev_src04_070",
+      "source_model": "moonshot/kimi-k3.1-pro",
+      "source_sha256": "349ed7b3fb16d8341f2c0c4a4841e50e837becf30d1562ee8a9c84d00445a9dd"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "09",
+      "sample": "dev_src04_037",
+      "source_model": "dashscope/deepseek-v4.1-flash",
+      "source_sha256": "d87ab723ed6056b49c667cf49be54609293129042227a5c238ca0403113800ad"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 2,
+      "historical_repairs": 2,
+      "item": "10",
+      "sample": "dev_src04_042",
+      "source_model": "dashscope/deepseek-v4.1-flash",
+      "source_sha256": "d5228e6dbeabcdb92d3242c15801b8bdd2312db0aaada2e7daea93399940a6ba"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 2,
+      "historical_first_pass": null,
+      "historical_repairs": 3,
+      "item": "11",
+      "sample": "dev_src04_026",
+      "source_model": "zhipu/glm-5.4",
+      "source_sha256": "8df9b3f16a38f3dd903cc4c24f70773522969793fc5ccb764e9e397853a8eade"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 2,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 3,
+      "historical_repairs": 3,
+      "item": "12",
+      "sample": "dev_src04_061",
+      "source_model": "zhipu/glm-5.4",
+      "source_sha256": "1d02f35f6d2d8a0f0f9193d2ef2cc62915290abfa491a456e73d38900b59be34"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 3,
+      "cross_decl_v1": 3,
+      "historical_first_pass": null,
+      "historical_repairs": 1,
+      "item": "13",
+      "sample": "dev_src04_024",
+      "source_model": "qwen4-max",
+      "source_sha256": "3b48b3ba7db90038a65ff747f918f30d50b894f9cc5886a565b897241af260ac"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": null,
+      "historical_repairs": 0,
+      "item": "14",
+      "sample": "dev_src04_060",
+      "source_model": "qwen4-max",
+      "source_sha256": "09c87f0b36bae0999344c6398ddbfce8fd9e6084566c97d2cd3ea38c3fb811fc"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 2,
+      "cross_decl_v1": 2,
+      "historical_first_pass": null,
+      "historical_repairs": 3,
+      "item": "15",
+      "sample": "dev_src04_043",
+      "source_model": "moonshot/kimi-k3.1-pro",
+      "source_sha256": "f2955cd3cc0be6d9b4df1b541757ed39500faf8f75140c22ef6903969cde37f2"
+    },
+    {
+      "batch": 2,
+      "binding_repair_v1": 1,
+      "cross_decl_v1": 1,
+      "historical_first_pass": 1,
+      "historical_repairs": 1,
+      "item": "16",
+      "sample": "dev_src04_059",
+      "source_model": "moonshot/kimi-k3.1-pro",
+      "source_sha256": "385f29fc48f8b97790a81b691c789297e73dfa9b18bab9ae894cab7c2ffdf14c"
+    }
+  ]
+}
