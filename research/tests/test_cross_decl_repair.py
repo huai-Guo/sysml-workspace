@@ -552,16 +552,17 @@ def test_p1_2_automatic_nl_semantic_rollback_without_manual_specs():
         audits = rec["agent_audit"]["round_audits"]
         # Round 2 compiled valid but violated auto-extracted binding spec -> rolled back!
         assert not audits[1]["accepted"]
-        assert audits[1]["decision_reason"] == "semantic_evidence_loss"
+        assert audits[1]["decision_reason"] == "semantic_relation_substitution"
         cd2 = audits[1]["cross_decl_decision"]
         assert cd2["rolled_back_for_semantics"] is True
         assert cd2["semantic_advisory"]["active_spec_count"] == 1
-        assert cd2["semantic_advisory"]["newly_conflicted_specs"] == [
+        assert cd2["semantic_advisory"]["newly_conflicted_specs"] == []
+        assert cd2["semantic_advisory"]["relation_substitution_specs"] == [
             "rel:bind:p:l.component=assembly.element"
         ]
         # Round 3 prompt explicitly informed the LLM of the semantic conflict
         r3_prompt = client.calls[1]["messages"][-1]["content"]
-        assert "semantic_evidence_loss" in r3_prompt
+        assert "semantic_relation_substitution" in r3_prompt
         assert "rel:bind:p:l.component=assembly.element" in r3_prompt
         # Round 3 restored genuine binding -> accepted!
         assert audits[2]["accepted"]
@@ -572,5 +573,41 @@ def test_p1_2_automatic_nl_semantic_rollback_without_manual_specs():
             ]["satisfied"]
             == 1
         )
+
+    check_with_pilot(verify)
+
+
+def test_unrelated_compile_recovery_preserves_warning_without_veto():
+    """A pre-existing wrong relation is exposed when a different block is fixed."""
+    async def verify(compile_source, pilot):
+        prompt = ("Concrete instances l and p instantiate Logical and Physical, with "
+                  "physical instance p internally binding the logical component of l "
+                  "to its local assembly element.")
+        program = """package SignalExample {
+            part def Logical { part component; }
+            part def Physical { part assembly { part element; } }
+            part l : Logical;
+            part p : Physical {
+                allocate l.component to assembly.element;
+            }
+            part def Monitor { part channel : Missing; }
+        }"""
+        good = program.replace("channel : Missing", "channel : Logical")
+        cfg = replace(ThesisAgentConfig.from_ablation("cross_decl_v1_semantic"),
+                      enable_semantic_polish=False)
+        for initial, expected_calls in ((program, 1), (good, 0)):
+            reply = "<<<BLOCK SignalExample::Monitor>>>\npart def Monitor { part channel : Logical; }\n<<<END>>>"
+            client = ScriptedMockLLMClient([{"content": reply}])
+            result = await run_thesis_agent_sample(
+                sample={"sample_id": "signal", "input": {"requirement_prompt": prompt}},
+                ref_model=None, model="offline", client=client, validator=pilot,
+                val_lock=asyncio.Lock(), initial_state={"source": initial, "requests_used": 3},
+                config=cfg)
+            assert result["valid"] and len(client.calls) == expected_calls, [(a.get("decision_reason"), a.get("candidate_diagnostics")) for a in result["agent_audit"]["round_audits"]]
+            action = result["agent_audit"]["round_audits"][-1]["cross_decl_decision"]
+            adv = action["semantic_advisory"]
+            assert action["final_accepted"] and not action["rolled_back_for_semantics"]
+            assert adv["candidate_conflict_specs"] and not adv["newly_conflicted_specs"]
+            assert bool(adv["first_observed_conflict_specs"]) == bool(expected_calls)
 
     check_with_pilot(verify)

@@ -60,16 +60,16 @@ from research.thesis_agent.prompts import (
     build_path_c_scoped_messages,
     build_path_d_polish_messages,
 )
+from research.thesis_agent.retention import anchor_change, compare_evidence
 from research.thesis_agent.scope_guard import (
     CandidateSnapshot,
     build_candidate_snapshot,
     compute_repair_route_and_scope,
-    evaluate_candidate_acceptance,
     content_evidence,
+    evaluate_candidate_acceptance,
     run_binding_probe,
     run_deterministic_pre_repair,
 )
-from research.thesis_agent.retention import compare_evidence, anchor_change
 from research.thesis_agent.static_auditor import audit_model_obligations
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -349,6 +349,16 @@ async def run_thesis_agent_sample(
         )
         if cfg.enable_binding_repair or cfg.enable_cross_decl_repair:
             round_audits[-1].update(raw_extracted_source=init_src, pre_repair_ops=best_state.pre_repair_ops)
+        # An early deterministic success can be the final state. Audit it as
+        # an observation, without attributing a change to an unobserved parent.
+        if cfg.enable_cross_decl_repair:
+            _, initial_audit = adjudicate_cross_decl_candidate(
+                requirement_prompt=req_prompt, best=None, cand=best_state,
+                base_decision={"accepted": True, "reason": "shared_initial_state"},
+                route_info={}, config=cfg,
+                semantic_specs=sample.get("input", {}).get("semantic_specs"),
+            )
+            round_audits[-1]["cross_decl_decision"] = initial_audit
         if fidelity:
             round_audits[-1]["fidelity"] = fidelity.record(best_state, retained=True)
         start_round = 2
@@ -844,10 +854,10 @@ async def run_live_evaluation(
     split_ablation_dir.mkdir(parents=True, exist_ok=True)
     from research.thesis_agent.protocol import assert_protocol
     starts = [[m, sid, v] for (m, sid), v in sorted((shared_initial_states or {}).items())]
-    assert_protocol(split_ablation_dir, models=models, data=[samples, starts], settings=dict(
-        split=split_name, ablation=ablation, config=cfg.to_dict(), stream=stream,
-        seed=42, timeout=timeout, concurrency=concurrency, tpm=tpm_limit, max_tokens=max_tokens,
-        temperature={m: resolve_model_temperature(m, temperature) for m in models}))
+    assert_protocol(split_ablation_dir, models=models, data=[samples, starts], settings={
+        "split": split_name, "ablation": ablation, "config": cfg.to_dict(), "stream": stream,
+        "seed": 42, "timeout": timeout, "concurrency": concurrency, "tpm": tpm_limit, "max_tokens": max_tokens,
+        "temperature": {m: resolve_model_temperature(m, temperature) for m in models}})
     owns_client = client is None
     if client is None:
         base_url, api_key = load_api_config()

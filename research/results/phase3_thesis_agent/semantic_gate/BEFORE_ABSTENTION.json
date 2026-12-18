@@ -1,0 +1,241 @@
+{
+  "archives": {
+    "phase2_split1_diag_raw.tar.xz": "738d9593c60459b86809c6589b278a067606bf4ba45f1ab950f3925203eaf3fd",
+    "stage_c_controlled_v2_raw.tar.xz": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592"
+  },
+  "counts": {
+    "raw_flat": {
+      "complete": 33,
+      "direct_substitution": 0,
+      "first_observed": 0,
+      "first_round_valid": 0,
+      "inputs": 183,
+      "never_valid": 64,
+      "outside_check": 0,
+      "repaired": 119,
+      "satisfied_to_conflict": 0,
+      "with_specs": 33
+    },
+    "staged_clustered": {
+      "complete": 31,
+      "direct_substitution": 0,
+      "first_observed": 0,
+      "first_round_valid": 0,
+      "inputs": 183,
+      "never_valid": 71,
+      "outside_check": 0,
+      "repaired": 112,
+      "satisfied_to_conflict": 0,
+      "with_specs": 31
+    },
+    "staged_unclustered": {
+      "complete": 31,
+      "direct_substitution": 0,
+      "first_observed": 1,
+      "first_round_valid": 0,
+      "inputs": 183,
+      "never_valid": 70,
+      "outside_check": 0,
+      "repaired": 113,
+      "satisfied_to_conflict": 0,
+      "with_specs": 31
+    },
+    "vanilla_gcr": {
+      "complete": 55,
+      "direct_substitution": 0,
+      "first_observed": 5,
+      "first_round_valid": 85,
+      "inputs": 525,
+      "never_valid": 202,
+      "outside_check": 0,
+      "repaired": 238,
+      "satisfied_to_conflict": 0,
+      "with_specs": 55
+    }
+  },
+  "events": [
+    {
+      "after_sha256": "b54c01b83a38f9160092f533ef92f03bad2e59d398a2082050231c97b4a815ca",
+      "arm": "staged_unclustered",
+      "before_sha256": "587150d7b425d7b4c818318c9e164c4eff129c7b27abd5f2c4d1102d9d6019b5",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "expected_callee": "incr",
+            "inline_operator_lines": [
+              28
+            ],
+            "scope": "AssignmentTest::Increment"
+          },
+          "family": "invocation",
+          "reason": "inline_replaces_invocation",
+          "spec_id": "inv:Increment:incr",
+          "status": "conflict"
+        }
+      ],
+      "model": "qwen4-max",
+      "rolled_back": false,
+      "round": 3,
+      "sample": "dev_src04_043"
+    },
+    {
+      "after_sha256": "d5593cf45fd91d47c59a51720657ca74b46f37f0c14835846492b4ce7aad6304",
+      "arm": "vanilla_gcr",
+      "before_sha256": "c0c69e2ab5fd2eb7037d1725f84e2c8bfd1dd6a976b2ba4766abc839ebfebf9f",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "ends": [
+              [
+                "AllocationTest::l",
+                "AllocationTest::Logical::component"
+              ],
+              [
+                "AllocationTest::Physical::assembly",
+                "AllocationTest::Physical::assembly::element"
+              ]
+            ],
+            "kind": "AllocationUsage",
+            "line": 15,
+            "name": "",
+            "owner": "AllocationTest::p"
+          },
+          "family": "relation",
+          "reason": "allocation_replaces_binding",
+          "spec_id": "rel:bind:p:l.component=assembly.element",
+          "status": "conflict"
+        }
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "rolled_back": false,
+      "round": 4,
+      "sample": "dev_src04_041"
+    },
+    {
+      "after_sha256": "10787cf216788e28e3fc6b3bd8c65f5fe2f295ed5c8e242babf4419c186b1e66",
+      "arm": "vanilla_gcr",
+      "before_sha256": "e1e7898352f4eef434be9840e8fcf1487ed01e5708d8154bd0d71baa2da1a35b",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "expected_callee": "cartBehavior",
+            "inline_operator_lines": [
+              44
+            ],
+            "scope": "CartPusher::Context::cart"
+          },
+          "family": "invocation",
+          "reason": "inline_replaces_invocation",
+          "spec_id": "inv:cart:cartBehavior",
+          "status": "conflict"
+        }
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "rolled_back": false,
+      "round": 3,
+      "sample": "dev_src04_072"
+    },
+    {
+      "after_sha256": "1098a4acfda8c5ef7ecfb564063f26f092a2228f8168362de200ed5175444df4",
+      "arm": "vanilla_gcr",
+      "before_sha256": "29634c023c21fd561fd3ae8a5e6bb44bfc0e7a9a275c8b9f7e39548cce5da26b",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "ends": [
+              [
+                "IssueMetadataExample::drivetrain::engine",
+                "IssueMetadataExample::Engine::drivePwrPort"
+              ],
+              [
+                "IssueMetadataExample::drivetrain::transmission",
+                "IssueMetadataExample::Transmission::clutchPort"
+              ]
+            ],
+            "kind": "ConnectionUsage",
+            "line": 45,
+            "name": "IssueMetadataExample::drivetrain::engineToTransmissionInterface",
+            "owner": "IssueMetadataExample::drivetrain"
+          },
+          "family": "relation",
+          "reason": "relation_kind_mismatch",
+          "spec_id": "rel:interfaceusage:*:engine.drivePwrPort-transmission.clutchPort",
+          "status": "conflict"
+        }
+      ],
+      "model": "zhipu/glm-5.4",
+      "rolled_back": false,
+      "round": 2,
+      "sample": "dev_src04_028"
+    },
+    {
+      "after_sha256": "a972ec2bd3e5751529b0ba9051cd0f4d3e771d341d752ab25a7b2ffd3b8ad53f",
+      "arm": "vanilla_gcr",
+      "before_sha256": "57039c6b0925db7aff66d90aec22ac24c716f9cca15822691f6ef9f23fc9c2d0",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "ends": [
+              [
+                "FeaturePathTest::B::f",
+                "FeaturePathTest::F::a"
+              ],
+              [
+                "FeaturePathTest::B::a",
+                "FeaturePathTest::A::g"
+              ]
+            ],
+            "kind": "ConnectionUsage",
+            "line": 27,
+            "name": "",
+            "owner": "FeaturePathTest::C::b"
+          },
+          "family": "relation",
+          "reason": "relation_kind_mismatch",
+          "spec_id": "rel:bind:*:f.a=a.g",
+          "status": "conflict"
+        }
+      ],
+      "model": "zhipu/glm-5.4",
+      "rolled_back": false,
+      "round": 4,
+      "sample": "dev_src04_053"
+    },
+    {
+      "after_sha256": "f1a73542a72d15eccc85137d447f03885a26062dcbc538e20e59d323c7a51a43",
+      "arm": "vanilla_gcr",
+      "before_sha256": "92a7c3748b87a7b697b1dce7330622d7f52b2d3d6d1384c26cefc4bd85896fef",
+      "candidate_conflicts": [
+        {
+          "counterexample": {
+            "ends": [
+              [
+                "InterfaceTest::A::x",
+                "InterfaceTest::A::x::p1"
+              ],
+              [
+                "InterfaceTest::A::y",
+                "InterfaceTest::A::y::p2"
+              ]
+            ],
+            "kind": "ConnectionUsage",
+            "line": 47,
+            "name": "InterfaceTest::A::i1",
+            "owner": "InterfaceTest::A"
+          },
+          "family": "relation",
+          "reason": "relation_kind_mismatch",
+          "spec_id": "rel:interfaceusage:*:x.p1-y.p2",
+          "status": "conflict"
+        }
+      ],
+      "model": "zhipu/glm-5.4",
+      "rolled_back": false,
+      "round": 2,
+      "sample": "dev_src04_056"
+    }
+  ],
+  "model_requests": 0,
+  "pilot": "0.63.1",
+  "unit": "first invalid-to-valid transition per historical trajectory"
+}

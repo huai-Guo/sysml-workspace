@@ -1,6 +1,8 @@
 # SysML v2 智能建模论文行动计划
 
-**2026-12-16 · 开发集 · 证据基准 `70a3f0b` · Gate 4 未冻结**
+**开发集 · 本轮基准 `c086510` · Gate 4 未冻结**
+
+**当前决策**　[跨声明修复与语义归因复核](research/docs/SEMANTIC_GATE_REVIEW.md)优先于早期扩量计划。保留确定性修复，先核查 20 对匿名源码。四组消融暂缓。后续若试跑，只做已核对首稿与提示摘要的 8 对下一轮对照，达到扩量条件后另行决定。
 
 **本轮先核验需求证据，再运行完整对照。** [A1 源码复核](research/results/phase3_thesis_agent/a1_defect_evolution/A1_DEFECT_EVOLUTION_REPORT.md)已有 11 组绑定剥离线索，[B1 清单](research/results/phase3_thesis_agent/b1_obligations_v2/OBLIGATIONS_V2_REVIEW_GUIDE.md)的 152 项仍待独立核定。先按需求 ID 检查覆盖，再对照原句和前后源码核查损失。[A2](research/results/phase3_thesis_agent/a2_mechanism_audit/A2_MECHANISM_ANALYSIS_REPORT.md) 和 [C1](research/results/phase3_thesis_agent/c1_joint_outcomes/C1_JOINT_OUTCOMES_REPORT.md) 已有离线对照，须区分规则分歧、真实损失和完整轨迹效果。[C2](research/results/phase3_thesis_agent/c2_preflight/C2_PREFLIGHT_AUDIT.md) 仅完成零调用预检。
 
@@ -80,7 +82,7 @@
    - `research/thesis-agent` 为科研开发主轨；远端 SSH 优先使用 `git@github-huai:huai-Guo/sysml-workspace.git`；**未经明确同意严禁自动 `merge`**。
 2. **三切分防泄漏铁律**：
    - **开发测试集（诊断与调试）**：`research/data/processed/split1_dev_diag.jsonl`（75 条独立需求，可开放分析与开发）；
-   - **封存留出验证集**：`research/data/processed/split1_dev_val.jsonl`（19 条，全部算法、提示词与超参冻结后方可一次性验证）；
+   - **留出验证集（暂停访问，既往使用待核验）**：`research/data/processed/split1_dev_val.jsonl`（19 条，全部算法、提示词与超参冻结后方可一次性验证）；
    - **封存外部盲测集**：`Split 2A`（`split2a_blind_sysmbench.jsonl`, 118 条）与 `Split 2B`（`split2b_blind_revise.jsonl`, 30 条，全部验证通过后一次性解锁盲测）；
    - 全量测试必须挂载 `-p research.analysis.rq1_pytest_guard`，硬拦截任何非授权访问封存分片与离线期外网请求。
 3. **验证器与语法参考池**：
@@ -95,7 +97,7 @@
 
 ### Stage 0 – Stage 1：验证器加固与双基准三切分构建 — `[x] 已完成`
 - [x] `ValidatorMain.java` 常驻 `--daemon` 与报错态局部 AST 导出；
-- [x] `Pool 0`（18 卡）、`split1_dev_diag`（75 条）、`split1_dev_val`（19 条，封存）、`Split 2A`（118 条，封存）与 `Split 2B`（30 条，封存）全部核验并落盘；
+- [x] `Pool 0`（18 卡）、`split1_dev_diag`（75 条）、`split1_dev_val`（19 条，已有提取覆盖统计）、`Split 2A`（118 条，封存）与 `Split 2B`（30 条，封存）全部核验并落盘；
 - [x] 确定性拓扑评测器（[topo_metrics.py](research/eval/topo_metrics.py)）与官方原文 `SysMEval` 封装（[sysm_eval.py](research/eval/sysm_eval.py)）完成字节一致校验。
 
 ### Stage 2 – Stage 3　七模型基线已重建，跨轮缺陷归因见 A1
@@ -121,7 +123,7 @@
 - [x] 完成 H2b、H3 两组 Web 模型评审与本次复核。独立人工评价和新版七模型主实验仍待执行。
 
 ### Stage 5：冻结留出验证与盲测解锁 — `[ ] 严格封存待 Gate 4`
-- [ ] 全部冻结后，在 `split1_dev_val`（19 条）一次性验证；
+- [ ] 先查明[旧报告](research/docs/NEXT_STAGE_M2_REPORT.md)的 3/19 提取统计如何获得、是否影响选型。披露访问史，若用于选型则降为开发证据。未参与选型时仅在冻结后做一次有披露的验证。
 - [ ] 解封后对 `Split 2A`（118 条）与 `Split 2B`（30 条）进行一次性盲测，按冻结方案执行下列评价。
   1. **轨道一（编译与收敛）**：`CSR@1` / `CSR@4`、逐轮错误收敛、配对精确 **McNemar + Holm-Bonferroni**、配对 **Wilcoxon + 配对差 / 秩二列相关**（`Regress%` / `Del2Pass%` 仅作诊断指标）；
   2. **轨道二（参考一致性与需求核查，输出冻结后执行，结果不回流 Agent）**

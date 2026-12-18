@@ -1,0 +1,129 @@
+{
+  "actual_model_calls": 0,
+  "archive": "b7a10eda939ea7690fc4802532f140a92db6d5d1dabf8a9acbc2694156ed4592",
+  "future_http_cap_total": 16,
+  "per_arm_future_http_cap": 1,
+  "purpose": "R2 feasibility only. Shared first draft already consumed one request.",
+  "starts": [
+    {
+      "cards": [
+        "pool0_card_07",
+        "pool0_card_06"
+      ],
+      "model": "dashscope/deepseek-v4.1-flash",
+      "prompt_sha256": {
+        "binding_repair_v1": "37667752431ff7acee6abf212dc1fed0b2f56489614d36e189ac4d3086cfc367",
+        "cross_decl_v1": "46a24e75ff57a9894ae4e781eea496366b2d829c4de0779b035f590ffa1b5ed8"
+      },
+      "route": "path_c_scoped_semantic",
+      "sample": "dev_src04_007",
+      "start_sha256": "e88c02382fde4764ab481e9c0afa7166a177730d7aaa4f36fbdca159ac230c0f",
+      "temperature": 0.0
+    },
+    {
+      "cards": [
+        "pool0_card_18",
+        "pool0_card_16"
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "prompt_sha256": {
+        "binding_repair_v1": "c4b43ad1a89ce39599138573fc4c2239cba6bd6cb14cfe3dc4f8e290cca8733b",
+        "cross_decl_v1": "b1a768b64e3980ad8930157fab1a7c7048a60b817927690f756d1fbad922aa22"
+      },
+      "route": "path_c_scoped_semantic",
+      "sample": "dev_src04_070",
+      "start_sha256": "349ed7b3fb16d8341f2c0c4a4841e50e837becf30d1562ee8a9c84d00445a9dd",
+      "temperature": 1.0
+    },
+    {
+      "cards": [
+        "pool0_card_18",
+        "pool0_card_16"
+      ],
+      "model": "zhipu/glm-5.4",
+      "prompt_sha256": {
+        "binding_repair_v1": "e0d35c6c6a634e36aff7b928e34f3dbd59840a41b6ed5cba383aa4ae2f59d82e",
+        "cross_decl_v1": "f9f33aad662e8c1b73bea23dc73ce34ce3a6532bcbc0e795a139a9479ddc7f79"
+      },
+      "route": "path_c_scoped_semantic",
+      "sample": "dev_src04_029",
+      "start_sha256": "36bba44137cbf9e743e1f5e8acf4c8d6b3e5acdc489b5463eaed1df4b576d998",
+      "temperature": 0.0
+    },
+    {
+      "cards": [
+        "pool0_card_16",
+        "pool0_card_18"
+      ],
+      "model": "qwen4-max",
+      "prompt_sha256": {
+        "binding_repair_v1": "d4ebdb33bf60b2e4dac49ab86aad298b0568d64b0cfe28468098ca5ed2646547",
+        "cross_decl_v1": "176ba3c64f87254097026a07e9ff35e45597b327bde131a41fc9e65f650a9d72"
+      },
+      "route": "path_c_scoped_semantic",
+      "sample": "dev_src04_062",
+      "start_sha256": "a04c3408ce46ac66f394ff6ca587ded983db84f2ceb4bddd5c95baa18c545630",
+      "temperature": 0.0
+    },
+    {
+      "cards": [
+        "pool0_card_08",
+        "pool0_card_02"
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "prompt_sha256": {
+        "binding_repair_v1": "5b7d227504de8c79f312cac232ce731d5659971a7030351d7a468665d4aa4143",
+        "cross_decl_v1": "98fecf3c61a1da780fda075f9556677115f4a49447fd778ac963615fb121233e"
+      },
+      "route": "path_b_syntax_unblock",
+      "sample": "dev_src04_053",
+      "start_sha256": "044795c0b29278fb0bd6e3d10f294aacdb3df66f85c5ffb3603e992eff1f2da0",
+      "temperature": 1.0
+    },
+    {
+      "cards": [
+        "pool0_card_12",
+        "pool0_card_13"
+      ],
+      "model": "qwen4-max",
+      "prompt_sha256": {
+        "binding_repair_v1": "1bb3bea7866c2fe3d31932b57b2aec65ca6d879da316d0302cb4a159f70de3d2",
+        "cross_decl_v1": "883d4b3ecbc11084adf5ff5c224ce42961b94ce19a10c72ec5925ea8653ac5e2"
+      },
+      "route": "path_b_syntax_unblock",
+      "sample": "dev_src04_039",
+      "start_sha256": "81363dedf2358b4833416e961679ae353ff7688a7649a27c757a4a67bc30cd34",
+      "temperature": 0.0
+    },
+    {
+      "cards": [
+        "pool0_card_08",
+        "pool0_card_04"
+      ],
+      "model": "dashscope/deepseek-v4.1-flash",
+      "prompt_sha256": {
+        "binding_repair_v1": "820a4144a554c541c829b818765c1eda750c904688b22c5b82a792794daa886a",
+        "cross_decl_v1": "27974fe304023bd6800e2f3b85ab35983db6f555658a7637abbdaea795c37474"
+      },
+      "route": "path_b_syntax_unblock",
+      "sample": "dev_src04_074",
+      "start_sha256": "5b0126c2c15de34ce052e7c6e1ff4aa23ce94fb408cebe2cdd2b44bc273cd6b5",
+      "temperature": 0.0
+    },
+    {
+      "cards": [
+        "pool0_card_06",
+        "pool0_card_18"
+      ],
+      "model": "zhipu/glm-5.4",
+      "prompt_sha256": {
+        "binding_repair_v1": "483245c81e8c166d8f725070bfdde1dc6ab2e573f728a323aba3712227bb7bd7",
+        "cross_decl_v1": "70e95167784263d2843bfa1415988c7a6cec0d11218124eeddc3015534e1b227"
+      },
+      "route": "path_b_syntax_unblock",
+      "sample": "dev_src04_079",
+      "start_sha256": "6b8c66a86d55d6946aa8cc8c72bd54769c9d547963f607bbd3f424039b447ea8",
+      "temperature": 0.0
+    }
+  ]
+}

@@ -355,7 +355,19 @@ def test_causal_triage_7model_pure65k_report_and_hashes():
     _, _, live_hashes = load_inputs()
     report = artifact("CAUSAL_TRIAGE_REPORT.json")
     assert report["pilot_version"] == "0.63.1"
-    assert report["input_sha256"] == live_hashes
+    # The archived Windows report uses backslashes. Only the Git-tracked
+    # requirement file can undergo checkout newline conversion. Keep all
+    # 28 raw archive members pinned byte-for-byte.
+    from check_baseline_inputs import DEV, match_bytes
+
+    expected = {k.replace("\\", "/"): v for k, v in report["input_sha256"].items()}
+    actual = {k.replace("\\", "/"): v for k, v in live_hashes.items()}
+    assert len(expected) == len(report["input_sha256"]) == len(actual) == 29
+    if actual[DEV] != expected[DEV]:
+        assert match_bytes((ROOT / DEV).read_bytes(), expected[DEV]) == "newline_only"
+    assert {k: v for k, v in actual.items() if k != DEV} == {
+        k: v for k, v in expected.items() if k != DEV
+    }
 
     sr = report["independent_single_round"]
     assert sr["units"] == 1575

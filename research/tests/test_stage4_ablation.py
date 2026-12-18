@@ -222,11 +222,11 @@ def test_stratified_blind_packet_hides_metadata_and_preserves_key():
     for row, meta in zip(packet, key, strict=True):
         assert set(row) == {
             "pair_id",
-            "stratum",
             "requirement_prompt",
             "candidate_A",
             "candidate_B",
         }
+        assert meta["stratum"] in {"newly_passed", "passed_to_failed", "semantic_alert", "no_alert"}
         assert row["pair_id"] == meta["pair_id"]
         assert "m1" not in str(row) and "m2" not in str(row) and "req_" not in str(row)
         assert meta["A_is"] in {"base", "new"} and meta["A_is"] != meta["B_is"]

@@ -149,6 +149,12 @@ def cluster_paired_pass_rate_ci(
             "mean_new_pilot": round(
                 sum(float(r.get("new_pilot", 0)) for r in rows) / n, 3
             ),
+            "base_retained_semantic_alerts": sum(
+                bool(r.get("base_retained_semantic_alert")) for r in rows
+            ),
+            "base_retained_semantic_losses": sum(
+                bool(r.get("base_retained_semantic_loss")) for r in rows
+            ),
             "retained_semantic_alerts": sum(
                 bool(r.get("retained_semantic_alert", r.get("semantic_alert")))
                 for r in rows
@@ -185,6 +191,8 @@ def classify_blind_stratum(pair: dict[str, Any]) -> str:
         return "newly_passed"
     if base_v and (not new_v):
         return "passed_to_failed"
+    if pair.get("base_retained_semantic_alert"):
+        return "semantic_alert"
     if pair.get("retained_semantic_alert", pair.get("semantic_alert")) or pair.get(
         "retained_semantic_loss", pair.get("semantic_loss")
     ):
@@ -195,15 +203,11 @@ def classify_blind_stratum(pair: dict[str, Any]) -> str:
 def build_stratified_blind_packet(
     pairs: list[dict[str, Any]],
     *,
-    seed: int = 20261217,
+    seed: int | None = None,
     max_per_stratum: int | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Build randomized A/B blind-review packets and separate sealed unblinding keys.
-
-    Reviewer packets contain ONLY `pair_id`, `stratum`, `requirement_prompt`,
-    `candidate_A`, and `candidate_B` (no model names, arm names, or sample IDs).
-    """
-    rng = random.Random(seed)
+    """Hide outcome strata in metadata AND order. Seed only for synthetic tests."""
+    rng = random.SystemRandom() if seed is None else random.Random(seed)
     by_stratum: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for p in pairs:
         if p.get("base_source") == p.get("new_source"):
@@ -212,53 +216,55 @@ def build_stratified_blind_packet(
 
     packet: list[dict[str, Any]] = []
     sealed_key: list[dict[str, Any]] = []
-    counter = 0
+    selected = []
 
     for stratum in ("newly_passed", "passed_to_failed", "semantic_alert", "no_alert"):
         items = list(by_stratum.get(stratum, []))
         rng.shuffle(items)
         if max_per_stratum is not None:
             items = items[:max_per_stratum]
-        for item in items:
-            counter += 1
-            pid = f"STAGE4_BLIND_{counter:03d}"
-            swap = rng.random() < 0.5
-            a_src = item["new_source"] if swap else item["base_source"]
-            b_src = item["base_source"] if swap else item["new_source"]
-            packet.append(
-                {
-                    "pair_id": pid,
-                    "stratum": stratum,
-                    "requirement_prompt": item["requirement_prompt"],
-                    "candidate_A": a_src,
-                    "candidate_B": b_src,
-                }
-            )
-            sealed_key.append(
-                {
-                    "pair_id": pid,
-                    "stratum": stratum,
-                    "sample": item["sample"],
-                    "model": item["model"],
-                    "base_arm": item.get("base_arm", "base"),
-                    "new_arm": item.get("new_arm", "new"),
-                    "A_is": "new" if swap else "base",
-                    "B_is": "base" if swap else "new",
-                    "base_valid": bool(item["base_valid"]),
-                    "new_valid": bool(item["new_valid"]),
-                    "retained_semantic_alert": bool(
-                        item.get("retained_semantic_alert", item.get("semantic_alert"))
-                    ),
-                    "retained_semantic_loss": bool(
-                        item.get("retained_semantic_loss", item.get("semantic_loss"))
-                    ),
-                    "semantic_rollbacks_intercepted": int(
-                        item.get("semantic_rollbacks_intercepted", 0)
-                    ),
-                    "base_sha256": _sha256(item["base_source"]),
-                    "new_sha256": _sha256(item["new_source"]),
-                }
-            )
+        selected.extend((stratum, item) for item in items)
+    rng.shuffle(selected)
+    for counter, (stratum, item) in enumerate(selected, 1):
+        pid = f"STAGE4_BLIND_{counter:03d}"
+        swap = rng.random() < 0.5
+        a_src = item["new_source"] if swap else item["base_source"]
+        b_src = item["base_source"] if swap else item["new_source"]
+        packet.append(
+            {
+                "pair_id": pid,
+                "requirement_prompt": item["requirement_prompt"],
+                "candidate_A": a_src,
+                "candidate_B": b_src,
+            }
+        )
+        sealed_key.append(
+            {
+                "pair_id": pid,
+                "stratum": stratum,
+                "sample": item["sample"],
+                "model": item["model"],
+                "base_arm": item.get("base_arm", "base"),
+                "new_arm": item.get("new_arm", "new"),
+                "A_is": "new" if swap else "base",
+                "B_is": "base" if swap else "new",
+                "base_valid": bool(item["base_valid"]),
+                "new_valid": bool(item["new_valid"]),
+                "base_retained_semantic_alert": bool(item.get("base_retained_semantic_alert")),
+                "base_retained_semantic_loss": bool(item.get("base_retained_semantic_loss")),
+                "retained_semantic_alert": bool(
+                    item.get("retained_semantic_alert", item.get("semantic_alert"))
+                ),
+                "retained_semantic_loss": bool(
+                    item.get("retained_semantic_loss", item.get("semantic_loss"))
+                ),
+                "semantic_rollbacks_intercepted": int(
+                    item.get("semantic_rollbacks_intercepted", 0)
+                ),
+                "base_sha256": _sha256(item["base_source"]),
+                "new_sha256": _sha256(item["new_source"]),
+            }
+        )
 
     return packet, sealed_key
 
@@ -574,6 +580,43 @@ def load_jsonl_runs(folder: Path) -> dict[tuple[str, str], dict[str, Any]]:
     return out
 
 
+def _last_retained_signals(audits: list[dict[str, Any]]) -> tuple[bool, bool]:
+    """Return a review flag and a separate loss signal for the last accepted edit."""
+    accepted_audits = [a for a in audits if a.get("accepted")]
+    # A temporary loss can be repaired in a later retained version.
+    final = accepted_audits[-1] if accepted_audits else {}
+    adv = (final.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
+    ledger = final.get("fidelity") or {}
+    projection = (
+        ledger.get("comparisons", {})
+        .get(ledger.get("anchors", {}).get("latest", ""), {})
+        .get("projections", {})
+    )
+    # Historical "newly_conflicted" conflated unknown with satisfied.
+    # It supports a final alert only, unless the new audit schema is present.
+    verified_transition = "first_observed_conflict_specs" in adv
+    retained_sem_loss = bool(
+        projection.get("loss")
+        or adv.get("projection_loss")
+        or adv.get("limit_witness_lost_both_valid")
+        or (verified_transition and adv.get("newly_conflicted_specs"))
+    )
+    retained_sem_alert = retained_sem_loss or bool(
+        adv.get("candidate_conflict_specs")
+        or adv.get("preexisting_conflict_specs")
+        or adv.get("first_observed_conflict_specs")
+        or adv.get("newly_conflicted_specs")
+    )
+    # A disappearing binding body warrants review, even with a surviving external
+    # witness. It is not itself evidence of a violated requirement.
+    details = final.get("decision_details") or {}
+    structural = any(
+        details.get(k) or (details.get("target_progress") or {}).get(k)
+        for k in ("collapsed_binding_advisory", "bind_substitution_advisory")
+    )
+    return retained_sem_alert or structural, retained_sem_loss
+
+
 def compare_run_directories(
     base_dir: Path,
     new_dir: Path,
@@ -586,17 +629,19 @@ def compare_run_directories(
     """Compare two paired full-sample run directories with clustered 95% CI."""
     base_runs = load_jsonl_runs(base_dir)
     new_runs = load_jsonl_runs(new_dir)
+    if not base_runs or not new_runs:
+        raise ValueError("No paired trajectories to compare")
     if base_runs.keys() != new_runs.keys():
-        raise ValueError(
-            f"Paired key mismatch: base={len(base_runs)} vs new={len(new_runs)}"
-        )
+        raise ValueError(f"Paired key mismatch: base={len(base_runs)} vs new={len(new_runs)}")
     prompts = requirements()
     pairs: list[dict[str, Any]] = []
     for model, sid in sorted(base_runs):
         b, n = base_runs[(model, sid)], new_runs[(model, sid)]
         b_aud = b["agent_audit"]
         n_aud = n["agent_audit"]
-        if b_aud.get("initial_state_sha256") != n_aud.get("initial_state_sha256"):
+        if not b_aud.get("initial_state_sha256") or b_aud["initial_state_sha256"] != n_aud.get(
+            "initial_state_sha256"
+        ):
             raise ValueError(f"Shared start mismatch on {model}/{sid}")
         n_round_audits = n_aud.get("round_audits") or []
         # Strictly separate intercepted semantic rollbacks (accepted=False) from
@@ -604,41 +649,12 @@ def compare_run_directories(
         rollbacks_intercepted = sum(
             bool(
                 (not a.get("accepted"))
-                and (a.get("cross_decl_decision") or {}).get(
-                    "rolled_back_for_semantics"
-                )
+                and (a.get("cross_decl_decision") or {}).get("rolled_back_for_semantics")
             )
             for a in n_round_audits
         )
-        accepted_audits = [a for a in n_round_audits if a.get("accepted")]
-        retained_sem_loss = any(
-            bool(
-                (a.get("fidelity") or {})
-                .get("comparisons", {})
-                .get((a.get("fidelity") or {}).get("anchors", {}).get("latest", ""), {})
-                .get("projections", {})
-                .get("loss")
-            )
-            or bool(
-                (
-                    (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
-                ).get("limit_witness_lost_both_valid")
-            )
-            or bool(
-                (
-                    (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
-                ).get("newly_conflicted_specs")
-            )
-            for a in accepted_audits
-        )
-        retained_sem_alert = retained_sem_loss or any(
-            bool(
-                (
-                    (a.get("cross_decl_decision") or {}).get("semantic_advisory") or {}
-                ).get("preexisting_conflict_specs")
-            )
-            for a in accepted_audits[-1:]
-        )
+        retained_sem_alert, retained_sem_loss = _last_retained_signals(n_round_audits)
+        base_alert, base_loss = _last_retained_signals(b_aud.get("round_audits") or [])
         pairs.append(
             {
                 "sample": sid,
@@ -654,6 +670,8 @@ def compare_run_directories(
                 "new_pilot": int(n_aud.get("pilot_calls_used") or 0),
                 "base_source": b["rounds"][-1]["source"] if b.get("rounds") else "",
                 "new_source": n["rounds"][-1]["source"] if n.get("rounds") else "",
+                "base_retained_semantic_alert": base_alert,
+                "base_retained_semantic_loss": base_loss,
                 "retained_semantic_alert": retained_sem_alert,
                 "retained_semantic_loss": retained_sem_loss,
                 "semantic_rollbacks_intercepted": rollbacks_intercepted,
@@ -674,7 +692,7 @@ def compare_run_directories(
             json.dump(packet, f, ensure_ascii=False, indent=2)
         with key_out.open("x", encoding="utf-8") as f:
             json.dump(sealed, f, ensure_ascii=False, indent=2)
-        result["blind_packet_counts"] = dict(Counter(p["stratum"] for p in packet))
+        result["blind_packet_counts"] = dict(Counter(p["stratum"] for p in sealed))
     return result
 
 

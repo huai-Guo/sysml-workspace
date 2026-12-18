@@ -1,0 +1,269 @@
+{
+  "counts": {
+    "binding_review": {
+      "groups": 11,
+      "scope_hits": 11
+    },
+    "other_unmatched": {
+      "groups": 15,
+      "scope_hits": 2
+    }
+  },
+  "items": [
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_001",
+      "sample": "dev_src04_012",
+      "scope": "MinimalAnnotationDocModel::C",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_002",
+      "sample": "dev_src04_012",
+      "scope": "AnnotationDocModel::C",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_003",
+      "sample": "dev_src04_012",
+      "scope": "AnnotationDocModel::C",
+      "witness": null
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_004",
+      "sample": "dev_src04_024",
+      "scope": "JohnIndividualExample::usExactlyOnePresident",
+      "witness": "external_witness_present"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_005",
+      "sample": "dev_src04_024",
+      "scope": "JohnIndividualExample::usPresidentialMinimumAge",
+      "witness": "external_witness_present"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [
+        "rel:bind:p:l.component=assembly.element",
+        "rel:alloc:*:l.component->p.assembly.element"
+      ],
+      "category": "other_unmatched",
+      "group": "A1G_006",
+      "sample": "dev_src04_041",
+      "scope": "AllocationTest::allocation2",
+      "witness": "external_witness_present"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [
+        "rel:bind:p:l.component=assembly.element",
+        "rel:alloc:*:l.component->p.assembly.element"
+      ],
+      "category": "other_unmatched",
+      "group": "A1G_007",
+      "sample": "dev_src04_041",
+      "scope": "AllocationTest::allocation2",
+      "witness": "external_witness_present"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [
+        "inv:analysisContext:analysisPlan"
+      ],
+      "category": "binding_review",
+      "group": "A1G_008",
+      "sample": "dev_src04_042",
+      "scope": "AnalysisTest::analysisObjective",
+      "witness": "external_witness_present"
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_009",
+      "sample": "dev_src04_045",
+      "scope": "CommentTest::C",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_010",
+      "sample": "dev_src04_045",
+      "scope": "CommentTest::C",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_011",
+      "sample": "dev_src04_045",
+      "scope": "CommentTest::C",
+      "witness": null
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_012",
+      "sample": "dev_src04_050",
+      "scope": "DecisionTest::DecisionTestSystem::decisionTest",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_013",
+      "sample": "dev_src04_050",
+      "scope": "DecisionTest::DecisionTestSystem::decisionTest",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_014",
+      "sample": "dev_src04_050",
+      "scope": "DecisionTest::DecisionTestSystem::decisionTestControl",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_015",
+      "sample": "dev_src04_052",
+      "scope": "EnumerationTest::SizeChoice::large",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_016",
+      "sample": "dev_src04_052",
+      "scope": "EnumerationTest::SizeChoice::medium",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_017",
+      "sample": "dev_src04_052",
+      "scope": "EnumerationTest::SizeChoice::small",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [
+        "mult:a:1..1",
+        "mult:b:0..2",
+        "mult:c:2..None",
+        "mult:d:0..None"
+      ],
+      "category": "other_unmatched",
+      "group": "A1G_018",
+      "sample": "dev_src04_058",
+      "scope": "MultiplicityModel::def",
+      "witness": null
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [
+        "mult:a:1..1",
+        "mult:b:0..2",
+        "mult:c:2..None",
+        "mult:d:0..None"
+      ],
+      "category": "binding_review",
+      "group": "A1G_019",
+      "sample": "dev_src04_058",
+      "scope": "MultiplicitySpecification::system",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [
+        "cst:assert:C:x>0.0"
+      ],
+      "category": "other_unmatched",
+      "group": "A1G_020",
+      "sample": "dev_src04_066",
+      "scope": "ConstraintBehaviorPkg::C::x_constraint",
+      "witness": null
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_021",
+      "sample": "dev_src04_079",
+      "scope": "VehicleProductLineVariability::FourCylinderProductConfiguration::FourCylinderVehicleConfiguration::providePower4Cyl",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_022",
+      "sample": "dev_src04_079",
+      "scope": "VehicleProductLineVariability::FourCylinderProductConfiguration::FourCylinderVehicleConfiguration::providePower4Cyl",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_023",
+      "sample": "dev_src04_079",
+      "scope": "VehicleProductLineVariability::SupersetVariabilityModel::Vehicle150::providePower150",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": true,
+      "auto_spec_ids": [],
+      "category": "binding_review",
+      "group": "A1G_024",
+      "sample": "dev_src04_079",
+      "scope": "VehicleProductLineVariability::SupersetVariabilityModel::Vehicle150::providePower150",
+      "witness": "no_external_witness"
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_025",
+      "sample": "dev_src04_079",
+      "scope": "VehicleFamily::ProductConfiguration::VariationPointResolutionRequirement::resolutionConsistency",
+      "witness": null
+    },
+    {
+      "advisory": false,
+      "auto_spec_ids": [],
+      "category": "other_unmatched",
+      "group": "A1G_026",
+      "sample": "dev_src05_090",
+      "scope": "EnterpriseSoSArchitecture::Enterprise",
+      "witness": null
+    }
+  ],
+  "unique_source_pairs": 20
+}

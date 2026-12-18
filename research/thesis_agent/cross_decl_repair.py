@@ -33,6 +33,7 @@ from research.thesis_agent.semantic_checks import (
     compare_semantic_reports,
     evaluate_semantic_specs,
     extract_semantic_specs,
+    relation_substitution,
 )
 from research.thesis_agent.stage1_diagnostics import (
     analyze_semantic_dependencies,
@@ -565,7 +566,7 @@ def adjudicate_cross_decl_candidate(
     Returns `(final_decision, cross_decl_record)`.
     Only overrides `base_decision["accepted"]` to `False` when
     `config.enable_semantic_conflict_rollback` is True AND high-confidence
-    semantic evidence loss is verified on a complete valid transition.
+    evidence loss or a separately identified direct relation substitution is found.
     """
     reason = str(base_decision.get("reason") or "")
     accepted = bool(base_decision.get("accepted"))
@@ -608,6 +609,8 @@ def adjudicate_cross_decl_candidate(
         "projection_loss": [],
         "limit_witness_lost_both_valid": [],
         "newly_conflicted_specs": [],
+        "first_observed_conflict_specs": [],
+        "relation_substitution_specs": [],
         "preexisting_conflict_specs": [],
     }
     if cand.extracted_ok and not cand.truncated:
@@ -637,6 +640,12 @@ def adjudicate_cross_decl_candidate(
                 before_sem = evaluate_semantic_specs(active_specs, best)
                 comp = compare_semantic_reports(before_sem, after_sem)
                 semantic_advisory["newly_conflicted_specs"] = comp["newly_conflicted"]
+                observed = comp["first_observed_conflict"]
+                semantic_advisory["first_observed_conflict_specs"] = observed
+                semantic_advisory["relation_substitution_specs"] = [
+                    spec["id"] for spec, result in zip(active_specs, after_sem["results"], strict=True)
+                    if spec["id"] in observed and relation_substitution(spec, result, best, cand)
+                ]
                 semantic_advisory["preexisting_conflict_specs"] = comp[
                     "preexisting_conflict"
                 ]
@@ -649,17 +658,18 @@ def adjudicate_cross_decl_candidate(
 
     final_decision = dict(base_decision)
     rolled_back_for_semantics = False
-    if accepted and config.enable_semantic_conflict_rollback and has_high_conf_loss:
+    substitution = bool(semantic_advisory["relation_substitution_specs"])
+    if accepted and config.enable_semantic_conflict_rollback and (has_high_conf_loss or substitution):
+        category = "semantic_evidence_loss" if has_high_conf_loss else "semantic_relation_substitution"
         final_decision = {
             **base_decision,
             "accepted": False,
-            "reason": "semantic_evidence_loss",
+            "reason": category,
             "details": {
                 **details,
                 "semantic_advisory": semantic_advisory,
             },
         }
-        category = "semantic_evidence_loss"
         rolled_back_for_semantics = True
 
     record = {

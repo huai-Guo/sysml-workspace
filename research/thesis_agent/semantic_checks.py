@@ -545,6 +545,16 @@ def _check_relation(
         )
 
     if wrong_kind_hits:
+        # A connection may be explicitly typed by an InterfaceDefinition.
+        # Neither its surface kind nor the type alone proves the entire contract.
+        if expected_kind == "InterfaceUsage":
+            interface_ids = {e["id"] for e in graph["entities"] if e["kind"] == "InterfaceDefinition"}
+            named = {hit["name"] for hit in wrong_kind_hits
+                     if hit["kind"] == "ConnectionUsage" and hit["name"]}
+            if any(e["kind"] == "ConnectionUsage" and e.get("qualified_name") in named
+                   and any(not t.get("implied") and t.get("id") in interface_ids
+                           for t in e.get("types") or []) for e in graph["entities"]):
+                return _verdict(spec_id, "relation", "unknown", "interface_typed_connection")
         obs_kind = wrong_kind_hits[0]["kind"]
         if expected_kind == "BindingConnectorAsUsage" and obs_kind == "AllocationUsage":
             reason = "allocation_replaces_binding"
@@ -869,6 +879,12 @@ def _check_invocation(
                         "callee": callee,
                     },
                 )
+
+    # Arithmetic in a named behavior's own implementation does not show
+    # that the enclosing scope substituted an expression for that behavior.
+    if any(n["kind"] in {"ActionUsage", "CalculationUsage"} and n.get("name") == callee
+           for n in descendants):
+        return _verdict(spec_id, "invocation", "unknown", "named_behavior_without_call_witness")
 
     # Detect explicit inline computation replacing the required invocation
     inline_ops = [n for n in descendants if n["kind"] == "OperatorExpression"]
@@ -1660,12 +1676,15 @@ def compare_semantic_reports(
     """Separate pre-existing conflicts from repair-introduced conflicts."""
     b_map = {r["spec_id"]: r for r in before["results"]}
     a_map = {r["spec_id"]: r for r in after["results"]}
+    if len(b_map) != len(before["results"]) or len(a_map) != len(after["results"]):
+        raise ValueError("Duplicate semantic spec ID")
     if b_map.keys() != a_map.keys():
         raise ValueError("Semantic spec key mismatch between before and after")
     buckets: dict[str, list[str]] = {
         "preserved": [],
         "newly_satisfied": [],
         "newly_conflicted": [],
+        "first_observed_conflict": [],
         "preexisting_conflict": [],
         "regressed_to_unknown": [],
         "resolved_conflict_to_unknown": [],
@@ -1677,8 +1696,10 @@ def compare_semantic_reports(
             buckets["preserved"].append(sid)
         elif s0 != "satisfied" and s1 == "satisfied":
             buckets["newly_satisfied"].append(sid)
-        elif s0 != "conflict" and s1 == "conflict":
+        elif s0 == "satisfied" and s1 == "conflict":
             buckets["newly_conflicted"].append(sid)
+        elif s0 == "unknown" and s1 == "conflict":
+            buckets["first_observed_conflict"].append(sid)
         elif s0 == "conflict" and s1 == "conflict":
             buckets["preexisting_conflict"].append(sid)
         elif s0 == "satisfied" and s1 == "unknown":
@@ -1688,3 +1709,53 @@ def compare_semantic_reports(
         else:
             buckets["remained_unknown"].append(sid)
     return buckets
+
+
+def relation_substitution(spec, verdict, before, after):
+    """Identify a local edit, not a prior satisfaction claim.
+
+    A broken relation may have unresolvable ends. Require a uniquely located
+    authored relation of the requested kind, an identical enclosing context,
+    one shared explicit endpoint and a conflicting candidate relation.
+    """
+    example = verdict.get("counterexample") or {}
+    owner = example.get("owner")
+    if (spec["family"] != "relation" or verdict["status"] != "conflict"
+            or not owner or not spec.get("scope") or not example.get("line")
+            or example.get("kind") == spec["kind"] or not after.valid
+            or not before.extracted_ok or before.truncated):
+        return False
+
+    def locate(state, kind):
+        graph = (state.semantic_model if state.valid else state.partial_model) or {}
+        entities = graph.get("entities", [])
+        parents = [e for e in entities if e.get("qualified_name") == owner]
+        if len(parents) != 1 or not parents[0].get("id"):
+            return None
+        parent = parents[0]
+        rels = [e for e in entities if e.get("owner_id") == parent["id"] and e["kind"] == kind]
+        if len(rels) != 1:
+            return None
+        loc = rels[0].get("location") or {}
+        if not loc.get("line") or not parent.get("location"):
+            return None
+        encoded = state.source.encode("utf-16-le")
+        parent_tokens = _tokens(_source_text(parent, encoded))
+        tokens = _tokens(_source_text(rels[0], encoded))
+        if not tokens:
+            return None
+        positions = [i for i in range(len(parent_tokens)) if parent_tokens[i:i+len(tokens)] == tokens]
+        if len(positions) != 1:
+            return None
+        i = positions[0]
+        return (parent_tokens[:i], parent_tokens[i+len(tokens):]), tokens, loc["line"]
+
+    old = locate(before, spec["kind"])
+    new = locate(after, example["kind"])
+    if not old or not new or old[0] != new[0] or old[1] == new[1] or new[2] != example["line"]:
+        return False
+    for endpoint in spec["endpoints"]:
+        path = _tokens(endpoint)
+        if path and all(any(ts[i:i+len(path)] == path for i in range(len(ts))) for ts in (old[1], new[1])):
+            return True
+    return False

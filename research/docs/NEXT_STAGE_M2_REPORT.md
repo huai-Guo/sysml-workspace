@@ -1,5 +1,7 @@
 # SysML ThesisAgent 阶段 2 跨声明修复与阶段 4 消融框架报告（P0–P2 审查校正版）
 
+> **后续复核**　以下为历史版本。[新决策](SEMANTIC_GATE_REVIEW.md)暂缓 P3 四组扩量。原文三例阳性涉及两条需求，未经独立核验，不能据此推断总体零误报。首次发现冲突也不能证明修复引入了损失。留出集 3/19 的提取统计须登记既往访问用途。
+
 2026-12-17 · 候选预设 `cross_decl_v1` / `cross_decl_v1_semantic` · Pilot 0.63.1 · C2 默认配置完全冻结。
 
 **核心结论：针对 [ddc21bb](https://github.com/huai-Guo/sysml-workspace/commit/ddc21bbc50fd719419480643232df0ad1dbe84db) 独立复验发现的 4 项实现与测量问题，已完成全部 P0–P2 修复与双入口全量 Pilot 0.63.1 复验：**
