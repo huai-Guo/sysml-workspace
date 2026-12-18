@@ -1,0 +1,61 @@
+```sysml
+package AnalysisTest {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+
+    part def V {
+        attribute m : MassValue = 12.5 [kg];
+    }
+
+    part vv : V;
+
+    requirement def AnalysisObjective {
+        doc /* The analytical study shall verify that the evaluated component mass is positive. */
+        subject target : V;
+        attribute lowerBound : MassValue = 0.0 [kg];
+        require constraint { target.m > lowerBound }
+    }
+
+    analysis def AnalysisCase {
+        subject v : V;
+
+        requirement obj : AnalysisObjective {
+            subject = v;
+        }
+
+        objective {
+            require obj;
+            require constraint { massResult > obj.lowerBound }
+        }
+
+        return massResult : MassValue = v.m;
+    }
+
+    analysis def AnalysisPlan {
+        subject v : V;
+
+        requirement planObjective : AnalysisObjective {
+            doc /* The analysis plan shall verify the component mass through its nested analysis case. */
+            subject = v;
+        }
+
+        objective {
+            require planObjective;
+            require constraint { massResult > planObjective.lowerBound }
+        }
+
+        analysis analysisCase : AnalysisCase {
+            subject = v;
+        }
+
+        return massResult : MassValue = analysisCase.massResult;
+    }
+
+    part analysisContext {
+        analysis analysisPlan : AnalysisPlan {
+            subject = vv;
+        }
+    }
+}
+```

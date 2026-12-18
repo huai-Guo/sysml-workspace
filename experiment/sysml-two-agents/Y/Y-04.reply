@@ -1,0 +1,35 @@
+```sysml
+package RationaleMetadataExample {
+    private import ScalarValues::*;
+
+    // Baseline engine component
+    part def Engine;
+
+    // Candidate variant extending the baseline engine component,
+    // with the selection rationale metadata attached directly to it
+    part def engine4cyl :> Engine {
+        // Rationale metadata annotation recording the justification for choosing engine4cyl
+        metadata engineSelectionRationale : Rationale {
+            :>> explanation = "engine4cyl was selected over engine6cyl because it provides the best overall balance of performance and cost, as determined by the engineTradeOffAnalysis trade-off evaluation.";
+        }
+        // Traceable engineering provenance: explanation field bound directly to the trade study analysis
+        bind engineSelectionRationale.explanation = engineTradeOffAnalysis;
+    }
+
+    // Second candidate variant extending the baseline engine component
+    part def engine6cyl :> Engine;
+
+    // Rationale metadata definition
+    metadata def Rationale {
+        attribute explanation : String;
+    }
+
+    // Trade study analysis evaluating the set of two subject alternatives
+    analysis engineTradeOffAnalysis {
+        subject alternatives : Engine[2] = (engine4cylAlternative, engine6cylAlternative);
+        part engine4cylAlternative : engine4cyl;
+        part engine6cylAlternative : engine6cyl;
+        return selectedEngine : Engine;
+    }
+}
+```

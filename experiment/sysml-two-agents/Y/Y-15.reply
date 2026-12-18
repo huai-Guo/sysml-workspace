@@ -1,0 +1,76 @@
+```sysml
+package AssignmentTest {
+    private import ScalarValues::*;
+
+    part def Counter {
+        attribute count : Integer = 0;
+
+        action incr {
+            count = count + 1;
+        }
+
+        action decr {
+            count = count - 1;
+        }
+    }
+
+    item def Incr;
+    item def Decr;
+
+    state def Counting {
+        entry action initialize {
+            assign counter.count := 0;
+        }
+        then wait;
+
+        part counter : Counter;
+        state wait;
+
+        transition onIncr
+            first wait
+            accept incrEvent : Incr
+            then increment;
+
+        state increment {
+            entry action applyIncrement {
+                assign counter.count := counter.count + 1;
+            }
+        }
+
+        transition incrementComplete
+            first increment
+            then wait;
+
+        transition onDecr
+            first wait
+            accept decrEvent : Decr
+            then decrement;
+
+        state decrement {
+            entry action applyDecrement {
+                assign counter.count := counter.count - 1;
+            }
+        }
+
+        transition decrementComplete
+            first decrement
+            then wait;
+    }
+
+    calc def Increment {
+        in counter : Counter;
+        counter.incr();
+    }
+
+    action a {
+        state counting : Counting;
+
+        action directUpdate {
+            counting.counter.count = counting.counter.count + 1;
+        }
+        then action calculatedUpdate {
+            Increment(counting.counter);
+        }
+    }
+}
+```

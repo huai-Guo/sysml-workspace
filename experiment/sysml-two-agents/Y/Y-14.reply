@@ -1,0 +1,6 @@
+<<<BLOCK ParameterizedAttributeInvocationPkg::__pkg_stmt_L28_O795>>>
+attribute b : A = new A(y = a, x = "");
+<<<END>>>
+<<<BLOCK ParameterizedAttributeInvocationPkg::__pkg_stmt_L31_O908>>>
+attribute c : A = new A("test2");
+<<<END>>>

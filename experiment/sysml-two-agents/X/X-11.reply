@@ -1,0 +1,215 @@
+package ServerSequenceModel {
+    private import ScalarValues::*;
+
+    /* Signals exchanged in the publication/subscription sequence */
+    item def Subscribe {
+        attribute topic : String;
+    }
+
+    item def Publish {
+        attribute topic : String;
+        attribute payload : String;
+    }
+
+    item def Deliver {
+        attribute topic : String;
+        attribute payload : String;
+    }
+
+    /* Lifeline definitions */
+    part def Producer;
+    part def Server;
+    part def Consumer;
+
+    /* Sequence with singleton lifelines exchanging three messages */
+    part def PubSubSequence {
+        part producer : Producer [1];
+        part server : Server [1];
+        part consumer : Consumer [1];
+
+        flow subscribeMessage of Subscribe from consumer to server;
+        flow publishMessage of Publish from producer to server;
+        flow deliverMessage of Deliver from server to consumer;
+
+        first subscribeMessage then publishMessage;
+        first publishMessage then deliverMessage;
+    }
+}
+
+package ServerSequenceModelOutside {
+    private import ServerSequenceModel::*;
+
+    /* Events bound to message start and message completion */
+    occurrence def MessageStartEvent;
+    occurrence def MessageCompletionEvent;
+
+    part def PubSubSequenceOutside {
+        ref sequence : PubSubSequence [1];
+
+        occurrence subscribeMessageStartEvent : MessageStartEvent;
+        occurrence subscribeMessageCompletionEvent : MessageCompletionEvent;
+        occurrence publishMessageStartEvent : MessageStartEvent;
+        occurrence publishMessageCompletionEvent : MessageCompletionEvent;
+        occurrence deliverMessageStartEvent : MessageStartEvent;
+        occurrence deliverMessageCompletionEvent : MessageCompletionEvent;
+
+        binding subscribeMessageStartBinding bind subscribeMessageStartEvent = sequence.subscribeMessage.start;
+        binding subscribeMessageCompletionBinding bind subscribeMessageCompletionEvent = sequence.subscribeMessage.done;
+        binding publishMessageStartBinding bind publishMessageStartEvent = sequence.publishMessage.start;
+        binding publishMessageCompletionBinding bind publishMessageCompletionEvent = sequence.publishMessage.done;
+        binding deliverMessageStartBinding bind deliverMessageStartEvent = sequence.deliverMessage.start;
+        binding deliverMessageCompletionBinding bind deliverMessageCompletionEvent = sequence.deliverMessage.done;
+    }
+}
+
+package ServerSequenceOutsideRealization_3 {
+    private import ScalarValues::*;
+    private import ServerSequenceModel::*;
+    private import ServerSequenceModelOutside::*;
+
+    /* Directional ports with input and output signal flows */
+    port def PublicationPort {
+        out item publication : Publish;
+        in item publicationReceipt : Publish;
+    }
+
+    port def SubscriptionPort {
+        out item subscription : Subscribe;
+        in item delivery : Deliver;
+    }
+
+    /* Interfaces connecting mating reversed ports to standard ports */
+    interface def PublicationInterface {
+        end publishingEnd : PublicationPort;
+        end receivingEnd : ~PublicationPort;
+    }
+
+    interface def SubscriptionInterface {
+        end subscribingEnd : SubscriptionPort;
+        end servingEnd : ~SubscriptionPort;
+    }
+
+    /* Behaviors */
+    action def producerBehavior {
+        out item published : Publish;
+    }
+
+    action def consumerBehavior {
+        out item subscriptionOutput : Subscribe;
+        in item deliveryInput : Deliver;
+
+        action subscribe {
+            out item subscribeRequest : Subscribe;
+        }
+
+        action delivery {
+            in item deliveredMessage : Deliver;
+        }
+
+        first subscribe then delivery;
+
+        flow from subscribe.subscribeRequest to subscriptionOutput;
+        flow from deliveryInput to delivery.deliveredMessage;
+    }
+
+    action def serverBehavior {
+        in item subscriptionInput : Subscribe;
+        in item publicationInput : Publish;
+        out item deliveryOutput : Deliver;
+
+        action subscribing {
+            in item subscribeRequest : Subscribe;
+            out item registeredSubscription : Subscribe;
+        }
+
+        action publishingLoop {
+            in item loopSubscription : Subscribe;
+            in item loopPublication : Publish;
+            out item loopDelivery : Deliver;
+
+            action deciding {
+                in item subscriptionToMatch : Subscribe;
+                in item publicationToCheck : Publish;
+                out item matchedPublication : Publish;
+
+                constraint topicsMatch {
+                    publicationToCheck.topic == subscriptionToMatch.topic
+                }
+            }
+
+            action delivering {
+                in item publicationToDeliver : Publish;
+                out item deliveryToForward : Deliver;
+            }
+
+            decide route;
+            first start then deciding;
+            first deciding then route;
+            first route if deciding.topicsMatch then delivering;
+            first route if not deciding.topicsMatch then deciding;
+            first delivering then deciding;
+
+            flow from loopSubscription to deciding.subscriptionToMatch;
+            flow from loopPublication to deciding.publicationToCheck;
+            flow from deciding.matchedPublication to delivering.publicationToDeliver;
+            flow from delivering.deliveryToForward to loopDelivery;
+        }
+
+        first subscribing then publishingLoop;
+
+        flow from subscriptionInput to subscribing.subscribeRequest;
+        flow from subscribing.registeredSubscription to publishingLoop.loopSubscription;
+        flow from publicationInput to publishingLoop.loopPublication;
+        flow from publishingLoop.loopDelivery to deliveryOutput;
+    }
+
+    /* Realization: event mappings plus multi-hop message routing */
+    part realization_2 [1] {
+        ref specification : PubSubSequence [1];
+        ref specificationEvents : PubSubSequenceOutside [1];
+
+        binding specificationSequenceBinding bind specificationEvents.sequence = specification;
+
+        part producer_3 [1] {
+            port publicationPort : PublicationPort;
+
+            perform action producing : producerBehavior;
+
+            flow instantaneousPublishOutflow of Publish from producing.published to publicationPort.publication;
+        }
+
+        part server_3 [1] {
+            port publicationPort : ~PublicationPort;
+            port subscriptionPort : ~SubscriptionPort;
+
+            perform action serving : serverBehavior;
+
+            flow instantaneousPublishInflow of Publish from publicationPort.publication to serving.publicationInput;
+            flow instantaneousSubscribeInflow of Subscribe from subscriptionPort.subscription to serving.subscriptionInput;
+            flow instantaneousDeliverOutflow of Deliver from serving.deliveryOutput to subscriptionPort.delivery;
+        }
+
+        part consumer_3 [1] {
+            port subscriptionPort : SubscriptionPort;
+
+            perform action consuming : consumerBehavior;
+
+            flow instantaneousSubscribeOutflow of Subscribe from consuming.subscriptionOutput to subscriptionPort.subscription;
+            flow instantaneousDeliverInflow of Deliver from subscriptionPort.delivery to consuming.deliveryInput;
+        }
+
+        interface publicationInterface_3 : PublicationInterface connect producer_3.publicationPort to server_3.publicationPort;
+        interface subscriptionInterface_3 : SubscriptionInterface connect consumer_3.subscriptionPort to server_3.subscriptionPort;
+
+        flow publishTransfer_3 of Publish from producer_3.publicationPort.publication to server_3.publicationPort.publication;
+        flow subscribeTransfer_3 of Subscribe from consumer_3.subscriptionPort.subscription to server_3.subscriptionPort.subscription;
+        flow deliverTransfer_3 of Deliver from server_3.subscriptionPort.delivery to consumer_3.subscriptionPort.delivery;
+
+        allocation subscribeStartAllocation allocate specificationEvents.subscribeMessageStartEvent to consumer_3.consuming.subscribe;
+        allocation subscribeCompletionAllocation allocate specificationEvents.subscribeMessageCompletionEvent to server_3.serving.subscribing;
+        allocation publishStartAllocation allocate specificationEvents.publishMessageStartEvent to producer_3.producing;
+        allocation publishCompletionAllocation allocate specificationEvents.publishMessageCompletionEvent to server_3.serving.publishingLoop.deciding;
+        allocation deliverStartAllocation allocate specificationEvents.deliverMessageStartEvent to server_3.serving.publishingLoop.delivering;
+        allocation deliverCompletionAllocation allocate specificationEvents.deliverMessageCompletionEvent to consumer_3.consuming.delivery;
+    }
+}

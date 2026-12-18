@@ -1,0 +1,46 @@
+```sysml
+package OnlineProductSelectionArchitecture {
+    private import ScalarValues::*;
+
+    item def SelectionInformation;
+    item def ShoppingCart;
+    item def Product;
+
+    connection def ProductSelection {
+        item selectionInfo : SelectionInformation;
+        end cart[0..1] : ShoppingCart;
+        end selectedProducts[0..*] nonunique : Product;
+    }
+
+    connection def ProductSelectionNamedEnds {
+        item selectionInfo : SelectionInformation;
+        end cart[0..1] : ShoppingCart;
+        end selectedProduct[0..*] nonunique : Product;
+    }
+
+    connection def SingleProductSelection specializes ProductSelection {
+        end :>> selectedProducts [0..1];
+    }
+
+    connection def SingleProductSelectionNamedEnds specializes ProductSelectionNamedEnds {
+        end :>> selectedProduct [0..1];
+    }
+
+    connection def OneToOneProductSelection specializes SingleProductSelection {
+        end :>> cart [1];
+        end :>> selectedProducts [1];
+    }
+
+    part def OnlineCustomer {
+        item selectionInfo[1] : SelectionInformation;
+        item cart[1] : ShoppingCart;
+        item products[0..*] : Product;
+
+        connection uncountedSelection : ProductSelection connect cart to products;
+        connection oneToOneSelection : OneToOneProductSelection connect cart to products;
+
+        bind uncountedSelection.selectionInfo = selectionInfo;
+        bind oneToOneSelection.selectionInfo = selectionInfo;
+    }
+}
+```

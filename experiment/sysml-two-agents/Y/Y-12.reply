@@ -1,0 +1,79 @@
+```sysml
+package Architecture {
+
+    private import ScalarValues::*;
+    private import ISQ::*;
+
+    /* ---- Item definitions ---- */
+    item def S;
+
+    /* ---- Part A ---- */
+    part def A {
+        public part b : B {
+            attribute id : String = "1";
+        }
+        protected port c : C;
+        attribute x : Real[0..2];
+        attribute y : Real :> x;
+        attribute z : Integer;
+    }
+
+    /* ---- Abstract Part B ---- */
+    abstract part def B {
+        attribute id : String = "xx";
+
+        public abstract part a : A[1..2];
+        part b : A[0..1] subsets a;
+        part c : A[0..1] subsets a;
+
+        port x : ~C {
+            port p;
+            ref port q;
+            attribute x1 : DurationValue;
+        }
+        attribute B1 : DurationValue;
+        item def P;
+
+        succession flow from x.p to a1.aa;
+
+        action a1 {
+            accept S via x;
+            action aa {
+                accept S;
+            }
+        }
+        action a2;
+
+        state s1;
+        state s2;
+    }
+
+    /* ---- Private directional port interface C ---- */
+    private port def C {
+        in ref y : A, B {
+            ref part B_b :>> b;
+            ref part B_c :>> c;
+            ref port B_x :>> x;
+        }
+
+        alias z1 for c1;
+        alias z2 for c2;
+
+        port c1;
+        port c2;
+
+        port p1;
+        port p2;
+        port p3;
+        port p4;
+
+        ref connect p1 to p2;
+        ref connect p2 to p3;
+        ref connect p3 to p4;
+        ref connect p4 to p1;
+    }
+
+    /* ---- Instantiation of public A ---- */
+    public part f : A;
+}
+```

@@ -1,0 +1,50 @@
+package VehicleRequirementDerivation {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+
+    part def Chassis {
+        attribute mass : MassValue = 900.0 [kg];
+    }
+
+    part def Engine {
+        attribute mass : MassValue = 300.0 [kg];
+    }
+
+    part def Vehicle {
+        attribute mass : MassValue = 1500.0 [kg];
+        part chassis : Chassis;
+        part engine : Engine;
+    }
+
+    requirement def MassRequirement {
+        subject mass : MassValue;
+        attribute massLimit : MassValue;
+        require constraint { mass <= massLimit }
+    }
+
+    part vehicle : Vehicle;
+
+    requirement vehicleMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.mass;
+        attribute massLimit : MassValue = 2000.0 [kg];
+    }
+
+    requirement chassisMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.chassis.mass;
+        attribute massLimit : MassValue = 1200.0 [kg];
+    }
+
+    requirement engineMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.engine.mass;
+        attribute massLimit : MassValue = 400.0 [kg];
+    }
+
+    connection def RequirementDerivation {
+        end original : MassRequirement;
+        end derived : MassRequirement;
+    }
+
+    connection chassisDerivation : RequirementDerivation connect vehicleMassRequirement to chassisMassRequirement;
+    connection engineDerivation : RequirementDerivation connect vehicleMassRequirement to engineMassRequirement;
+}

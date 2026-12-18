@@ -1,0 +1,51 @@
+```sysml
+package VerificationArchitecture {
+    private import ScalarValues::*;
+
+    part def V {
+        attribute m : Integer = 0;
+    }
+
+    part vv : V;
+
+    requirement def R {
+        doc /* Formal requirement R: the integer attribute m of subject v shall equal 0. */
+        subject v : V;
+        require constraint { v.m == 0 }
+    }
+
+    requirement r : R;
+
+    verification def VerificationCase {
+        subject v : V;
+
+        objective {
+            verify requirement : R;
+        }
+
+        action checkStep {
+            out passed : Boolean = v.m == 0;
+        }
+
+        return verdict : Boolean = checkStep.passed;
+    }
+
+    verification def VerificationPlan {
+        subject v : V;
+
+        objective {
+            verify r;
+        }
+
+        verification verificationCase : VerificationCase;
+    }
+
+    part verificationContext {
+        verification verificationPlan : VerificationPlan {
+            subject v = vv;
+        }
+
+        satisfy r by vv;
+    }
+}
+```

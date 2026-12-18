@@ -1,0 +1,61 @@
+package Transport2TemporalPkg {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+    private import Time::*;
+
+    item def PwrCmd {
+        attribute pwrLevel : Integer;
+    }
+
+    port def PwrCmdOutPort {
+        out item pwrCmd : PwrCmd;
+    }
+
+    part def Transport2 {
+        attribute startTime : TimeInstantValue;
+        attribute elapseTime : DurationValue;
+        attribute currentTime : TimeInstantValue;
+
+        out item pwrCmd : PwrCmd;
+        port pwrCmdPort : PwrCmdOutPort;
+
+        flow of PwrCmd from pwrCmd to pwrCmdPort.pwrCmd;
+
+        assert constraint {
+            currentTime == startTime + elapseTime
+        }
+
+        timeslice portionOfLife {
+            snapshot start {
+                assert constraint {
+                    (elapseTime == 0 [s]) and (pwrCmd.pwrLevel == 0)
+                }
+            }
+
+            snapshot done {
+                assert constraint {
+                    (elapseTime == 2 [s]) and (pwrCmd.pwrLevel == 1)
+                }
+            }
+
+            timeslice transportPeriod {
+                snapshot start {
+                    assert constraint {
+                        elapseTime == 1 [s]
+                    }
+                }
+
+                snapshot done {
+                    assert constraint {
+                        elapseTime == 1.5 [s]
+                    }
+                }
+
+                assert constraint {
+                    pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s])
+                }
+            }
+        }
+    }
+}

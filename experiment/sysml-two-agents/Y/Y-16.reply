@@ -1,0 +1,7 @@
+<<<BLOCK TemporalArchitecture::ind>>>
+individual occurrence ind : Ind, Occ {
+        snapshot s3;
+        individual timeslice t3 : Ind :> ind;
+        individual snapshot s4 : Ind;
+    }
+<<<END>>>

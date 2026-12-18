@@ -1,0 +1,254 @@
+package JohnIndividualExample {
+    doc
+    /*
+     * Temporal individual entity model.
+     * Individuals (John, UnitedStates, UnitedStatesWithJohnAsPresident) are
+     * temporal entities that are extended in time and are decomposed into
+     * time slices (asPresident, UnitedStatesWhenJohnIsPresident).
+     * Eligibility of a person to hold the presidential office is expressed by
+     * an asserted minimum age constraint of at least 35 years.
+     */
+
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+    private import Time::*;
+
+    // ------------------------------------------------------------------
+    // 1. Temporal foundations: periods of time, individuals and time slices
+    // ------------------------------------------------------------------
+
+    attribute def PeriodOfTime {
+        doc /* A bounded period of time delimited by two time instants. */
+        attribute startTime : TimeInstantValue;
+        attribute endTime : TimeInstantValue;
+        attribute sliceDuration : DurationValue = 0 [SI::s];
+    }
+
+    part def TemporalIndividual {
+        doc /* A temporal entity that exists over a period of time. */
+        attribute individualName : String;
+        attribute existence : PeriodOfTime;
+    }
+
+    part def TimeSlice {
+        doc /* A temporal part (time slice) of exactly one temporal individual. */
+        attribute slicePeriod : PeriodOfTime;
+        ref part sliceOf : TemporalIndividual[1];
+    }
+
+    // ------------------------------------------------------------------
+    // 2. Constraint definitions used for eligibility and cardinality rules
+    // ------------------------------------------------------------------
+
+    constraint def MinimumAgeC {
+        doc /* The observed age shall be greater than or equal to the minimum age (years). */
+        in candidateAge : Natural;
+        in minimumAge : Natural;
+        candidateAge >= minimumAge
+    }
+
+    constraint def ExactlyOneC {
+        in countedInstances : Natural;
+        countedInstances == 1
+    }
+
+    constraint def AtMostOneC {
+        in countedInstances : Natural;
+        countedInstances <= 1
+    }
+
+    constraint def ZeroOrOneC {
+        in countedInstances : Natural;
+        countedInstances <= 1 and countedInstances >= 0
+    }
+
+    // ------------------------------------------------------------------
+    // 3. Behavior performed while serving as president
+    // ------------------------------------------------------------------
+
+    action def ServeAsPresident {
+        in presidentName : String;
+        in countryName : String;
+    }
+
+    // ------------------------------------------------------------------
+    // 4. Person class and its asPresident time slices
+    // ------------------------------------------------------------------
+
+    part def Person :> TemporalIndividual {
+        doc /* A person, with a natural-number age (in years) and zero or more presidential time slices. */
+        attribute age : Natural;
+        attribute ageUnit : String = "year";
+        attribute asPresidentCount : Natural = 0;
+
+        part asPresident : AsPresidentTimeSlice[0..*];
+
+        assert constraint presidentSlicesAreOptional : ZeroOrOneC {
+            in :>> countedInstances = 0;
+        }
+    }
+
+    part def AsPresidentTimeSlice :> TimeSlice {
+        doc /* A period of a person's life spent serving as president of a country. */
+        ref part sliceOfPerson : Person[1] :> sliceOf;
+        ref part countryServed : Country[0..1];
+        perform action serving : ServeAsPresident;
+    }
+
+    // ------------------------------------------------------------------
+    // 5. John: a unique individual derived from Person (at most one person)
+    // ------------------------------------------------------------------
+
+    individual part def John :> Person {
+        doc /* John is a unique individual: at most one specific person. */
+        attribute :>> individualName = "John";
+        attribute maximumInstanceCount : Natural = 1;
+
+        assert constraint johnIsUnique : AtMostOneC {
+            in :>> countedInstances = maximumInstanceCount;
+        }
+    }
+
+    individual part john : John[0..1];
+
+    // ------------------------------------------------------------------
+    // 6. Country class: zero or one presidentOfCountry during asPresident periods
+    // ------------------------------------------------------------------
+
+    part def Country :> TemporalIndividual {
+        doc
+        /*
+         * A country references zero or one presidentOfCountry, typed as a Person,
+         * restricted to that person's asPresident time slices.
+         */
+        attribute presidentOfCountryCount : Natural default = 0;
+
+        ref part presidentOfCountry : Person[0..1];
+        ref part presidentOfCountryTerm : AsPresidentTimeSlice[0..1] :> presidentOfCountry.asPresident;
+
+        assert constraint atMostOnePresidentOfCountry : ZeroOrOneC {
+            in :>> countedInstances = presidentOfCountryCount;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 7. UnitedStates: unique individual country, exactly one presidentOfUS,
+    //    minimum presidential age of 35 years
+    // ------------------------------------------------------------------
+
+    individual part def UnitedStates :> Country {
+        doc
+        /*
+         * The United States is a unique individual country with a single instance.
+         * It always requires exactly one presidentOfUS, refining presidentOfCountry,
+         * and the president shall be at least 35 years old.
+         */
+        attribute :>> individualName = "United States";
+        attribute unitedStatesInstanceCount : Natural = 1;
+        attribute minimumPresidentialAge : Natural = 35;
+        attribute minimumAgeUnit : String = "year";
+        attribute minimumPresidentialAgeDuration : DurationValue = 306600 [SI::h];
+        attribute :>> presidentOfCountryCount = 1;
+
+        ref part presidentOfUS : Person[1] :>> presidentOfCountry;
+        ref part presidentOfUSTerm : AsPresidentTimeSlice[1] :> presidentOfUS.asPresident;
+
+        assert constraint singleUnitedStatesInstance : ExactlyOneC {
+            in :>> countedInstances = unitedStatesInstanceCount;
+        }
+
+        assert constraint exactlyOnePresidentOfUS : ExactlyOneC {
+            in :>> countedInstances = presidentOfCountryCount;
+        }
+
+        assert constraint presidentMinimumAge : MinimumAgeC {
+            in :>> candidateAge = presidentOfUS.age;
+            in :>> minimumAge = minimumPresidentialAge;
+        }
+    }
+
+    individual part unitedStates : UnitedStates[1];
+
+    // ------------------------------------------------------------------
+    // 8. Requirements on presidential office holding
+    // ------------------------------------------------------------------
+
+    requirement def PresidentialMinimumAgeRequirement {
+        doc /* The president of the United States shall be at least 35 years old. */
+        subject us : UnitedStates;
+        attribute requiredMinimumAge : Natural = 35;
+
+        require constraint minimumAgeRule : MinimumAgeC {
+            in :>> candidateAge = us.presidentOfUS.age;
+            in :>> minimumAge = requiredMinimumAge;
+        }
+    }
+
+    requirement def ExactlyOnePresidentRequirement {
+        doc /* The United States shall always have exactly one presidentOfUS. */
+        subject us : UnitedStates;
+
+        require constraint exactlyOneRule : ExactlyOneC {
+            in :>> countedInstances = us.presidentOfCountryCount;
+        }
+    }
+
+    requirement usPresidentialMinimumAge : PresidentialMinimumAgeRequirement {
+        subject us = unitedStates;
+    }
+
+    requirement usExactlyOnePresident : ExactlyOnePresidentRequirement {
+        subject us = unitedStates;
+    }
+
+    satisfy usPresidentialMinimumAge by unitedStates;
+    satisfy usExactlyOnePresident by unitedStates;
+
+    // ------------------------------------------------------------------
+    // 9. Time slices of the United States and of the John-presidency individual
+    // ------------------------------------------------------------------
+
+    connection def PresidencyTenure {
+        doc /* Associates the presidential time slices of a person with the country time slices. */
+        end presidentialTerms : AsPresidentTimeSlice[0..*];
+        end countrySlices : UnitedStatesTimeSlice[0..*];
+    }
+
+    part def UnitedStatesTimeSlice :> TimeSlice {
+        doc /* A time slice of the United States individual, having exactly one presidentOfUS. */
+        ref part sliceOfUnitedStates : UnitedStates[1] :> sliceOf;
+        ref part presidentOfUS : Person[1];
+        ref part presidentTerm : AsPresidentTimeSlice[1] :> presidentOfUS.asPresident;
+    }
+
+    part def UnitedStatesWhenJohnIsPresident :> UnitedStatesTimeSlice {
+        doc /* A United States time slice in which presidentOfUS is bound to John. */
+        ref part johnAsPresidentOfUS : John[1] :> presidentOfUS;
+        ref part johnPresidentialTerm : AsPresidentTimeSlice[1] :> johnAsPresidentOfUS.asPresident;
+
+        bind presidentOfUS = john;
+        bind johnAsPresidentOfUS = john;
+    }
+
+    individual part def UnitedStatesWithJohnAsPresident :> UnitedStates {
+        doc
+        /*
+         * The individual United States with John as president, containing zero or more
+         * UnitedStatesWhenJohnIsPresident time slices whose presidentOfUS is John.
+         */
+        part unitedStatesWhenJohnIsPresident : UnitedStatesWhenJohnIsPresident[0..*];
+
+        bind presidentOfUS = john;
+
+        connection johnPresidencyTenure : PresidencyTenure
+            connect john.asPresident to unitedStatesWhenJohnIsPresident;
+
+        assert constraint johnMinimumAgeAsPresident : MinimumAgeC {
+            in :>> candidateAge = john.age;
+            in :>> minimumAge = minimumPresidentialAge;
+        }
+    }
+
+    individual part unitedStatesWithJohnAsPresident : UnitedStatesWithJohnAsPresident[1];
+}

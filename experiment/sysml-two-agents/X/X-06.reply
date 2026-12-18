@@ -1,0 +1,51 @@
+```sysml
+package q {
+    private import ScalarValues::*;
+
+    constraint def C;
+
+    concern def C3;
+}
+
+package RequirementSpecification {
+    private import ScalarValues::*;
+    private import ::q::*;
+
+    constraint c : C;
+
+    requirement def R {
+        assume constraint c1 : C;
+        require constraint c;
+
+        requirement {
+        }
+
+        requirement <'1'> A {
+            doc /* Text */
+            subject s;
+        }
+    }
+
+    requirement def R1 :> R {
+        require constraint c1 :>> c;
+    }
+
+    requirement def R2 {
+        assume constraint c1[*] : C;
+        require constraint c2[*] : C;
+        frame concern c3[*] : C3;
+    }
+
+    part p;
+
+    part q {
+        requirement r : R;
+        satisfy r by p;
+        assert satisfy r by q;
+
+        requirement r1 : R1;
+        not satisfy r1 by p;
+        assert not satisfy r1 by q;
+    }
+}
+```

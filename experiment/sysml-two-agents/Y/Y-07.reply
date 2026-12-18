@@ -1,0 +1,42 @@
+```sysml
+package Q {
+    part def A {
+        part g = f.a;
+    }
+
+    part def F {
+        part a : A;
+    }
+
+    part f : F;
+
+    part def B {
+        part f : F;
+        part a : A;
+    }
+
+    part def C {
+        part b : B {
+            connect f.a to a.g;
+            bind f.a = a.g;
+        }
+
+        part c : F subsets b.f {
+            part aa :>> a;
+        }
+
+        flow from b.f.a to c.aa;
+    }
+
+    enum def E {
+        e1;
+        e2;
+    }
+
+    part def e1 {
+        attribute x = E::e2;
+    }
+
+    part g = (new A()).g.g.g;
+}
+```
