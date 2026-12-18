@@ -1,0 +1,123 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+Return ONLY the complete corrected OMG SysML v2 source code in a single ```sysml ... ``` block. Modify only authorized blocks and keep locked blocks unchanged.
+
+[user]
+Specification:
+Model an online product-selection association architecture featuring owned connection ends, specialized single-product variants, and customer usage bindings. Define three core domain items: selection information, a shopping cart, and a product. Specify a general product-selection connection carrying an owned selection-information attribute and linking zero or one shopping cart to zero or more nonunique selected products, alongside an equivalent named-end variant distinguishing cart and selected-product roles. Derive two specialized single-product selection relationships that restrict the selected-product end multiplicity to zero or one. Finally, define an online customer entity owning one selection-information record, one shopping cart, and zero or more products, and instantiate two product-selection connections linking the customer cart to the products—one uncounted and one specifying one-to-one end multiplicities—both bound to the customer selection information.
+
+Current SysML v2 source:
+```sysml
+package OnlineProductSelectionArchitecture {
+    private import ScalarValues::*;
+
+    item def SelectionInformation;
+    item def ShoppingCart;
+    item def Product;
+
+    connection def ProductSelection {
+        attribute selectionInfo : SelectionInformation;
+        end cart[0..1] : ShoppingCart;
+        end selectedProducts[0..*] nonunique : Product;
+    }
+
+    connection def ProductSelectionNamedEnds {
+        attribute selectionInfo : SelectionInformation;
+        end cart[0..1] : ShoppingCart;
+        end selectedProduct[0..*] nonunique : Product;
+    }
+
+    connection def SingleProductSelection specializes ProductSelection {
+        end selectedProducts[0..1] : Product;
+    }
+
+    connection def SingleProductSelectionNamedEnds specializes ProductSelectionNamedEnds {
+        end selectedProduct[0..1] : Product;
+    }
+
+    connection def OneToOneProductSelection specializes SingleProductSelection {
+        end cart[1] : ShoppingCart;
+        end selectedProducts[1] : Product;
+    }
+
+    part def OnlineCustomer {
+        item selectionInfo[1] : SelectionInformation;
+        item cart[1] : ShoppingCart;
+        item products[0..*] : Product;
+
+        connection uncountedSelection : ProductSelection connect cart to products;
+        connection oneToOneSelection : OneToOneProductSelection connect cart to products;
+
+        bind uncountedSelection.selectionInfo = selectionInfo;
+        bind oneToOneSelection.selectionInfo = selectionInfo;
+    }
+}
+```
+
+Repair only the faulty declarations causing the diagnostics below.
+
+Semantic/contract diagnostics:
+1. [semantic] line=9 col=9: An attribute must be typed by attribute definitions.
+2. [semantic] line=15 col=9: An attribute must be typed by attribute definitions.
+3. [semantic] line=21 col=9: An association end must have exactly one type
+4. [semantic] line=25 col=9: An association end must have exactly one type
+5. [semantic] line=29 col=9: An association end must have exactly one type
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+Reference syntax patterns:
+
+### Syntax Pattern 1 (pool0_card_07)
+Connection definition, part-to-part connection usage, and binding connector.
+```sysml
+package CardPkg07 {
+    private import ScalarValues::*;
+    part def UnitC {
+        attribute metricK : Real;
+    }
+    connection def CouplerK {
+        end leftEnd : UnitC;
+        end rightEnd : UnitC;
+    }
+    part def SystemA {
+        part c1 : UnitC;
+        part c2 : UnitC;
+        connection coupler1 : CouplerK connect c1 to c2;
+        bind c1.metricK = c2.metricK;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_06)
+Conjugated port (~) and binary interface definition connecting mating directional ports.
+```sysml
+package CardPkg06 {
+    item def ItemX;
+    port def PortP {
+        out item payload : ItemX;
+    }
+    interface def LinkI {
+        end src : PortP;
+        end dst : ~PortP;
+    }
+    part def SubsystemB {
+        port pSend : PortP;
+    }
+    part def UnitC {
+        port pRecv : ~PortP;
+    }
+    part def SystemA {
+        part b : SubsystemB;
+        part c : UnitC;
+        interface link1 : LinkI connect b.pSend to c.pRecv;
+    }
+}
+```
+
+Return the complete corrected SysML v2 source code in a single ```sysml ... ``` block.

@@ -1,0 +1,265 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+You repair OMG SysML v2 source code using compiler diagnostics.
+Return ONLY the complete corrected SysML v2 source code enclosed in a single ```sysml ... ``` code block (or raw SysML v2 code).
+Do NOT explain the changes or include commentary outside the code.
+CRITICAL:
+1. Fix all reported syntax and semantic diagnostics while faithfully preserving every engineering element required by the specification.
+2. Do NOT delete, strip, or oversimplify required components, ports, connections, flows, actions, states, constraints, or requirements just to silence compiler errors.
+3. Always return the complete file starting with the top-level package wrapper and all required definitions.
+
+[user]
+Specification:
+The ActionTest model specifies an event-driven behavioral workflow composed of sequential operations, signal exchanges, and state-like waiting transitions. A base operation A accepts input x, which instance a binds directly to parameter y of its nested sub-action b. Signal type S supports timed and conditional messaging across the sequence. Action a1 begins at a merge point, accepts an S event, triggers a delayed signal transition after 10 seconds, and waits for an absolute UTC timestamp of 2022-01-30T01:00:00Z before dispatching a new S signal to target b, awaiting boolean flag b.f, and deciding whether to loop back or complete.
+
+Action a2 accepts input s of type S, produces an output target component via sub-action aa, and establishes a flow to receiver snd alongside a self-routed transmission snd2 whose payload binds to s. Finally, b references A, while c terminates nested step c1 and itself.
+
+Current SysML v2 source:
+```sysml
+package ActionTest {
+    private import ScalarValues::*;
+    private import Time::*;
+    private import SI::*;
+
+    // Signal type used for timed and conditional messaging across the sequence
+    attribute def S;
+
+    // Absolute UTC time instant awaited by a1
+    attribute waitInstant : Time::TimeInstantValue = "2022-01-30T01:00:00Z";
+
+    // Nested sub-action type of A, receiving the bound parameter y
+    action def B {
+        in y;
+    }
+
+    // Base operation A: input x bound directly to parameter y of nested sub-action b
+    action def A {
+        in x;
+        attribute f : Boolean;
+        action b : B {
+            in y = x;
+        }
+    }
+
+    // Producer of the output target component
+    action def AA {
+        out target;
+    }
+
+    // Receiver of the target component flow
+    action def SND {
+        in target;
+    }
+
+    // Instance a of the base operation A (x bound to b.y)
+    action a : A;
+
+    // b references A: signal target and owner of boolean flag f
+    action b : A;
+
+    // Event-driven workflow: merge entry, S acceptance, delayed and absolute-time
+    // waiting transitions, signal dispatch to b, flag evaluation, loop or completion
+    action a1 {
+        attribute s2 : S;
+
+        merge m1;
+        decide d1;
+
+        action acc1 accept s1 : S;
+        action wait1;
+        action snd1 send s2 to b;
+
+        first m1 then acc1;
+
+        transition tDelayedSignal
+            first acc1
+            accept after 10 [SI::s]
+            then wait1;
+
+        transition tAbsoluteTime
+            first wait1
+            accept at waitInstant
+            then snd1;
+
+        first snd1 then d1;
+
+        transition tLoopBack
+            first d1
+            if b.f
+            then m1;
+
+        transition tComplete
+            first d1
+            if not b.f
+            then done;
+    }
+
+    // Signal input s, target production by aa, flow to receiver snd,
+    // and self-routed transmission snd2 with payload bound to s
+    action a2 {
+        in s : S;
+
+        action aa : AA;
+        action snd : SND;
+        action snd2 send s to snd2;
+
+        flow from aa.target to snd.target;
+    }
+
+    // c terminates its nested step c1 and then itself
+    action c {
+        action c1;
+        action terminateC1 terminate c1;
+        action terminateSelf terminate c;
+
+        first start then c1;
+        then terminateC1;
+        then terminateSelf;
+    }
+}
+```
+
+Diagnostics:
+1. [syntax] line=56 col=9: no viable alternative at input 'transition'
+2. [syntax] line=57 col=13: no viable alternative at input 'first'
+3. [syntax] line=58 col=13: no viable alternative at input 'accept'
+4. [syntax] line=59 col=13: no viable alternative at input 'then'
+5. [syntax] line=61 col=9: mismatched input 'transition' expecting '}'
+6. [syntax] line=62 col=13: no viable alternative at input 'first'
+7. [syntax] line=63 col=13: no viable alternative at input 'accept'
+8. [syntax] line=64 col=13: no viable alternative at input 'then'
+9. [syntax] line=68 col=9: missing EOF at 'transition'
+(2 downstream semantic diagnostics suppressed until syntax clears.)
+
+Context windows:
+Lines 53-59 (anchor line 56):
+```sysml
+53: 
+54:         first m1 then acc1;
+55: 
+56:         transition tDelayedSignal
+57:             first acc1
+58:             accept after 10 [SI::s]
+59:             then wait1;
+```
+
+Lines 54-60 (anchor line 57):
+```sysml
+54:         first m1 then acc1;
+55: 
+56:         transition tDelayedSignal
+57:             first acc1
+58:             accept after 10 [SI::s]
+59:             then wait1;
+60: 
+```
+
+Lines 55-61 (anchor line 58):
+```sysml
+55: 
+56:         transition tDelayedSignal
+57:             first acc1
+58:             accept after 10 [SI::s]
+59:             then wait1;
+60: 
+61:         transition tAbsoluteTime
+```
+
+Lines 56-62 (anchor line 59):
+```sysml
+56:         transition tDelayedSignal
+57:             first acc1
+58:             accept after 10 [SI::s]
+59:             then wait1;
+60: 
+61:         transition tAbsoluteTime
+62:             first wait1
+```
+
+Lines 58-64 (anchor line 61):
+```sysml
+58:             accept after 10 [SI::s]
+59:             then wait1;
+60: 
+61:         transition tAbsoluteTime
+62:             first wait1
+63:             accept at waitInstant
+64:             then snd1;
+```
+
+Healthy balanced sibling blocks (keep intact): ActionTest::A, ActionTest::AA, ActionTest::B, ActionTest::SND, ActionTest::a2, ActionTest::c
+
+Cross-declaration diagnostic summary:
+1. [unknown_syntax (low)] target=ActionTest::a1 lines=[56, 57, 58, 59, 61, 62]; unknown=unclassified_syntax_pattern
+
+Protected unrelated blocks (keep unchanged): ActionTest::A, ActionTest::AA, ActionTest::B, ActionTest::SND, ActionTest::a2, ActionTest::c
+
+Conditions to satisfy:
+- Clear the syntax errors inside the affected declaration(s) first.
+- Keep all listed protected healthy sibling blocks unchanged.
+- Preserve existing requirements, relations, constraints, and behaviors.
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+### Syntax Pattern 1 (pool0_card_12)
+State definition with entry/do/exit behaviors and signal-triggered transitions.
+```sysml
+package CardPkg12 {
+    attribute def SignalS;
+    action def InitOp;
+    action def WorkOp;
+    action def HaltOp;
+    state def ModeMachineM {
+        entry; then modeIdle;
+        state modeIdle {
+            entry action init : InitOp;
+        }
+        transition tActivate
+            first modeIdle
+            accept sig : SignalS
+            then modeActive;
+        state modeActive {
+            do action work : WorkOp;
+            exit action halt : HaltOp;
+        }
+        transition tDone
+            first modeActive
+            then done;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_13)
+Part exhibiting a state machine with guarded and timed transition triggers.
+```sysml
+package CardPkg13 {
+    private import ScalarValues::*;
+    private import Time::*;
+    attribute def SignalS;
+    part def SystemA {
+        attribute threshold : Integer = 5;
+        exhibit state lifecycleM {
+            entry; then stateOff;
+            state stateOff;
+            transition tStart
+                first stateOff
+                accept sig : SignalS
+                if threshold > 0
+                then stateOn;
+            state stateOn;
+            transition tTimeout
+                first stateOn
+                accept after 10 [SI::s]
+                then stateOff;
+        }
+    }
+}
+```
+
+Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code.

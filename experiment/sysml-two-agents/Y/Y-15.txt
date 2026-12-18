@@ -1,0 +1,239 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+You repair OMG SysML v2 source code using compiler diagnostics.
+Return ONLY the complete corrected SysML v2 source code enclosed in a single ```sysml ... ``` code block (or raw SysML v2 code).
+Do NOT explain the changes or include commentary outside the code.
+CRITICAL:
+1. Fix all reported syntax and semantic diagnostics while faithfully preserving every engineering element required by the specification.
+2. Do NOT delete, strip, or oversimplify required components, ports, connections, flows, actions, states, constraints, or requirements just to silence compiler errors.
+3. Always return the complete file starting with the top-level package wrapper and all required definitions.
+
+[user]
+Specification:
+The AssignmentTest model specifies a stateful integer counter subsystem controlled through discrete operations, event triggers, and state transitions. Component Counter maintains an integer attribute count initialized to zero and provides two internal operations: incr to add one to count and decr to subtract one. Two event types, Incr and Decr, serve as transition triggers.
+
+The Counting behavioral state machine embeds a Counter instance and initializes its count to zero upon entry before entering the idle wait state. Receiving an Incr trigger causes a transition to the increment state, which executes an assignment adding one to count and returns to wait. Conversely, receiving a Decr trigger transitions to the decrement state, subtracts one, and returns to wait. Additionally, calculation Increment invokes operation incr on a supplied Counter, while action a instantiates Counting and performs sequential direct and calculated count updates.
+
+Current SysML v2 source:
+```sysml
+package AssignmentTest {
+    private import ScalarValues::*;
+
+    part def Counter {
+        attribute count : Integer = 0;
+
+        action incr {
+            count = count + 1;
+        }
+
+        action decr {
+            count = count - 1;
+        }
+    }
+
+    event def Incr;
+    event def Decr;
+
+    state def Counting {
+        part counter : Counter;
+
+        entry action initialize {
+            counter.count = 0;
+        }
+        then wait;
+
+        state wait;
+
+        transition onIncr
+            first wait
+            accept incrEvent : Incr
+            then increment;
+
+        state increment {
+            entry action applyIncrement {
+                counter.count = counter.count + 1;
+            }
+        }
+
+        transition incrementComplete
+            first increment
+            then wait;
+
+        transition onDecr
+            first wait
+            accept decrEvent : Decr
+            then decrement;
+
+        state decrement {
+            entry action applyDecrement {
+                counter.count = counter.count - 1;
+            }
+        }
+
+        transition decrementComplete
+            first decrement
+            then wait;
+    }
+
+    calc def Increment {
+        in counter : Counter;
+        counter.incr();
+    }
+
+    action a {
+        state counting : Counting;
+
+        action directUpdate {
+            counting.counter.count = counting.counter.count + 1;
+        }
+        then action calculatedUpdate {
+            Increment(counting.counter);
+        }
+    }
+}
+```
+
+Diagnostics:
+1. [syntax] line=16 col=11: no viable alternative at input 'def'
+2. [syntax] line=17 col=11: no viable alternative at input 'def'
+3. [syntax] line=22 col=9: no viable alternative at input 'entry'
+4. [syntax] line=22 col=15: missing '}' at 'action'
+5. [syntax] line=23 col=13: no viable alternative at input 'counter'
+6. [syntax] line=23 col=20: no viable alternative at input '.'
+7. [syntax] line=25 col=9: missing EOF at 'then'
+
+Context windows:
+Lines 13-19 (anchor line 16):
+```sysml
+13:         }
+14:     }
+15: 
+16:     event def Incr;
+17:     event def Decr;
+18: 
+19:     state def Counting {
+```
+
+Lines 14-20 (anchor line 17):
+```sysml
+14:     }
+15: 
+16:     event def Incr;
+17:     event def Decr;
+18: 
+19:     state def Counting {
+20:         part counter : Counter;
+```
+
+Lines 19-25 (anchor line 22):
+```sysml
+19:     state def Counting {
+20:         part counter : Counter;
+21: 
+22:         entry action initialize {
+23:             counter.count = 0;
+24:         }
+25:         then wait;
+```
+
+Lines 20-26 (anchor line 23):
+```sysml
+20:         part counter : Counter;
+21: 
+22:         entry action initialize {
+23:             counter.count = 0;
+24:         }
+25:         then wait;
+26: 
+```
+
+Lines 22-28 (anchor line 25):
+```sysml
+22:         entry action initialize {
+23:             counter.count = 0;
+24:         }
+25:         then wait;
+26: 
+27:         state wait;
+28: 
+```
+
+Healthy balanced sibling blocks (keep intact): AssignmentTest::Counter, AssignmentTest::Increment, AssignmentTest::a
+
+Cross-declaration diagnostic summary:
+1. [unknown_syntax (low)] target=AssignmentTest::__pkg_stmt_L16_O263 lines=[16]; unknown=unclassified_syntax_pattern
+2. [unknown_syntax (low)] target=AssignmentTest::__pkg_stmt_L17_O283 lines=[17]; unknown=unclassified_syntax_pattern
+3. [unknown_syntax (low)] target=AssignmentTest::Counting lines=[22, 25]; unknown=unclassified_syntax_pattern
+4. [control_flow_or_imperative_syntax (medium)] target=AssignmentTest::Counting lines=[23]; unknown=requires_sysml_action_rewrite
+
+Protected unrelated blocks (keep unchanged): AssignmentTest::Counter, AssignmentTest::Increment, AssignmentTest::a
+
+Conditions to satisfy:
+- Clear the syntax errors inside the affected declaration(s) first.
+- Keep all listed protected healthy sibling blocks unchanged.
+- Preserve existing requirements, relations, constraints, and behaviors.
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+### Syntax Pattern 1 (pool0_card_12)
+State definition with entry/do/exit behaviors and signal-triggered transitions.
+```sysml
+package CardPkg12 {
+    attribute def SignalS;
+    action def InitOp;
+    action def WorkOp;
+    action def HaltOp;
+    state def ModeMachineM {
+        entry; then modeIdle;
+        state modeIdle {
+            entry action init : InitOp;
+        }
+        transition tActivate
+            first modeIdle
+            accept sig : SignalS
+            then modeActive;
+        state modeActive {
+            do action work : WorkOp;
+            exit action halt : HaltOp;
+        }
+        transition tDone
+            first modeActive
+            then done;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_13)
+Part exhibiting a state machine with guarded and timed transition triggers.
+```sysml
+package CardPkg13 {
+    private import ScalarValues::*;
+    private import Time::*;
+    attribute def SignalS;
+    part def SystemA {
+        attribute threshold : Integer = 5;
+        exhibit state lifecycleM {
+            entry; then stateOff;
+            state stateOff;
+            transition tStart
+                first stateOff
+                accept sig : SignalS
+                if threshold > 0
+                then stateOn;
+            state stateOn;
+            transition tTimeout
+                first stateOn
+                accept after 10 [SI::s]
+                then stateOff;
+        }
+    }
+}
+```
+
+Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code.

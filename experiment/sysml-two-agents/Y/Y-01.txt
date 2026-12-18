@@ -1,0 +1,216 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+You repair OMG SysML v2 source code using compiler diagnostics.
+Return ONLY the complete corrected SysML v2 source code enclosed in a single ```sysml ... ``` code block (or raw SysML v2 code).
+Do NOT explain the changes or include commentary outside the code.
+CRITICAL:
+1. Fix all reported syntax and semantic diagnostics while faithfully preserving every engineering element required by the specification.
+2. Do NOT delete, strip, or oversimplify required components, ports, connections, flows, actions, states, constraints, or requirements just to silence compiler errors.
+3. Always return the complete file starting with the top-level package wrapper and all required definitions.
+
+[user]
+Specification:
+This temporal behavior specification models time-varying attribute evolution for a transport component Transport2 using seconds as the unit of duration. An item type PwrCmd encapsulates an integer attribute pwrLevel. Component Transport2 tracks its startTime, a duration attribute elapseTime, and sets its local clock currentTime equal to startTime plus elapseTime, while producing an output item pwrCmd of type PwrCmd.
+
+Across its overall portionOfLife timeslice, Transport2 initializes at the start snapshot with elapseTime equal to 0 s and pwrCmd.pwrLevel equal to 0, and concludes at the done snapshot with elapseTime equal to 2 s and pwrCmd.pwrLevel equal to 1. During an intermediate timeslice named transportPeriod spanning from a start snapshot at elapseTime 1 s to a done snapshot at elapseTime 1.5 s, pwrCmd.pwrLevel varies dynamically as twice the numeric value of elapseTime.
+
+Current SysML v2 source:
+```sysml
+package Transport2TemporalPkg {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+    private import Time::*;
+
+    item def PwrCmd {
+        attribute pwrLevel : Integer;
+    }
+
+    port def PwrCmdOutPort {
+        out item pwrCmd : PwrCmd;
+    }
+
+    part def Transport2 {
+        attribute startTime : TimeInstantValue;
+        attribute elapseTime : DurationValue;
+        attribute currentTime : TimeInstantValue;
+
+        item pwrCmd : PwrCmd;
+        port pwrCmdPort : PwrCmdOutPort;
+
+        flow of PwrCmd from pwrCmd to pwrCmdPort.pwrCmd;
+
+        assert constraint {
+            currentTime == startTime + elapseTime;
+        }
+
+        timeslice portionOfLife {
+            snapshot start {
+                assert constraint {
+                    elapseTime == 0 [s];
+                    pwrCmd.pwrLevel == 0;
+                }
+            }
+
+            snapshot done {
+                assert constraint {
+                    elapseTime == 2 [s];
+                    pwrCmd.pwrLevel == 1;
+                }
+            }
+
+            timeslice transportPeriod {
+                snapshot start {
+                    assert constraint {
+                        elapseTime == 1 [s];
+                    }
+                }
+
+                snapshot done {
+                    assert constraint {
+                        elapseTime == 1.5 [s];
+                    }
+                }
+
+                assert constraint {
+                    pwrCmd.pwrLevel == 2 * (elapseTime / 1 [s]);
+                }
+            }
+        }
+    }
+}
+```
+
+Diagnostics:
+1. [syntax] line=26 col=50: extraneous input ';' expecting '}'
+2. [syntax] line=32 col=40: mismatched input ';' expecting '}'
+3. [syntax] line=33 col=27: no viable alternative at input '.'
+4. [syntax] line=33 col=37: no viable alternative at input '=='
+5. [syntax] line=39 col=40: mismatched input ';' expecting '}'
+6. [syntax] line=40 col=27: no viable alternative at input '.'
+7. [syntax] line=40 col=37: no viable alternative at input '=='
+8. [syntax] line=47 col=44: extraneous input ';' expecting '}'
+9. [syntax] line=53 col=46: extraneous input ';' expecting '}'
+10. [syntax] line=58 col=64: extraneous input ';' expecting '}'
+11. [syntax] line=62 col=5: missing EOF at '}'
+(8 downstream semantic diagnostics suppressed until syntax clears.)
+
+Context windows:
+Lines 23-29 (anchor line 26):
+```sysml
+23:         flow of PwrCmd from pwrCmd to pwrCmdPort.pwrCmd;
+24: 
+25:         assert constraint {
+26:             currentTime == startTime + elapseTime;
+27:         }
+28: 
+29:         timeslice portionOfLife {
+```
+
+Lines 29-35 (anchor line 32):
+```sysml
+29:         timeslice portionOfLife {
+30:             snapshot start {
+31:                 assert constraint {
+32:                     elapseTime == 0 [s];
+33:                     pwrCmd.pwrLevel == 0;
+34:                 }
+35:             }
+```
+
+Lines 30-36 (anchor line 33):
+```sysml
+30:             snapshot start {
+31:                 assert constraint {
+32:                     elapseTime == 0 [s];
+33:                     pwrCmd.pwrLevel == 0;
+34:                 }
+35:             }
+36: 
+```
+
+Lines 36-42 (anchor line 39):
+```sysml
+36: 
+37:             snapshot done {
+38:                 assert constraint {
+39:                     elapseTime == 2 [s];
+40:                     pwrCmd.pwrLevel == 1;
+41:                 }
+42:             }
+```
+
+Lines 37-43 (anchor line 40):
+```sysml
+37:             snapshot done {
+38:                 assert constraint {
+39:                     elapseTime == 2 [s];
+40:                     pwrCmd.pwrLevel == 1;
+41:                 }
+42:             }
+43: 
+```
+
+Healthy balanced sibling blocks (keep intact): Transport2TemporalPkg::PwrCmd, Transport2TemporalPkg::PwrCmdOutPort
+
+Cross-declaration diagnostic summary:
+1. [unknown_syntax (low)] target=Transport2TemporalPkg::Transport2 lines=[26, 32, 39, 47, 53, 62]; unknown=unclassified_syntax_pattern
+2. [control_flow_or_imperative_syntax (medium)] target=Transport2TemporalPkg::Transport2 lines=[33, 40, 58]; unknown=requires_sysml_action_rewrite
+
+Protected unrelated blocks (keep unchanged): Transport2TemporalPkg::PwrCmd, Transport2TemporalPkg::PwrCmdOutPort
+
+Conditions to satisfy:
+- Clear the syntax errors inside the affected declaration(s) first.
+- Keep all listed protected healthy sibling blocks unchanged.
+- Preserve existing requirements, relations, constraints, and behaviors.
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+### Syntax Pattern 1 (pool0_card_08)
+Item flow transferring typed items between directional source and conjugated target ports.
+```sysml
+package CardPkg08 {
+    item def ItemX;
+    port def PortP {
+        out item datum : ItemX;
+    }
+    part def SubsystemB {
+        port outP : PortP;
+    }
+    part def UnitC {
+        port inP : ~PortP;
+    }
+    part def SystemA {
+        part b : SubsystemB;
+        part c : UnitC;
+        flow of ItemX from b.outP.datum to c.inP.datum;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_04)
+Enumeration definitions, typed attributes, and ISQ/SI physical quantity units.
+```sysml
+package CardPkg04 {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+    enum def ModeKindM {
+        enum standby;
+        enum active;
+    }
+    part def SystemA {
+        attribute labelText : String = "alpha";
+        attribute modeM : ModeKindM = ModeKindM::active;
+        attribute metricMass : MassValue = 12.5 [kg];
+    }
+}
+```
+
+Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code.

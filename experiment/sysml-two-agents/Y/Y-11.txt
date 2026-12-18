@@ -1,0 +1,350 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+You repair OMG SysML v2 source code using compiler diagnostics.
+Return ONLY the complete corrected SysML v2 source code enclosed in a single ```sysml ... ``` code block (or raw SysML v2 code).
+Do NOT explain the changes or include commentary outside the code.
+CRITICAL:
+1. Fix all reported syntax and semantic diagnostics while faithfully preserving every engineering element required by the specification.
+2. Do NOT delete, strip, or oversimplify required components, ports, connections, flows, actions, states, constraints, or requirements just to silence compiler errors.
+3. Always return the complete file starting with the top-level package wrapper and all required definitions.
+
+[user]
+Specification:
+Specify a flow-based publish-subscribe realization model spanning ServerSequenceModel, ServerSequenceModelOutside, and ServerSequenceOutsideRealization_3. ServerSequenceModel defines Subscribe, Publish, and Deliver signals and PubSubSequence with singleton producer, singleton server, and consumer lifelines exchanging three messages, while ServerSequenceModelOutside binds events to message start and completion. In ServerSequenceOutsideRealization_3, define directional PublicationPort and SubscriptionPort with input and output signal flows, plus PublicationInterface and SubscriptionInterface connecting mating reversed ports to standard ports. Instantiate singleton parts producer_3, server_3, and consumer_3 using instantaneous internal flows between ports and performed behaviors. Model producerBehavior outputting Publish, consumerBehavior performing subscribe then delivery, and serverBehavior executing subscribing followed by a publishing loop whose decision transition triggers delivering whenever topics match. Finally, realization_2 maps specification events to behavioral actions and routes multi-hop message transfers across participants and interfaces.
+
+Current SysML v2 source:
+```sysml
+package ServerSequenceModel {
+    private import ScalarValues::*;
+
+    /* Signals exchanged in the publication/subscription sequence */
+    item def Subscribe {
+        attribute topic : String;
+    }
+
+    item def Publish {
+        attribute topic : String;
+        attribute payload : String;
+    }
+
+    item def Deliver {
+        attribute topic : String;
+        attribute payload : String;
+    }
+
+    /* Lifeline definitions */
+    part def Producer;
+    part def Server;
+    part def Consumer;
+
+    /* Sequence with singleton lifelines exchanging three messages */
+    part def PubSubSequence {
+        part producer : Producer [1];
+        part server : Server [1];
+        part consumer : Consumer [1];
+
+        flow subscribeMessage : Subscribe from consumer to server;
+        flow publishMessage : Publish from producer to server;
+        flow deliverMessage : Deliver from server to consumer;
+
+        first subscribeMessage then publishMessage;
+        first publishMessage then deliverMessage;
+    }
+}
+
+package ServerSequenceModelOutside {
+    private import ServerSequenceModel::*;
+
+    /* Events bound to message start and message completion */
+    occurrence def MessageStartEvent;
+    occurrence def MessageCompletionEvent;
+
+    part def PubSubSequenceOutside {
+        ref sequence : PubSubSequence [1];
+
+        occurrence subscribeMessageStartEvent : MessageStartEvent;
+        occurrence subscribeMessageCompletionEvent : MessageCompletionEvent;
+        occurrence publishMessageStartEvent : MessageStartEvent;
+        occurrence publishMessageCompletionEvent : MessageCompletionEvent;
+        occurrence deliverMessageStartEvent : MessageStartEvent;
+        occurrence deliverMessageCompletionEvent : MessageCompletionEvent;
+
+        binding subscribeMessageStartBinding connect subscribeMessageStartEvent to sequence.subscribeMessage.start;
+        binding subscribeMessageCompletionBinding connect subscribeMessageCompletionEvent to sequence.subscribeMessage.done;
+        binding publishMessageStartBinding connect publishMessageStartEvent to sequence.publishMessage.start;
+        binding publishMessageCompletionBinding connect publishMessageCompletionEvent to sequence.publishMessage.done;
+        binding deliverMessageStartBinding connect deliverMessageStartEvent to sequence.deliverMessage.start;
+        binding deliverMessageCompletionBinding connect deliverMessageCompletionEvent to sequence.deliverMessage.done;
+    }
+}
+
+package ServerSequenceOutsideRealization_3 {
+    private import ScalarValues::*;
+    private import ServerSequenceModel::*;
+    private import ServerSequenceModelOutside::*;
+
+    /* Directional ports with input and output signal flows */
+    port def PublicationPort {
+        out item publication : Publish;
+        in item publicationReceipt : Publish;
+    }
+
+    port def SubscriptionPort {
+        out item subscription : Subscribe;
+        in item delivery : Deliver;
+    }
+
+    /* Interfaces connecting mating reversed ports to standard ports */
+    interface def PublicationInterface {
+        end publishingEnd : PublicationPort;
+        end receivingEnd : ~PublicationPort;
+    }
+
+    interface def SubscriptionInterface {
+        end subscribingEnd : SubscriptionPort;
+        end servingEnd : ~SubscriptionPort;
+    }
+
+    /* Behaviors */
+    action def producerBehavior {
+        out item published : Publish;
+    }
+
+    action def consumerBehavior {
+        out item subscriptionOutput : Subscribe;
+        in item deliveryInput : Deliver;
+
+        action subscribe {
+            out item subscribeRequest : Subscribe;
+        }
+
+        action delivery {
+            in item deliveredMessage : Deliver;
+        }
+
+        first subscribe then delivery;
+
+        flow from subscribe.subscribeRequest to subscriptionOutput;
+        flow from deliveryInput to delivery.deliveredMessage;
+    }
+
+    action def serverBehavior {
+        in item subscriptionInput : Subscribe;
+        in item publicationInput : Publish;
+        out item deliveryOutput : Deliver;
+
+        action subscribing {
+            in item subscribeRequest : Subscribe;
+            out item registeredSubscription : Subscribe;
+        }
+
+        action publishingLoop {
+            in item loopSubscription : Subscribe;
+            in item loopPublication : Publish;
+            out item loopDelivery : Deliver;
+
+            action deciding {
+                in item subscriptionToMatch : Subscribe;
+                in item publicationToCheck : Publish;
+                out item matchedPublication : Publish;
+
+                constraint topicsMatch {
+                    require publicationToCheck.topic == subscriptionToMatch.topic;
+                }
+            }
+
+            action delivering {
+                in item publicationToDeliver : Publish;
+                out item deliveryToForward : Deliver;
+            }
+
+            first deciding then delivering;
+            delivering then deciding;
+
+            flow from loopSubscription to deciding.subscriptionToMatch;
+            flow from loopPublication to deciding.publicationToCheck;
+            flow from deciding.matchedPublication to delivering.publicationToDeliver;
+            flow from delivering.deliveryToForward to loopDelivery;
+        }
+
+        first subscribing then publishingLoop;
+
+        flow from subscriptionInput to subscribing.subscribeRequest;
+        flow from subscribing.registeredSubscription to publishingLoop.loopSubscription;
+        flow from publicationInput to publishingLoop.loopPublication;
+        flow from publishingLoop.loopDelivery to deliveryOutput;
+    }
+
+    /* Realization: event mappings plus multi-hop message routing */
+    part realization_2 [1] {
+        ref specification : PubSubSequence [1];
+        ref specificationEvents : PubSubSequenceOutside [1];
+
+        binding specificationSequenceBinding connect specificationEvents.sequence to specification;
+
+        part producer_3 [1] {
+            port publicationPort : PublicationPort;
+
+            perform action producing : producerBehavior;
+
+            flow instantaneousPublishOutflow : Publish from producing.published to publicationPort.publication;
+        }
+
+        part server_3 [1] {
+            port publicationPort : ~PublicationPort;
+            port subscriptionPort : ~SubscriptionPort;
+
+            perform action serving : serverBehavior;
+
+            flow instantaneousPublishInflow : Publish from publicationPort.publication to serving.publicationInput;
+            flow instantaneousSubscribeInflow : Subscribe from subscriptionPort.subscription to serving.subscriptionInput;
+            flow instantaneousDeliverOutflow : Deliver from serving.deliveryOutput to subscriptionPort.delivery;
+        }
+
+        part consumer_3 [1] {
+            port subscriptionPort : SubscriptionPort;
+
+            perform action consuming : consumerBehavior;
+
+            flow instantaneousSubscribeOutflow : Subscribe from consuming.subscriptionOutput to subscriptionPort.subscription;
+            flow instantaneousDeliverInflow : Deliver from subscriptionPort.delivery to consuming.deliveryInput;
+        }
+
+        interface publicationInterface_3 : PublicationInterface connect producer_3.publicationPort to server_3.publicationPort;
+        interface subscriptionInterface_3 : SubscriptionInterface connect consumer_3.subscriptionPort to server_3.subscriptionPort;
+
+        flow publishTransfer_3 : Publish from producer_3.publicationPort.publication to server_3.publicationPort.publication;
+        flow subscribeTransfer_3 : Subscribe from consumer_3.subscriptionPort.subscription to server_3.subscriptionPort.subscription;
+        flow deliverTransfer_3 : Deliver from server_3.subscriptionPort.delivery to consumer_3.subscriptionPort.delivery;
+
+        allocation subscribeStartAllocation allocate specificationEvents.subscribeMessageStartEvent to consumer_3.consuming.subscribe;
+        allocation subscribeCompletionAllocation allocate specificationEvents.subscribeMessageCompletionEvent to server_3.serving.subscribing;
+        allocation publishStartAllocation allocate specificationEvents.publishMessageStartEvent to producer_3.producing;
+        allocation publishCompletionAllocation allocate specificationEvents.publishMessageCompletionEvent to server_3.serving.publishingLoop.deciding;
+        allocation deliverStartAllocation allocate specificationEvents.deliverMessageStartEvent to server_3.serving.publishingLoop.delivering;
+        allocation deliverCompletionAllocation allocate specificationEvents.deliverMessageCompletionEvent to consumer_3.consuming.delivery;
+    }
+}
+```
+
+Diagnostics:
+1. [syntax] line=56 col=46: mismatched input 'connect' expecting 'bind'
+2. [syntax] line=56 col=81: no viable alternative at input 'to'
+3. [syntax] line=56 col=92: no viable alternative at input '.'
+4. [syntax] line=56 col=109: no viable alternative at input '.'
+5. [syntax] line=57 col=51: mismatched input 'connect' expecting 'bind'
+6. [syntax] line=57 col=91: no viable alternative at input 'to'
+7. [syntax] line=57 col=102: no viable alternative at input '.'
+8. [syntax] line=57 col=119: no viable alternative at input '.'
+9. [syntax] line=58 col=44: mismatched input 'connect' expecting 'bind'
+10. [syntax] line=58 col=77: no viable alternative at input 'to'
+11. [syntax] line=58 col=88: no viable alternative at input '.'
+12. [syntax] line=58 col=103: no viable alternative at input '.'
+(28 downstream semantic diagnostics suppressed until syntax clears.)
+
+Context windows:
+Lines 53-59 (anchor line 56):
+```sysml
+53:         occurrence deliverMessageStartEvent : MessageStartEvent;
+54:         occurrence deliverMessageCompletionEvent : MessageCompletionEvent;
+55: 
+56:         binding subscribeMessageStartBinding connect subscribeMessageStartEvent to sequence.subscribeMessage.start;
+57:         binding subscribeMessageCompletionBinding connect subscribeMessageCompletionEvent to sequence.subscribeMessage.done;
+58:         binding publishMessageStartBinding connect publishMessageStartEvent to sequence.publishMessage.start;
+59:         binding publishMessageCompletionBinding connect publishMessageCompletionEvent to sequence.publishMessage.done;
+```
+
+Lines 54-60 (anchor line 57):
+```sysml
+54:         occurrence deliverMessageCompletionEvent : MessageCompletionEvent;
+55: 
+56:         binding subscribeMessageStartBinding connect subscribeMessageStartEvent to sequence.subscribeMessage.start;
+57:         binding subscribeMessageCompletionBinding connect subscribeMessageCompletionEvent to sequence.subscribeMessage.done;
+58:         binding publishMessageStartBinding connect publishMessageStartEvent to sequence.publishMessage.start;
+59:         binding publishMessageCompletionBinding connect publishMessageCompletionEvent to sequence.publishMessage.done;
+60:         binding deliverMessageStartBinding connect deliverMessageStartEvent to sequence.deliverMessage.start;
+```
+
+Lines 55-61 (anchor line 58):
+```sysml
+55: 
+56:         binding subscribeMessageStartBinding connect subscribeMessageStartEvent to sequence.subscribeMessage.start;
+57:         binding subscribeMessageCompletionBinding connect subscribeMessageCompletionEvent to sequence.subscribeMessage.done;
+58:         binding publishMessageStartBinding connect publishMessageStartEvent to sequence.publishMessage.start;
+59:         binding publishMessageCompletionBinding connect publishMessageCompletionEvent to sequence.publishMessage.done;
+60:         binding deliverMessageStartBinding connect deliverMessageStartEvent to sequence.deliverMessage.start;
+61:         binding deliverMessageCompletionBinding connect deliverMessageCompletionEvent to sequence.deliverMessage.done;
+```
+
+Healthy balanced sibling blocks (keep intact): ServerSequenceModel::Deliver, ServerSequenceModel::Publish, ServerSequenceModel::Subscribe, ServerSequenceOutsideRealization_3::PublicationInterface, ServerSequenceOutsideRealization_3::PublicationPort, ServerSequenceOutsideRealization_3::SubscriptionInterface, ServerSequenceOutsideRealization_3::SubscriptionPort, ServerSequenceOutsideRealization_3::producerBehavior, ServerSequenceOutsideRealization_3::realization_2
+
+Cross-declaration diagnostic summary:
+1. [unknown_syntax (low)] target=ServerSequenceModelOutside::PubSubSequenceOutside lines=[56, 57, 58, 59, 60, 61]; unknown=unclassified_syntax_pattern
+2. [unknown_syntax (low)] target=ServerSequenceOutsideRealization_3::serverBehavior::publishingLoop lines=[125]; unknown=unclassified_syntax_pattern
+3. [unknown_syntax (low)] target=ServerSequenceOutsideRealization_3::serverBehavior::publishingLoop::deciding lines=[130, 138]; unknown=unclassified_syntax_pattern
+4. [unknown_syntax (low)] target=ServerSequenceOutsideRealization_3::serverBehavior::publishingLoop::deciding::topicsMatch lines=[135, 136]; unknown=unclassified_syntax_pattern
+
+Protected unrelated blocks (keep unchanged): ServerSequenceModel::Deliver, ServerSequenceModel::Publish, ServerSequenceModel::Subscribe, ServerSequenceOutsideRealization_3::PublicationInterface, ServerSequenceOutsideRealization_3::PublicationPort, ServerSequenceOutsideRealization_3::SubscriptionInterface, ServerSequenceOutsideRealization_3::SubscriptionPort, ServerSequenceOutsideRealization_3::producerBehavior, ServerSequenceOutsideRealization_3::realization_2
+
+Conditions to satisfy:
+- Clear the syntax errors inside the affected declaration(s) first.
+- Keep all listed protected healthy sibling blocks unchanged.
+- Preserve existing requirements, relations, constraints, and behaviors.
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+### Syntax Pattern 1 (pool0_card_06)
+Conjugated port (~) and binary interface definition connecting mating directional ports.
+```sysml
+package CardPkg06 {
+    item def ItemX;
+    port def PortP {
+        out item payload : ItemX;
+    }
+    interface def LinkI {
+        end src : PortP;
+        end dst : ~PortP;
+    }
+    part def SubsystemB {
+        port pSend : PortP;
+    }
+    part def UnitC {
+        port pRecv : ~PortP;
+    }
+    part def SystemA {
+        part b : SubsystemB;
+        part c : UnitC;
+        interface link1 : LinkI connect b.pSend to c.pRecv;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_08)
+Item flow transferring typed items between directional source and conjugated target ports.
+```sysml
+package CardPkg08 {
+    item def ItemX;
+    port def PortP {
+        out item datum : ItemX;
+    }
+    part def SubsystemB {
+        port outP : PortP;
+    }
+    part def UnitC {
+        port inP : ~PortP;
+    }
+    part def SystemA {
+        part b : SubsystemB;
+        part c : UnitC;
+        flow of ItemX from b.outP.datum to c.inP.datum;
+    }
+}
+```
+
+Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code.

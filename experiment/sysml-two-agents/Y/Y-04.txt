@@ -1,0 +1,123 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+Return ONLY the complete corrected OMG SysML v2 source code in a single ```sysml ... ``` block. Modify only authorized blocks and keep locked blocks unchanged.
+
+[user]
+Specification:
+Specify an engineering design rationale and trade study model named RationaleMetadataExample that documents the selection of an engine configuration. Define a baseline engine component along with two candidate variants, engine4cyl and engine6cyl, each extending the engine component. Incorporate a trade study analysis named engineTradeOffAnalysis that evaluates the set of two subject alternatives, engine4cyl and engine6cyl, and outputs a return value named selectedEngine derived from the engine baseline. Attach a Rationale metadata annotation named engineSelectionRationale directly to the engine4cyl component to record the justification for choosing that variant. Configure engineSelectionRationale with explanatory text referencing engineTradeOffAnalysis and bind its explanation field directly to the engineTradeOffAnalysis element, establishing traceable engineering provenance between the selected component and its supporting trade-off evaluation.
+
+Current SysML v2 source:
+```sysml
+package RationaleMetadataExample {
+    private import ScalarValues::*;
+
+    // Baseline engine component
+    part def Engine;
+
+    // Candidate variant extending the baseline engine component,
+    // with the selection rationale metadata attached directly to it
+    part def engine4cyl :> Engine {
+        // Rationale metadata annotation recording the justification for choosing engine4cyl
+        metadata engineSelectionRationale : Rationale {
+            :>> explanation = "engine4cyl was selected over engine6cyl because it provides the best overall balance of performance and cost, as determined by the engineTradeOffAnalysis trade-off evaluation.";
+        }
+        // Traceable engineering provenance: explanation field bound directly to the trade study analysis
+        bind engineSelectionRationale.explanation = engineTradeOffAnalysis;
+    }
+
+    // Second candidate variant extending the baseline engine component
+    part def engine6cyl :> Engine;
+
+    // Rationale metadata definition
+    metadata def Rationale {
+        attribute explanation : String;
+    }
+
+    // Trade study analysis evaluating the set of two subject alternatives
+    analysis engineTradeOffAnalysis {
+        subject engine4cylAlternative : engine4cyl;
+        subject engine6cylAlternative : engine6cyl;
+        return selectedEngine : Engine;
+    }
+}
+```
+
+AUTHORIZED blocks: RationaleMetadataExample::engine4cyl, RationaleMetadataExample::engineTradeOffAnalysis
+LOCKED blocks (do not alter): RationaleMetadataExample::Rationale, RationaleMetadataExample::engine4cyl::engineSelectionRationale
+
+Semantic/contract diagnostics:
+1. [semantic] line=29 col=9: Only one subject is allowed.
+
+Cross-declaration diagnostic summary:
+1. [validation_rule:validateCaseUsageOnlyOneSubject (medium)] target=validateCaseUsageOnlyOneSubject lines=[29]
+
+Protected unrelated blocks (keep unchanged): RationaleMetadataExample::Rationale, RationaleMetadataExample::engine4cyl, RationaleMetadataExample::engine4cyl::engineSelectionRationale
+
+Conditions to satisfy:
+- Resolve the grouped root causes across the minimal set of errored and related declarations.
+- Do not modify protected blocks outside the authorized minimal scope.
+- Do not drop or weaken asserted constraints, relation kinds (bind/allocate/flow), or required action invocations.
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+Reference syntax patterns:
+
+### Syntax Pattern 1 (pool0_card_18)
+Verification case with objective verify requirement and analysis case returning evaluated metric.
+```sysml
+package CardPkg18 {
+    private import ScalarValues::*;
+    part def SystemA {
+        attribute score : Real = 95.0;
+    }
+    requirement def ReqTargetR {
+        subject target : SystemA;
+        require constraint { target.score >= 80.0 }
+    }
+    requirement reqTarget : ReqTargetR;
+    analysis def EvalCaseE {
+        subject target : SystemA;
+        return resultScore : Real = target.score;
+    }
+    verification def VerifyCaseV {
+        subject target : SystemA;
+        objective {
+            verify reqTarget;
+        }
+        action checkStep {
+            out passed : Boolean = target.score >= 80.0;
+        }
+        return verdict : Boolean = checkStep.passed;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_16)
+Requirement definition with subject and require constraint, satisfied by a part.
+```sysml
+package CardPkg16 {
+    private import ScalarValues::*;
+    part def SystemA {
+        attribute actualMass : Real = 18.0;
+    }
+    requirement def ReqMassR {
+        doc /* Mass shall not exceed target ceiling. */
+        subject target : SystemA;
+        attribute ceiling : Real = 25.0;
+        require constraint { target.actualMass <= ceiling }
+    }
+    part contextNode {
+        part sysA : SystemA;
+        requirement reqR1 : ReqMassR;
+        satisfy reqR1 by sysA;
+    }
+}
+```
+
+Return the complete corrected SysML v2 source code in a single ```sysml ... ``` block.

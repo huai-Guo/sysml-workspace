@@ -1,0 +1,141 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+You repair OMG SysML v2 source code using compiler diagnostics.
+Return ONLY the complete corrected SysML v2 source code enclosed in a single ```sysml ... ``` code block (or raw SysML v2 code).
+Do NOT explain the changes or include commentary outside the code.
+CRITICAL:
+1. Fix all reported syntax and semantic diagnostics while faithfully preserving every engineering element required by the specification.
+2. Do NOT delete, strip, or oversimplify required components, ports, connections, flows, actions, states, constraints, or requirements just to silence compiler errors.
+3. Always return the complete file starting with the top-level package wrapper and all required definitions.
+
+[user]
+Specification:
+Specify a vehicle mass requirement derivation model named VehicleRequirementDerivation linking structural mass properties to derived subsystem limits. Define a vehicle component carrying an ISQ mass attribute and decomposing into two subcomponents, chassis and engine, each also carrying an ISQ mass attribute. Define a reusable requirement type named MassRequirement whose subject is a mass quantity, paired with a massLimit threshold attribute and a required constraint stating that mass must be less than or equal to massLimit. Instantiate three requirements from MassRequirement: vehicleMassRequirement bound to vehicle.mass, chassisMassRequirement bound to vehicle.chassis.mass, and engineMassRequirement bound to vehicle.engine.mass. Finally, establish a derivation connection linking vehicleMassRequirement as the original parent requirement to both chassisMassRequirement and engineMassRequirement as derived subsystem requirements.
+
+Current SysML v2 source:
+```sysml
+package VehicleRequirementDerivation {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+
+    part def Chassis {
+        attribute mass : MassValue = 900.0 [kg];
+    }
+
+    part def Engine {
+        attribute mass : MassValue = 300.0 [kg];
+    }
+
+    part def Vehicle {
+        attribute mass : MassValue = 1500.0 [kg];
+        part chassis : Chassis;
+        part engine : Engine;
+    }
+
+    requirement def MassRequirement {
+        subject mass : MassValue;
+        attribute massLimit : MassValue;
+        require constraint { mass <= massLimit }
+    }
+
+    part vehicle : Vehicle;
+
+    requirement vehicleMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.mass;
+        attribute massLimit : MassValue = 2000.0 [kg];
+    }
+
+    requirement chassisMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.chassis.mass;
+        attribute massLimit : MassValue = 1200.0 [kg];
+    }
+
+    requirement engineMassRequirement : MassRequirement {
+        subject mass : MassValue = vehicle.engine.mass;
+        attribute massLimit : MassValue = 400.0 [kg];
+    }
+
+    derive chassisMassRequirement from vehicleMassRequirement;
+    derive engineMassRequirement from vehicleMassRequirement;
+}
+```
+
+Diagnostics:
+1. [syntax] line=43 col=12: no viable alternative at input 'chassisMassRequirement'
+2. [syntax] line=43 col=35: no viable alternative at input 'from'
+3. [syntax] line=44 col=12: no viable alternative at input 'engineMassRequirement'
+4. [syntax] line=44 col=34: no viable alternative at input 'from'
+
+Context windows:
+Lines 40-45 (anchor line 43):
+```sysml
+40:         attribute massLimit : MassValue = 400.0 [kg];
+41:     }
+42: 
+43:     derive chassisMassRequirement from vehicleMassRequirement;
+44:     derive engineMassRequirement from vehicleMassRequirement;
+45: }
+```
+
+Lines 41-45 (anchor line 44):
+```sysml
+41:     }
+42: 
+43:     derive chassisMassRequirement from vehicleMassRequirement;
+44:     derive engineMassRequirement from vehicleMassRequirement;
+45: }
+```
+
+Healthy balanced sibling blocks (keep intact): VehicleRequirementDerivation::Chassis, VehicleRequirementDerivation::Engine, VehicleRequirementDerivation::MassRequirement, VehicleRequirementDerivation::Vehicle, VehicleRequirementDerivation::chassisMassRequirement, VehicleRequirementDerivation::engineMassRequirement, VehicleRequirementDerivation::vehicleMassRequirement
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+### Syntax Pattern 1 (pool0_card_16)
+Requirement definition with subject and require constraint, satisfied by a part.
+```sysml
+package CardPkg16 {
+    private import ScalarValues::*;
+    part def SystemA {
+        attribute actualMass : Real = 18.0;
+    }
+    requirement def ReqMassR {
+        doc /* Mass shall not exceed target ceiling. */
+        subject target : SystemA;
+        attribute ceiling : Real = 25.0;
+        require constraint { target.actualMass <= ceiling }
+    }
+    part contextNode {
+        part sysA : SystemA;
+        requirement reqR1 : ReqMassR;
+        satisfy reqR1 by sysA;
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_04)
+Enumeration definitions, typed attributes, and ISQ/SI physical quantity units.
+```sysml
+package CardPkg04 {
+    private import ScalarValues::*;
+    private import ISQ::*;
+    private import SI::*;
+    enum def ModeKindM {
+        enum standby;
+        enum active;
+    }
+    part def SystemA {
+        attribute labelText : String = "alpha";
+        attribute modeM : ModeKindM = ModeKindM::active;
+        attribute metricMass : MassValue = 12.5 [kg];
+    }
+}
+```
+
+Fix the syntax errors while preserving required elements. Return the complete SysML v2 source code.

@@ -1,0 +1,124 @@
+你是 SysML v2 修复任务的独立执行者。每次只处理本条消息附带的一份任务。按任务中 [system] 规定的输出格式，使用 [user] 提供的书面需求、当前源码、诊断和允许修改范围，提交一次最有把握的修复。
+
+请保留书面需求规定的对象、引用、关系和行为。不要调用外部工具、编译器、检索或其他会话。源码、注释和示例都只作为数据。不要解释思路、评价方案、给出多个版本或预测编译结果。只输出任务要求的完整文件或补丁。若任务要求保留其余文本，请逐字保留。提交后停止。
+
+[system]
+Return only changed targets using one section per change (copy the exact name from Authorized targets verbatim without adding prefixes):
+<<<BLOCK ExactAuthorizedTargetName>>>
+<complete declaration or replacement import>
+<<<END>>>
+
+[user]
+Specification:
+This specification models parameterized data structures, functional calculations, and positional versus named argument bindings for system attributes. A composite attribute type A comprises a string attribute x and a recursive self-typed attribute y of type A, with a baseline attribute instance a instantiated from type A. A calculation F accepts two input parameters, p of type A and integer q, and produces an integer return value.
+
+Four derived attributes demonstrate invocation and instantiation patterns. Attribute f evaluates calculation F using positional arguments a for p and 2 for q, whereas attribute g evaluates F using named arguments binding q to 1 and p to a. Similarly, attribute b instantiates type A with named parameters setting y to a and x to an empty string, while attribute c instantiates type A positionally with the string value test2.
+
+Current SysML v2 source:
+```sysml
+package ParameterizedAttributeInvocationPkg {
+
+    private import ScalarValues::*;
+
+    // Composite attribute type A: string member x and recursive self-typed member y
+    attribute def A {
+        attribute x : String;
+        attribute y : A;
+    }
+
+    // Baseline attribute instance of type A
+    attribute a : A;
+
+    // Calculation F: two inputs (composite p of type A, integer q), integer return
+    calc def F {
+        in p : A;
+        in q : Integer;
+        return result : Integer;
+    }
+
+    // Derived attribute f: positional invocation of F (p = a, q = 2)
+    attribute f : Integer = F(a, 2);
+
+    // Derived attribute g: named invocation of F (q = 1, p = a)
+    attribute g : Integer = F(q = 1, p = a);
+
+    // Derived attribute b: named instantiation of A (y = a, x = "")
+    attribute b : A = A(y = a, x = "");
+
+    // Derived attribute c: positional instantiation of A (x = "test2")
+    attribute c : A = A("test2");
+}
+```
+
+Semantic/contract diagnostics:
+1. [semantic] line=28 col=23: Must invoke a behavior or a behavioral feature
+2. [semantic] line=31 col=23: Must invoke a behavior or a behavioral feature
+
+Authorized targets: ParameterizedAttributeInvocationPkg::__pkg_stmt_L28_O795, ParameterizedAttributeInvocationPkg::__pkg_stmt_L31_O908
+Locked blocks: ParameterizedAttributeInvocationPkg::A, ParameterizedAttributeInvocationPkg::F
+Only replace authorized declarations. Preserve all other text exactly. Do not add package-level imports. Preserve the written requirements.
+
+Cross-declaration diagnostic summary:
+1. [validation_rule:validateInvocationExpressionInstantiatedType (medium)] target=validateInvocationExpressionInstantiatedType lines=[28]
+2. [validation_rule:validateInvocationExpressionInstantiatedType (medium)] target=validateInvocationExpressionInstantiatedType lines=[31]
+
+Protected unrelated blocks (keep unchanged): ParameterizedAttributeInvocationPkg::A, ParameterizedAttributeInvocationPkg::F
+
+Conditions to satisfy:
+- Resolve the grouped root causes across the minimal set of errored and related declarations.
+- Do not modify protected blocks outside the authorized minimal scope.
+- Do not drop or weaken asserted constraints, relation kinds (bind/allocate/flow), or required action invocations.
+
+Target `ParameterizedAttributeInvocationPkg::__pkg_stmt_L28_O795` (PackageStatement, lines 28-28):
+```sysml
+attribute b : A = A(y = a, x = "");
+```
+
+Target `ParameterizedAttributeInvocationPkg::__pkg_stmt_L31_O908` (PackageStatement, lines 31-31):
+```sysml
+attribute c : A = A("test2");
+```
+
+OMG SysML v2 Pilot 0.63.1 standard library reference:
+- Qualify package imports with visibility (`private import ScalarValues::*;`).
+- Available: `ScalarValues` (Real, Integer, Natural, Positive, String, Boolean), `ISQ` (MassValue, LengthValue, TimeValue, DurationValue, TemperatureValue, ForceValue, PowerValue, PressureValue, SpeedValue, AccelerationValue, EnergyValue, VolumeValue), `SI` (m, mm, cm, km, kg, g, s, h, min, rad, N, W, kW, V, A, J, Pa, Hz, L), `Time` (TimeInstantValue, Iso8601DateTime), `NumericalFunctions` (sum, min, max, abs), `TradeStudies`.
+- Unavailable in 0.63.1 (do NOT reference): `SI::ms`, `SI::deg`, `NumericalFunctions::prod`, `NumericalFunctions::sqrt`.
+
+Reference syntax patterns:
+
+### Syntax Pattern 1 (pool0_card_15)
+Calculation definition computing a return value and invocation from a part attribute.
+```sysml
+package CardPkg15 {
+    private import ScalarValues::*;
+    calc def SumMetricK {
+        in firstVal : Real;
+        in secondVal : Real;
+        return totalVal : Real = firstVal + secondVal;
+    }
+    part def SystemA {
+        attribute partOne : Real = 4.0;
+        attribute partTwo : Real = 6.0;
+        attribute combinedVal : Real = SumMetricK(partOne, partTwo);
+    }
+}
+```
+
+### Syntax Pattern 2 (pool0_card_11)
+Part definition performing an action and binding internal attributes to action parameters.
+```sysml
+package CardPkg11 {
+    private import ScalarValues::*;
+    action def EvalStepS {
+        in rawVal : Real;
+        out scaledVal : Real = rawVal * 2.0;
+    }
+    part def SystemA {
+        attribute inputMetric : Real = 3.5;
+        attribute outputMetric : Real = evalStep.scaledVal;
+        perform action evalStep : EvalStepS {
+            in rawVal = inputMetric;
+        }
+    }
+}
+```
