@@ -85,6 +85,7 @@ class ThesisAgentConfig:
     enable_binding_repair: bool = False
     enable_cross_decl_repair: bool = False
     enable_semantic_conflict_rollback: bool = False
+    align_scope_guidance: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         # Existing protocol manifests compare serialized settings exactly.
@@ -93,6 +94,7 @@ class ThesisAgentConfig:
             "enable_binding_repair",
             "enable_cross_decl_repair",
             "enable_semantic_conflict_rollback",
+            "align_scope_guidance",
         ):
             if not data[opt_flag]:
                 del data[opt_flag]
@@ -110,6 +112,8 @@ class ThesisAgentConfig:
                 enable_binding_repair=True,
                 enable_cross_decl_repair=True,
             )
+        if key == "cross_decl_v1_aligned":
+            return replace(cls.from_ablation("cross_decl_v1"), align_scope_guidance=True)
         if key == "cross_decl_v1_semantic":
             return replace(
                 cls.from_ablation(C2_BASE_PRESET),

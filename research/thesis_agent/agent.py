@@ -100,6 +100,7 @@ ABLATION_CHOICES: tuple[str, ...] = (
     "binding_repair_v1",
     "cross_decl_v1",
     "cross_decl_v1_semantic",
+    "cross_decl_v1_aligned",
     "c2_candidate",
     "c2_raw_flat",
     "c2_clustered",
@@ -502,6 +503,7 @@ async def run_thesis_agent_sample(
                         patch_protocol=cfg.patch_protocol,
                         controlled_v2=cfg.controlled_v2,
                         show_target_snippets=cfg.show_target_snippets,
+                        align_scope_guidance=cfg.align_scope_guidance,
                         rejection_feedback=last_rejection,
                     )
 

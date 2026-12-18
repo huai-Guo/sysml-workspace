@@ -208,6 +208,24 @@ def build_path_b_syntax_messages(
     ]
 
 
+def align_protection_note(route_info: dict[str, Any]) -> dict[str, Any] | None:
+    """Keep the heuristic keep-unchanged note consistent with the enforced scope.
+
+    Only remove contradictory advice. Do not grant permissions or remove locks.
+    A permission for a parent never authorizes editing a locked child.
+    """
+    guidance = route_info.get("cross_decl_guidance")
+    if not guidance or not route_info.get("scope_enforced"):
+        return guidance
+    plan = route_info.get("authorization_plan") or {}
+    editable = set(route_info.get("allowed_blocks") or []) | set(plan.get("target_spans") or {})
+    protected = [
+        q for q in guidance.get("protected_blocks", [])
+        if not any(q == target or target.startswith(q + "::") for target in editable)
+    ]
+    return {**guidance, "protected_blocks": protected}
+
+
 def build_path_c_scoped_messages(
     *,
     requirement_prompt: str,
@@ -217,6 +235,7 @@ def build_path_c_scoped_messages(
     patch_protocol: str = "block_patch",
     controlled_v2: bool = False,
     show_target_snippets: bool = True,
+    align_scope_guidance: bool = False,
     rejection_feedback: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Path C: semantic/contract repair supporting Agentless-style block patches or whole-file control."""
@@ -228,7 +247,8 @@ def build_path_c_scoped_messages(
     cards_section = f"\n\nReference syntax patterns:\n\n{cards_text}" if cards_text else ""
     lib_guide = pinned_library_guidance_text()
     fb = _format_rejection_feedback(rejection_feedback)
-    cd_section = format_cross_decl_prompt_section(route_info.get("cross_decl_guidance"))
+    advice = align_protection_note(route_info) if align_scope_guidance else route_info.get("cross_decl_guidance")
+    cd_section = format_cross_decl_prompt_section(advice)
 
     if controlled_v2 and scope_enforced and plan.get("block_patch_compatible"):
         # Only the output contract changes between the two located arms.

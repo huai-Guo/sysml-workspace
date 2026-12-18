@@ -1,0 +1,228 @@
+[
+  {
+    "item": "01",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [
+      "Must have at least two related elements",
+      "Cannot identify flow end (use dot notation)"
+    ],
+    "raw_valid": false,
+    "reader": "north",
+    "sample": "dev_src04_074",
+    "sha256": "d02a71f0cdcc2f7f8ee6b96407ca88a0b08d8985d69fa0d5de5197e50b03556c"
+  },
+  {
+    "item": "01",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [
+      "Must have at least two related elements",
+      "Cannot identify flow end (use dot notation)"
+    ],
+    "raw_valid": false,
+    "reader": "south",
+    "sample": "dev_src04_074",
+    "sha256": "da181a9334851b1c8a2f1d9d997a7e68180a7050299cfb98a5514979deb6bc8b"
+  },
+  {
+    "item": "02",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [
+      "Couldn't resolve reference to Feature 'cart'.",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type"
+    ],
+    "raw_valid": false,
+    "reader": "north",
+    "sample": "dev_src04_007",
+    "sha256": "66b2c4e77223ef403d3449c355e8a876cab39777d2036e5a836d0b6c26280784"
+  },
+  {
+    "item": "02",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [
+      "Couldn't resolve reference to Feature 'cart'.",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type",
+      "An association end must have exactly one type"
+    ],
+    "raw_valid": false,
+    "reader": "south",
+    "sample": "dev_src04_007",
+    "sha256": "66b2c4e77223ef403d3449c355e8a876cab39777d2036e5a836d0b6c26280784"
+  },
+  {
+    "item": "03",
+    "named_constraints": {
+      "VehicleFamily::BaseDesign::Engine::coupledPortDiameter": "AssertConstraintUsage",
+      "VehicleFamily::ProductConfiguration::VariationPointResolutionRequirement::resolutionConsistency": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderActionMatching": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderManualPairing": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderSmallPortChoice": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::oneEngineVariant": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::oneTransmissionVariant": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::portDiameterChoiceCoupling": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderActionMatching": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderAutomaticPairing": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargeBoreChoice": "AssertConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargePortChoice": "AssertConstraintUsage"
+    },
+    "prompt": "cross_decl_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "north",
+    "sample": "dev_src04_079",
+    "sha256": "be22ed9af7a5b7b957baa41ac4bf4aa32aa105069c49a26d7761459312e5eb5a"
+  },
+  {
+    "item": "03",
+    "named_constraints": {
+      "VehicleFamily::BaseDesign::Engine::coupledPortDiameter": "AssertConstraintUsage",
+      "VehicleFamily::ProductConfiguration::VariationPointResolutionRequirement::resolutionConsistency": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderActionMatching": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderManualPairing": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderSmallPortChoice": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::oneEngineVariant": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::oneTransmissionVariant": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::portDiameterChoiceCoupling": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderActionMatching": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderAutomaticPairing": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargeBoreChoice": "ConstraintUsage",
+      "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargePortChoice": "ConstraintUsage"
+    },
+    "prompt": "binding_repair_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "south",
+    "sample": "dev_src04_079",
+    "sha256": "ddcd027fb31694eab753010bf5e8ce3015b73a004b43f5427ba95a0722a70a8a"
+  },
+  {
+    "item": "04",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "north",
+    "sample": "dev_src04_029",
+    "sha256": "4f07b751731416e2eb8105a95c19acccd87a9dc40e7f22c6cdc388d9421f9645"
+  },
+  {
+    "item": "04",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "south",
+    "sample": "dev_src04_029",
+    "sha256": "08529707f1daed2e3949ff1a389713cb5f61fe4f1a0ce1f53482e881aa131978"
+  },
+  {
+    "item": "05",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [
+      "no viable alternative at input 'then'",
+      "mismatched input 'then' expecting '}'",
+      "missing EOF at '}'"
+    ],
+    "raw_valid": false,
+    "reader": "north",
+    "sample": "dev_src04_039",
+    "sha256": "0abc9d12324f7a5bd6e2c1321221cb926ae0645a8d7217b9eea50fcaee0f319b"
+  },
+  {
+    "item": "05",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [
+      "no viable alternative at input 'then'",
+      "mismatched input 'then' expecting '}'",
+      "missing EOF at '}'"
+    ],
+    "raw_valid": false,
+    "reader": "south",
+    "sample": "dev_src04_039",
+    "sha256": "9d2a0044dd194aff5b6b1fea9664916c2f14de0acf811f1cb021daaf8a26df45"
+  },
+  {
+    "item": "06",
+    "named_constraints": {
+      "RequirementSpecification::R1::c1": "ConstraintUsage",
+      "RequirementSpecification::R2::c1": "ConstraintUsage",
+      "RequirementSpecification::R2::c2": "ConstraintUsage",
+      "RequirementSpecification::R::c": "ConstraintUsage",
+      "RequirementSpecification::R::c1": "ConstraintUsage",
+      "RequirementSpecification::c": "ConstraintUsage"
+    },
+    "prompt": "cross_decl_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "north",
+    "sample": "dev_src04_062",
+    "sha256": "41da3e190e6ab26739c2c4faebb8a485df7dca8d57ff415b2446a5de2e6f9c4f"
+  },
+  {
+    "item": "06",
+    "named_constraints": {
+      "RequirementSpecification::R1::c1": "ConstraintUsage",
+      "RequirementSpecification::R2::c1": "ConstraintUsage",
+      "RequirementSpecification::R2::c2": "ConstraintUsage",
+      "RequirementSpecification::R::c": "ConstraintUsage",
+      "RequirementSpecification::R::c1": "ConstraintUsage",
+      "RequirementSpecification::c": "ConstraintUsage"
+    },
+    "prompt": "binding_repair_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "south",
+    "sample": "dev_src04_062",
+    "sha256": "02435887412f9927b54f4e7d16a1b1e67d889bf82f599fae90e43617bf36f261"
+  },
+  {
+    "item": "07",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "north",
+    "sample": "dev_src04_053",
+    "sha256": "ef9287ba1d6def9b0ed491506af1c4395428202801d53c06c67a0dc54a2dae3b"
+  },
+  {
+    "item": "07",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "south",
+    "sample": "dev_src04_053",
+    "sha256": "bcd7d3eb53747d71059d5fd7965ff172f40da4a8f3180e488ea9c7e13964259c"
+  },
+  {
+    "item": "08",
+    "named_constraints": {},
+    "prompt": "binding_repair_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "north",
+    "sample": "dev_src04_070",
+    "sha256": "7d1e9ad66666ee8e9aec8fc4fad92e4212731eb6142dbe9ecf044cae2f5ad926"
+  },
+  {
+    "item": "08",
+    "named_constraints": {},
+    "prompt": "cross_decl_v1",
+    "raw_errors": [],
+    "raw_valid": true,
+    "reader": "south",
+    "sample": "dev_src04_070",
+    "sha256": "a044abf85fbd2df1ab766bd71faf3f32ef3954d639d5ff228988ff514bc912f0"
+  }
+]

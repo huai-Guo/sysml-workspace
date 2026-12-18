@@ -1,0 +1,128 @@
+{
+  "changed": [
+    {
+      "direct_overlap": [
+        "TernaryProductSelectionAssociationModel::ECommerceSelectionContext",
+        "TernaryProductSelectionAssociationModel::ProductSelection"
+      ],
+      "model": "qwen4-max",
+      "new_sha256": "3569dce04de9bb7579b0bf2b918fcd0330df6e3b9b013178bd4df75f157ea946",
+      "old_sha256": "ff92e3f89559533a9c1b4bab21d2eb1a196a5960ec3e0b09489c62ec423839d9",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src04_006"
+    },
+    {
+      "direct_overlap": [],
+      "model": "qwen4-max",
+      "new_sha256": "b0ef26b506f2a9c5865d64453f64b9d6929ff56d9c6d18c693fc64359601c76e",
+      "old_sha256": "3a3d7c41527eb8aa127c8b40464497885849ac197189b05ac40bec3230b4fc84",
+      "plan": "scoped_patch_ready",
+      "prefix_verified": true,
+      "sample": "dev_src04_061"
+    },
+    {
+      "direct_overlap": [
+        "ViewpointAndViewSpecification::VP",
+        "ViewpointAndViewSpecification::v"
+      ],
+      "model": "qwen4-max",
+      "new_sha256": "97bc752643c3924c5cd31f625c9ad6da22f8cc505b5c9b298cdbe1090e7f7c5a",
+      "old_sha256": "e8a01c57473d339e030f95615bc534bf0630fe2d6b7977bc7743280a6faa97d8",
+      "plan": "scoped_patch_ready",
+      "prefix_verified": true,
+      "sample": "dev_src04_071"
+    },
+    {
+      "direct_overlap": [
+        "Transport2TemporalBehavior::ClockLaw",
+        "Transport2TemporalBehavior::PwrCmd",
+        "Transport2TemporalBehavior::PwrCmdOutPort",
+        "Transport2TemporalBehavior::Transport2::clockLaw",
+        "Transport2TemporalBehavior::Transport2Life"
+      ],
+      "model": "qwen4-max",
+      "new_sha256": "d0acc7015d82690b1c340c14dfc31d8ea3aa7e5c3479bb93f2572d1bbe1e4b92",
+      "old_sha256": "406b5c5bad31d462016308c80f9216a98a2784ad1ef1a4825415ed2df7ef043d",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src04_074"
+    },
+    {
+      "direct_overlap": [
+        "RationaleMetadataExample::engine4cyl"
+      ],
+      "model": "zhipu/glm-5.4",
+      "new_sha256": "a8dd7e4941840618a8d1391088c5a91d1fe735ce0c2ede8e52de5d2c6af79cc7",
+      "old_sha256": "f9f33aad662e8c1b73bea23dc73ce34ce3a6532bcbc0e795a139a9479ddc7f79",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src04_029"
+    },
+    {
+      "direct_overlap": [
+        "ViewpointViewPkg::V::v",
+        "ViewpointViewPkg::VP",
+        "ViewpointViewPkg::v"
+      ],
+      "model": "zhipu/glm-5.4",
+      "new_sha256": "3ee5c9db9b683ff5723e67469446f6fddb8d5e7b364a70bd2b9c1fe4e34c56db",
+      "old_sha256": "cfc423055b8dda8743b308d90763312bd1775b61209b265adb749a246ce0d4c7",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src04_071"
+    },
+    {
+      "direct_overlap": [
+        "EngineTradeStudyPkg::Engine"
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "new_sha256": "c667fe08600ec0555af5081e9dc5efee2e9fefb130ff9fa8776c8aca20db0966",
+      "old_sha256": "ff6300c069085bb305d984ce6621be356996ea7e62405e735cfdc2aa3dbdf197",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src04_067"
+    },
+    {
+      "direct_overlap": [],
+      "model": "moonshot/kimi-k3.1-pro",
+      "new_sha256": "05b3101718ff6ba3ba3cd0c2577ffd982b98df3def0f641d212b6236a987f096",
+      "old_sha256": "4bf4b2b2530ad513bfea890fd0bbcf3b37760cf75f6dcfb302f5ea66ca6d973a",
+      "plan": "scoped_patch_ready",
+      "prefix_verified": true,
+      "sample": "dev_src04_079"
+    },
+    {
+      "direct_overlap": [
+        "FamilyAndAdoptionModel::AdoptionCertificate",
+        "FamilyAndAdoptionModel::AdoptionCertificationSystem",
+        "FamilyAndAdoptionModel::AdoptiveParentsCommunicateAgreement"
+      ],
+      "model": "moonshot/kimi-k3.1-pro",
+      "new_sha256": "6be2c0c8a10156c7fd6514e43214cde437745a72136d532fe3d06177c3fffce0",
+      "old_sha256": "bf4c72f515b647a11bbe51e4bd9f685f3c7a39b6da5781cd7b036013b18b0113",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": true,
+      "sample": "dev_src05_089"
+    }
+  ],
+  "checked": 47,
+  "direct_after": 0,
+  "direct_before": 7,
+  "prefix_mismatches": [
+    {
+      "direct_overlap": [],
+      "model": "qwen4-max",
+      "new_sha256": "75ae7ca9b828fd4f129b60e9431b23382128aefc3fe4af074a19490307e53148",
+      "old_sha256": "75ae7ca9b828fd4f129b60e9431b23382128aefc3fe4af074a19490307e53148",
+      "plan": "scoped_compatible_only",
+      "prefix_verified": false,
+      "sample": "dev_src04_026"
+    }
+  ],
+  "status": {
+    "fallback_unscoped": 2,
+    "scoped_compatible_only": 23,
+    "scoped_patch_ready": 22
+  }
+}
