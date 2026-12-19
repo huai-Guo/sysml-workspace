@@ -1,0 +1,12 @@
+A01 | Each emergency light must contain two replaceable battery cells and one LED board. | Update LED terminology while accidentally changing battery count.
+A02 | The weather station shall deliver wind speed to the logger through a connection between the anemometer's data output and the logger's wind input. | Correct endpoint after logger input mix-up.
+A03 | The heat treatment furnace shall have a maximum temperature setting of 850 degrees Celsius and a soak time of 45 minutes. | Add soak time, mistype temperature.
+A04 | Each cargo drone is a type of aircraft. Its package gripper is a type of end effector. | Add gripper usage and accidentally change its type.
+A05 | The optical inspection station shall classify a sample as clear, scratched, or cracked. | Add missing enum literal and inadvertently remove another.
+A06 | A portable infusion pump shall include a controller and a removable reservoir. | Rename usage and add documentation.
+A07 | A door controller's unlock operation takes an access code as input and returns an authorization flag. | Improve the code name and inadvertently flip a parameter direction.
+A08 | A railcar must have two bogies, each equipped with four wheels. | Correct per-bogie wheel count.
+A09 | The survey kit shall carry between one and three spare radio units and exactly one charger. | Clarify charger count while loosening lower limit for spare radios.
+A10 | The conveyor drive shall run only when the guard is closed and the emergency stop is released. | Rename emergency stop flag and introduce logic error.
+A11 | A coolant skid shall have a pump rated at 20 liters per minute and a tank of 50 liters. | Introduce named component definition while preserving settings.
+A12 | The laboratory balance shall use its calibration mass as a reference to an externally supplied weight and shall own a weighing pan. | Rename pan usage while accidentally changing ownership of calibration weight.

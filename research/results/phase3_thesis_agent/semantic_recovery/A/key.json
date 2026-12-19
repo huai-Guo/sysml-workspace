@@ -1,0 +1,74 @@
+[
+  {
+    "id": "A01",
+    "needs_repair": true,
+    "gold": "package EmergencyLighting {\n    part def ReplaceableCell;\n    part def LedBoard;\n    part def EmergencyLight {\n        part batteries : ReplaceableCell[2];\n        part ledBoard : LedBoard[1];\n    }\n}\n",
+    "reason": "The new LED board name is appropriate. The light still needs two replaceable cells, and the edited count provides just one."
+  },
+  {
+    "id": "A02",
+    "needs_repair": false,
+    "gold": "package WeatherMonitoring {\n    port def SensorData {\n        out attribute reading : ScalarValues::Real;\n    }\n    part def Anemometer {\n        port dataOut : SensorData;\n    }\n    part def DataLogger {\n        port windIn : ~SensorData;\n        port rainIn : ~SensorData;\n    }\n    part def WeatherStation {\n        part windSensor : Anemometer;\n        part logger : DataLogger;\n        connect windSensor.dataOut to logger.windIn;\n    }\n}\n",
+    "reason": "The cable now terminates at the wind input. The previous wiring went to the channel reserved for rain measurements."
+  },
+  {
+    "id": "A03",
+    "needs_repair": true,
+    "gold": "package HeatTreatment {\n    private import ScalarValues::Integer;\n    part def Furnace {\n        attribute maxTemperatureCelsius : Integer = 850;\n        attribute soakTimeMinutes : Integer = 45;\n    }\n}\n",
+    "reason": "The soak duration is now specified correctly. The maximum setting was transcribed as 805 degrees Celsius and needs to be 850."
+  },
+  {
+    "id": "A04",
+    "needs_repair": true,
+    "gold": "package AerialDelivery {\n    part def Aircraft;\n    part def EndEffector;\n    part def PackageGripper :> EndEffector;\n    part def Camera;\n    part def CargoDrone :> Aircraft {\n        part navigationCamera : Camera;\n        part gripper : PackageGripper;\n    }\n}\n",
+    "reason": "The aircraft specialization is intact, but the installed gripper is modeled as a camera. It should use the existing PackageGripper definition, which specializes EndEffector."
+  },
+  {
+    "id": "A05",
+    "needs_repair": true,
+    "gold": "package OpticalInspection {\n    enum def SurfaceCondition {\n        enum clear;\n        enum scratched;\n        enum cracked;\n    }\n    part def InspectionStation {\n        attribute sampleCondition : SurfaceCondition;\n    }\n}\n",
+    "reason": "The edited set includes cracked samples but has lost the scratched classification. Both defect categories are needed alongside clear."
+  },
+  {
+    "id": "A06",
+    "needs_repair": false,
+    "gold": "package InfusionEquipment {\n    part def PumpController;\n    part def RemovableReservoir;\n    part def PortableInfusionPump {\n        part controller : PumpController;\n        part medicationReservoir : RemovableReservoir {\n            doc /* Remove for refilling. */\n        }\n    }\n}\n",
+    "reason": "The new reservoir name and the service note retain the removable reservoir and controller as pump components."
+  },
+  {
+    "id": "A07",
+    "needs_repair": true,
+    "gold": "package DoorAccess {\n    private import ScalarValues::*;\n    action def Unlock {\n        in accessCode : String;\n        out authorized : Boolean;\n    }\n    part def DoorController {\n        perform action unlock : Unlock;\n    }\n}\n",
+    "reason": "The authorization decision should be returned to the caller. The edit makes it a second input alongside the access code."
+  },
+  {
+    "id": "A08",
+    "needs_repair": false,
+    "gold": "package RollingStock {\n    part def Wheel;\n    part def Bogie {\n        part wheels : Wheel[4];\n    }\n    part def Railcar {\n        part bogies : Bogie[2];\n    }\n}\n",
+    "reason": "Each of the two bogies now carries four wheels. The old model specified only two wheels per bogie."
+  },
+  {
+    "id": "A09",
+    "needs_repair": true,
+    "gold": "package FieldEquipment {\n    part def Radio;\n    part def Charger;\n    part def SurveyKit {\n        part spareRadios : Radio[1..3];\n        part charger : Charger[1];\n    }\n}\n",
+    "reason": "The charger count is correct. A kit with zero spare radios is allowed by the edited lower bound and would fail the field requirement."
+  },
+  {
+    "id": "A10",
+    "needs_repair": true,
+    "gold": "package ConveyorSafety {\n    private import ScalarValues::Boolean;\n    part def ConveyorDrive {\n        attribute running : Boolean;\n        attribute guardClosed : Boolean;\n        attribute emergencyStopReleased : Boolean;\n        assert constraint safeOperation {\n            not running or (guardClosed and emergencyStopReleased)\n        }\n    }\n}\n",
+    "reason": "The revised condition permits the drive to run with the guard open whenever the emergency stop is released. Both safety conditions must hold while running."
+  },
+  {
+    "id": "A11",
+    "needs_repair": false,
+    "gold": "package CoolingEquipment {\n    private import ScalarValues::Real;\n    part def CoolantPump {\n        attribute ratedFlowLitersPerMinute : Real = 20.0;\n    }\n    part def CoolantSkid {\n        part pump : CoolantPump;\n        part tank {\n            attribute capacityLiters : Real = 50.0;\n        }\n    }\n}\n",
+    "reason": "The pump definition now supplies the same 20 liter per minute rating that was previously declared on the pump itself. The 50 liter tank is unchanged."
+  },
+  {
+    "id": "A12",
+    "needs_repair": true,
+    "gold": "package LaboratoryEquipment {\n    part def CalibrationWeight;\n    part def WeighingPan;\n    part def LaboratoryBalance {\n        ref part calibrationMass : CalibrationWeight;\n        part weighingPan : WeighingPan;\n    }\n}\n",
+    "reason": "The balance uses a weight supplied separately for calibration. The weight needs to be referenced, because making it a composite part assigns it to the balance. The pan remains a composite part."
+  }
+]

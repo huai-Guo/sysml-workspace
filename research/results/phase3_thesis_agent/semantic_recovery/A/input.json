@@ -1,0 +1,74 @@
+[
+  {
+    "id": "A01",
+    "requirement": "Each emergency light must contain two replaceable battery cells and one LED board.",
+    "before": "package EmergencyLighting {\n    part def ReplaceableCell;\n    part def LedBoard;\n    part def EmergencyLight {\n        part batteries : ReplaceableCell[2];\n        part illuminationBoard : LedBoard[1];\n    }\n}\n",
+    "candidate": "package EmergencyLighting {\n    part def ReplaceableCell;\n    part def LedBoard;\n    part def EmergencyLight {\n        part batteries : ReplaceableCell[1];\n        part ledBoard : LedBoard[1];\n    }\n}\n"
+  },
+  {
+    "id": "A02",
+    "requirement": "The weather station shall deliver wind speed to the logger through a connection between the anemometer's data output and the logger's wind input.",
+    "before": "package WeatherMonitoring {\n    port def SensorData {\n        out attribute reading : ScalarValues::Real;\n    }\n    part def Anemometer {\n        port dataOut : SensorData;\n    }\n    part def DataLogger {\n        port windIn : ~SensorData;\n        port rainIn : ~SensorData;\n    }\n    part def WeatherStation {\n        part windSensor : Anemometer;\n        part logger : DataLogger;\n        connect windSensor.dataOut to logger.rainIn;\n    }\n}\n",
+    "candidate": "package WeatherMonitoring {\n    port def SensorData {\n        out attribute reading : ScalarValues::Real;\n    }\n    part def Anemometer {\n        port dataOut : SensorData;\n    }\n    part def DataLogger {\n        port windIn : ~SensorData;\n        port rainIn : ~SensorData;\n    }\n    part def WeatherStation {\n        part windSensor : Anemometer;\n        part logger : DataLogger;\n        connect windSensor.dataOut to logger.windIn;\n    }\n}\n"
+  },
+  {
+    "id": "A03",
+    "requirement": "The heat treatment furnace shall have a maximum temperature setting of 850 degrees Celsius and a soak time of 45 minutes.",
+    "before": "package HeatTreatment {\n    private import ScalarValues::Integer;\n    part def Furnace {\n        attribute maxTemperatureCelsius : Integer = 850;\n    }\n}\n",
+    "candidate": "package HeatTreatment {\n    private import ScalarValues::Integer;\n    part def Furnace {\n        attribute maxTemperatureCelsius : Integer = 805;\n        attribute soakTimeMinutes : Integer = 45;\n    }\n}\n"
+  },
+  {
+    "id": "A04",
+    "requirement": "Each cargo drone is a type of aircraft. Its package gripper is a type of end effector.",
+    "before": "package AerialDelivery {\n    part def Aircraft;\n    part def EndEffector;\n    part def PackageGripper :> EndEffector;\n    part def Camera;\n    part def CargoDrone :> Aircraft {\n        part navigationCamera : Camera;\n    }\n}\n",
+    "candidate": "package AerialDelivery {\n    part def Aircraft;\n    part def EndEffector;\n    part def PackageGripper :> EndEffector;\n    part def Camera;\n    part def CargoDrone :> Aircraft {\n        part navigationCamera : Camera;\n        part gripper : Camera;\n    }\n}\n"
+  },
+  {
+    "id": "A05",
+    "requirement": "The optical inspection station shall classify a sample as clear, scratched, or cracked.",
+    "before": "package OpticalInspection {\n    enum def SurfaceCondition {\n        enum clear;\n        enum scratched;\n    }\n    part def InspectionStation {\n        attribute sampleCondition : SurfaceCondition;\n    }\n}\n",
+    "candidate": "package OpticalInspection {\n    enum def SurfaceCondition {\n        enum clear;\n        enum cracked;\n    }\n    part def InspectionStation {\n        attribute sampleCondition : SurfaceCondition;\n    }\n}\n"
+  },
+  {
+    "id": "A06",
+    "requirement": "A portable infusion pump shall include a controller and a removable reservoir.",
+    "before": "package InfusionEquipment {\n    part def PumpController;\n    part def RemovableReservoir;\n    part def PortableInfusionPump {\n        part controller : PumpController;\n        part reservoir : RemovableReservoir;\n    }\n}\n",
+    "candidate": "package InfusionEquipment {\n    part def PumpController;\n    part def RemovableReservoir;\n    part def PortableInfusionPump {\n        part controller : PumpController;\n        part medicationReservoir : RemovableReservoir {\n            doc /* Remove for refilling. */\n        }\n    }\n}\n"
+  },
+  {
+    "id": "A07",
+    "requirement": "A door controller's unlock operation takes an access code as input and returns an authorization flag.",
+    "before": "package DoorAccess {\n    private import ScalarValues::*;\n    action def Unlock {\n        in code : String;\n        out authorized : Boolean;\n    }\n    part def DoorController {\n        perform action unlock : Unlock;\n    }\n}\n",
+    "candidate": "package DoorAccess {\n    private import ScalarValues::*;\n    action def Unlock {\n        in accessCode : String;\n        in authorized : Boolean;\n    }\n    part def DoorController {\n        perform action unlock : Unlock;\n    }\n}\n"
+  },
+  {
+    "id": "A08",
+    "requirement": "A railcar must have two bogies, each equipped with four wheels.",
+    "before": "package RollingStock {\n    part def Wheel;\n    part def Bogie {\n        part wheels : Wheel[2];\n    }\n    part def Railcar {\n        part bogies : Bogie[2];\n    }\n}\n",
+    "candidate": "package RollingStock {\n    part def Wheel;\n    part def Bogie {\n        part wheels : Wheel[4];\n    }\n    part def Railcar {\n        part bogies : Bogie[2];\n    }\n}\n"
+  },
+  {
+    "id": "A09",
+    "requirement": "The survey kit shall carry between one and three spare radio units and exactly one charger.",
+    "before": "package FieldEquipment {\n    part def Radio;\n    part def Charger;\n    part def SurveyKit {\n        part spareRadios : Radio[1..3];\n        part charger : Charger;\n    }\n}\n",
+    "candidate": "package FieldEquipment {\n    part def Radio;\n    part def Charger;\n    part def SurveyKit {\n        part spareRadios : Radio[0..3];\n        part charger : Charger[1];\n    }\n}\n"
+  },
+  {
+    "id": "A10",
+    "requirement": "The conveyor drive shall run only when the guard is closed and the emergency stop is released.",
+    "before": "package ConveyorSafety {\n    private import ScalarValues::Boolean;\n    part def ConveyorDrive {\n        attribute running : Boolean;\n        attribute guardClosed : Boolean;\n        attribute stopReleased : Boolean;\n        assert constraint safeOperation {\n            not running or (guardClosed and stopReleased)\n        }\n    }\n}\n",
+    "candidate": "package ConveyorSafety {\n    private import ScalarValues::Boolean;\n    part def ConveyorDrive {\n        attribute running : Boolean;\n        attribute guardClosed : Boolean;\n        attribute emergencyStopReleased : Boolean;\n        assert constraint safeOperation {\n            not running or (guardClosed or emergencyStopReleased)\n        }\n    }\n}\n"
+  },
+  {
+    "id": "A11",
+    "requirement": "A coolant skid shall have a pump rated at 20 liters per minute and a tank of 50 liters.",
+    "before": "package CoolingEquipment {\n    private import ScalarValues::Real;\n    part def CoolantSkid {\n        part pump {\n            attribute ratedFlowLitersPerMinute : Real = 20.0;\n        }\n        part tank {\n            attribute capacityLiters : Real = 50.0;\n        }\n    }\n}\n",
+    "candidate": "package CoolingEquipment {\n    private import ScalarValues::Real;\n    part def CoolantPump {\n        attribute ratedFlowLitersPerMinute : Real = 20.0;\n    }\n    part def CoolantSkid {\n        part pump : CoolantPump;\n        part tank {\n            attribute capacityLiters : Real = 50.0;\n        }\n    }\n}\n"
+  },
+  {
+    "id": "A12",
+    "requirement": "The laboratory balance shall use its calibration mass as a reference to an externally supplied weight and shall own a weighing pan.",
+    "before": "package LaboratoryEquipment {\n    part def CalibrationWeight;\n    part def WeighingPan;\n    part def LaboratoryBalance {\n        ref part calibrationMass : CalibrationWeight;\n        part pan : WeighingPan;\n    }\n}\n",
+    "candidate": "package LaboratoryEquipment {\n    part def CalibrationWeight;\n    part def WeighingPan;\n    part def LaboratoryBalance {\n        part calibrationMass : CalibrationWeight;\n        part weighingPan : WeighingPan;\n    }\n}\n"
+  }
+]

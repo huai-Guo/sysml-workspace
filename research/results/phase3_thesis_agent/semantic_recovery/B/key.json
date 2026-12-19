@@ -1,0 +1,74 @@
+[
+  {
+    "id": "B05",
+    "needs_repair": false,
+    "gold": "package Radio {\n    private import ScalarValues::*;\n\n    item def Signal;\n    port def RadioPort {\n        out item signal : Signal;\n    }\n    \n    part def Transmitter {\n        port tx : RadioPort;\n    }\n    part def Receiver {\n        port rx : ~RadioPort;\n    }\n    part buoy {\n        part sender : Transmitter;\n        part listener : Receiver;\n        connect sender.tx to listener.rx;\n    }\n}\n",
+    "reason": "The transmitter outputs a signal and conjugation makes the connected receiver an input."
+  },
+  {
+    "id": "B02",
+    "needs_repair": false,
+    "gold": "package TestEquipment {\n    private import ScalarValues::*;\n\n    part def Drum {\n        attribute drumDiameterMm : Real;\n    }\n    part rig {\n        part rollers : Drum [2];\n    }\n}\n",
+    "reason": "Both the declaration and its use have been renamed. The pair of drums still has a real-valued diameter on each drum."
+  },
+  {
+    "id": "B10",
+    "needs_repair": true,
+    "gold": "package Pumping {\n    private import ScalarValues::*;\n\n    item def StartCommand;\n    item def StopCommand;\n    part def PumpController {\n        exhibit state operatingMode {\n            entry; then priming;\n            state priming;\n            state idle;\n            state running;\n            transition first priming accept StartCommand then running;\n            transition first running accept StopCommand then idle;\n        }\n    }\n}\n",
+    "reason": "Stopping the running pump must return it to idle."
+  },
+  {
+    "id": "B08",
+    "needs_repair": false,
+    "gold": "package Inspection {\n    private import ScalarValues::*;\n\n    action def Inspect {\n        first start;\n        then action scan;\n        then action calibrate;\n        then action recordReading;\n        then done;\n    }\n}\n",
+    "reason": "The added succession puts calibration between scanning and recording."
+  },
+  {
+    "id": "B11",
+    "needs_repair": false,
+    "gold": "package Mixing {\n    private import ScalarValues::*;\n\n    part def MixingSkid {\n        attribute litersPerMinute : Real;\n        attribute noiseDb : Real;\n    }\n    part skid : MixingSkid;\n    requirement throughput {\n        subject equipment : MixingSkid;\n        require constraint { equipment.litersPerMinute >= 40.0 }\n    }\n    satisfy throughput by skid;\n    \n    requirement noise {\n        subject equipment : MixingSkid;\n        require constraint { equipment.noiseDb <= 78.0 }\n    }\n    satisfy noise by skid;\n}\n",
+    "reason": "Both satisfaction statements target the same skid, and the new constraint includes 78 dB."
+  },
+  {
+    "id": "B03",
+    "needs_repair": true,
+    "gold": "package Refrigeration {\n    private import ScalarValues::*;\n\n    part def ColdRoom {\n        attribute temperatureC : Real;\n    }\n    requirement def StorageTemperature {\n        subject room : ColdRoom;\n        require constraint { room.temperatureC >= 1.0 }\n        require constraint { room.temperatureC <= 5.0 }\n    }\n}\n",
+    "reason": "Exactly 5 degrees must remain acceptable."
+  },
+  {
+    "id": "B07",
+    "needs_repair": true,
+    "gold": "package EquipmentAccess {\n    private import ScalarValues::*;\n\n    part def Key;\n    part def KeyBank {\n        part keys : Key [1..*];\n    }\n    part def Latch;\n    part def Cabinet {\n        part latch : Latch [1];\n        ref part emergencyKey : Key [1];\n    }\n}\n",
+    "reason": "The cabinet now owns its emergency key. Ownership should stay with the bank."
+  },
+  {
+    "id": "B12",
+    "needs_repair": true,
+    "gold": "package Logistics {\n    private import ScalarValues::*;\n\n    item def DispatchRecord {\n        attribute shipmentId : Integer;\n        attribute retryCount : Integer default = 1;\n    }\n}\n",
+    "reason": "A binding without default removes the ability to override the initial choice."
+  },
+  {
+    "id": "B01",
+    "needs_repair": true,
+    "gold": "package Cargo {\n    private import ScalarValues::*;\n\n    part def Tote;\n    part def Scanner {\n        attribute serialNumber : String;\n    }\n    part def Trolley {\n        part totes : Tote [2..4];\n        part scanner : Scanner [1];\n    }\n}\n",
+    "reason": "The unbounded upper multiplicity allows more than four totes."
+  },
+  {
+    "id": "B06",
+    "needs_repair": true,
+    "gold": "package UsageReport {\n    private import ScalarValues::*;\n\n    calc def BillableTime {\n        in run : Real;\n        in downtime : Real;\n        return result : Real;\n        run - downtime\n    }\n    \n    part def ReportGenerator {\n        attribute runSeconds : Real;\n        attribute downtimeSeconds : Real;\n        attribute billedSeconds : Real = BillableTime(runSeconds, downtimeSeconds);\n    }\n}\n",
+    "reason": "Swapped arguments invert the sign of the billed duration."
+  },
+  {
+    "id": "B04",
+    "needs_repair": true,
+    "gold": "package Dispenser {\n    private import ScalarValues::*;\n\n    action def Dose {\n        in requested : Integer;\n        out delivered : Integer;\n        out rejected : Integer;\n    }\n}\n",
+    "reason": "The request parameter must be input only."
+  },
+  {
+    "id": "B09",
+    "needs_repair": true,
+    "gold": "package FieldService {\n    private import ScalarValues::*;\n\n    part def Multimeter {\n        attribute voltageRange : Real;\n    }\n    part def LoggingMeter :> Multimeter {\n        attribute sampleCapacity : Integer;\n    }\n    part kit {\n        part logger : LoggingMeter [1];\n        part basicMeter : Multimeter [1];\n    }\n}\n",
+    "reason": "The basic meter must retain its original type so that the kit only requires one logging meter."
+  }
+]

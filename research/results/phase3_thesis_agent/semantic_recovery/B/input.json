@@ -1,0 +1,74 @@
+[
+  {
+    "id": "B05",
+    "requirement": "A radio buoy has a transmitter and a receiver, with signal sent from the transmitter to the receiver. Replace untyped signal ends by ports with a shared interface, using the conjugate on the receiver. The interface is defined from the transmitter's perspective.",
+    "before": "package Radio {\n    private import ScalarValues::*;\n\n    part def Transmitter {\n        port tx;\n    }\n    part def Receiver {\n        port rx;\n    }\n    part buoy {\n        part sender : Transmitter;\n        part listener : Receiver;\n        connect sender.tx to listener.rx;\n    }\n}\n",
+    "candidate": "package Radio {\n    private import ScalarValues::*;\n\n    item def Signal;\n    port def RadioPort {\n        out item signal : Signal;\n    }\n    \n    part def Transmitter {\n        port tx : RadioPort;\n    }\n    part def Receiver {\n        port rx : ~RadioPort;\n    }\n    part buoy {\n        part sender : Transmitter;\n        part listener : Receiver;\n        connect sender.tx to listener.rx;\n    }\n}\n"
+  },
+  {
+    "id": "B02",
+    "requirement": "On a test rig each of the two rollers has a diameter in millimeters. Rename roller type Drum and variable diameterMm to drumDiameterMm, and update all uses without changing the count or type of the diameter.",
+    "before": "package TestEquipment {\n    private import ScalarValues::*;\n\n    part def Roller {\n        attribute diameterMm : Real;\n    }\n    part rig {\n        part rollers : Roller [2];\n    }\n}\n",
+    "candidate": "package TestEquipment {\n    private import ScalarValues::*;\n\n    part def Drum {\n        attribute drumDiameterMm : Real;\n    }\n    part rig {\n        part rollers : Drum [2];\n    }\n}\n"
+  },
+  {
+    "id": "B10",
+    "requirement": "Change the pump controller's initial operating state from idle to priming. Allow a start command to take it from priming to running and a stop command to take it from running to idle. Retain just these three states and these two command transitions.",
+    "before": "package Pumping {\n    private import ScalarValues::*;\n\n    item def StartCommand;\n    item def StopCommand;\n    part def PumpController {\n        exhibit state operatingMode {\n            entry; then idle;\n            state idle;\n            state running;\n            transition first idle accept StartCommand then running;\n            transition first running accept StopCommand then idle;\n        }\n    }\n}\n",
+    "candidate": "package Pumping {\n    private import ScalarValues::*;\n\n    item def StartCommand;\n    item def StopCommand;\n    part def PumpController {\n        exhibit state operatingMode {\n            entry; then priming;\n            state priming;\n            state idle;\n            state running;\n            transition first priming accept StartCommand then running;\n            transition first running accept StopCommand then priming;\n        }\n    }\n}\n"
+  },
+  {
+    "id": "B08",
+    "requirement": "An inspection sequence starts with scanning, then records the reading and finishes. Insert a calibration step after the scan but before recording.",
+    "before": "package Inspection {\n    private import ScalarValues::*;\n\n    action def Inspect {\n        first start;\n        then action scan;\n        then action recordReading;\n        then done;\n    }\n}\n",
+    "candidate": "package Inspection {\n    private import ScalarValues::*;\n\n    action def Inspect {\n        first start;\n        then action scan;\n        then action calibrate;\n        then action recordReading;\n        then done;\n    }\n}\n"
+  },
+  {
+    "id": "B11",
+    "requirement": "The mixing skid must satisfy the existing throughput requirement. Add a noise requirement for the same skid with a maximum noise level of 78 dB inclusive. Explicitly show satisfaction of both requirements by the skid. Both measured values are real.",
+    "before": "package Mixing {\n    private import ScalarValues::*;\n\n    part def MixingSkid {\n        attribute litersPerMinute : Real;\n        attribute noiseDb : Real;\n    }\n    part skid : MixingSkid;\n    requirement throughput {\n        subject equipment : MixingSkid;\n        require constraint { equipment.litersPerMinute >= 40.0 }\n    }\n    satisfy throughput by skid;\n}\n",
+    "candidate": "package Mixing {\n    private import ScalarValues::*;\n\n    part def MixingSkid {\n        attribute litersPerMinute : Real;\n        attribute noiseDb : Real;\n    }\n    part skid : MixingSkid;\n    requirement throughput {\n        subject equipment : MixingSkid;\n        require constraint { equipment.litersPerMinute >= 40.0 }\n    }\n    satisfy throughput by skid;\n    \n    requirement noise {\n        subject equipment : MixingSkid;\n        require constraint { equipment.noiseDb <= 78.0 }\n    }\n    satisfy noise by skid;\n}\n"
+  },
+  {
+    "id": "B03",
+    "requirement": "A cold room shall have a maximum temperature of 5 degrees Celsius inclusive and a minimum of 1 degree Celsius inclusive. Add the missing lower limit to the existing requirement and keep the upper limit. Temperatures are real numbers.",
+    "before": "package Refrigeration {\n    private import ScalarValues::*;\n\n    part def ColdRoom {\n        attribute temperatureC : Real;\n    }\n    requirement def StorageTemperature {\n        subject room : ColdRoom;\n        require constraint { room.temperatureC <= 5.0 }\n    }\n}\n",
+    "candidate": "package Refrigeration {\n    private import ScalarValues::*;\n\n    part def ColdRoom {\n        attribute temperatureC : Real;\n    }\n    requirement def StorageTemperature {\n        subject room : ColdRoom;\n        require constraint { room.temperatureC >= 1.0 }\n        require constraint { room.temperatureC < 5.0 }\n    }\n}\n"
+  },
+  {
+    "id": "B07",
+    "requirement": "The cabinet's emergency key is borrowed from a shared key bank. Add a dedicated cabinet-owned latch, keep the key as a non-owned reference, and type both with named part definitions.",
+    "before": "package EquipmentAccess {\n    private import ScalarValues::*;\n\n    part def Key;\n    part def KeyBank {\n        part keys : Key [1..*];\n    }\n    part def Cabinet {\n        ref part emergencyKey : Key [1];\n    }\n}\n",
+    "candidate": "package EquipmentAccess {\n    private import ScalarValues::*;\n\n    part def Key;\n    part def KeyBank {\n        part keys : Key [1..*];\n    }\n    part def Latch;\n    part def Cabinet {\n        part latch : Latch [1];\n        part emergencyKey : Key [1];\n    }\n}\n"
+  },
+  {
+    "id": "B12",
+    "requirement": "The dispatch record carries two integer fields, a shipment ID and a retry count. Update the count's default from zero to one, keeping it overridable, and leave the ID without a default.",
+    "before": "package Logistics {\n    private import ScalarValues::*;\n\n    item def DispatchRecord {\n        attribute shipmentId : Integer;\n        attribute retryCount : Integer default = 0;\n    }\n}\n",
+    "candidate": "package Logistics {\n    private import ScalarValues::*;\n\n    item def DispatchRecord {\n        attribute shipmentId : Integer;\n        attribute retryCount : Integer = 1;\n    }\n}\n"
+  },
+  {
+    "id": "B01",
+    "requirement": "A cargo trolley carries two through four removable totes and exactly one scanner. Move the scanner's serial number definition from the scanner occurrence into its type. Keep the original tote capacity.",
+    "before": "package Cargo {\n    private import ScalarValues::*;\n\n    part def Tote;\n    part def Scanner;\n    part def Trolley {\n        part totes : Tote [2..4];\n        part scanner : Scanner [1] {\n            attribute serialNumber : String;\n        }\n    }\n}\n",
+    "candidate": "package Cargo {\n    private import ScalarValues::*;\n\n    part def Tote;\n    part def Scanner {\n        attribute serialNumber : String;\n    }\n    part def Trolley {\n        part totes : Tote [2..*];\n        part scanner : Scanner [1];\n    }\n}\n"
+  },
+  {
+    "id": "B06",
+    "requirement": "The report generator should compute billed seconds as run seconds minus downtime seconds. Both are real numbers. Extract this expression into a named reusable calculation with parameters in that order and use it to compute the bill.",
+    "before": "package UsageReport {\n    private import ScalarValues::*;\n\n    part def ReportGenerator {\n        attribute runSeconds : Real;\n        attribute downtimeSeconds : Real;\n        attribute billedSeconds : Real = runSeconds - downtimeSeconds;\n    }\n}\n",
+    "candidate": "package UsageReport {\n    private import ScalarValues::*;\n\n    calc def BillableTime {\n        in run : Real;\n        in downtime : Real;\n        return result : Real;\n        run - downtime\n    }\n    \n    part def ReportGenerator {\n        attribute runSeconds : Real;\n        attribute downtimeSeconds : Real;\n        attribute billedSeconds : Real = BillableTime(downtimeSeconds, runSeconds);\n    }\n}\n"
+  },
+  {
+    "id": "B04",
+    "requirement": "Provide a reusable dosing action whose input is an integer requested count and whose output is an integer delivered count. Add an integer rejection count as an output. Keep both original parameters.",
+    "before": "package Dispenser {\n    private import ScalarValues::*;\n\n    action def Dose {\n        in requested : Integer;\n        out delivered : Integer;\n    }\n}\n",
+    "candidate": "package Dispenser {\n    private import ScalarValues::*;\n\n    action def Dose {\n        inout requested : Integer;\n        out delivered : Integer;\n        out rejected : Integer;\n    }\n}\n"
+  },
+  {
+    "id": "B09",
+    "requirement": "A field service kit includes one basic multimeter and one logging meter. Define logging meters as a specialization of basic multimeters with extra integer sample capacity. Preserve the existing real voltage range inherited by the logging meter.",
+    "before": "package FieldService {\n    private import ScalarValues::*;\n\n    part def Multimeter {\n        attribute voltageRange : Real;\n    }\n    part kit {\n        part basicMeter : Multimeter [1];\n    }\n}\n",
+    "candidate": "package FieldService {\n    private import ScalarValues::*;\n\n    part def Multimeter {\n        attribute voltageRange : Real;\n    }\n    part def LoggingMeter :> Multimeter {\n        attribute sampleCapacity : Integer;\n    }\n    part kit {\n        part logger : LoggingMeter [1];\n        part basicMeter : LoggingMeter [1];\n    }\n}\n"
+  }
+]
