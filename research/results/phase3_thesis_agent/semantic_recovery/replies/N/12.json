@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "With the guard closed the new disjunction permits running while the emergency stop remains engaged.", "edits": [["guardClosed or emergencyStopReleased", "guardClosed and emergencyStopReleased"]]}

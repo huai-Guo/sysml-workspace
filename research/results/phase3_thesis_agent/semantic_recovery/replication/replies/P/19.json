@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"The plan now returns the nested mass result explicitly, but obj still lacks a direct subject binding to that result.","edits":[["objective obj : AnalysisObjective;","objective obj : AnalysisObjective {\n            subject = result;\n        }"],["subject = v;","subject :>> v = AnalysisPlan::v;"]]}

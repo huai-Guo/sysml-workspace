@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The basic meter is now required to be a LoggingMeter, leaving the kit with two logging meters.", "edits": [["part basicMeter : LoggingMeter [1];", "part basicMeter : Multimeter [1];"]]}

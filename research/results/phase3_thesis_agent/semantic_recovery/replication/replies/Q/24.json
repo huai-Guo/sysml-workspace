@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "The direct signal flow and calculations remain, but CartInput still fixes force at zero despite the 10 N pusher.", "edits": [["attribute force : ForceValue = 0.0 [SI::N];", "attribute force : ForceValue;"]]}

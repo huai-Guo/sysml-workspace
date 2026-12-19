@@ -1,0 +1,157 @@
+[
+  {
+    "id": "01",
+    "verdict": "A",
+    "reason": "A removes the fixed zero binding and asserts the required power law and snapshot values in sequence."
+  },
+  {
+    "id": "02",
+    "verdict": "B",
+    "reason": "B permits elapsed time to advance and asserts the required snapshot values and transportPeriod power law."
+  },
+  {
+    "id": "03",
+    "verdict": "B",
+    "reason": "B binds both termination steps to the input processor so the referenced workflow and host have the same target."
+  },
+  {
+    "id": "04",
+    "verdict": "B",
+    "reason": "B initializes i with := and sequences conditional and loop assignments that update i itself."
+  },
+  {
+    "id": "05",
+    "verdict": "B",
+    "reason": "B gives both specialized product ends the required [0..1] while preserving the one-to-one customer usage."
+  },
+  {
+    "id": "06",
+    "verdict": "A",
+    "reason": "A imports the standard Requirements check types instead of defining local substitutes for the HSUV hierarchy."
+  },
+  {
+    "id": "07",
+    "verdict": "A",
+    "reason": "A places both battery events and the failure in one three-ended connection and separately links failure to delayed therapy."
+  },
+  {
+    "id": "08",
+    "verdict": "A",
+    "reason": "A binds the output pwrCmd to its port and constrains the actual start and done snapshots with time quantities."
+  },
+  {
+    "id": "09",
+    "verdict": "B",
+    "reason": "B types durations as time quantities and binds the required output item to the port."
+  },
+  {
+    "id": "10",
+    "verdict": "B",
+    "reason": "B scopes the internal terminate to InternalTerminationStep so the critical path can proceed to the shared enclosing stop."
+  },
+  {
+    "id": "11",
+    "verdict": "B",
+    "reason": "B supplies the required inline four-end connect alongside the separate named role references."
+  },
+  {
+    "id": "12",
+    "verdict": "A",
+    "reason": "A uses time quantities and asserts both the snapshot conditions and the transportPeriod power equations."
+  },
+  {
+    "id": "13",
+    "verdict": "B",
+    "reason": "B makes i mutable and sequences actual conditional, decrement and multiplication assignments."
+  },
+  {
+    "id": "14",
+    "verdict": "B",
+    "reason": "B binds the 24-bolt total to chs.w.lb across all wheels and redefines the restricted variant features."
+  },
+  {
+    "id": "15",
+    "verdict": "A",
+    "reason": "A sets both specialized product ends to [0..1], allowing an empty selection."
+  },
+  {
+    "id": "16",
+    "verdict": "B",
+    "reason": "B derives the 72-degree bolt positions from one constrained unit vector, resolving the inconsistent rounded coordinates in the exact dot-product checks."
+  },
+  {
+    "id": "17",
+    "verdict": "equal",
+    "reason": "The positional inputs and explicit binds supply the same active workflow and processor to the two ordered termination actions."
+  },
+  {
+    "id": "18",
+    "verdict": "A",
+    "reason": "A binds the inherited shutdown parameters and performs one termination per target, whereas B adds duplicate terminate actions to both steps."
+  },
+  {
+    "id": "19",
+    "verdict": "A",
+    "reason": "A derives all bolt coordinates from the constrained 72-degree angle so the last position satisfies the exact closing dot product."
+  },
+  {
+    "id": "20",
+    "verdict": "B",
+    "reason": "B makes stop itself a terminate action targeting MonitoredActivity so the shared stop can halt the other branch."
+  },
+  {
+    "id": "21",
+    "verdict": "B",
+    "reason": "B confines the internal termination to its own action and leaves the enclosing shutdown to the shared stop."
+  },
+  {
+    "id": "22",
+    "verdict": "A",
+    "reason": "A asserts the required snapshot values and power law, making their truth mandatory during the specified intervals."
+  },
+  {
+    "id": "23",
+    "verdict": "A",
+    "reason": "A provides both the inline four-way connect and explicit redefinitions referencing each named cause and effect."
+  },
+  {
+    "id": "24",
+    "verdict": "B",
+    "reason": "B supplies the requested inline connect in cause-then-effect order alongside the named end references."
+  },
+  {
+    "id": "25",
+    "verdict": "B",
+    "reason": "B forks directly from start and confines the internal terminate to its step before the shared stop."
+  },
+  {
+    "id": "26",
+    "verdict": "equal",
+    "reason": "The explicit :>> inputs preserve the same positional bindings to the active workflow and target processor."
+  },
+  {
+    "id": "27",
+    "verdict": "A",
+    "reason": "A makes stop the terminate action for the enclosing activity, while B terminates only the nested stop action."
+  },
+  {
+    "id": "28",
+    "verdict": "B",
+    "reason": "B groups both battery events as causes of a single failure and links that event directly to delayed therapy."
+  },
+  {
+    "id": "29",
+    "verdict": "A",
+    "reason": "A instantiates the required assembly with part vehicle : Vehicle independently of the requirement subjects."
+  },
+  {
+    "id": "30",
+    "verdict": "A",
+    "reason": "A allows elapsed time to vary and asserts the specified snapshot values and intermediate power equation."
+  },
+  {
+    "id": "31",
+    "verdict": "B",
+    "reason": "B gives InternalTerminationStep a local terminate action before the shared stop terminates the workflow."
+  }
+]

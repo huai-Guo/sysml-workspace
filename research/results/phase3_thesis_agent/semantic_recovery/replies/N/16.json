@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The cabinet now owns the emergency key, preventing it from remaining a borrowed reference.", "edits": [["part emergencyKey : Key [1];", "ref part emergencyKey : Key [1];"]]}

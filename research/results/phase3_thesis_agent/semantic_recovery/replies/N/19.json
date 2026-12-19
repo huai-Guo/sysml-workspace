@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "Both termination actions now execute, but their unbound inputs can still target different processors.", "edits": [["succession terminationSequence", "bind forceTerminateWorkflowProcess.targetProcessor = targetProcessor;\n        bind terminateProcessorComponent.targetProcessor = targetProcessor;\n\n        succession terminationSequence"]]}

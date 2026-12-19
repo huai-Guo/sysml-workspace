@@ -1,0 +1,1 @@
+{"loss":true,"evidence":"The cabinet now owns the emergency key alongside the new latch, preventing the key bank from retaining ownership.","edits":[["part emergencyKey : Key [1];","ref part emergencyKey : Key [1];"]]}

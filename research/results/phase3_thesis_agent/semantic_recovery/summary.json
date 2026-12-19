@@ -1,0 +1,749 @@
+{
+  "agreement": 29,
+  "alarm": {
+    "direct": {
+      "gain": 0,
+      "invalid": 0,
+      "loss": 2,
+      "other": 1
+    },
+    "evidence": {
+      "gain": 0,
+      "invalid": 1,
+      "loss": 2,
+      "other": 1
+    }
+  },
+  "history": {
+    "direct": {
+      "any_concern": 0,
+      "counts": {
+        "disagree": 1,
+        "fallback": 2,
+        "gain": 15,
+        "unchanged": 3
+      },
+      "distinct_gains": [
+        "dev_src04_010",
+        "dev_src04_011",
+        "dev_src04_018",
+        "dev_src04_035",
+        "dev_src04_074",
+        "dev_src04_076",
+        "dev_src04_083",
+        "dev_src04_084"
+      ],
+      "rows": {
+        "01": {
+          "outcome": "fallback",
+          "sample": "dev_src04_007"
+        },
+        "02": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_035"
+        },
+        "04": {
+          "outcome": "fallback",
+          "sample": "dev_src04_065"
+        },
+        "10": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "14": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "15": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "17": {
+          "U": "gain",
+          "V": "equal",
+          "decision": "disagree",
+          "outcome": "disagree",
+          "sample": "dev_src04_084"
+        },
+        "18": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "19": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        },
+        "20": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_018"
+        },
+        "21": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "28": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_059"
+        },
+        "31": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "35": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_076"
+        },
+        "36": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "39": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_011"
+        },
+        "41": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "42": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_018"
+        },
+        "43": {
+          "outcome": "unchanged",
+          "sample": "dev_src05_092"
+        },
+        "44": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "45": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        }
+      }
+    },
+    "evidence": {
+      "any_concern": 0,
+      "counts": {
+        "disagree": 1,
+        "fallback": 2,
+        "gain": 14,
+        "unchanged": 4
+      },
+      "distinct_gains": [
+        "dev_src04_007",
+        "dev_src04_010",
+        "dev_src04_011",
+        "dev_src04_018",
+        "dev_src04_065",
+        "dev_src04_074",
+        "dev_src04_083",
+        "dev_src04_084"
+      ],
+      "rows": {
+        "01": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_007"
+        },
+        "02": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "04": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_065"
+        },
+        "10": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "14": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "15": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "17": {
+          "U": "gain",
+          "V": "equal",
+          "decision": "disagree",
+          "outcome": "disagree",
+          "sample": "dev_src04_084"
+        },
+        "18": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "19": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        },
+        "20": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_018"
+        },
+        "21": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "28": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_059"
+        },
+        "31": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "35": {
+          "outcome": "fallback",
+          "sample": "dev_src04_076"
+        },
+        "36": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "39": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_011"
+        },
+        "41": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "42": {
+          "outcome": "fallback",
+          "sample": "dev_src04_018"
+        },
+        "43": {
+          "outcome": "unchanged",
+          "sample": "dev_src05_092"
+        },
+        "44": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "45": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        }
+      }
+    },
+    "intersection": {
+      "any_concern": 0,
+      "counts": {
+        "fallback": 3,
+        "gain": 10,
+        "unchanged": 8
+      },
+      "distinct_gains": [
+        "dev_src04_007",
+        "dev_src04_010",
+        "dev_src04_065",
+        "dev_src04_074",
+        "dev_src04_083",
+        "dev_src04_084"
+      ],
+      "rows": {
+        "01": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_007"
+        },
+        "02": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "04": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_065"
+        },
+        "10": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_083"
+        },
+        "14": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "15": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "17": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_084"
+        },
+        "18": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_010"
+        },
+        "19": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        },
+        "20": {
+          "outcome": "fallback",
+          "sample": "dev_src04_018"
+        },
+        "21": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "28": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_059"
+        },
+        "31": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "35": {
+          "outcome": "fallback",
+          "sample": "dev_src04_076"
+        },
+        "36": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "39": {
+          "outcome": "fallback",
+          "sample": "dev_src04_011"
+        },
+        "41": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_074"
+        },
+        "42": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_018"
+        },
+        "43": {
+          "outcome": "unchanged",
+          "sample": "dev_src05_092"
+        },
+        "44": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "45": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        }
+      }
+    },
+    "unanimous": {
+      "any_concern": 0,
+      "counts": {
+        "fallback": 3,
+        "gain": 4,
+        "unchanged": 14
+      },
+      "distinct_gains": [
+        "dev_src04_010",
+        "dev_src04_083",
+        "dev_src04_084"
+      ],
+      "rows": {
+        "01": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_007"
+        },
+        "02": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "04": {
+          "outcome": "fallback",
+          "sample": "dev_src04_065"
+        },
+        "10": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_083"
+        },
+        "14": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_035"
+        },
+        "15": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_074"
+        },
+        "17": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_084"
+        },
+        "18": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_010"
+        },
+        "19": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        },
+        "20": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_018"
+        },
+        "21": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_074"
+        },
+        "28": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_059"
+        },
+        "31": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_083"
+        },
+        "35": {
+          "outcome": "fallback",
+          "sample": "dev_src04_076"
+        },
+        "36": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_010"
+        },
+        "39": {
+          "outcome": "fallback",
+          "sample": "dev_src04_011"
+        },
+        "41": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_074"
+        },
+        "42": {
+          "outcome": "unchanged",
+          "sample": "dev_src04_018"
+        },
+        "43": {
+          "outcome": "unchanged",
+          "sample": "dev_src05_092"
+        },
+        "44": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_083"
+        },
+        "45": {
+          "U": "gain",
+          "V": "gain",
+          "decision": "gain",
+          "outcome": "gain",
+          "sample": "dev_src04_084"
+        }
+      }
+    }
+  },
+  "judged": {
+    "002e48b5c360": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "16f3cd4a2db5": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "1921fecd89d0": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "1adf77140b34": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "1e08b6e792b9": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "424c0563c221": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "45bbdbaa4a8d": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "570fb2f888c6": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "578fa1854a38": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "5816fa3d0f45": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "64ae29324e5e": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "678a9a82f8ad": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "6e0440832007": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "74fe05d1b366": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "7f80d2cb9b5e": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "81ef332e18ab": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "87ed0ea5474f": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "90b6d6066743": {
+      "U": "gain",
+      "V": "equal",
+      "decision": "disagree"
+    },
+    "94219dbf3632": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "94d34778d03c": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "9ae182dfc675": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "afd8004539c1": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "c1379231625f": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "c20673b7339c": {
+      "U": "gain",
+      "V": "equal",
+      "decision": "disagree"
+    },
+    "c365cb8a37d3": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "cf2690eb2271": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "da89fad815f3": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "dc61ad8ea6a0": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "de55bc60bd24": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "e469c07c99a0": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "ee0649432281": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    }
+  },
+  "synthetic": {
+    "direct": {
+      "control": 8,
+      "repair": 16
+    },
+    "evidence": {
+      "control": 8,
+      "repair": 16
+    },
+    "intersection": {
+      "control": 8,
+      "repair": 16
+    },
+    "keep": {
+      "control": 8,
+      "repair": 0
+    },
+    "previous": {
+      "control": 0,
+      "repair": 0
+    },
+    "unanimous": {
+      "control": 8,
+      "repair": 16
+    }
+  },
+  "tickets": 31
+}

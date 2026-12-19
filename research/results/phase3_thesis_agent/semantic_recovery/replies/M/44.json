@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The shared stop now terminates the enclosing activity, but InternalTerminationStep has lost its own termination.", "edits": [["action def InternalTerminationStep {\n    }", "action def InternalTerminationStep {\n        terminate;\n    }"]]}

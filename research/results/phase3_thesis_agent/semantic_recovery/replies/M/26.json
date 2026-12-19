@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The serial number moved correctly, but [2..*] allows more than four totes.", "edits": [["part totes : Tote [2..*];", "part totes : Tote [2..4];"]]}

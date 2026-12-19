@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "A scratched sample could previously be classified but the revised SurfaceCondition omits scratched.", "edits": [["enum cracked;", "enum scratched;\n        enum cracked;"]]}

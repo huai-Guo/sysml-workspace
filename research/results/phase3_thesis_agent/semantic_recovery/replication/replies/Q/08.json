@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "Increment performs the supplied counter's incr operation, but count needs an initial value so subsequent assignments can change it.", "edits": [["attribute count : Integer[1] = 0;", "attribute count : Integer[1] := 0;"]]}

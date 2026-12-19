@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "A light now contains only one replaceable cell despite the required pair.", "edits": [["ReplaceableCell[1]", "ReplaceableCell[2]"]]}

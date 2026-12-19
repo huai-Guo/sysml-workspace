@@ -1,0 +1,221 @@
+{
+  "agreement": 26,
+  "exact_p": 1,
+  "history": {
+    "any_concern": 0,
+    "counts": {
+      "disagree": 1,
+      "fallback": 1,
+      "gain": 15,
+      "unchanged": 7
+    },
+    "flagged": 4,
+    "gains_without_alarm": 11,
+    "results": {
+      "01": "gain",
+      "02": "unchanged",
+      "03": "gain",
+      "04": "unchanged",
+      "05": "unchanged",
+      "06": "gain",
+      "07": "gain",
+      "08": "gain",
+      "09": "unchanged",
+      "10": "disagree",
+      "11": "gain",
+      "12": "gain",
+      "13": "unchanged",
+      "14": "gain",
+      "15": "fallback",
+      "16": "unchanged",
+      "17": "gain",
+      "18": "gain",
+      "19": "gain",
+      "20": "gain",
+      "21": "gain",
+      "22": "unchanged",
+      "23": "gain",
+      "24": "gain"
+    }
+  },
+  "judged": {
+    "0551f0dbec77": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "0cd7aceb9be1": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "2412f8133677": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "2958cfa6b3d2": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "329e5610edf3": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "43d1f16b8a51": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "4bbfdf435320": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "51e4b0287c33": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "609cffd8e8d7": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "693e8b395371": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "695350298a5d": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "695ea8daff0b": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "7477a0fb3db0": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "82ea8f9cab4f": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "845204bacaff": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "9567423e6329": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "95858c218700": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "9a5339769560": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "ac0df9bf4697": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "b5462a3fff10": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "baa36791cd9b": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "c3334d1a9c28": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "d74266450e26": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "ded2981da78b": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "e5ed67bc58ef": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    },
+    "e805dee2d9db": {
+      "U": "equal",
+      "V": "gain",
+      "decision": "disagree"
+    },
+    "f956522486ac": {
+      "U": "gain",
+      "V": "gain",
+      "decision": "gain"
+    }
+  },
+  "paired": {
+    "both": 13,
+    "history_only": 2,
+    "neither": 8,
+    "single_only": 1
+  },
+  "single": {
+    "any_concern": 0,
+    "counts": {
+      "fallback": 2,
+      "gain": 14,
+      "unchanged": 8
+    },
+    "flagged": null,
+    "gains_without_alarm": null,
+    "results": {
+      "01": "unchanged",
+      "02": "gain",
+      "03": "fallback",
+      "04": "unchanged",
+      "05": "unchanged",
+      "06": "gain",
+      "07": "gain",
+      "08": "gain",
+      "09": "unchanged",
+      "10": "unchanged",
+      "11": "gain",
+      "12": "gain",
+      "13": "unchanged",
+      "14": "gain",
+      "15": "fallback",
+      "16": "unchanged",
+      "17": "gain",
+      "18": "gain",
+      "19": "gain",
+      "20": "gain",
+      "21": "gain",
+      "22": "unchanged",
+      "23": "gain",
+      "24": "gain"
+    }
+  },
+  "tickets": 27
+}

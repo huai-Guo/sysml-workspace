@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The added 45-minute soak is correct, but 805 degrees excludes the required 850-degree setting.", "edits": [["= 805;", "= 850;"]]}

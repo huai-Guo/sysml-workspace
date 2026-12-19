@@ -1,0 +1,1 @@
+{"loss":true,"evidence":"A stop command while running now sends the controller to priming instead of idle.","edits":[["accept StopCommand then priming;","accept StopCommand then idle;"]]}

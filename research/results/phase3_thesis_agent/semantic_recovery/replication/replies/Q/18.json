@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The enum reference is fixed, but the two typed nested g refinements became self-subsettings instead of following the three-link path.", "edits": [["part g : A;", "ref part g : A = Q::f.a;"], ["part g :> a.g {\n        part g :> g {\n            part g :> g;\n        }\n    }", "ref part g :> a.g.g.g;"]]}

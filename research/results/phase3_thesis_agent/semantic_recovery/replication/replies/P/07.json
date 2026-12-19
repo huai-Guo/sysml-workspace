@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"Qualification preserves the configurations and wheel relocation, but the receiving ports still lack the conjugation specified by their interfaces.","edits":[["in port hubMount : MountingPort;","in port hubMount : ~MountingPort;"],["in port inputDrive : DrivePort;","in port inputDrive : ~DrivePort;"]]}

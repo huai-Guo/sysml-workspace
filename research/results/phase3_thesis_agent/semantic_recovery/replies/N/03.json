@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The revision allows a kit with a charger but no spare radio.", "edits": [["Radio[0..3]", "Radio[1..3]"]]}

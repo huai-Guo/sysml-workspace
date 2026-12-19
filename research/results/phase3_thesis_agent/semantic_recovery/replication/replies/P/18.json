@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"Only f.a.g is locally bound, and the top-level g uses nested declarations instead of traversing a.g.g.g.","edits":[["part g : A;","ref part g : A = f.a;"],["part f : F {\n        bind a.g = a;\n    }","part f : F;"],["part g :> a.g {\n        part g :> g {\n            part g :> g;\n        }\n    }","part g :> a.g.g.g;"]]}

@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"Previously stop was empty, and the new nested terminate still targets stop itself when the timeout wins.","edits":[["action stop {","action stop terminate {"],["\n\t\t\t/* Explicit lifecycle termination of the monitored activity */\n\t\t\tterminate;",""]]}

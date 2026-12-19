@@ -1,0 +1,1 @@
+{"loss":true,"evidence":"Changing explanation from AnalysisCaseUsage to AnalysisCase loses the explicit type of the supporting model element.","edits":[["explanation : AnalysisCase;","explanation : SysML::AnalysisCaseUsage;"],["explanation = engineTradeOffAnalysis;","explanation = engineTradeOffAnalysis.metadata;"]]}

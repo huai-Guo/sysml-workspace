@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "The reordered comment still references CommentTest with the en_US locale while preserving cmt_cmt and the external annotation on C.", "edits": []}

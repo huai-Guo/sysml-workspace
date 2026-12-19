@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The fixed binding excludes dispatch records that override the retry count with 2.", "edits": [["retryCount : Integer = 1;", "retryCount : Integer default = 1;"]]}

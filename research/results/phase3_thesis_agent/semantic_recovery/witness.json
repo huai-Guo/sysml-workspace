@@ -1,0 +1,258 @@
+{
+  "19": {
+    "evidence": {
+      "action_types": {
+        "LifecycleTermination::Processor::activeWorkflowProcess": [
+          "LifecycleTermination::WorkflowProcess"
+        ],
+        "LifecycleTermination::Processor::internalProcess": [
+          "LifecycleTermination::WorkflowProcess"
+        ],
+        "LifecycleTermination::terminateProcessing::forceTerminateWorkflowProcess": [
+          "LifecycleTermination::ForceTerminateWorkflowProcess"
+        ],
+        "LifecycleTermination::terminateProcessing::terminateProcessorComponent": [
+          "LifecycleTermination::TerminateProcessorComponent"
+        ]
+      },
+      "assertions": [],
+      "bindings": [
+        [
+          [
+            "LifecycleTermination::terminateProcessing::forceTerminateWorkflowProcess",
+            "LifecycleTermination::ForceTerminateWorkflowProcess::targetProcessor"
+          ],
+          [
+            "LifecycleTermination::terminateProcessing::targetProcessor"
+          ]
+        ],
+        [
+          [
+            "LifecycleTermination::terminateProcessing::targetProcessor"
+          ],
+          [
+            "LifecycleTermination::terminateProcessing::terminateProcessorComponent",
+            "LifecycleTermination::TerminateProcessorComponent::targetProcessor"
+          ]
+        ]
+      ],
+      "sha256": "4122b65ab1d644048dc294bd9c4982758846dbb2ca0fec7ad9c07c9fa5fc4810",
+      "succession_count": 1,
+      "terminations": [
+        {
+          "name": null,
+          "owner": "LifecycleTermination::ForceTerminateWorkflowProcess"
+        },
+        {
+          "name": null,
+          "owner": "LifecycleTermination::TerminateProcessorComponent"
+        }
+      ],
+      "two_processor_illustration": [
+        [
+          "A",
+          "A"
+        ]
+      ]
+    },
+    "keep": {
+      "action_types": {
+        "LifecycleTermination::Processor::activeWorkflowProcess": [
+          "LifecycleTermination::WorkflowProcess"
+        ],
+        "LifecycleTermination::Processor::internalProcess": [
+          "LifecycleTermination::WorkflowProcess"
+        ],
+        "LifecycleTermination::terminateProcessing::forceTerminateWorkflowProcess": [
+          "LifecycleTermination::ForceTerminateWorkflowProcess"
+        ],
+        "LifecycleTermination::terminateProcessing::terminateProcessorComponent": [
+          "LifecycleTermination::TerminateProcessorComponent"
+        ]
+      },
+      "assertions": [],
+      "bindings": [],
+      "sha256": "1c34f0904a19f1f39831bcd5a5b9313af58a875ac8f697da89bf73eb8e3844bc",
+      "succession_count": 1,
+      "terminations": [
+        {
+          "name": null,
+          "owner": "LifecycleTermination::ForceTerminateWorkflowProcess"
+        },
+        {
+          "name": null,
+          "owner": "LifecycleTermination::TerminateProcessorComponent"
+        }
+      ],
+      "two_processor_illustration": [
+        [
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "B"
+        ],
+        [
+          "B",
+          "A"
+        ],
+        [
+          "B",
+          "B"
+        ]
+      ]
+    }
+  },
+  "31": {
+    "evidence": {
+      "action_types": {
+        "MonitoredActivityWorkflow::MonitoredActivity::executeCriticalActivity": [
+          "MonitoredActivityWorkflow::ExecuteCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::initialStart": [],
+        "MonitoredActivityWorkflow::MonitoredActivity::internalTermination": [
+          "MonitoredActivityWorkflow::InternalTerminationStep"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::monitorCriticalActivity": [
+          "MonitoredActivityWorkflow::MonitorCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::waitForTimeout": [
+          "MonitoredActivityWorkflow::WaitForTimeoutCondition"
+        ]
+      },
+      "assertions": [],
+      "bindings": [],
+      "sha256": "d91229a6402eccf996c1d9d78b361b95bd0e923cbd65d3e31196a1ed1505661d",
+      "succession_count": 8,
+      "terminations": [
+        {
+          "name": null,
+          "owner": "MonitoredActivityWorkflow::InternalTerminationStep"
+        },
+        {
+          "name": "stop",
+          "owner": "MonitoredActivityWorkflow::MonitoredActivity"
+        }
+      ]
+    },
+    "keep": {
+      "action_types": {
+        "MonitoredActivityWorkflow::MonitoredActivity::executeCriticalActivity": [
+          "MonitoredActivityWorkflow::ExecuteCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::initialStart": [],
+        "MonitoredActivityWorkflow::MonitoredActivity::monitorCriticalActivity": [
+          "MonitoredActivityWorkflow::MonitorCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::waitForTimeout": [
+          "MonitoredActivityWorkflow::WaitForTimeoutCondition"
+        ]
+      },
+      "assertions": [],
+      "bindings": [],
+      "sha256": "f0cf870d72e715e63976d3c26cc06e4dcd6a1885ab1da5b3a5fc4cb73e4fd602",
+      "succession_count": 8,
+      "terminations": [
+        {
+          "name": "internalTermination",
+          "owner": "MonitoredActivityWorkflow::MonitoredActivity"
+        },
+        {
+          "name": "stop",
+          "owner": "MonitoredActivityWorkflow::MonitoredActivity"
+        }
+      ]
+    }
+  },
+  "41": {
+    "evidence": {
+      "action_types": {},
+      "assertions": [
+        "TemporalTransportBehavior::Transport2::elapseTimeIsMeasuredInSeconds",
+        "TemporalTransportBehavior::Transport2::currentTimeIsStartTimePlusElapsedTime",
+        "TemporalTransportBehavior::transport2::portionOfLife::start::overallStartElapsedTime",
+        "TemporalTransportBehavior::transport2::portionOfLife::start::overallStartPwrLevel",
+        "TemporalTransportBehavior::transport2::portionOfLife::done::overallDoneElapsedTime",
+        "TemporalTransportBehavior::transport2::portionOfLife::done::overallDonePwrLevel",
+        "TemporalTransportBehavior::transport2::portionOfLife::transportPeriod::start::transportPeriodStartElapsedTime",
+        "TemporalTransportBehavior::transport2::portionOfLife::transportPeriod::done::transportPeriodDoneElapsedTime",
+        "TemporalTransportBehavior::transport2::portionOfLife::transportPeriod::pwrLevelDynamicsDuringTransportPeriod",
+        "TemporalTransportBehavior::transport2::portionOfLife::transportPeriod::pwrLevelDynamicsUsingElapsedTimeSecondsValue"
+      ],
+      "bindings": [],
+      "sha256": "8a0f2de00195845a7e416450bba23c249ae4ca97a3a359ae936ec5a75e06ae5f",
+      "succession_count": 0,
+      "terminations": []
+    },
+    "keep": {
+      "action_types": {},
+      "assertions": [
+        "TemporalTransportBehavior::Transport2::elapseTimeIsMeasuredInSeconds",
+        "TemporalTransportBehavior::Transport2::currentTimeIsStartTimePlusElapsedTime"
+      ],
+      "bindings": [],
+      "sha256": "aec3a88cac35e094a23275f231dbe7d1d94b97dae0bf7f8cd6b5304ccf097d96",
+      "succession_count": 0,
+      "terminations": []
+    }
+  },
+  "44": {
+    "evidence": {
+      "action_types": {
+        "MonitoredActivityWorkflow::MonitoredActivity::execute": [
+          "MonitoredActivityWorkflow::ExecuteCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::internalTermination": [
+          "MonitoredActivityWorkflow::InternalTerminationStep"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::monitor": [
+          "MonitoredActivityWorkflow::MonitorCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::waitTimeout": [
+          "MonitoredActivityWorkflow::WaitForTimeout"
+        ]
+      },
+      "assertions": [],
+      "bindings": [],
+      "sha256": "970dfd1e09b06dc77eb2824256cbef56a91e9eb3223f3341fa1859f789ca26de",
+      "succession_count": 7,
+      "terminations": [
+        {
+          "name": null,
+          "owner": "MonitoredActivityWorkflow::InternalTerminationStep"
+        },
+        {
+          "name": "stopStep",
+          "owner": "MonitoredActivityWorkflow::MonitoredActivity"
+        }
+      ]
+    },
+    "keep": {
+      "action_types": {
+        "MonitoredActivityWorkflow::MonitoredActivity::execute": [
+          "MonitoredActivityWorkflow::ExecuteCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::internalTermination": [
+          "MonitoredActivityWorkflow::InternalTerminationStep"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::monitor": [
+          "MonitoredActivityWorkflow::MonitorCriticalActivity"
+        ],
+        "MonitoredActivityWorkflow::MonitoredActivity::waitTimeout": [
+          "MonitoredActivityWorkflow::WaitForTimeout"
+        ]
+      },
+      "assertions": [],
+      "bindings": [],
+      "sha256": "c7e38bcbdea078b0b3c4fb5b73ac0f97883308783fe39c7afb17df69405e0d56",
+      "succession_count": 7,
+      "terminations": [
+        {
+          "name": "stopStep",
+          "owner": "MonitoredActivityWorkflow::MonitoredActivity"
+        }
+      ]
+    }
+  }
+}

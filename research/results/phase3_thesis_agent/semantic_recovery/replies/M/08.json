@@ -1,0 +1,1 @@
+{"loss":true,"evidence":"The new 45-minute soak is correct, but the revision fixes the maximum at 805 °C instead of 850 °C.","edits":[["Integer = 805;","Integer = 850;"]]}

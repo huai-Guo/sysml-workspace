@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "Removing ref makes the calibration weight an owned part of the balance, ruling out a weight owned by an external supplier.", "edits": [["part calibrationMass", "ref part calibrationMass"]]}

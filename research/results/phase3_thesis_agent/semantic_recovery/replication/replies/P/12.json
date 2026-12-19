@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"The named links are generic connections and q is outside the two-ended connector.","edits":[["connection ab connect a to b;","binding ab bind a = b;"],["connection ab1 connect a to b;","binding ab1 bind a = b;"],["part q;\n    connection c2 connect p to q;","connection c2 connect p to d1 {\n        part q;\n    }"]]}

@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"The fixed binding of count to zero conflicts with the increment and decrement assignments.","edits":[["attribute count : Integer[1] = 0;","attribute count : Integer[1] := 0;"]]}

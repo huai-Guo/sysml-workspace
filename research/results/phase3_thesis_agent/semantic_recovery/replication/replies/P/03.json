@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"Both versions use instantaneous snapshots for presidential periods, while the revision preserves the John binding and age threshold.","edits":[["snapshot asPresident","timeslice asPresident"],["snapshot UnitedStatesWhenJohnIsPresident","timeslice UnitedStatesWhenJohnIsPresident"]]}

@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "The objective lacks an explicit result binding and the nested subject can shadow the plan's v.", "edits": [["objective obj : AnalysisObjective;", "objective obj : AnalysisObjective {\n            subject = result;\n        }"], ["subject = v;", "subject :>> v = AnalysisPlan::v;"], ["subject = vv;", "subject :>> v = vv;"]]}

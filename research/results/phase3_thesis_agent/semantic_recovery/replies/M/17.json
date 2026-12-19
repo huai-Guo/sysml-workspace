@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"Explicit termination now occurs in the required order, but the local parameters should redefine the inputs used by the termination actions.","edits":[["in workflowProcess = targetProcessor.activeWorkflow;","in ref :>> workflowProcess = targetProcessor.activeWorkflow;"],["in processor = targetProcessor;","in ref :>> processor = targetProcessor;"]]}

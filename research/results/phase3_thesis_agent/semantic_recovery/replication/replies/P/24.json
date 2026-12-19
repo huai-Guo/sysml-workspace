@@ -1,0 +1,1 @@
+{"loss":false,"evidence":"CartInput fixes force at zero even though the connected pusher supplies 10 N.","edits":[["attribute force : ForceValue = 0.0 [SI::N];","attribute force : ForceValue;"]]}

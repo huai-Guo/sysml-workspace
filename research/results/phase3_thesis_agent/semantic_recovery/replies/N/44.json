@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The normal branch now passes through an empty InternalTerminationStep, so it no longer performs its own local termination before the shared stop.", "edits": [["action def InternalTerminationStep {\n    }", "action def InternalTerminationStep {\n        terminate;\n    }"]]}

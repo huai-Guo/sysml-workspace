@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "Both assertions hold for the configured five positions at 72 degrees, but the model still defines Vehicle without instantiating one.", "edits": [["    requirement def VehicleDatumRequirement {", "    part vehicle : Vehicle;\n\n    requirement def VehicleDatumRequirement {"]]}

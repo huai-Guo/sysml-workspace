@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The fixed binding to 1 removes the retry count's overridable default.", "edits": [["retryCount : Integer = 1", "retryCount : Integer default = 1"]]}

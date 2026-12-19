@@ -1,0 +1,1 @@
+{"loss": false, "evidence": "Both specializations survive, but the newly added gripper permits a camera with no EndEffector type.", "edits": [["part gripper : Camera;", "part gripper : PackageGripper;"]]}

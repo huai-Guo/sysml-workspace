@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "The new strict upper bound excludes the previously permitted 5 degrees Celsius.", "edits": [["room.temperatureC < 5.0", "room.temperatureC <= 5.0"]]}

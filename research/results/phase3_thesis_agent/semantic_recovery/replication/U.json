@@ -1,0 +1,137 @@
+[
+  {
+    "id": "01",
+    "verdict": "A",
+    "reason": "Individual definitions and usages preserve the identities of alpha and beta across ownership contexts."
+  },
+  {
+    "id": "02",
+    "verdict": "B",
+    "reason": "The AnalysisCaseUsage field bound to engineTradeOffAnalysis.metadata identifies the analysis model element itself for provenance."
+  },
+  {
+    "id": "03",
+    "verdict": "B",
+    "reason": "The ordered nonunique pair and #(1) and #(2) indexing sum both component masses even when they are equal."
+  },
+  {
+    "id": "04",
+    "verdict": "A",
+    "reason": "The named inOCL representation and alf body belong directly to x_constraint and setX instead of their metadata."
+  },
+  {
+    "id": "05",
+    "verdict": "A",
+    "reason": "Leaving CartInput.force unbound lets the cart receive a nonzero applied force from the pusher."
+  },
+  {
+    "id": "06",
+    "verdict": "B",
+    "reason": "Redefining the inherited inputs binds both mass constraints to the vehicle data and indexed nonunique pairs preserve equal masses."
+  },
+  {
+    "id": "07",
+    "verdict": "A",
+    "reason": "Defining and importing P211 within Pkg211 preserves the required two-level nesting."
+  },
+  {
+    "id": "08",
+    "verdict": "B",
+    "reason": "Assertions enforce transmission and action compatibility and link the interface diameters to the actual cylinders."
+  },
+  {
+    "id": "09",
+    "verdict": "A",
+    "reason": "The objective explicitly takes result as its subject and the nested study binds v to AnalysisPlan::v."
+  },
+  {
+    "id": "10",
+    "verdict": "B",
+    "reason": "The named bindings ab and ab1 enforce equality and c2 embeds a part bound to q."
+  },
+  {
+    "id": "11",
+    "verdict": "A",
+    "reason": "The result binding on obj and explicit subject redefinitions carry the analysis from vv to the mass objective."
+  },
+  {
+    "id": "12",
+    "verdict": "A",
+    "reason": "The asserted compatibility rules enforce the required variant pairings and the diameter binding includes each cylinder."
+  },
+  {
+    "id": "13",
+    "verdict": "A",
+    "reason": "The named ab and ab1 bindings equate a and b and the two-ended c2 owns q."
+  },
+  {
+    "id": "14",
+    "verdict": "A",
+    "reason": "The reference A::g binds to Q::f.a and the top-level g directly traverses a.g.g.g."
+  },
+  {
+    "id": "15",
+    "verdict": "B",
+    "reason": "The individual definitions and usages identify the three specific presses across their November timeslices."
+  },
+  {
+    "id": "16",
+    "verdict": "A",
+    "reason": "The case verifies type R and the subject bindings link both the nested test and requirement r to the original vv."
+  },
+  {
+    "id": "17",
+    "verdict": "A",
+    "reason": "The type-level g reference binds every A to f.a and the top-level subset follows all three g references."
+  },
+  {
+    "id": "18",
+    "verdict": "B",
+    "reason": "Succession flows carry the signal attributes between steps explicitly performed by the user, flashlight and reflecting source."
+  },
+  {
+    "id": "19",
+    "verdict": "B",
+    "reason": "The case verifies type R and explicit subject redefinitions pass the global vv through the plan to the case."
+  },
+  {
+    "id": "20",
+    "verdict": "B",
+    "reason": "The := initializer starts count at zero while permitting the required increment and decrement assignments."
+  },
+  {
+    "id": "21",
+    "verdict": "B",
+    "reason": "Individual press definitions preserve identity and the operator redefinitions assign technicians specifically during November."
+  },
+  {
+    "id": "22",
+    "verdict": "A",
+    "reason": "Both asPresident and UnitedStatesWhenJohnIsPresident use timeslices that can span presidential terms."
+  },
+  {
+    "id": "23",
+    "verdict": "A",
+    "reason": "The inOCL representation belongs to the asserted constraint and the alf assignment and output belong to setX."
+  },
+  {
+    "id": "24",
+    "verdict": "A",
+    "reason": "The perform usages allocate each step to its required part and succession flows transfer the two signal attributes."
+  },
+  {
+    "id": "25",
+    "verdict": "B",
+    "reason": "Conjugating hubMount and inputDrive makes their torque features receive the flows specified by the mating interfaces."
+  },
+  {
+    "id": "26",
+    "verdict": "equal",
+    "reason": "The unchanged serviceMethod[1..*] enforces the required action minimum independently of the changed count assertion."
+  },
+  {
+    "id": "27",
+    "verdict": "A",
+    "reason": "Distinct individual types preserve vehicle identities and the timed bindings move trackedWheel between the specified positions on vehicle1800kg."
+  }
+]

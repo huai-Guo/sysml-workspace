@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "After execution finishes, internalTermination now terminates MonitoredActivity itself before the normal path can reach stop.", "edits": [["action def InternalTerminationStep {}", "action def InternalTerminationStep {\n        terminate;\n    }"], ["action internalTermination terminate;", "action internalTermination : InternalTerminationStep;"]]}

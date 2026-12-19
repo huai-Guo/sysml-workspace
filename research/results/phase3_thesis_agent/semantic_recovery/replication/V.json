@@ -1,0 +1,137 @@
+[
+  {
+    "id": "01",
+    "verdict": "A",
+    "reason": "A binds the reference g to f.a for every A and traverses the full a.g.g.g path at top level."
+  },
+  {
+    "id": "02",
+    "verdict": "B",
+    "reason": "B checks the required service action count with size(serviceMethod) instead of calling a bodyless calculation on requests."
+  },
+  {
+    "id": "03",
+    "verdict": "A",
+    "reason": "A embeds the named inOCL representation in x_constraint and the alf assignment and output directly in setX."
+  },
+  {
+    "id": "04",
+    "verdict": "A",
+    "reason": "A binds A::g to Q::f.a and makes the top-level reference traverse a.g.g.g."
+  },
+  {
+    "id": "05",
+    "verdict": "B",
+    "reason": "B gives x_constraint its own inOCL representation and setX its own alf body instead of representing the metadata."
+  },
+  {
+    "id": "06",
+    "verdict": "B",
+    "reason": "B makes ab and ab1 binding connectors and embeds a part bound to q inside c2."
+  },
+  {
+    "id": "07",
+    "verdict": "B",
+    "reason": "B distinguishes the vehicle individuals and binds the same tracked wheel to the two required positions at t0 and t1."
+  },
+  {
+    "id": "08",
+    "verdict": "A",
+    "reason": "A asserts the engine, transmission and action compatibility rules and binds actual cylinder diameters to the port choice."
+  },
+  {
+    "id": "09",
+    "verdict": "A",
+    "reason": "A uses separate individual definitions and usages for the three specific presses with November timeslices."
+  },
+  {
+    "id": "10",
+    "verdict": "A",
+    "reason": "A gives alpha and beta individual enterprise identities for the two ownership contexts."
+  },
+  {
+    "id": "11",
+    "verdict": "B",
+    "reason": "B conjugates hubMount and inputDrive so their torque features receive the flows specified by the interfaces."
+  },
+  {
+    "id": "12",
+    "verdict": "A",
+    "reason": "A verifies R at case level and r at plan level while binding both subjects to the original vv."
+  },
+  {
+    "id": "13",
+    "verdict": "B",
+    "reason": "B places P211 in Pkg211 and updates Pkg1’s private import to that nested definition."
+  },
+  {
+    "id": "14",
+    "verdict": "B",
+    "reason": "B gives each press an individual identity and binds its technician specifically within novemberOperation."
+  },
+  {
+    "id": "15",
+    "verdict": "B",
+    "reason": "Removing the fixed zero from CartInput.force lets the pusher’s 10 N signal drive the cart’s acceleration."
+  },
+  {
+    "id": "16",
+    "verdict": "A",
+    "reason": "A models both presidential service and John’s tenure with timeslices that can span the required periods."
+  },
+  {
+    "id": "17",
+    "verdict": "B",
+    "reason": "B uses engineTradeOffAnalysis.metadata to reference the AnalysisCaseUsage model element itself for provenance."
+  },
+  {
+    "id": "18",
+    "verdict": "B",
+    "reason": "The := initializer sets count to zero initially while permitting the required later increments and decrements."
+  },
+  {
+    "id": "19",
+    "verdict": "B",
+    "reason": "B targets type R in the case and binds the nested subject through the plan to the original vv."
+  },
+  {
+    "id": "20",
+    "verdict": "A",
+    "reason": "A indexes two ordered nonunique partMasses with #(1) and #(2), counting both components even when their masses match."
+  },
+  {
+    "id": "21",
+    "verdict": "A",
+    "reason": "A uses signal attributes and succession flows and assigns each illumination step to its required performer."
+  },
+  {
+    "id": "22",
+    "verdict": "B",
+    "reason": "B binds obj’s subject to result and passes vv through the plan’s v to the nested study."
+  },
+  {
+    "id": "23",
+    "verdict": "B",
+    "reason": "B carries the two attributes through succession flows and allocates the three actions to their specified parts."
+  },
+  {
+    "id": "24",
+    "verdict": "B",
+    "reason": "B links obj to result and explicitly binds the nested study’s subject to AnalysisPlan::v."
+  },
+  {
+    "id": "25",
+    "verdict": "A",
+    "reason": "A redefines the inherited constraint inputs and sums both component masses by index in an ordered nonunique pair."
+  },
+  {
+    "id": "26",
+    "verdict": "A",
+    "reason": "A uses named bindings for ab and ab1 and nests q inside the two-ended connector c2."
+  },
+  {
+    "id": "27",
+    "verdict": "B",
+    "reason": "B asserts the required transmission and action pairings and binds cylinder diameters to the constrained port dimensions."
+  }
+]

@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "A kit containing an ordinary nonlogging multimeter and one logger can no longer fill the basicMeter slot.", "edits": [["basicMeter : LoggingMeter", "basicMeter : Multimeter"]]}

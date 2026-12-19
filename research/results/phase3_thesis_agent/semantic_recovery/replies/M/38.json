@@ -1,0 +1,1 @@
+{"loss": true, "evidence": "Adding cracked removed the existing scratched classification.", "edits": [["enum cracked;", "enum scratched;\n        enum cracked;"]]}
