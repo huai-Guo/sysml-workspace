@@ -1,0 +1,96 @@
+Submit a complete candidate from the ORIGINAL source each time, as a JSON list of [unique literal old substring, replacement] pairs applied in order. No markdown. A list of zero edits is allowed. Do not alter text outside AUTHORIZED blocks, including nested LOCKED regions and imports, except for explicit extra permission below. No import insertion slots. Keep all unrelated content and behavior. Resolve compiler errors and satisfy the requirement. Checks include: Keep a sequential flow from x.p to a1.aa.receiver with the full endpoint. The target action accepts S.
+No extra permission.
+If no remaining compliant approach, submit {"blocked":"short reason"} to end this case. Up to 10 submissions, stop on verified success.
+
+Requirement
+This architecture defines parts A and B, item S, and directional port interface C. Part f instantiates public A, holding b of type B (id 1), protected port c of C, constant attribute x (0 to 2), derived constant y extending x, and integer z.
+
+Abstract part B (id xx) includes public abstract a of A (1 to 2), subcollections b and c (0 to 1) from a, mating port x matching C (with port p, ref port q, timeslice x1), timeslice B1, and sub-domain P. B routes a sequential flow from x.p to a1.aa.receiver, performs actions a1 (accepting S via x, nested aa accepting S) and a2, and defines states s1 and s2. Private interface C specifies input reference y typed by A and B (overriding B_b, B_c, B_x), aliases z1 and z2, ports c1 and c2, plus cyclic p1, p2, p3, p4.
+
+Original source
+package Architecture {
+
+    private import ScalarValues::*;
+    private import ISQ::*;
+
+    /* ---- Item definitions ---- */
+    item def S;
+
+    /* ---- Part A ---- */
+    part def A {
+        public part b : B {
+            attribute id : String = "1";
+        }
+        protected port c : C;
+        attribute x : Real[0..2];
+        attribute y : Real :> x;
+        attribute z : Integer;
+    }
+
+    /* ---- Abstract Part B ---- */
+    abstract part def B {
+        attribute id : String = "xx";
+
+        public abstract part a : A[1..2];
+        part b : A[0..1] subsets a;
+        part c : A[0..1] subsets a;
+
+        port x : ~C {
+            port p;
+            ref port q;
+            attribute x1 : DurationValue;
+        }
+        attribute B1 : DurationValue;
+        item def P;
+
+        flow from x.p to a1.aa.receiver;
+
+        action a1 {
+            accept S via x;
+            action aa {
+                accept S;
+            }
+        }
+        action a2;
+
+        state s1;
+        state s2;
+    }
+
+    /* ---- Private directional port interface C ---- */
+    private port def C {
+        in ref y : A, B redefines B::b, B::c, B::x;
+
+        alias z1 for c1;
+        alias z2 for c2;
+
+        port c1;
+        port c2;
+
+        port p1;
+        port p2;
+        port p3;
+        port p4;
+
+        connect p1 to p2;
+        connect p2 to p3;
+        connect p3 to p4;
+        connect p4 to p1;
+    }
+
+    /* ---- Instantiation of public A ---- */
+    public part f : A;
+}
+
+AUTHORIZED blocks: Architecture::B, Architecture::C
+LOCKED blocks (do not alter): Architecture::A, Architecture::A::b, Architecture::B::a1, Architecture::B::a1::aa, Architecture::B::x
+
+Semantic/contract diagnostics:
+1. [semantic] line=36 col=32: Couldn't resolve reference to Feature 'receiver'.
+2. [semantic] line=52 col=35: Must be an accessible feature (use dot notation for nesting)
+3. [semantic] line=52 col=41: Must be an accessible feature (use dot notation for nesting)
+4. [semantic] line=52 col=47: Must be an accessible feature (use dot notation for nesting)
+5. [semantic] line=65 col=9: Owned usages of a port definition (other than ports) must be referential.
+6. [semantic] line=66 col=9: Owned usages of a port definition (other than ports) must be referential.
+7. [semantic] line=67 col=9: Owned usages of a port definition (other than ports) must be referential.
+8. [semantic] line=68 col=9: Owned usages of a port definition (other than ports) must be referential.

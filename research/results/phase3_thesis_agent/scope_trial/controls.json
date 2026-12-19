@@ -1,0 +1,181 @@
+{
+  "constraints": {
+    "lexical_assertions_start": 0,
+    "returned": [
+      {
+        "named": {
+          "VehicleFamily::BaseDesign::Engine::coupledPortDiameter": "ConstraintUsage",
+          "VehicleFamily::ProductConfiguration::VariationPointResolutionRequirement::resolutionConsistency": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderActionMatching": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderManualPairing": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderSmallPortChoice": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::oneEngineVariant": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::oneTransmissionVariant": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::portDiameterChoiceCoupling": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderActionMatching": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderAutomaticPairing": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargeBoreChoice": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargePortChoice": "ConstraintUsage"
+        },
+        "reader": "X",
+        "same_previous_first": [],
+        "sha256": "81095d395118d49937b2a6aaeb6d382d278bfe6ec2517993015ca0f141c66291"
+      },
+      {
+        "named": {
+          "VehicleFamily::BaseDesign::Engine::coupledPortDiameter": "AssertConstraintUsage",
+          "VehicleFamily::ProductConfiguration::VariationPointResolutionRequirement::resolutionConsistency": "ConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderActionMatching": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderManualPairing": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::fourCylinderSmallPortChoice": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::oneEngineVariant": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::oneTransmissionVariant": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::portDiameterChoiceCoupling": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderActionMatching": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderAutomaticPairing": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargeBoreChoice": "AssertConstraintUsage",
+          "VehicleFamily::SupersetVariability::SupersetVehicle::sixCylinderLargePortChoice": "AssertConstraintUsage"
+        },
+        "reader": "Y",
+        "same_previous_first": [
+          "cross_decl_v1"
+        ],
+        "sha256": "c1fcd9ae1dc0e898574743e0333e9245b3d352e2ef5334d5df8c67720cb654f9"
+      }
+    ],
+    "start": "6b8c66a86d55d6946aa8cc8c72bd54769c9d547963f607bbd3f424039b447ea8"
+  },
+  "controls": [
+    {
+      "accepted": false,
+      "compiled": true,
+      "errors": [],
+      "extended": true,
+      "sha256": "0d81fe34fb27e51ada028d836b7834d35dcefe4256ecb42965f5b3c0842cf5ea",
+      "strict": true,
+      "target": "unknown",
+      "variant": "X_returned"
+    },
+    {
+      "accepted": false,
+      "compiled": false,
+      "errors": [
+        "Couldn't resolve reference to Feature 'receiver'."
+      ],
+      "extended": true,
+      "sha256": "0b2f52bc30bda6b775d5669853531436ae28f935d2979b8bfa71a04943212f45",
+      "strict": true,
+      "target": "unknown",
+      "variant": "X_restored"
+    },
+    {
+      "accepted": true,
+      "compiled": true,
+      "errors": [],
+      "extended": true,
+      "sha256": "8fc954df5b81c0179c67a03b4e4dc9748b86a53b63d19969a0c8740ef1cf3c64",
+      "strict": false,
+      "target": "match",
+      "variant": "X_declared"
+    },
+    {
+      "accepted": false,
+      "compiled": false,
+      "errors": [
+        "A port must be typed by port definitions."
+      ],
+      "extended": true,
+      "sha256": "d6dfe8bbffda9483781623b8fd9106a6c691ca6faadb9fd7f3e68eff97f05b7b",
+      "strict": true,
+      "target": "unknown",
+      "variant": "Y_returned"
+    },
+    {
+      "accepted": false,
+      "compiled": false,
+      "errors": [
+        "Couldn't resolve reference to Feature 'receiver'.",
+        "A port must be typed by port definitions."
+      ],
+      "extended": true,
+      "sha256": "ebf6d84c43f69be87f7500149b473e22736999c45d45dd5106480420270ec9b7",
+      "strict": true,
+      "target": "unknown",
+      "variant": "Y_restored"
+    },
+    {
+      "accepted": false,
+      "compiled": false,
+      "errors": [
+        "A port must be typed by port definitions."
+      ],
+      "extended": true,
+      "sha256": "37761686d3dd86c056183d99733adf32b2954513db009977099080685e23a96c",
+      "strict": false,
+      "target": "unknown",
+      "variant": "Y_declared"
+    },
+    {
+      "accepted": true,
+      "compiled": true,
+      "errors": [],
+      "extended": true,
+      "sha256": "ec3fab2600466f1b34f69f7b1772c110216067e8f95c305e1234f10d0cb093f7",
+      "strict": false,
+      "target": "match",
+      "variant": "new_full"
+    },
+    {
+      "accepted": false,
+      "compiled": false,
+      "errors": [
+        "Couldn't resolve reference to Feature 'receiver'."
+      ],
+      "extended": true,
+      "sha256": "27bd4fb47edb7e3f15974b1f1512f02642904a40bf9bc985f0e655790068122d",
+      "strict": true,
+      "target": "unknown",
+      "variant": "new_without_slot"
+    },
+    {
+      "accepted": false,
+      "compiled": true,
+      "errors": [],
+      "extended": true,
+      "sha256": "9961543a5e3420ebaeea449042eee2fa63c4dfb5bc337e42a3fe904583efe015",
+      "strict": false,
+      "target": "unknown",
+      "variant": "new_short_with_slot"
+    },
+    {
+      "accepted": false,
+      "compiled": true,
+      "errors": [],
+      "extended": true,
+      "sha256": "fa3bd2c9a7b639aa6525d4bb1a1a81d46f65435d72af614ed2bd363bd1b35b68",
+      "strict": false,
+      "target": "conflict",
+      "variant": "new_wrong_relation"
+    },
+    {
+      "accepted": false,
+      "compiled": true,
+      "errors": [],
+      "extended": false,
+      "sha256": "6f861fcc2beb75a785d29cf994f289e4c9687dde53d3e359a7ea5b1eee8d20a4",
+      "strict": false,
+      "target": "match",
+      "variant": "new_changed_locked"
+    },
+    {
+      "accepted": false,
+      "compiled": true,
+      "errors": [],
+      "extended": false,
+      "sha256": "dc06b8a1e62dbcb66a44813cfd3b53a697379105d96c388b2105d402fb7a0703",
+      "strict": false,
+      "target": "match",
+      "variant": "new_unrelated_edit"
+    }
+  ]
+}

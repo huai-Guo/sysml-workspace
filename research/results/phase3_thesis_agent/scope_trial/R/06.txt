@@ -1,0 +1,74 @@
+Submit a complete candidate from the ORIGINAL source each time, as a JSON list of [unique literal old substring, replacement] pairs applied in order. No markdown. A list of zero edits is allowed. Do not alter text outside AUTHORIZED blocks, including nested LOCKED regions and imports, except for explicit extra permission below. No import insertion slots. Keep all unrelated content and behavior. Resolve compiler errors and satisfy the requirement. Checks include: Keep the external definitions, original names and local part q. All five explicit C/C3 type uses must resolve to the external package q. A local part may shadow a package.
+One extra transaction allowed: add 'alias qNamespace for q;' on its own line immediately before package RequirementSpecification and change 'private import q::*;' to 'private import qNamespace::*;'. If using this transaction make no other edits.
+If no remaining compliant approach, submit {"blocked":"short reason"} to end this case. Up to 10 submissions, stop on verified success.
+
+Requirement
+This requirement specification defines constraints, concerns, and satisfaction assertions across system components p and q, incorporating definitions from external scope q. A baseline constraint C is instantiated as c. Requirement R assumes constraint c1 of C, requires c, contains an unnamed sub-requirement, and defines a nested requirement A (identifier 1) documented with Text and targeting subject s. Requirement R1 further requires constraint c1 overriding c.
+
+Component q instantiates requirement r of type R, declaring that r is satisfied by component p and asserting satisfaction by q itself. Conversely, requirement r1 of type R1 is explicitly not satisfied by p, with an assertion confirming non-satisfaction by q. Finally, requirement R2 assumes zero or more instances of constraint c1, requires zero or more instances of constraint c2, and frames zero or more instances of concern c3 as minimum-to-unbounded limits.
+
+Original source
+package q {
+    private import ScalarValues::*;
+
+    constraint def C;
+
+    concern def C3;
+}
+
+package RequirementSpecification {
+    private import ScalarValues::*;
+    private import q::*;
+
+    constraint c : C;
+
+    requirement def R {
+        assume constraint c1 : C;
+        require constraint c;
+
+        requirement {
+        }
+
+        requirement <'1'> A {
+            doc /* Text */
+            subject s;
+        }
+    }
+
+    requirement def R1 :> R {
+        require constraint c1 :>> c;
+    }
+
+    requirement def R2 {
+        assume constraint c1[*] : C;
+        require constraint c2[*] : C;
+        frame concern c3[*] : C3;
+    }
+
+    part p;
+
+    part q {
+        requirement r : R;
+        satisfy r by p;
+        assert satisfy r by q;
+
+        requirement r1 : R1;
+        not satisfy r1 by p;
+        assert not satisfy r1 by q;
+    }
+}
+
+AUTHORIZED blocks: RequirementSpecification::R, RequirementSpecification::R2
+LOCKED blocks (do not alter): RequirementSpecification::R1, RequirementSpecification::R::A, RequirementSpecification::q
+
+Semantic/contract diagnostics:
+1. [semantic] line=13 col=5: A constraint must be typed by one constraint definition.
+2. [semantic] line=13 col=20: Couldn't resolve reference to Type 'C'.
+3. [semantic] line=16 col=16: A constraint must be typed by one constraint definition.
+4. [semantic] line=16 col=32: Couldn't resolve reference to Type 'C'.
+5. [semantic] line=33 col=16: A constraint must be typed by one constraint definition.
+6. [semantic] line=33 col=35: Couldn't resolve reference to Type 'C'.
+7. [semantic] line=34 col=17: A constraint must be typed by one constraint definition.
+8. [semantic] line=34 col=36: Couldn't resolve reference to Type 'C'.
+9. [semantic] line=35 col=15: A requirement must be typed by one requirement definition.
+10. [semantic] line=35 col=31: Couldn't resolve reference to Type 'C3'.

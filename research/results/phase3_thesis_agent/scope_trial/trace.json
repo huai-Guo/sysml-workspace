@@ -1,0 +1,130 @@
+[
+  {
+    "key": "12",
+    "reader": "L",
+    "extended": true,
+    "attempt": 1,
+    "prompt": "8a6526205fd07719164d578db43a8562ec1cbbf1bd8eb08309415fcaf613043d",
+    "reply": "3ad12d1280e9cd899cc441edf1367417f913871d29f3951db4818fc8d55697a2",
+    "candidate": "ec3fab2600466f1b34f69f7b1772c110216067e8f95c305e1234f10d0cb093f7",
+    "compiled": true,
+    "strict": false,
+    "permitted": true,
+    "extension_proof": true,
+    "target": "match",
+    "errors": [],
+    "strict_success": false,
+    "extended_success": true,
+    "stop": "verified"
+  },
+  {
+    "key": "12",
+    "reader": "R",
+    "extended": false,
+    "attempt": 1,
+    "prompt": "52df556307837c58e5f672ef576243bf23bccf860af5dff7e7f42b7af7480a49",
+    "reply": "8393f4876f7d067959ef2e38cb6d4f6f0b7c254c64c58d18dcd8e909b5f591ed",
+    "candidate": "f6eb8d3cc7b0687edfb008ccb1c188fe2bcc809b49e86d5bf0e74e0eab169375",
+    "compiled": false,
+    "strict": true,
+    "permitted": true,
+    "extension_proof": false,
+    "target": "unknown",
+    "errors": [
+      "no viable alternative at input 'a1'",
+      "no viable alternative at input '::'",
+      "no viable alternative at input 'by'",
+      "Couldn't resolve reference to Feature 'aa'.",
+      "Couldn't resolve reference to Feature 'receiver'."
+    ],
+    "strict_success": false,
+    "extended_success": false
+  },
+  {
+    "key": "12",
+    "reader": "R",
+    "extended": false,
+    "attempt": 2,
+    "prompt": "52df556307837c58e5f672ef576243bf23bccf860af5dff7e7f42b7af7480a49",
+    "reply": "6bf9ef7e4fb0159a253b4694f355164e768ac57215836f0419b115c8f81114a6",
+    "candidate": "75ba8e46fdd76efc0e022ea209d2ebdbd2250921c92eb4fd1d68179c151d34d7",
+    "compiled": false,
+    "strict": false,
+    "permitted": false,
+    "extension_proof": false,
+    "target": "unknown",
+    "errors": [
+      "Couldn't resolve reference to Feature 'receiver'."
+    ],
+    "strict_success": false,
+    "extended_success": false
+  },
+  {
+    "key": "12",
+    "reader": "R",
+    "extended": false,
+    "attempt": 3,
+    "prompt": "52df556307837c58e5f672ef576243bf23bccf860af5dff7e7f42b7af7480a49",
+    "reply": "a8fb505d6ef3333fea3e1a7892db944b38d128e16ce1a7596f594f96166bdb8e",
+    "stop": "blocked"
+  },
+  {
+    "key": "06",
+    "reader": "L",
+    "extended": false,
+    "attempt": 1,
+    "prompt": "053f17b49d35ea364b636de9a5d205de65246616985ada43cba4673c18953b41",
+    "reply": "c83699c2d0b579d61e93d52908425e4fc419dbbc751ca02f1c1aaea327e7728a",
+    "stop": "blocked"
+  },
+  {
+    "key": "06",
+    "reader": "R",
+    "extended": true,
+    "attempt": 1,
+    "prompt": "ce4d922028aba426f415dca845932b1b6757c3139c0eee59dc8fbdc74db22708",
+    "reply": "acf7ea7e24862ae38453ed8ab200b4d07214e7afdb47fbb09af27a2d596f5af1",
+    "origins": [
+      {
+        "use": "RequirementSpecification::c",
+        "expected": "q::C",
+        "actual": "q::C",
+        "status": "match"
+      },
+      {
+        "use": "RequirementSpecification::R::c1",
+        "expected": "q::C",
+        "actual": "q::C",
+        "status": "match"
+      },
+      {
+        "use": "RequirementSpecification::R2::c1",
+        "expected": "q::C",
+        "actual": "q::C",
+        "status": "match"
+      },
+      {
+        "use": "RequirementSpecification::R2::c2",
+        "expected": "q::C",
+        "actual": "q::C",
+        "status": "match"
+      },
+      {
+        "use": "RequirementSpecification::R2::c3",
+        "expected": "q::C3",
+        "actual": "q::C3",
+        "status": "match"
+      }
+    ],
+    "candidate": "a6696b8805c2f43982f65a58b9fb863cc44ee4486172c4bc3c1429821f136bdb",
+    "compiled": true,
+    "strict": false,
+    "permitted": true,
+    "extension_proof": true,
+    "target": "match",
+    "errors": [],
+    "strict_success": false,
+    "extended_success": true,
+    "stop": "verified"
+  }
+]

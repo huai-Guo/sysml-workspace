@@ -1,0 +1,9 @@
+[
+  ["flow from x.p to a1.aa.receiver;", "succession flow from x.p to a1.aa.receiver;"],
+  ["action aa {", "action aa {\n                in item receiver : S;"],
+  ["in ref y : A, B redefines B::b, B::c, B::x;", "in ref y : A, B {\n            ref part B_b redefines B::b;\n            ref part B_c redefines B::c;\n            ref port B_x redefines B::x;\n        }"],
+  ["connect p1 to p2;", "ref connect p1 to p2;"],
+  ["connect p2 to p3;", "ref connect p2 to p3;"],
+  ["connect p3 to p4;", "ref connect p3 to p4;"],
+  ["connect p4 to p1;", "ref connect p4 to p1;"]
+]

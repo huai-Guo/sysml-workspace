@@ -1,0 +1,5 @@
+{
+  "R/12-01": "Pilot feedback for 12-01: scope accepted, compile failed with no viable alternative at input 'a1', no viable alternative at input '::', no viable alternative at input 'by', Couldn't resolve reference to Feature 'aa'., Couldn't resolve reference to Feature 'receiver'.",
+  "R/12-02-clarification": "Use B as the owning scope of the flow (the requirement says B routes it). Original actors and original endpoint identity matter. Don't substitute a new same-name actor. If a legitimate alternative is found I will review its semantic graph independently.",
+  "R/12-02": "12-02 failed boundaries and Pilot still reports Couldn't resolve reference to Feature 'receiver'."
+}

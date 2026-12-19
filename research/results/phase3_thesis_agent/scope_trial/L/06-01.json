@@ -1,0 +1,1 @@
+{"blocked":"The local part q shadows external package q in the wildcard import. The unresolved package-level constraint c : C and its import are both outside the authorized R and R2 blocks. Edits inside those definitions cannot make C visible in the enclosing package."}

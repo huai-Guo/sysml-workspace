@@ -1,0 +1,4 @@
+[
+ ["package RequirementSpecification {", "alias qNamespace for q;\npackage RequirementSpecification {"],
+ ["private import q::*;", "private import qNamespace::*;"]
+]

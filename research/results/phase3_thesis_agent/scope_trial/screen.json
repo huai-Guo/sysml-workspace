@@ -1,0 +1,117 @@
+{
+  "distinct_requirements": 66,
+  "screened": [
+    {
+      "alias_screen": false,
+      "flow_screen": true,
+      "model": "dashscope/deepseek-v4.1-flash",
+      "proposal": null,
+      "sample": "dev_src04_072",
+      "scoped": false,
+      "start": "d4c8f852b3474941c91fcfa9d1fdb579a5227277889985e12bd43d75d020d89d"
+    },
+    {
+      "alias_screen": false,
+      "flow_screen": true,
+      "model": "qwen4-max",
+      "proposal": null,
+      "sample": "dev_src04_049",
+      "scoped": true,
+      "start": "98338c1c52e1d4ab6566d9997884c906a5656b1707ec6d793fc273eb61a1e373"
+    },
+    {
+      "added": [],
+      "alias_screen": true,
+      "candidate": "a6696b8805c2f43982f65a58b9fb863cc44ee4486172c4bc3c1429821f136bdb",
+      "compiled": true,
+      "flow_screen": false,
+      "model": "qwen4-max",
+      "old_permission": false,
+      "original": 10,
+      "proof": true,
+      "proposal": "alias",
+      "remaining": 0,
+      "removed": [
+        "A constraint must be typed by one constraint definition.",
+        "A constraint must be typed by one constraint definition.",
+        "A constraint must be typed by one constraint definition.",
+        "A constraint must be typed by one constraint definition.",
+        "A requirement must be typed by one requirement definition.",
+        "Couldn't resolve reference to Type 'C'.",
+        "Couldn't resolve reference to Type 'C'.",
+        "Couldn't resolve reference to Type 'C'.",
+        "Couldn't resolve reference to Type 'C'.",
+        "Couldn't resolve reference to Type 'C3'."
+      ],
+      "sample": "dev_src04_062",
+      "scoped": true,
+      "start": "a04c3408ce46ac66f394ff6ca587ded983db84f2ceb4bddd5c95baa18c545630"
+    },
+    {
+      "alias_screen": false,
+      "flow_screen": true,
+      "model": "zhipu/glm-5.4",
+      "proposal": null,
+      "sample": "dev_src04_053",
+      "scoped": true,
+      "start": "3af7ee3fed29e5a34d1730b9b2d818408f8312f9320a4d829d93d0efb093cf76"
+    },
+    {
+      "added": [],
+      "alias_screen": false,
+      "candidate": "1870b49619ee459ac2faebd3d1849354b437356e736fb8dc04e75205b0a3375e",
+      "compiled": false,
+      "flow_screen": true,
+      "model": "zhipu/glm-5.4",
+      "old_permission": false,
+      "original": 8,
+      "proof": true,
+      "proposal": "flow",
+      "remaining": 7,
+      "removed": [
+        "Couldn't resolve reference to Feature 'receiver'."
+      ],
+      "sample": "dev_src04_061",
+      "scoped": true,
+      "start": "1d02f35f6d2d8a0f0f9193d2ef2cc62915290abfa491a456e73d38900b59be34"
+    },
+    {
+      "alias_screen": false,
+      "flow_screen": true,
+      "model": "zhipu/glm-5.4",
+      "proposal": null,
+      "sample": "dev_src04_072",
+      "scoped": false,
+      "start": "1d440a99b5092dff6c4a042d953b23958afefa6c47bc2ae37c6d6fba04a8dfcf"
+    },
+    {
+      "added": [],
+      "alias_screen": false,
+      "candidate": "9a8903d0f3340effd427d90efd6322de2fc2c7cba0e95c102ece39c8dde62df7",
+      "compiled": false,
+      "flow_screen": true,
+      "model": "moonshot/kimi-k3.1-pro",
+      "old_permission": false,
+      "original": 6,
+      "proof": true,
+      "proposal": "flow",
+      "remaining": 5,
+      "removed": [
+        "Couldn't resolve reference to Feature 'receiver'."
+      ],
+      "sample": "dev_src04_061",
+      "scoped": true,
+      "start": "50615303953fa75fd9e8729b0a69c2872f26a30284fb71dbfd03279d86db9e23"
+    },
+    {
+      "alias_screen": false,
+      "flow_screen": true,
+      "model": "moonshot/kimi-k3.1-pro",
+      "proposal": null,
+      "sample": "dev_src04_072",
+      "scoped": true,
+      "start": "83e56462cf77c0f2731aba96184de083d054eff50320c6c26dabc351383379a1"
+    }
+  ],
+  "starts": 183
+}

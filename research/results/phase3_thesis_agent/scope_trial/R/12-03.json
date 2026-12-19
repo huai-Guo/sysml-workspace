@@ -1,0 +1,1 @@
+{"blocked":"The locked B::a1::aa contains an unnamed accept S but exposes no receiver feature. Pilot rejected external typing, and adding a receiver to a separate reference cannot resolve the required original endpoint. The repair needs permission to edit aa."}
